@@ -1,0 +1,17 @@
+EXE_INC = \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/specie/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude \
+    -I$(POLIMI_SRC)/flameletCombustionLibrary/lnInclude \
+    -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
+
+LIB_LIBS = \
+    -lfiniteVolume \
+    -lmeshTools \
+    -lreactionThermophysicalModels \
+    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
+    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so 
+

@@ -1,0 +1,3 @@
+eqFunctions.C
+
+LIB = $(POLIMI_LIBBIN)/libchemicalEquilibriumPolimi

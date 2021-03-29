@@ -1,0 +1,3 @@
+meshNormals.C
+
+EXE = $(POLIMI_APPBIN)/meshNormals

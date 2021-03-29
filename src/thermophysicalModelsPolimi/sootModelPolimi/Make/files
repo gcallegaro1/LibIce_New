@@ -1,0 +1,11 @@
+sootModel/sootModel.C
+sootModel/newSootModel.C
+
+Hiroyasu/Hiroyasu.C
+noSootModel/noSootModel.C
+Moss/Moss.C
+MossBrookes/MossBrookes.C
+NagleStricklandConstable/NagleStricklandConstable.C
+LeungLindstedtJones/LeungLindstedtJones.C
+
+LIB = $(POLIMI_LIBBIN)/libsootModelPolimi

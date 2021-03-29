@@ -1,0 +1,87 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | Copyright (C) 1991-2005 OpenCFD Ltd.
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software; you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by the
+    Free Software Foundation; either version 2 of the License, or (at your
+    option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM; if not, write to the Free Software Foundation,
+    Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+
+Application
+    magU
+
+Description
+    Calculates and writes the scalar magnitude of the gradient of the velocity 
+    field U for each time
+
+\*---------------------------------------------------------------------------*/
+
+#include "fvCFD.H"
+#include "OFstream.H"
+#include "cellSet.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+int main(int argc, char *argv[])
+{
+
+    argList::noParallel();
+    argList::validArgs.append("cellSetName");
+
+#   include "addTimeOptions.H"
+
+
+#   include "setRootCase.H"
+
+#   include "createTime.H"
+#   include "createMesh.H"
+
+    // Get times list
+    instantList Times = runTime.times();
+
+    // set startTime and endTime depending on -time and -latestTime options
+#   include "checkTimeOptions.H"
+
+    const word cellSetName = args[1];
+
+    cellSet curCellSet(mesh, cellSetName);
+
+    labelList cells = curCellSet.toc();
+    
+    scalar totVCell = 0.0;
+    forAll(cells, celli)
+    {
+        totVCell += mesh.V()[cells[celli]];
+    }
+    
+    Info << "tot volume for cellSet " << cellSetName << " : " << totVCell << endl;
+    
+    Info << "tot mesh volume : " << gSum(mesh.V()) << endl;
+    
+    Info << "ratio = " << totVCell/gSum(mesh.V()) << endl;
+
+    
+//    Info << "Total volume mesh is = " << gSum(mesh.V()) << "m3" << endl;
+
+    Info<< "End\n" << endl;
+
+    return(0);
+}
+
+
+// ************************************************************************* //

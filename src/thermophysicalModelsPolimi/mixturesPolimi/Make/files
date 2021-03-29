@@ -1,0 +1,5 @@
+
+psiReactionThermosPolimi.C
+psiuReactionThermosPolimi.C
+
+LIB = $(POLIMI_LIBBIN)/libmixturesPolimi

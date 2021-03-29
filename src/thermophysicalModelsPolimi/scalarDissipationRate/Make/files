@@ -1,0 +1,13 @@
+scalarDissipationRate/scalarDissipationRate.C
+scalarDissipationRate/scalarDissipationRateNew.C
+Peters/Peters.C
+Pitsch/Pitsch.C
+domainAveraged/domainAveraged.C
+constantChi/constantChi.C
+
+pdfFunctions/pdfFunctions.C
+pdfFunctions/integratePDF.C
+
+computeChiStMean/computeChiStMean.C
+
+LIB = $(POLIMI_LIBBIN)/libscalarDissipationRate

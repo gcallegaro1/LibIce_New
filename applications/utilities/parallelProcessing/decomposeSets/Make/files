@@ -1,0 +1,4 @@
+processorMeshes.C
+decomposeSets.C
+
+EXE = $(POLIMI_APPBIN)/decomposeSets

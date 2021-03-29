@@ -1,0 +1,20 @@
+
+mv RIF.C                                                TRIF.C
+mv RIFCalculateReactionRates.C                          TRIFCalculateReactionRates.C
+mv RIFCalculateReactionRatesParallel.C                  TRIFCalculateReactionRatesParallel.C
+mv RIFCalculateReactionRatesVirtualFuel.C               TRIFCalculateReactionRatesVirtualFuel.C
+mv RIFCalculateReactionRatesVirtualFuelMZ.C             TRIFCalculateReactionRatesVirtualFuelMZ.C
+mv RIFCalculateReactionRatesVirtualFuelParallel.C       TRIFCalculateReactionRatesVirtualFuelParallel.C
+mv RIFCalculateReactionRatesVirtualFuelParallelMZ.C     TRIFCalculateReactionRatesVirtualFuelParallelMZ.C
+mv RIFGetOutputData.C                                   TRIFGetOutputData.C 
+mv RIFGetVirtualSpeciesComposition.C                    TRIFGetVirtualSpeciesComposition.C
+mv RIF.H                                                TRIF.H
+mv RIFInitialize.C                                      TRIFInitialize.C 
+mv RIFSolve.C                                           TRIFSolve.C
+mv solveChemistry.H                                     TRIFsolveChemistry.H
+mv solveChemistryInOneStep.H                            TRIFsolveChemistryInOneStep.H
+mv solveInOneStep.H                                     TRIFsolveInOneStep.H
+mv solveInOneStepParallel.H                             TRIFsolveInOneStepParallel.H
+mv solveMixing.H                                        TRIFsolveMixing.H
+
+

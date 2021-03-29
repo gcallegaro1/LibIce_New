@@ -1,0 +1,75 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  1.0                                   |
+|   \\  /    A nd           | Web:      http://www.openfoam.org               |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+
+    root            "";
+    case            "";
+    instance        "system";
+    local           "";
+
+    class           dictionary;
+    object          setFieldsDict;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+stlFileName headCRF; 
+
+convertToMeters 1;
+
+mergeSTLsurfaces off;
+
+moveSTLpoints on;
+
+cylCrossSect piston;
+
+readCrankAnglesFrom file; //dict;
+CAfileName	myFile;
+
+crankAngles
+(
+	20
+);
+
+
+intakeValves
+{
+	calculateSurfaceNormals valveIntakeBottom;
+
+	patchesToMove
+	(             
+		valveIntakeBottom
+		valveIntakeSide
+		valveIntakeDiagonal
+		valveIntakeTop
+	);
+};
+
+
+exhaustValves
+{
+	calculateSurfaceNormals valveExhaustBottom;
+
+	patchesToMove
+	(   
+		valveExhaustBottom
+		valveExhaustSide
+		valveExhaustDiagonal
+		valveExhaustTop
+	);
+};
+
+// only for post-processing - still experimental
+orientPatchAsX inlet;
+
+
+// ************************************************************************* //

@@ -1,0 +1,3 @@
+decomposeChemistryTable.C
+
+EXE = $(POLIMI_APPBIN)/decomposeChemistryTable

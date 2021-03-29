@@ -1,0 +1,163 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+#include "fixedTotalEnthalpyFvPatchScalarField.H"
+#include "addToRunTimeSelectionTable.H"
+#include "fvPatchFieldMapper.H"
+#include "volFields.H"
+#include "basicThermo.H"
+#include "psiReactionThermo.H"
+#include "multiComponentMixture.H"
+// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
+
+Foam::fixedTotalEnthalpyFvPatchScalarField::fixedTotalEnthalpyFvPatchScalarField
+(
+    const fvPatch& p,
+    const DimensionedField<scalar, volMesh>& iF
+)
+:
+    fixedValueFvPatchScalarField(p, iF)
+{}
+
+
+Foam::fixedTotalEnthalpyFvPatchScalarField::fixedTotalEnthalpyFvPatchScalarField
+(
+    const fixedTotalEnthalpyFvPatchScalarField& ptf,
+    const fvPatch& p,
+    const DimensionedField<scalar, volMesh>& iF,
+    const fvPatchFieldMapper& mapper
+)
+:
+    fixedValueFvPatchScalarField(ptf, p, iF, mapper)
+{}
+
+
+Foam::fixedTotalEnthalpyFvPatchScalarField::fixedTotalEnthalpyFvPatchScalarField
+(
+    const fvPatch& p,
+    const DimensionedField<scalar, volMesh>& iF,
+    const dictionary& dict
+)
+:
+    fixedValueFvPatchScalarField(p, iF, dict)
+{}
+
+
+Foam::fixedTotalEnthalpyFvPatchScalarField::fixedTotalEnthalpyFvPatchScalarField
+(
+    const fixedTotalEnthalpyFvPatchScalarField& tppsf
+)
+:
+    fixedValueFvPatchScalarField(tppsf)
+{}
+
+
+Foam::fixedTotalEnthalpyFvPatchScalarField::fixedTotalEnthalpyFvPatchScalarField
+(
+    const fixedTotalEnthalpyFvPatchScalarField& tppsf,
+    const DimensionedField<scalar, volMesh>& iF
+)
+:
+    fixedValueFvPatchScalarField(tppsf, iF)
+{}
+
+
+// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+void Foam::fixedTotalEnthalpyFvPatchScalarField::updateCoeffs()
+{
+    if (updated())
+    {
+        return;
+    }
+
+    const basicThermo& bthermo = db().lookupObject<basicThermo>
+    (
+        "thermophysicalProperties"
+    );
+
+    const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
+    (
+        "thermophysicalProperties"
+    );
+
+    const label patchi = patch().index();
+
+    fvPatchScalarField& Tw =
+        const_cast<fvPatchScalarField&>(thermo.T().boundaryField()[patchi]);
+    Tw.evaluate();
+
+    const scalarField& pw = thermo.p().boundaryField()[patchi];
+
+    const PtrList<volScalarField>& Y = thermo.composition().Y();
+
+    PtrList<gasHThermoPhysics> gasProperties(Y.size());
+
+    forAll(gasProperties, i)
+    {
+        gasProperties.set
+        (
+            i,
+            new gasHThermoPhysics
+            (
+                dynamic_cast<const multiComponentMixture<gasHThermoPhysics>&>
+                    (thermo).specieThermos()[i]
+            )
+        );
+    }
+    
+
+    //scalarField htotw = bthermo.he(pw, Tw, patchi);
+    scalarField htotw = bthermo.he(Tw, patchi);
+
+    forAll(htotw, facei)
+    {
+        gasHThermoPhysics mixture = 0.0 * gasProperties[0];
+        forAll(Y, ns)
+        {
+            mixture += Y[ns].boundaryField()[patchi][facei]/gasProperties[ns].W() * gasProperties[ns];
+        }
+        htotw[facei] = mixture.Hs(pw[facei], Tw[facei]) + mixture.Hf();
+    }
+
+    operator==(htotw);
+
+    fixedValueFvPatchScalarField::updateCoeffs();
+}
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+    makePatchTypeField
+    (
+        fvPatchScalarField,
+        fixedTotalEnthalpyFvPatchScalarField
+    );
+}
+
+
+// ************************************************************************* //

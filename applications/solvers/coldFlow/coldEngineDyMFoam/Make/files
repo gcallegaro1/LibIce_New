@@ -1,0 +1,3 @@
+coldEngineDyMFoam.C
+
+EXE = $(POLIMI_APPBIN)/coldEngineDyMFoam

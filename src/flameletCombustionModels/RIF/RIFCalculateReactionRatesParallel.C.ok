@@ -1,0 +1,548 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+#include "RIF.H"
+#include "addToRunTimeSelectionTable.H"
+#include "volFields.H"
+#include "zeroGradientFvPatchFields.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+namespace Foam
+{
+namespace regionModels
+{
+namespace flameletCombustionModels
+{
+
+void RIF::updateChemicalCompositionParallel
+(
+    const volScalarField& Z,
+    const volScalarField& Z2,
+    PtrList<volScalarField>& YCFD,
+    const volScalarField& XSt,
+    volScalarField& sootCFD
+)
+{
+
+    const volScalarField& sootRIF = RIFSoot_().soot();
+
+    label nProc = Pstream::nProcs();
+    labelList curSize(nProc, 0);
+
+    label globalZMeshSize = T_.size();
+
+    label localZMeshSize = T_.size();
+    curSize[Pstream::myProcNo()] = localZMeshSize;
+
+    forAll(curSize, kk)
+    {
+        reduce(curSize[kk], sumOp<label>());
+    }
+
+    reduce(globalZMeshSize, sumOp<scalar>());
+
+    PtrList<scalarField> Ypar(Y_.size());
+
+    forAll(Ypar, kk)
+    {
+        Ypar.set
+        (
+            kk,
+            new scalarField(globalZMeshSize, 0.0)
+        );
+    }
+
+    scalarField Zpar(globalZMeshSize, 0.0);
+    scalarField volPar(globalZMeshSize, 0.0);
+    scalarField rhoPar(globalZMeshSize, 0.0);
+
+    scalarField sootPar(globalZMeshSize, 0.0);
+
+    label curProc = Pstream::myProcNo();
+
+    label startLabel = 0;
+
+
+    for(label j = 1; j <= curProc; j++)
+    {
+        startLabel += curSize[j-1];
+    }
+
+
+    label endLabel = startLabel + curSize[curProc];
+
+    label curCellZ = 0;
+
+    for(label j = startLabel; j < endLabel; j++)
+    {
+
+//        Zpar[j] = regionMesh().cellCentres()[curCellZ].x();
+        Zpar[j] = regionMesh().C()[curCellZ].x();
+        volPar[j] = regionMesh().V()[curCellZ];
+
+        rhoPar[j] = rho_[curCellZ];
+        sootPar[j] = sootRIF[curCellZ];
+
+        forAll(Ypar, kk)
+        {
+            scalarField& Ypari = Ypar[kk];
+            Ypari[j] = Y_[kk][curCellZ];
+        }
+        curCellZ++;
+    }
+
+        reduce(Zpar, sumOp<scalarField>());
+        reduce(rhoPar, sumOp<scalarField>());
+        reduce(volPar, sumOp<scalarField>());
+        reduce(sootPar, sumOp<scalarField>());
+
+        forAll(Ypar, kk)
+        {
+            reduce(Ypar[kk], sumOp<scalarField>());
+        }
+
+//    Info << "Zpar = " << Zpar << endl;
+//    Info << "volPar = " << volPar << endl;
+
+    SortableList<scalar> Zsort(Zpar);
+
+    Info << "Updating chemical composition" << endl;
+
+    label nPdf = 0;
+    label nInside = 0;
+    label nNotMass = 0;
+    label nWithPdfProblems = 0;
+    label nAlphaOrBeta = 0;
+    scalar maxPDFremoved = -GREAT;
+    scalar maxZremoved = -GREAT;
+    scalar maxZinPDF = -GREAT;
+
+
+    forAll(Z, CFDcelli)
+    {
+        // Calculate reaction rate for each cell in the CFD domain
+
+        const scalar& Zi = Z[CFDcelli];
+
+        const scalar Z2i = Z2[CFDcelli];
+
+        const scalar& Chii = XSt[CFDcelli];
+
+        scalar alpha = Beta1(Zi, Z2i+SMALL);
+
+        scalar beta = Beta2(Zi, Z2i+SMALL);
+
+
+        if
+        (
+            (alpha > SMALL)
+            &&
+            (beta > SMALL)
+            &&
+            Zi > minZ_
+            &&
+            Chii < ChiIg_
+        )
+        {
+
+            scalar estZ = 0.0;
+
+            scalar fMax = 1.0 / (1.0 + (beta - 1.0)/(alpha - 1.0));
+
+            if(alpha > 500.0)
+            {
+                nAlphaOrBeta++;
+                alpha = 500;
+                beta = ((alpha - 1.0) - fMax * (alpha - 2.0))/fMax;
+            }
+
+            if(beta > 500.0)
+            {
+                nAlphaOrBeta++;
+                beta = 500;
+                alpha = (1.0 + fMax * (beta - 2.0))/(1.0 - fMax);
+            }
+
+            nInside++;
+
+            scalar pdfIntegral = 0.0;
+
+            label inertIndex = 0;
+
+            scalar inertPrePDF = 0.0;
+
+            scalar Yt = 0;
+
+            forAll(Ypar, ns)
+            {
+
+                if(Y_[ns].name() == inertSpecie_)
+                {
+                    inertPrePDF = YCFD[ns][CFDcelli];
+                }
+
+                YCFD[ns][CFDcelli] = 0.0;
+
+            }
+
+            sootCFD[CFDcelli] = 0.0;
+
+            forAll(rhoPar, RIFcelli)
+            {
+
+                scalar zi = Zpar[RIFcelli];
+
+                scalar pdfValue = pdf(alpha, beta, zi);
+                
+                //if(pdfValue > minPdfValue_)
+                {
+
+                    scalar dZ = pdfValue * volPar[RIFcelli];;
+
+                    pdfIntegral += dZ;
+
+                    estZ += zi *  dZ;
+
+                    forAll(Ypar, ns)
+                    {
+                        if (Y_[ns].name() != inertSpecie_ && integrateSpecies_[ns])
+                        {   
+//                        YCFD[ns][CFDcelli] += pdfValue * Ypar[ns][RIFcelli] * volPar[RIFcelli];
+                            YCFD[ns][CFDcelli] += Ypar[ns][RIFcelli] * dZ;
+                        }
+                        else if(Y_[ns].name() == inertSpecie_)
+                        {
+//                        YCFD[ns][CFDcelli] += pdfValue * Ypar[ns][RIFcelli] * volPar[RIFcelli];
+                            YCFD[ns][CFDcelli] += Ypar[ns][RIFcelli] * dZ;
+                            inertIndex = ns;
+                        }
+                    }
+
+//                sootCFD[CFDcelli] += sootPar[RIFcelli] *  pdfValue * regionMesh().V()[RIFcelli];
+                    sootCFD[CFDcelli] += sootPar[RIFcelli] *  dZ;
+                
+                }
+
+            }
+
+            bool success = true;
+
+            scalar invPdfIntegral = 1.0/(pdfIntegral+VSMALL);
+
+//            estZ = estZ/(pdfIntegral+VSMALL);
+            estZ = estZ * invPdfIntegral;
+
+            if
+            (
+                mag(estZ - Zi)/Zi > .1
+                ||
+                pdfIntegral < VSMALL
+            )
+            {
+
+                nWithPdfProblems++;
+
+                label lastLabel = -1;
+                label curLabel = Zsort.size()/2;
+                label back = 0;
+                label front = Zsort.size();
+                                
+                do
+                {
+                    if(Zi > Zsort[curLabel])
+                    {
+                        back = curLabel;
+                        lastLabel = curLabel;
+                        curLabel = 0.5 * (back + front);
+                    }
+                    else
+                    {
+                        front = curLabel;
+                        lastLabel = curLabel;
+                        curLabel = 0.5 * (back + front);
+                    }
+/*                                                
+                    if(Zi > 1e-3)
+                    {
+                        Pout << "iterating, curLabel = " << curLabel << endl;
+                    }           
+*/                     
+                }while(curLabel != lastLabel);            
+                
+/*                
+                if(Zi > 1e-3)
+                {
+                    Pout << "curLabel = " << curLabel << ", Zi = " << Zi << ", Zsort[curLabel] = " << Zsort[curLabel] << ", Zsort[next] = " 
+                            << Zsort[min(curLabel+1, Zsort.size()-1)] << ", Zsort[prev] = " << Zsort[max(curLabel-1, 0)] << endl;
+                }            
+*/
+
+
+                for(label ns = 0; ns < YCFD.size(); ns++)
+                {
+
+                    YCFD[ns][CFDcelli] = Ypar[ns][Zsort.indices()[curLabel]];
+
+/*                    
+                    YCFD[ns][CFDcelli] =
+                                            Y0air_[ns] //Y()[ns].boundaryField()[airInletIndex_][0]
+                                            +
+                                            Zi
+                                            *
+                                            (
+                                                Y0fuel_[ns] //Y()[ns].boundaryField()[fuelInletIndex_][0]
+                                                -
+                                                Y0air_[ns] //Y()[ns].boundaryField()[airInletIndex_][0]
+                                            );
+*/
+                }
+
+                sootCFD[CFDcelli] = 0.0;
+
+
+            }
+            else
+            {
+                nPdf++;
+
+                forAll(Ypar, ns)
+                {
+                    if(ns != inertIndex && integrateSpecies_[ns])
+                    {
+//                        YCFD[ns][CFDcelli] /= (pdfIntegral+VSMALL);
+                        YCFD[ns][CFDcelli] *= invPdfIntegral;
+
+                        Yt += YCFD[ns][CFDcelli];
+                    }
+                }
+
+//                sootCFD[CFDcelli] /= (pdfIntegral+VSMALL);
+                sootCFD[CFDcelli] *= invPdfIntegral;
+
+                YCFD[inertIndex][CFDcelli] = 1.0 - Yt;
+
+                if(mag(1.0 - inertPrePDF/YCFD[inertIndex][CFDcelli]) > 0.2)
+                {
+                    nNotMass++;
+                    //success = false;
+
+                    /*
+                    Info    << "cell inside PDF, Z = " << Zi << ", Z2 = " << Z2i
+                            << ", alpha = " << alpha << ", beta2 = " << beta << ", Beta(b1,b2) = " << Beta(alpha,alpha)
+                            << ", pdfIntegral = " << pdfIntegral << ", sqrt(Z2)/Z = " << sqrt(mag(Z2i))/(Zi+SMALL) << endl;
+                    Info << "YCFD[inertIndex][CFDcelli] = " << YCFD[inertIndex][CFDcelli] << ", inertPrePDF = " <<              inertPrePDF << ", estimated value = " << 1.0 << endl;
+                    */
+
+                }
+
+            }
+
+            if(!success)
+            {
+
+                label lastLabel = -1;
+                label curLabel = Zsort.size()/2;
+                label back = 0;
+                label front = Zsort.size();
+                                
+                do
+                {
+                    if(Zi > Zsort[curLabel])
+                    {
+                        back = curLabel;
+                        lastLabel = curLabel;
+                        curLabel = 0.5 * (back + front);
+                    }
+                    else
+                    {
+                        front = curLabel;
+                        lastLabel = curLabel;
+                        curLabel = 0.5 * (back + front);
+                    }
+/*                                
+                    if(Zi > 1e-3)
+                    {
+                        Pout << "iterating, curLabel = " << curLabel << endl;
+                    }            
+*/
+                }while(curLabel != lastLabel);            
+                
+/*                
+                if(Zi > 1e-3)
+                {
+                    Pout << "curLabel = " << curLabel << ", Zi = " << Zi << ", Zsort[curLabel] = " << Zsort[curLabel] << ", Zsort[next] = " 
+                            << Zsort[min(curLabel+1, Zsort.size()-1)] << ", Zsort[prev] = " << Zsort[max(curLabel-1, 0)] << endl;
+
+                }            
+*/                
+
+                for(label ns = 0; ns < YCFD.size(); ns++)
+                {
+                    YCFD[ns][CFDcelli] = Ypar[ns][Zsort.indices()[curLabel]];
+
+/*
+                    YCFD[ns][CFDcelli] =
+                                            Y0air_[ns] //Y()[ns].boundaryField()[airInletIndex_][0]
+                                            +
+                                            Zi
+                                            *
+                                            (
+                                                Y0fuel_[ns] //Y()[ns].boundaryField()[fuelInletIndex_][0]
+                                                -
+                                                Y0air_[ns] //Y()[ns].boundaryField()[airInletIndex_][0]
+                                            );
+*/                                            
+
+                }
+
+                sootCFD[CFDcelli] = 0.0;
+
+            }
+
+
+        }
+        else
+        {
+
+            // just for now. Use volPointInterpolation in the very near future... for a
+            // correct evaluation of the species mass fraction also when combustion is
+            // terminated.
+
+            for(label ns = 0; ns < YCFD.size(); ns++)
+            {
+
+                label lastLabel = -1;
+                label curLabel = Zsort.size()/2;
+                label back = 0;
+                label front = Zsort.size();
+                                
+                do
+                {
+                    if(Zi > Zsort[curLabel])
+                    {
+                        back = curLabel;
+                        lastLabel = curLabel;
+                        curLabel = 0.5 * (back + front);
+                    }
+                    else
+                    {
+                        front = curLabel;
+                        lastLabel = curLabel;
+                        curLabel = 0.5 * (back + front);
+                    }
+/*                    
+                    if(Zi > 1e-3)
+                    {
+                        Pout << "iterating, curLabel = " << curLabel << endl;
+                    } 
+*/                               
+                }while(curLabel != lastLabel);            
+
+/*                
+                if(Zi > 1e-3)
+                {
+                    Pout << "curLabel = " << curLabel << ", Zi = " << Zi << ", Zsort[curLabel] = " << Zsort[curLabel] << ", Zsort[next] = " 
+                            << Zsort[min(curLabel+1, Zsort.size()-1)] << ", Zsort[prev] = " << Zsort[max(curLabel-1, 0)] << endl;
+
+                }   
+*/                         
+                if(integrateSpecies_[ns])
+                {
+
+                    YCFD[ns][CFDcelli] = Ypar[ns][Zsort.indices()[curLabel]];
+                
+/*
+                    YCFD[ns][CFDcelli] =
+                                            Y0air_[ns] //Y()[ns].boundaryField()[airInletIndex_][0]
+                                            +
+                                            Zi
+                                            *
+                                            (
+                                                Y0fuel_[ns] //Y()[ns].boundaryField()[fuelInletIndex_][0]
+                                                -
+                                                Y0air_[ns] //Y()[ns].boundaryField()[airInletIndex_][0]
+                                            );
+*/
+
+
+
+                                            
+                }
+            }
+
+            // Ensure mass conservation
+
+            sootCFD[CFDcelli] = 0.0;
+
+            label inertIndex = 0;
+
+            scalar Yt = 0;
+
+            forAll(Ypar, ns)
+            {
+                if (Y_[ns].name() != inertSpecie_)
+                {
+                    Yt += YCFD[ns][CFDcelli];
+                }
+                else
+                {
+                    inertIndex = ns;
+                }
+            }
+
+            YCFD[inertIndex][CFDcelli] = 1.0 - Yt;
+
+        }
+
+    }
+
+    Info    << "nCells computed by pdf = " << nPdf
+            << ", cells inside = " << nInside
+            << ", cells w/o mass conservation = " << nNotMass
+            << ", pct = " << scalar(nNotMass)/(scalar(nPdf)+SMALL)*100. << "%"
+            << ", total cell size = " << Z.size() << endl;
+
+    Info    << "nCells computed by pdf = " << nPdf
+            << ", cells with PDF problems = " << nWithPdfProblems
+            << ", cells where alpha or beta were reset = " << nAlphaOrBeta
+            << ", maxPDFRemoved = " << maxPDFremoved
+            << ", maxZinPDF = " << maxZinPDF
+            << ", maxZRemoved = " << maxZremoved << endl;
+
+
+
+
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace surfaceFilmModels
+} // End namespace regionModels
+} // End namespace Foam
+
+// ************************************************************************* //
+

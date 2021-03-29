@@ -1,0 +1,23 @@
+DONE
+
+- create absolute enthalpy 
+- createTu
+- createhu
+- initialize for absolute enthalpy, Tu, hu e progress variable related species
+- put tracers
+
+- c0
+- cMax
+- c
+- normalizedC
+- initialize tracers w/wo mixing line
+- TRIF initialize with c0, cMax, c, Tu with and without mixing line
+- update absolute enthalpy and hu during pure mixing
+- TRIF solve 
+- transport equations for absolute enthalpy, hu and c in the mixture fraction space
+- update absolute enthalpy and hu after combustion conditions
+
+TO DO
+
+- Update chemical composition
+- clone

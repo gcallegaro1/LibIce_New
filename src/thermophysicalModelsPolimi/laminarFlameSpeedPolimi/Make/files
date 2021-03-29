@@ -1,0 +1,22 @@
+laminarFlameSpeed/laminarFlameSpeed.C
+laminarFlameSpeed/laminarFlameSpeedNew.C
+
+compositionLFS/compositionLFS.C
+compositionLFS/compositionLFSBetaPDF.C
+
+derricoLaminarFlameSpeed/derricoLaminarFlameSpeed.C
+
+MetghalchiKeck/MetghalchiKeck.C
+
+GalmicheLFS/GalmicheLFS.C
+GalmicheLFS/GalmicheLFSBetaPDF.C
+
+amiranteLFS/amiranteLFS.C
+amiranteLFS/amiranteLFSBetaPDF.C
+
+tabulatedLFS/tabulatedLFS.C
+tabulatedLFS/tabulatedLFSBetaPDF.C
+tabulatedLFS/tabulatedLFSInterpolate.C
+
+
+LIB = $(POLIMI_LIBBIN)/liblaminarFlameSpeedPolimi

@@ -1,0 +1,7 @@
+VDIfunctions	       = VDIfunctions
+Yawsfunctions	       = Yawsfunctions
+
+
+
+
+LIB = $(POLIMI_LIBBIN)/libliquidPropertiesPolimi

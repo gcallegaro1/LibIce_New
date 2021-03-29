@@ -1,0 +1,226 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Namespace
+
+
+Description
+
+
+
+
+Description
+
+
+SourceFiles
+    getVirtualSpeciesComposition.C
+
+\*---------------------------------------------------------------------------*/
+
+#include "getVirtualSpeciesComposition.H"
+#include "simpleMatrix.H"
+
+namespace Foam
+{
+        
+
+    scalarField getVirtualSpeciesComposition5Sp
+    (
+        scalar cFuel,
+        scalar hFuel,
+        scalar stoichiometricMixtureFraction,
+        scalar Z,
+        scalar T,
+        scalar p,
+        const scalarField& Y,
+        const PtrList<scalarField>& specieInfo,
+        const PtrList<gasHThermoPhysics>& gasProperties,
+        const labelList& virtualFuelIndexes
+    )
+    {
+    
+        scalarField virtualY(nVirtualSpecies, 0);
+
+        label fuelIndex = virtualFuelIndexes[virtualIndexing::fuel];
+        label co2Index = virtualFuelIndexes[virtualIndexing::CO2];
+        label h2oIndex = virtualFuelIndexes[virtualIndexing::H2O];
+        label o2Index = virtualFuelIndexes[virtualIndexing::O2];
+        label n2Index = virtualFuelIndexes[virtualIndexing::N2];
+
+        {
+            scalar Ti = T;
+            scalar pi = p;
+            //scalar zi = Z;
+
+            gasHThermoPhysics mixture = Y[0] / gasProperties[0].W() * gasProperties[0];
+
+            scalar HiFromSpecies = 0.0;
+            HiFromSpecies += Y[0] * gasProperties[0].Ha(pi, Ti);
+
+            for(label kk = 1; kk < Y.size(); kk++)
+            {
+                mixture += Y[kk] / gasProperties[kk].W() * gasProperties[kk];
+                HiFromSpecies += Y[kk] * gasProperties[kk].Ha(pi, Ti);
+            }
+
+            //scalar Wi = mixture.W();
+
+            scalar Sc = 0.0;
+            scalar So = 0.0;
+            scalar Sh = 0.0;
+            scalar Sn = 0.0;
+
+            scalar sumMol = 0.0;
+
+            scalarField Xi(Y.size(), 0.0);
+            scalar molTot = 0;
+            forAll(Y, kk)
+            {
+                Xi[kk] = Y[kk] / gasProperties[kk].W();
+                molTot += Xi[kk];
+            }
+
+            Xi /= molTot;
+
+            for(label kk = 0; kk < Y.size(); kk++)
+            {
+
+                Sc += Xi[kk] * specieInfo[kk][1];
+                So += Xi[kk] * specieInfo[kk][2];
+                Sh += Xi[kk] * specieInfo[kk][0];
+                Sn += Xi[kk] * specieInfo[kk][3];
+
+                sumMol += Y[kk]
+                 / gasProperties[kk].W();
+
+            }
+
+            //scalar hi = mixture.ha(pi, Ti);
+
+            scalar Hi = mixture.Ha(pi, Ti);
+
+            //scalar Hsi = mixture.Hs(pi, Ti);
+
+
+            //scalar Ei = mixture.Ea(pi, Ti);
+
+            //scalar Esi = mixture.Es(pi, Ti);
+
+            
+            //scalar Cpi = mixture.Cp(pi, Ti);
+            
+            //scalar Hci = mixture.Hc();            
+
+            //scalar Gi = mixture.G(pi, Ti);
+
+            //scalar newTi = mixture.THa(Hi, pi, 1000.);
+
+
+            {
+
+                simpleMatrix<scalar> virtualFuelSystem(5, 0, 0);
+
+                virtualFuelSystem[0][0] = cFuel; // fuel on C
+                virtualFuelSystem[0][1] = 1.0; // co2 on C
+                virtualFuelSystem[0][2] = 0; // h2o on C
+                virtualFuelSystem[0][3] = 0; // o2 on O
+                virtualFuelSystem[0][4] = 0; // n2 on N
+
+                virtualFuelSystem[1][0] = hFuel; // fuel on H
+                virtualFuelSystem[1][1] = 0.0; // co2 on H
+                virtualFuelSystem[1][2] = 2.0; // h2o on H
+                virtualFuelSystem[1][3] = 0.0; // o2 on H
+                virtualFuelSystem[1][4] = 0; // n2 on H
+
+                virtualFuelSystem[2][0] = 0.0; // fuel on O
+                virtualFuelSystem[2][1] = 2.0; // co2 on O
+                virtualFuelSystem[2][2] = 1.0; // h2o on O
+                virtualFuelSystem[2][3] = 2.0; // o2 on O
+                virtualFuelSystem[2][4] = 0.0; // n2 on O
+
+                virtualFuelSystem[3][0] = 0.0; // fuel on N
+                virtualFuelSystem[3][1] = 0.0; // co2 on N
+                virtualFuelSystem[3][2] = 0.0; // h2o on N
+                virtualFuelSystem[3][3] = 0.0; // o2 on N
+                virtualFuelSystem[3][4] = 2.0; // n2 on N
+
+/*
+                virtualFuelSystem[4][0] = gasProperties[fuelIndex].W() * (gasProperties[fuelIndex].Hc() - Hci); // fuel
+                virtualFuelSystem[4][1] = gasProperties[co2Index].W() * (gasProperties[co2Index].Hc() - Hci); // co2
+                virtualFuelSystem[4][2] = gasProperties[h2oIndex].W() * (gasProperties[h2oIndex].Hc() - Hci); // h2o
+                virtualFuelSystem[4][3] = gasProperties[o2Index].W() * (gasProperties[o2Index].Hc() - Hci); // o2
+                virtualFuelSystem[4][4] = gasProperties[n2Index].W() * (gasProperties[n2Index].Hc() - Hci); // n2
+*/
+                virtualFuelSystem[4][0] = gasProperties[fuelIndex].W() * (gasProperties[fuelIndex].Ha(pi, Ti) - Hi); // fuel
+                virtualFuelSystem[4][1] = gasProperties[co2Index].W() * (gasProperties[co2Index].Ha(pi, Ti) - Hi); // co2
+                virtualFuelSystem[4][2] = gasProperties[h2oIndex].W() * (gasProperties[h2oIndex].Ha(pi, Ti) - Hi); // h2o
+                virtualFuelSystem[4][3] = gasProperties[o2Index].W() * (gasProperties[o2Index].Ha(pi, Ti) - Hi); // o2
+                virtualFuelSystem[4][4] = gasProperties[n2Index].W() * (gasProperties[n2Index].Ha(pi, Ti) - Hi); // n2
+
+                virtualFuelSystem.source()[0] = Sc;
+                virtualFuelSystem.source()[1] = Sh;
+                virtualFuelSystem.source()[2] = So;
+                virtualFuelSystem.source()[3] = Sn;
+                virtualFuelSystem.source()[4] = 0;
+
+                scalarField virtualFuelX = virtualFuelSystem.LUsolve();
+
+                scalar virtualFueli = (virtualFuelX[0]);
+                scalar virtualCO2i = (virtualFuelX[1]);
+                scalar virtualH2Oi = (virtualFuelX[2]);
+                scalar virtualO2i = (virtualFuelX[3]);
+                scalar virtualN2i = (virtualFuelX[4]);
+
+
+                scalar totMass =  virtualFueli*gasProperties[fuelIndex].W()
+                                + virtualCO2i*gasProperties[co2Index].W()
+                                + virtualH2Oi*gasProperties[h2oIndex].W()
+                                + virtualO2i*gasProperties[o2Index].W()
+                                + virtualN2i*gasProperties[n2Index].W() ;
+
+
+                virtualY[virtualIndexing::fuel] = virtualFueli*gasProperties[fuelIndex].W()/totMass;
+                virtualY[virtualIndexing::CO2] = virtualCO2i*gasProperties[co2Index].W()/totMass;
+                virtualY[virtualIndexing::H2O] = virtualH2Oi*gasProperties[h2oIndex].W()/totMass;
+                virtualY[virtualIndexing::O2] = virtualO2i*gasProperties[o2Index].W()/totMass;
+                virtualY[virtualIndexing::N2] = virtualN2i*gasProperties[n2Index].W()/totMass;
+
+/*
+                gasHThermoPhysics mixture =     virtualY[virtualIndexing::fuel] /gasProperties[fuelIndex].W() * gasProperties[fuelIndex]+
+                                            virtualY[virtualIndexing::CO2] /gasProperties[co2Index].W() * gasProperties[co2Index]+
+                                            virtualY[virtualIndexing::O2] /gasProperties[o2Index].W() * gasProperties[o2Index]+
+                                            virtualY[virtualIndexing::H2O] /gasProperties[h2oIndex].W() * gasProperties[h2oIndex]+
+                                            virtualY[virtualIndexing::CO] /gasProperties[coIndex].W() * gasProperties[coIndex]+
+                                            virtualY[virtualIndexing::O2] /gasProperties[o2Index].W() * gasProperties[o2Index]+
+                                            virtualY[virtualIndexing::N2] /gasProperties[n2Index].W() * gasProperties[n2Index];
+*/
+            }
+
+        
+        }
+
+        return virtualY;
+
+    }
+
+}

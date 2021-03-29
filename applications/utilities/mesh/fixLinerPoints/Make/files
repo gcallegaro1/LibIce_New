@@ -1,0 +1,3 @@
+fixLinerPoints.C
+
+EXE = $(POLIMI_APPBIN)/fixLinerPoints

@@ -1,0 +1,23 @@
+flameletCombustionLibraryFunctions/flameletCombustionLibraryFunctions.C
+
+flameletCombustionLibrary/flameletCombustionLibrary.C
+flameletCombustionLibrary/flameletCombustionLibraryNew.C
+
+emptyLibrary/emptyLibrary.C
+
+definedPSR/definedPSRflameletLibrary.C
+definedPSRDualFuel/definedPSRDualFuel.C
+definedPSRPDF/PSRPDFflameletLibrary.C
+ADFLibrary/ADFflameletLibrary.C
+FGMLibrary/FGMflameletLibrary.C
+FGMLibrary5D/FGMflameletLibrary5D.C
+
+pollutants/NOx/NOxLibrary/NOxLibrary.C
+pollutants/NOx/NOxLibrary/NOxLibraryNew.C
+pollutants/NOx/noNOxLibrary/noNOxLibrary.C
+pollutants/NOx/PSRNOxLibrary/PSRNOxLibrary.C
+pollutants/NOx/PSRPDFNOxLibrary/PSRPDFNOxLibrary.C
+
+dualFuelFlameletCombustionLibrary/dualFuelFlameletCombustionLibrary.C
+
+LIB = $(POLIMI_LIBBIN)/libflameletCombustionLibrary

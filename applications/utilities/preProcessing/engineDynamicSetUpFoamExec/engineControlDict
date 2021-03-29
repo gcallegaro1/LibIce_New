@@ -1,0 +1,110 @@
+/*--------------------------------*- C++ -*----------------------------------* \
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.2.5                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      binary;
+    class       dictionary;
+    location    "system";
+    object      engineControlDict_temp;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+initialCase     init;
+
+nCycles         1;
+
+numberOfSubDomains 8;
+
+thetaOutput     2;
+
+startTime       490.7;
+
+endTime         900;
+
+EVO             90;
+
+EVC             30;
+
+IVO             330;
+
+IVC             570;
+
+snappyHexMesh
+{
+    // alternative snappy
+    // hack to use snappyV16.06 in code written for v2.2.5.
+    // Note 1: must use v1606 mpirun as well (openmpi 1.10.2 instead of 1.6.5)
+    // Note 2: must compile snappyHexMesh
+    //with following options:
+
+    // EXE_LIBS =                                                              \
+    //  ...
+    //  -Wl,-R$(FOAM_LIBBIN) \
+    //  -Wl,-R$(FOAM_LIBBIN)/openmpi-1.10.2 \
+    //  -Wl,-R$(MPI_ARCH_PATH)/lib64/ \
+    //  -Wl,-R$(WM_THIRD_PARTY_DIR)/platforms/$(WM_OPTIONS)/lib/openmpi-1.10.2/
+    // Note: use the MPI version actually linked to OpenFOAM alternative
+    // distribution
+
+    // specify here the path to mpi and OpenFOAM-alternative binaries
+    
+    snappyPrefix
+        "/bulletProof/OpenFOAM/OpenFOAM-v1612+/platforms/linux64GccDPInt32Opt";
+
+    mpiPrefix
+        "/bulletProof/OpenFOAM/ThirdParty-v1612+/platforms/linux64Gcc/openmpi-1.10.4";
+}
+
+
+
+meshBlayerInsertion off;
+
+bafflesCreation off;
+
+importMeshes    off;
+
+meshConversionScaleFactor 0.0254;
+
+meshConverter   fluentMeshToFoam;
+
+meshesToImport  ( );
+
+cylinderOutputZone cylinderCells;
+
+averageDataFields ( p T U );
+
+massFlowPatches ( inlet outlet );
+
+parallelRun     on;
+
+solverName      pimpleColdEngineDyMFoam;
+
+differentMeshing on;
+
+cfMesh          off;
+
+custom_layers   on;
+
+overlap         on;
+
+ex_1_low        146;
+
+over_1_top      365;
+
+in_1_top        510;
+
+startTimes      2 ( 180 195 );
+endTimes        2 ( 195 900 );
+deltaT          2 { 0.005 };
+writeIntervals  2 { 1.5 };
+
+setInitialConditions  ();
+
+
+// ************************************************************************* //

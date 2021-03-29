@@ -1,0 +1,3 @@
+decomposeCylinderMesh.C
+
+EXE = $(POLIMI_APPBIN)/decomposeCylinderMesh

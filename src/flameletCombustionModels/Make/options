@@ -1,0 +1,41 @@
+EXE_INC = \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/psiReactionThermo/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/specie/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/thermophysicalProperties/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels \
+    -I$(LIB_SRC)/MomentumTransportModels/momentumTransportModels/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/compressible/lnInclude \
+    -I$(LIB_SRC)/regionModels/regionModel/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/chemistryModel/lnInclude \
+    -I$(LIB_SRC)/ODE/lnInclude \
+    -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \
+    -I$(POLIMI_SRC)/flameletCombustionLibrary/lnInclude \
+    -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/progressVariable/lnInclude
+
+
+LIB_LIBS = \
+    -lregionModels \
+    -lfiniteVolume \
+    -lmeshTools \
+    -lfluidThermoMomentumTransportModels \
+    -lthermophysicalTransportModels \
+    -lpsiReactionThermophysicalTransportModels \
+    -lspecie \
+    -lthermophysicalProperties \
+    -lchemistryModel  \
+    -lODE \
+    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
+    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so \
+    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
+    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
+    $(POLIMI_LIBBIN)/libprogressVariable.so
+

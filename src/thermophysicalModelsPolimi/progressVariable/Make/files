@@ -1,0 +1,12 @@
+progressVariable/progressVariable.C
+progressVariable/progressVariableNew.C
+
+multiSpecies/multiSpeciesProgressVariable.C
+
+getVirtualSpeciesComposition/getVirtualSpeciesComposition.C
+getVirtualSpeciesComposition/getVirtualSpeciesComposition5Sp.C
+getVirtualSpeciesComposition/getVirtualSpeciesCompositionMultiFuel.C
+
+definedPSRTableFunctions/definedPSRTableFunctions.C
+
+LIB = $(POLIMI_LIBBIN)/libprogressVariable

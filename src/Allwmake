@@ -1,0 +1,72 @@
+
+
+cd thermophysicalModelsPolimi
+wmake libso progressVariable
+
+cd $POLIMI_SRC
+
+wmake libso flameletCombustionLibrary
+
+cd thermophysicalModelsPolimi
+
+#to be investigated
+#wmake libso mixturesPolimi
+
+#to be ported
+#wmake libso sootModelPolimi
+#wmake libso chemicalEquilibriumPolimi
+
+wmake libso scalarDissipationRate
+wmake libso laminarFlameSpeedPolimi
+#wmake libso equationOfState
+
+#TBD
+
+cd $POLIMI_SRC
+wmake libso enginePolimi
+
+#wmake libso compressibleRASModelPolimi
+
+
+#wmake libso topoChangerFvMeshPolimi
+wmake libso boundaryConditionsEnginePolimi
+
+#parallelPolimi/reconstruct/Allwmake
+
+#wmake libso liquidsPolimi
+
+#END TBD
+
+# Lorenzo START
+#cd sparkIgnition
+#wmake libso activationTemperature
+#wmake libso eulerianIgnitionModels
+#wmake libso flameSurfaceDensityModels
+#wmake libso lagrangianIgnitionModels
+#wmake libso parLagrangianIgnitionModels
+#wmake libso parLagrangianSurfIgnitionModels
+#wmake libso LewisNumber
+#wmake libso stretchModels
+# Lorenzo END
+
+cd $POLIMI_SRC
+
+wmake libso flameletCombustionModels
+
+#wmake libso finiteAreaPolimi
+#wmake libso wallFilmPolimi
+
+
+#wmakeLnInclude postProcessingPolimi
+
+
+#########################################################
+
+#wmake libso chemistryIntegratorsPolimi
+#wmake libso TDACChemistryModelPolimi
+
+#wmakeLnInclude all ODEtdac
+#wmake libso ODEtdac
+#wmakeLnInclude all chemistryModelPolimi
+#wmake libso chemistryModelPolimi
+

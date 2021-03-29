@@ -1,0 +1,546 @@
+        {
+
+            Info << "Updating boundary temperature" << endl;
+
+            volScalarField Cp = thermo().Cp();
+
+            if(regionMesh().foundObject<volScalarField>("T"))
+            {
+                volScalarField& Tt = const_cast<volScalarField&>
+                (
+                    regionMesh().lookupObject<volScalarField>("T")
+                );
+
+                forAll(Tt.boundaryField()[airPatch], facei)
+                {
+                    scalar Told = Tt.boundaryField()[airPatch][facei];
+                    scalar& Tnew = Tt.boundaryField()[airPatch][facei];
+
+                    Tnew = Told + dpdtAv()/Cp.boundaryField()[airPatch][facei]/rho_.boundaryField()[airPatch][facei] * regionMesh().time().deltaT().value();
+                    Info << "Air temperature is = " << Tnew << endl;
+                }
+
+            }
+
+            volScalarField dpdt
+            (
+                IOobject
+                (
+                    "dpdt" + Foam::name(flameletIndex_),
+                    regionMesh().time().timeName(),
+                    regionMesh(),
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                regionMesh(),
+                dimensionedScalar
+                (
+                    "dpdtAv",
+                    dimPressure/dimTime,
+                    dpdtAv()
+                ),
+                zeroGradientFvPatchScalarField::typeName
+            );
+
+    //      step 1, solve chemistry for half of the time step
+
+
+            label globalSize = rho_.size(); 
+            
+            Pout << "Global SIZE PRE = " << globalSize << endl;
+
+            reduce(globalSize, sumOp<label>());
+
+            Pout << "Global SIZE POST REDUCE = " << globalSize << endl;
+
+            scalarField globalHs(globalSize, 0.0);                        
+            scalarField globalP(globalSize, 0.0);                        
+            scalarField globalRho(globalSize, 0.0);                        
+            scalarField globalHc(globalSize, 0.0);                        
+            scalarField globalT(globalSize, 0.0);                        
+    
+            PtrList<scalarField> globalY(Y_.size());
+            PtrList<scalarField> globalRR(Y_.size());
+
+            forAll(globalY, kk)
+            {
+                globalY.set
+                (
+                    kk,
+                    new scalarField(globalSize, 0.0)
+                );
+                globalRR.set
+                (
+                    kk,
+                    new scalarField(globalSize, 0.0)
+                );
+            }
+
+            label rhoSize = rho_.size(); 
+            label minRhoSize = rho_.size(); 
+            labelList procSizes(Pstream::nProcs(),0);
+
+            procSizes[Pstream::myProcNo()] = rhoSize;
+
+            forAll(procSizes, kk)
+            {
+                reduce(procSizes[kk], sumOp<label>());
+            }
+            
+            Pout << "procSizes = " << procSizes << endl;
+
+            label startInGlobal = 0;
+
+            for(label kk = 1; kk <= Pstream::myProcNo(); kk++)
+            {
+//                startInGlobal += kk*procSizes[kk];    
+                startInGlobal += procSizes[kk-1];    
+            }
+
+            Pout << "startInGlobal = " << startInGlobal << endl;
+            Pout << "globalSize = " << globalSize << endl;
+
+            label localProcIndex = 0;
+
+            volScalarField hc = thermo().hc();
+
+            for(label kk = startInGlobal; kk < startInGlobal+rhoSize; kk++)
+            {
+
+                globalHs[kk] = thermo().hs()[localProcIndex];
+                globalP[kk] = p_[localProcIndex];
+                globalRho[kk] = rho_[localProcIndex];
+                globalHc[kk] = hc[localProcIndex];
+                globalT[kk] = thermo().T()[localProcIndex];
+
+                for(label ns = 0; ns < Y_.size(); ns++)
+                {
+                    globalY[ns][kk] = Y_[ns][localProcIndex];
+                }                
+
+                localProcIndex++;
+
+            }
+
+            labelList globalLabels(globalHs.size(), -1);
+
+            forAll(globalHs, kk)
+            {
+                
+                globalLabels[kk] = kk;
+
+                reduce(globalHs[kk],sumOp<scalar>());
+                reduce(globalP[kk],sumOp<scalar>());
+                reduce(globalRho[kk],sumOp<scalar>());
+                reduce(globalHc[kk],sumOp<scalar>());
+                reduce(globalT[kk],sumOp<scalar>());
+
+                for(label ns = 0; ns < Y_.size(); ns++)
+                {
+                    reduce(globalY[ns][kk],sumOp<scalar>());
+                }
+
+            }
+
+            Pout << "min globalLAbels = " << min(globalLabels) << endl;
+            Pout << "max globalLAbels = " << max(globalLabels) << endl;
+            Pout << "globalLabels.size() = " << globalLabels.size() << endl;
+
+
+            scalarField procHs(rhoSize, 0.0);                        
+            scalarField procP(rhoSize, 0.0);                        
+            scalarField procRho(rhoSize, 0.0);                        
+            scalarField procHc(rhoSize, 0.0);                        
+            scalarField procT(rhoSize, 0.0);                        
+    
+            PtrList<scalarField> procY(Y_.size());
+            PtrList<scalarField> procRR(Y_.size());
+
+            forAll(procY, kk)
+            {
+                procY.set
+                (
+                    kk,
+                    new scalarField(rhoSize, 0.0)
+                );
+                procRR.set
+                (
+                    kk,
+                    new scalarField(rhoSize, 0.0)
+                );
+            }
+
+            labelList procLabels(0);            
+            boolList isOccupied(globalLabels.size(), false);
+
+            {
+
+//                label nProc = Pstream::nProcs();
+
+//                label curProc = Pstream::myProcNo();
+                
+                
+//                for(label i = Pstream::myProcNo(); i < globalLabels.size(); i+=Pstream::nProcs())
+                
+                label i = Pstream::myProcNo();
+                label actualSize = 0;
+                
+                reduce(minRhoSize, minOp<label>());                
+                                
+                while(actualSize < minRhoSize)
+                {                
+                    label curSize = procLabels.size();
+
+                    procLabels.setSize(curSize+1);
+                    procLabels[curSize] = globalLabels[i];
+//                    Pout << "curSize = " << curSize << ", i = " << i << endl;
+
+                    procHs.setSize(curSize+1);
+                    procP.setSize(curSize+1);
+                    procRho.setSize(curSize+1);
+                    procHc.setSize(curSize+1);
+                    procT.setSize(curSize+1);
+
+                    forAll(procY, ns)
+                    {
+                        procY[ns].setSize(curSize+1);
+                    }
+
+                    procHs[curSize] = globalHs[i];
+                    procP[curSize] = globalP[i];
+                    procRho[curSize] = globalRho[i];
+                    procHc[curSize] = globalHc[i];
+                    procT[curSize] = globalT[i];
+
+                    scalar sumPhi = 0;
+
+                    forAll(globalY, ns)
+                    {
+                        procY[ns][curSize] = globalY[ns][i];
+                    }
+
+                    isOccupied[i] = true;
+                    i+=Pstream::nProcs();
+                    actualSize++;
+                }
+            }
+
+            scalarField freeprocHs(0);
+            scalarField freeprocP(0);
+            scalarField freeprocRho(0);
+            scalarField freeprocHc(0);
+            scalarField freeprocT(0);
+
+            labelList freeToGlobalAddressing(0);
+            
+            PtrList<scalarField> freeprocY(Y_.size());
+            forAll(freeprocY, ns)
+            {
+                freeprocY.set
+                (
+                    ns,
+                    new scalarField(0)
+                );
+            }
+
+            forAll(isOccupied, kk)
+            {
+                reduce(isOccupied[kk], orOp<bool>());
+            }
+            
+            label nFree = 0;
+            
+            forAll(isOccupied, kk)
+            {
+                if(!isOccupied[kk])
+                {
+                    nFree++;
+                    freeprocHs.setSize(nFree);
+                    freeprocP.setSize(nFree);
+                    freeprocRho.setSize(nFree);
+                    freeprocHc.setSize(nFree);
+                    freeprocT.setSize(nFree);  
+                    freeToGlobalAddressing.setSize(nFree);                
+
+                    forAll(freeprocY, ns)
+                    {
+                        freeprocY[ns].setSize(nFree);
+                    }
+
+
+                    freeprocHs[nFree-1] = globalHs[kk];
+                    freeprocP[nFree-1]  = globalP[kk];
+                    freeprocRho[nFree-1]  = globalRho[kk];
+                    freeprocHc[nFree-1] = globalHc[kk];
+                    freeprocT[nFree-1] = globalT[kk];            
+                    freeToGlobalAddressing[nFree-1] = kk;
+                    forAll(freeprocY, ns)
+                    {
+                        freeprocY[ns][nFree-1] = globalY[ns][kk];
+                    }
+
+                }
+            }
+            
+            labelList nFreePlaces(Pstream::nProcs(), 0); // = rhoSize - minRhoSize;       
+            
+            nFreePlaces[Pstream::myProcNo()] = rhoSize - minRhoSize; 
+            
+            forAll(nFreePlaces, kk)
+            {
+                reduce(nFreePlaces[kk], sumOp<label>());
+            }            
+            
+            label freeStartIndex = 0;
+            for(label kk = 1; kk <= Pstream::myProcNo(); kk++)
+            {
+                freeStartIndex += nFreePlaces[kk-1];
+            }
+            
+            Pout << "allocating " << nFreePlaces[Pstream::myProcNo()] << " points on processor " << Pstream::myProcNo() << ", curSize = " << procLabels.size() << ", actual size = " << rhoSize << endl;
+            for(label kk = freeStartIndex; kk < freeStartIndex+nFreePlaces[Pstream::myProcNo()]; kk++)
+            {
+                label curSize = procLabels.size();
+
+                procLabels.setSize(curSize+1);
+                procLabels[curSize] = freeToGlobalAddressing[kk];
+//                Pout << "curSize = " << curSize << ", i = " << i << endl;
+
+                procHs.setSize(curSize+1);
+                procP.setSize(curSize+1);
+                procRho.setSize(curSize+1);
+                procHc.setSize(curSize+1);
+                procT.setSize(curSize+1);
+
+                forAll(procY, ns)
+                {
+                    procY[ns].setSize(curSize+1);
+                }
+
+                procHs[curSize] = freeprocHs[kk];
+                procP[curSize] = freeprocP[kk];
+                procRho[curSize] = freeprocRho[kk];
+                procHc[curSize] = freeprocHc[kk];
+                procT[curSize] = freeprocT[kk];
+
+                scalar sumPhi = 0;
+
+                forAll(globalY, ns)
+                {
+                    procY[ns][curSize] = freeprocY[ns][kk];
+                }
+
+            }
+            
+
+            Pout << "FOUND " << nFree << " free places" << endl;
+                        
+            
+
+            Pout << "procLabels.size() = " << procLabels.size() << endl;
+
+            Info << "pChemistry_->solveParallelCCM(time, halfDeltaT)" << endl;
+            
+            pChemistry_->solveParallelCCM
+            (
+                time, 
+                regionMesh().time().deltaT().value(),
+                labelList(procHs.size(), 1.0),
+                procHs,
+                procP,
+                procY,
+                procRho,
+                procHc,
+                procT,
+                procRR
+            );
+
+            Pout << "computing global RR" << endl;
+            
+            for(label kk = 0; kk < rhoSize; kk++)
+            {
+/*
+                Pout    << "procLabels[kk] = " << procLabels[kk] 
+                        << ", label = " << Pstream::myProcNo() 
+                        << ", size = " << procSizes[Pstream::myProcNo()] 
+                        << ", kk = " << kk  << endl;
+*/
+                for(label jj = 0; jj < Y_.size(); jj++)
+                {
+                    label curIndex = procLabels[kk];
+                    globalRR[jj][curIndex] = procRR[jj][kk];
+                }
+            }
+    
+            Pout << "computed global RR" << endl;
+
+            for(label kk = 0; kk < globalT.size(); kk++)
+            {
+                for(label jj = 0; jj < Y_.size(); jj++)
+                {
+                    reduce(globalRR[jj][kk], sumOp<scalar>());
+                }
+            }         
+
+
+/*
+            Pout << "reduced global RR" << endl;
+
+            PtrList<volScalarField> YRR(Y_.size());
+
+            forAll(YRR, ns)       
+            {
+                YRR.set
+                (
+                    ns,
+                    new volScalarField
+                    (
+                        IOobject
+                        (
+                            "parYRR(" + Y_[ns].name() + ')',
+                            regionMesh().time().timeName(),
+                            regionMesh(),
+                            IOobject::NO_READ,
+                            IOobject::NO_WRITE
+                        ),
+                        regionMesh(),
+                        dimensionedScalar("zero", dimMass/dimVolume/dimTime, 0.0),
+                        zeroGradientFvPatchScalarField::typeName
+                    )
+                );
+            }
+*/
+
+            forAll(RR_, ns)
+            {
+                RR_[ns].internalField() = 0.0;
+                RR_[ns].correctBoundaryConditions(); 
+            }
+            Sh_.internalField() = 0.0;
+            Sh_.correctBoundaryConditions();
+
+//            for(label kk = startInGlobal; kk < startInGlobal+rhoSize; kk++)
+            for(label kk = 0; kk < rhoSize; kk++)
+            {
+                forAll(RR_, ns)
+                {
+                    RR_[ns][kk] = globalRR[ns][startInGlobal+kk];
+                }
+            }
+
+            forAll(RR_, ns)
+            {
+                RR_[ns].correctBoundaryConditions(); 
+            }
+
+/*            
+            volScalarField parSh
+            (
+                IOobject
+                (
+                    "parSh",
+                    regionMesh().time().timeName(),
+                    regionMesh(),
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                regionMesh(),
+                dimensionedScalar("zero", dimEnergy/dimTime/dimVolume, 0.0),
+                zeroGradientFvPatchScalarField::typeName
+            );
+*/
+
+            forAll(Y_, ns)
+            {
+                forAll(Sh_, cellI)
+                {
+                    scalar hi = gasProperties_[ns].Hc();
+                    Sh_[cellI] -= hi*RR_[ns][cellI];
+                }
+            }
+            
+            Sh_.correctBoundaryConditions(); 
+
+            Info << "pChemistry_->solveParallelCCM(time, halfDeltaT)" << endl;
+
+    //      step 2, solve diffusion problem in the entire time-step starting from the new compositions
+
+            volScalarField T = thermo().T();
+            Cp = thermo().Cp();
+
+            // species equation
+
+            volScalarField Yt = 0.0 * Y_[0];
+            label inertIndex = -1;
+
+            for (label i = 0; i < Y_.size(); i++)
+            {
+                if (Y_[i].name() != inertSpecie_)
+                {
+                    volScalarField& Yi = Y_[i];
+
+                    volScalarField laplacianY = fvc::laplacian(Yi);
+
+                    Info << "max laplacian = " << max(laplacianY.internalField()) << endl;
+                    Info << "min laplacian = " << min(laplacianY.internalField()) << endl;
+
+                    solve
+                    (
+                        fvm::ddt(Yi)
+                      - fvm::laplacian(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0), Yi)
+                      + (fvc::grad(Yi) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
+                        ==
+//                        pChemistry()().RR(i)/rho_,
+                        RR_[i]/rho_
+                        ,
+                        primaryMesh().solver("YiRIF")
+                    );
+
+
+                    Yi.max(0.0);
+                    Yi.correctBoundaryConditions();
+
+/*
+                    Info << "max Chid2Yidz2[i] = " <<  max(Chid2Yidz2[i].internalField())
+                         << ", min Chid2Yidz2[i] = " <<  min(Chid2Yidz2[i].internalField()) << endl;
+*/
+                    Info    << "STEP 2 - Y_[i].name() = " <<   Y_[i].name()
+                            << "; max = " << max(Y_[i].internalField())
+                            << ", min = " << min(Y_[i].internalField()) << endl;
+
+                    Yt += Yi;
+                }
+                else
+                {
+                    inertIndex = i;
+                }
+            }
+
+            Info << "  species solved 2 " << endl;
+
+            Y_[inertIndex] = scalar(1) - Yt;
+
+            volScalarField& hs = thermo().hs();
+
+            solve
+            (
+                    fvm::ddt(hs)
+                  - fvm::laplacian(0.5 * Chi() * dimensionedScalar("one", dimLength*dimLength, 1.0) ,hs)
+                  + (fvc::grad(hs) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
+                    ==
+//                    pChemistry()().Sh()/rho_ + dpdt/rho_,
+                    Sh_/rho_ + dpdt/rho_,
+                    primaryMesh().solver("TRIF")
+            );
+
+            hs.correctBoundaryConditions();
+            thermo_.correct();
+
+            rho_  = thermo_.rho();
+
+            Info << "Step 2, end: min T = " << min(T_.internalField()) << ", max T = " << max(T_.internalField()) << endl;
+        }
+
+
+        RIFSoot_->calculateFlamelet();
+

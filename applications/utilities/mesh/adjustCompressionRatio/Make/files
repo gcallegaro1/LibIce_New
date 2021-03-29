@@ -1,0 +1,3 @@
+adjustCompressionRatio.C
+
+EXE = $(POLIMI_APPBIN)/adjustCompressionRatio
