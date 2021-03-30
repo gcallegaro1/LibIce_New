@@ -37,7 +37,8 @@ else
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
 
-    cmd = "surfaceFeatureExtract -case baseMesh  #"+angle;
+    //cmd = "surfaceFeatureExtract -case baseMesh  #"+angle;
+    cmd = "surfaceFeatures -case baseMesh  #"+angle;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
 

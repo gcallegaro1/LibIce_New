@@ -25,15 +25,16 @@ wmake libso laminarFlameSpeedPolimi
 cd $POLIMI_SRC
 wmake libso enginePolimi
 
-#wmake libso compressibleRASModelPolimi
+wmake libso momentumTransportModelsPolimi
 
+wmake libso samplingPolimi
 
 #wmake libso topoChangerFvMeshPolimi
 wmake libso boundaryConditionsEnginePolimi
 
 #parallelPolimi/reconstruct/Allwmake
 
-#wmake libso liquidsPolimi
+wmake libso liquidsPolimi
 
 #END TBD
 
