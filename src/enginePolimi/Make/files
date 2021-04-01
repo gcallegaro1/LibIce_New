@@ -2,6 +2,7 @@ engineTime/engineTime/engineTime.C
 engineTime/engineTime/engineTimeNew.C
 engineTime/crankConRod/crankConRod.C
 engineTime/freePiston/freePiston.C
+engineTime/freePistonLinearGenerator/freePistonLinearGenerator.C
 
 multiCycleEngineTime/multiCycleEngineTime.C
 
