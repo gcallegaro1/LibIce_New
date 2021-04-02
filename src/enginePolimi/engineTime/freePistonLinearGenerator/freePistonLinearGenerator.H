@@ -91,7 +91,10 @@ class freePistonLinearGenerator
         scalar kGasSpring_;
         
         // reference gas spring volume at simulation startTime
-        scalar VGasSpring_;
+        scalar V0GasSpring_;
+
+        // current gas spring volume
+        mutable scalar VGasSpring_;
 
         // reference to piston velocity
         mutable scalar pistonVel_;
@@ -182,6 +185,12 @@ public:
             }
             
             // reference gas spring volume at simulation startTime
+            scalar V0GasSpring() const
+            {
+                return V0GasSpring_;
+            }
+            
+            // current gas spring volume
             scalar VGasSpring() const
             {
                 return VGasSpring_;
@@ -198,6 +207,8 @@ public:
             {
                 return oldPistonPosition_;            
             }
+            
+            scalar pistonHeadDistance() const;
 
     
     // Member Operators

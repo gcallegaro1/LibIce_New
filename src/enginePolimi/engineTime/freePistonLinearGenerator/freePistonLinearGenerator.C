@@ -66,7 +66,8 @@ Foam::freePistonLinearGenerator::freePistonLinearGenerator
     pistonMass_(readScalar(dict_.lookup("pistonMass"))),
     p0Gas_(readScalar(dict_.lookup("p0Gas"))),
     kGasSpring_(readScalar(dict_.lookup("kGasSpring"))),
-    VGasSpring_(readScalar(dict_.lookup("VGasSpring"))),
+    V0GasSpring_(readScalar(dict_.lookup("V0GasSpring"))),
+    VGasSpring_(V0GasSpring_),
     pistonVel_(0.0),    
     actualPistonPosition_(0.0),    
     oldPistonPosition_(actualPistonPosition_)
@@ -92,11 +93,13 @@ Foam::scalar Foam::freePistonLinearGenerator::deltaTheta() const
     return deltaTValue();
 }
 
-
 Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar theta) const
 {
-    if(theta == this->value())
+    if(theta < this->value())
     {
+    
+        Info << "old theta =  " << theta << "; p = " << oldPistonPosition_ << endl;
+       
         return oldPistonPosition_;
     }
     else
@@ -128,16 +131,18 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar theta)
             Info << "Cylinder gas force = " << pistonForce << endl;
             
             scalar gasSpringArea = pistonArea * cGasSpring_;
-            scalar deltaVGasSpring = gasSpringArea * (actualPistonPosition_);
-            scalar curVGasSpring =  VGasSpring_ +  deltaVGasSpring;
+            scalar deltaVGasSpring = gasSpringArea * (-actualPistonPosition_);
+            VGasSpring_ =  V0GasSpring_ +  deltaVGasSpring;
+
+            Info << "Gas Spring Volume = " << VGasSpring_ << endl;
             
-            scalar pGasSpring = p0Gas_ * pow(VGasSpring_/curVGasSpring, kGasSpring_);              
+            scalar pGasSpring = p0Gas_ * pow(V0GasSpring_/VGasSpring_, kGasSpring_);              
             
             scalar gasSpringForce = pGasSpring * gasSpringArea;
 
             Info << "Gas Spring force = " << gasSpringForce << endl;
             
-            scalar Ftot = gasSpringForce - pistonForce;
+            scalar Ftot = -(gasSpringForce - pistonForce);
 
             Info << "Total force = " << Ftot << endl;
                     
@@ -154,15 +159,51 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar theta)
             Info << "Actual piston position = " << actualPistonPosition_ << endl;
                     
             oldPistonPosition_ = actualPistonPosition_;
+
+            Info << "new theta =  " << theta << "; p = " << actualPistonPosition_ << endl;
             
             return actualPistonPosition_;        
         }    
     }                                                           
 
-//    oldPistonPosition_ = actualPistonPosition_;            
-    
-//    return pistonPositionTime_->value(theta);
 }
 
 
+Foam::scalar Foam::freePistonLinearGenerator::pistonHeadDistance() const
+{
+    const fvMesh& mesh = this->lookupObject<fvMesh>("region0");  
+
+    label pistonPatchID = mesh.boundaryMesh().findPatchID("piston");    
+    label cylinderHeadID = mesh.boundaryMesh().findPatchID("cylinderHead");    
+
+    scalar pistonPosition = -GREAT;
+    scalar deckHeight = GREAT;
+
+    if (pistonPatchID != -1)
+    {
+        if (mesh.boundary()[pistonPatchID].patch().localPoints().size())
+        {
+            pistonPosition =
+                max(mesh.boundary()[pistonPatchID].patch().localPoints()).z();
+        }
+    }
+    reduce(pistonPosition, maxOp<scalar>());
+
+    if (cylinderHeadID != -1)
+    {
+        if (mesh.boundary()[cylinderHeadID].patch().localPoints().size())
+        {
+            deckHeight = min
+            (
+                mesh.boundary()[cylinderHeadID].patch().localPoints()
+            ).z();
+        }
+    }
+    reduce(deckHeight, minOp<scalar>());
+
+    scalar H = deckHeight - pistonPosition;
+
+    return H;
+
+}
 // ************************************************************************* //
