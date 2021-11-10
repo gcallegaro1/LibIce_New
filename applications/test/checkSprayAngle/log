@@ -1,0 +1,134 @@
+Making dependency list for source file checkSprayAngle.C
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/lagrangian/distributionModels/lnInclude  -IlnInclude -I. -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/OSspecific/POSIX/lnInclude   -fPIC -c checkSprayAngle.C -o Make/linux64Gcc82DPInt32Opt/checkSprayAngle.o
+checkSprayAngle.C: In function ‘int main(int, char**)’:
+checkSprayAngle.C:76:31: error: no matching function for call to ‘Foam::Random::Random(Foam::label, int)’
+     Random rndGen(label(0), -1);
+                               ^
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Random.H:169,
+                 from checkSprayAngle.C:42:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/RandomI.H:41:8: note: candidate: ‘Foam::Random::Random(Foam::label)’
+ inline Foam::Random::Random(const label s)
+        ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/RandomI.H:41:8: note:   candidate expects 1 argument, 2 provided
+In file included from checkSprayAngle.C:42:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Random.H:58:7: note: candidate: ‘constexpr Foam::Random::Random(const Foam::Random&)’
+ class Random
+       ^~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Random.H:58:7: note:   candidate expects 1 argument, 2 provided
+checkSprayAngle.C:155:29: error: ‘twoPi’ was not declared in this scope
+         const scalar beta = twoPi*rndGen.scalar01();
+                             ^~~~~
+checkSprayAngle.C:157:37: error: ‘direction_’ was not declared in this scope
+         const vector n = normalised(direction_.value(t));
+                                     ^~~~~~~~~~
+checkSprayAngle.C:157:37: note: suggested alternative: ‘direction’
+         const vector n = normalised(direction_.value(t));
+                                     ^~~~~~~~~~
+                                     direction
+checkSprayAngle.C:157:54: error: ‘t’ was not declared in this scope
+         const vector n = normalised(direction_.value(t));
+                                                      ^
+checkSprayAngle.C:160:46: error: call of overloaded ‘sin(const scalar&)’ is ambiguous
+         tanVec = t1*::cos(beta) + t2*sin(beta);
+                                              ^
+In file included from /usr/include/features.h:424,
+                 from /home/tlucch/OpenFOAM/ThirdParty-8/platforms/linux64/gcc-8.2.0/include/c++/8.2.0/x86_64-pc-linux-gnu/bits/os_defines.h:39,
+                 from /home/tlucch/OpenFOAM/ThirdParty-8/platforms/linux64/gcc-8.2.0/include/c++/8.2.0/x86_64-pc-linux-gnu/bits/c++config.h:508,
+                 from /home/tlucch/OpenFOAM/ThirdParty-8/platforms/linux64/gcc-8.2.0/include/c++/8.2.0/cstddef:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Hasher.H:47,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/string.H:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/stringList.H:41,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/argList.H:79,
+                 from checkSprayAngle.C:34:
+/usr/include/x86_64-linux-gnu/bits/mathcalls.h:64:1: note: candidate: ‘double sin(double)’
+ __MATHCALL_VEC (sin,, (_Mdouble_ __x));
+ ^~~~~~~~~~~~~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/scalar.H:39,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zeroI.H:27,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zero.H:107,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.H:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/List.H:43,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/stringList.H:42,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/argList.H:79,
+                 from checkSprayAngle.C:34:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Scalar.H:119:11: note: candidate: ‘Foam::floatScalar Foam::sin(Foam::floatScalar)’
+ transFunc(sin)
+           ^~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/floatScalar.H:115:15: note: in definition of macro ‘transFunc’
+ inline Scalar func(const Scalar s) \
+               ^~~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/scalar.H:40,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zeroI.H:27,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zero.H:107,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.H:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/List.H:43,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/stringList.H:42,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/argList.H:79,
+                 from checkSprayAngle.C:34:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Scalar.H:119:11: note: candidate: ‘Foam::doubleScalar Foam::sin(Foam::doubleScalar)’
+ transFunc(sin)
+           ^~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/doubleScalar.H:116:15: note: in definition of macro ‘transFunc’
+ inline Scalar func(const Scalar s) \
+               ^~~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/scalar.H:41,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zeroI.H:27,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zero.H:107,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.H:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/List.H:43,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/stringList.H:42,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/argList.H:79,
+                 from checkSprayAngle.C:34:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Scalar.H:119:11: note: candidate: ‘Foam::longDoubleScalar Foam::sin(Foam::longDoubleScalar)’
+ transFunc(sin)
+           ^~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/longDoubleScalar.H:121:15: note: in definition of macro ‘transFunc’
+ inline Scalar func(const Scalar s) \
+               ^~~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/TimeState.H:38,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Time.H:47,
+                 from checkSprayAngle.C:35:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/dimensionedScalar.H:80:19: note: candidate: ‘Foam::dimensionedScalar Foam::sin(const dimensionedScalar&)’
+ dimensionedScalar sin(const dimensionedScalar&);
+                   ^~~
+checkSprayAngle.C:166:39: error: call of overloaded ‘sqr(int)’ is ambiguous
+                     (1 - frac)*::sqr(0)
+                                       ^
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/floatScalar.H:126,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/scalar.H:39,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zeroI.H:27,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zero.H:107,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.H:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/List.H:43,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/stringList.H:42,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/argList.H:79,
+                 from checkSprayAngle.C:34:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Scalar.H:239:15: note: candidate: ‘Foam::floatScalar Foam::sqr(Foam::floatScalar)’
+ inline Scalar sqr(const Scalar s)
+               ^~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/doubleScalar.H:127,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/scalar.H:40,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zeroI.H:27,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zero.H:107,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.H:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/List.H:43,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/stringList.H:42,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/argList.H:79,
+                 from checkSprayAngle.C:34:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Scalar.H:239:15: note: candidate: ‘Foam::doubleScalar Foam::sqr(Foam::doubleScalar)’
+ inline Scalar sqr(const Scalar s)
+               ^~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/longDoubleScalar.H:132,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/scalar.H:41,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zeroI.H:27,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/zero.H:107,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.H:49,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/List.H:43,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/stringList.H:42,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/argList.H:79,
+                 from checkSprayAngle.C:34:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/Scalar.H:239:15: note: candidate: ‘Foam::longDoubleScalar Foam::sqr(Foam::longDoubleScalar)’
+ inline Scalar sqr(const Scalar s)
+               ^~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/wmake/rules/General/transform:25: recipe for target 'Make/linux64Gcc82DPInt32Opt/checkSprayAngle.o' failed
+make: *** [Make/linux64Gcc82DPInt32Opt/checkSprayAngle.o] Error 1

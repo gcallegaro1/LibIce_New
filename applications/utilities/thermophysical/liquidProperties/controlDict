@@ -1,0 +1,53 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.2.2                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    note        "settings for calculating the equilibrium flame temperature";
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+//Tmax 450;
+liquids
+{
+    //gasoline
+    //HFO
+    //LEO1
+    //MDOR3a
+    //MDOR3b
+    //MDOR3c
+    //MDOR5a
+    //MDOR5b
+    //MDOR5c
+    //MDOR5d
+    //MDOR5e
+    //NC12H26
+    //NC7H16
+    //OME
+    //R5A
+    //R5B
+    //R5C
+    //R5D
+    //R5E
+    //sazhinDiesel
+    //vdiC12H26
+    //vdiC5H12
+    //vdiIC8H18
+    //vdiNC11H24
+    vdiNC7H16    
+    {
+        defaultCoeffs on;
+    }
+};
+
+Tmin 250;
+//Tmax 700;
+
+// ************************************************************************* //

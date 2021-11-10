@@ -1,0 +1,244 @@
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/lagrangian/basic/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/lagrangian/distributionModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/lagrangian/turbulence/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/specie/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/basic/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/reactionThermo/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/SLGThermo/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/radiationModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/MomentumTransportModels/momentumTransportModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/MomentumTransportModels/incompressible/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/MomentumTransportModels/compressible/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/regionModels/regionModel/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/regionModels/surfaceFilmModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/dynamicFvMesh/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/sampling/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/finiteVolume/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/meshTools/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/turbulence/lnInclude  -IlnInclude -I. -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8/src/OSspecific/POSIX/lnInclude   -fPIC -c parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C -o Make/linux64Gcc82DPInt32Opt/parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.o
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/HashTable.H:50,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/objectRegistry.H:38,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/cloud.H:38,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/lagrangian/basic/lnInclude/Cloud.H:39,
+                 from lnInclude/basicSprayCloud.H:35,
+                 from parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:26:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:112:48: error: redefinition of ‘const Foam::word Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::typeName’
+     defineTemplateTypeNameWithName(Type, Type::typeName_())
+                                                ^~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:91:39: note: in definition of macro ‘defineTypeNameWithName’
+     const ::Foam::word Type::typeName(Name)
+                                       ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:112:5: note: in expansion of macro ‘defineTemplateTypeNameWithName’
+     defineTemplateTypeNameWithName(Type, Type::typeName_())
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:135:5: note: in expansion of macro ‘defineNamedTemplateTypeName’
+     defineNamedTemplateTypeName(Type);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:202:5: note: in expansion of macro ‘defineNamedTemplateTypeNameAndDebug’
+     defineNamedTemplateTypeNameAndDebug                                        \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lnInclude/makeSprayParcelDragModels.H:37:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:79:1: note: in expansion of macro ‘makeSprayParcelDragModels’
+ makeSprayParcelDragModels(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:203:10: note: ‘const Foam::word Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::typeName’ previously declared here
+         (Foam::ParticleForce<kinematicCloudType>, 0);                          \
+          ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:91:24: note: in definition of macro ‘defineTypeNameWithName’
+     const ::Foam::word Type::typeName(Name)
+                        ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:112:5: note: in expansion of macro ‘defineTemplateTypeNameWithName’
+     defineTemplateTypeNameWithName(Type, Type::typeName_())
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:135:5: note: in expansion of macro ‘defineNamedTemplateTypeName’
+     defineNamedTemplateTypeName(Type);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:202:5: note: in expansion of macro ‘defineNamedTemplateTypeNameAndDebug’
+     defineNamedTemplateTypeNameAndDebug                                        \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeParcelForces.H:54:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:59:1: note: in expansion of macro ‘makeParcelForces’
+ makeParcelForces(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:32,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/HashTable.H:50,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/objectRegistry.H:38,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/cloud.H:38,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/lagrangian/basic/lnInclude/Cloud.H:39,
+                 from lnInclude/basicSprayCloud.H:35,
+                 from parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:26:
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:108:36: error: redefinition of ‘int Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::debug’
+     int Type::debug(::Foam::debug::debugSwitch(Name, DebugSwitch))
+                                    ^~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:118:5: note: in expansion of macro ‘defineDebugSwitchWithName’
+     defineDebugSwitchWithName(Type, Name, DebugSwitch);                        \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:134:5: note: in expansion of macro ‘defineTemplateDebugSwitchWithName’
+     defineTemplateDebugSwitchWithName(Type, Type::typeName_(), DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:136:5: note: in expansion of macro ‘defineNamedTemplateDebugSwitch’
+     defineNamedTemplateDebugSwitch(Type, DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:202:5: note: in expansion of macro ‘defineNamedTemplateTypeNameAndDebug’
+     defineNamedTemplateTypeNameAndDebug                                        \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lnInclude/makeSprayParcelDragModels.H:37:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:79:1: note: in expansion of macro ‘makeSprayParcelDragModels’
+ makeSprayParcelDragModels(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:203:10: note: ‘int Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::debug’ previously declared here
+         (Foam::ParticleForce<kinematicCloudType>, 0);                          \
+          ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:108:9: note: in definition of macro ‘defineDebugSwitchWithName’
+     int Type::debug(::Foam::debug::debugSwitch(Name, DebugSwitch))
+         ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:134:5: note: in expansion of macro ‘defineTemplateDebugSwitchWithName’
+     defineTemplateDebugSwitchWithName(Type, Type::typeName_(), DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:136:5: note: in expansion of macro ‘defineNamedTemplateDebugSwitch’
+     defineNamedTemplateDebugSwitch(Type, DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:202:5: note: in expansion of macro ‘defineNamedTemplateTypeNameAndDebug’
+     defineNamedTemplateTypeNameAndDebug                                        \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeParcelForces.H:54:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:59:1: note: in expansion of macro ‘makeParcelForces’
+ makeParcelForces(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:134:51: error: redefinition of ‘const Foam::RegisterDebugSwitch<Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > > > Foam::RegisterDebugSwitch<Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > > >::registerDebugSwitch’
+     defineTemplateDebugSwitchWithName(Type, Type::typeName_(), DebugSwitch)
+                                                   ^~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:78:62: note: in definition of macro ‘registerTemplateDebugSwitchWithName’
+         Foam::RegisterDebugSwitch<Type>::registerDebugSwitch(Name)
+                                                              ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:134:5: note: in expansion of macro ‘defineTemplateDebugSwitchWithName’
+     defineTemplateDebugSwitchWithName(Type, Type::typeName_(), DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:136:5: note: in expansion of macro ‘defineNamedTemplateDebugSwitch’
+     defineNamedTemplateDebugSwitch(Type, DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:202:5: note: in expansion of macro ‘defineNamedTemplateTypeNameAndDebug’
+     defineNamedTemplateTypeNameAndDebug                                        \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lnInclude/makeSprayParcelDragModels.H:37:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:79:1: note: in expansion of macro ‘makeSprayParcelDragModels’
+ makeSprayParcelDragModels(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:78:9: note: ‘const Foam::RegisterDebugSwitch<Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > > > Foam::RegisterDebugSwitch<Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > > >::registerDebugSwitch’ previously declared here
+         Foam::RegisterDebugSwitch<Type>::registerDebugSwitch(Name)
+         ^~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:119:5: note: in expansion of macro ‘registerTemplateDebugSwitchWithName’
+     registerTemplateDebugSwitchWithName(Type, Name)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/defineDebugSwitch.H:134:5: note: in expansion of macro ‘defineTemplateDebugSwitchWithName’
+     defineTemplateDebugSwitchWithName(Type, Type::typeName_(), DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/className.H:136:5: note: in expansion of macro ‘defineNamedTemplateDebugSwitch’
+     defineNamedTemplateDebugSwitch(Type, DebugSwitch)
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:202:5: note: in expansion of macro ‘defineNamedTemplateTypeNameAndDebug’
+     defineNamedTemplateTypeNameAndDebug                                        \
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeParcelForces.H:54:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:59:1: note: in expansion of macro ‘makeParcelForces’
+ makeParcelForces(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/token.H:52,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UListIO.C:28,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.C:233,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/UList.H:490,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/List.H:43,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/HashTable.C:30,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/HashTable.H:566,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/objectRegistry.H:38,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/cloud.H:38,
+                 from /home/tlucch/OpenFOAM/OpenFOAM-8/src/lagrangian/basic/lnInclude/Cloud.H:39,
+                 from lnInclude/basicSprayCloud.H:35,
+                 from parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:26:
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:210:13: error: redefinition of ‘Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::dictionaryConstructorTable* Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::dictionaryConstructorTablePtr_’
+             dictionary                                                         \
+             ^~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/runTimeSelectionTables.H:266:19: note: in definition of macro ‘defineRunTimeSelectionTablePtr’
+         baseType::argNames##ConstructorTablePtr_ = nullptr
+                   ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:207:9: note: in expansion of macro ‘defineTemplateRunTimeSelectionTable’
+         defineTemplateRunTimeSelectionTable                                    \
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lnInclude/makeSprayParcelDragModels.H:37:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:79:1: note: in expansion of macro ‘makeSprayParcelDragModels’
+ makeSprayParcelDragModels(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:209:13: note: ‘Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::dictionaryConstructorTable* Foam::ParticleForce<Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > > >::dictionaryConstructorTablePtr_’ previously declared here
+             ParticleForce<kinematicCloudType>,                                 \
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/runTimeSelectionTables.H:266:9: note: in definition of macro ‘defineRunTimeSelectionTablePtr’
+         baseType::argNames##ConstructorTablePtr_ = nullptr
+         ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:207:9: note: in expansion of macro ‘defineTemplateRunTimeSelectionTable’
+         defineTemplateRunTimeSelectionTable                                    \
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeParcelForces.H:54:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:59:1: note: in expansion of macro ‘makeParcelForces’
+ makeParcelForces(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:209:13: error: redefinition of ‘static void Foam::ParticleForce<CloudType>::constructdictionaryConstructorTables() [with CloudType = Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > >]’
+             ParticleForce<kinematicCloudType>,                                 \
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/runTimeSelectionTables.H:235:10: note: in definition of macro ‘defineRunTimeSelectionTableConstructor’
+     void baseType::construct##argNames##ConstructorTables()                    \
+          ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:207:9: note: in expansion of macro ‘defineTemplateRunTimeSelectionTable’
+         defineTemplateRunTimeSelectionTable                                    \
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lnInclude/makeSprayParcelDragModels.H:37:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:79:1: note: in expansion of macro ‘makeSprayParcelDragModels’
+ makeSprayParcelDragModels(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:209:13: note: ‘static void Foam::ParticleForce<CloudType>::constructdictionaryConstructorTables() [with CloudType = Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > >]’ previously declared here
+             ParticleForce<kinematicCloudType>,                                 \
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/runTimeSelectionTables.H:235:10: note: in definition of macro ‘defineRunTimeSelectionTableConstructor’
+     void baseType::construct##argNames##ConstructorTables()                    \
+          ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:207:9: note: in expansion of macro ‘defineTemplateRunTimeSelectionTable’
+         defineTemplateRunTimeSelectionTable                                    \
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeParcelForces.H:54:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:59:1: note: in expansion of macro ‘makeParcelForces’
+ makeParcelForces(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:209:13: error: redefinition of ‘static void Foam::ParticleForce<CloudType>::destroydictionaryConstructorTables() [with CloudType = Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > >]’
+             ParticleForce<kinematicCloudType>,                                 \
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/runTimeSelectionTables.H:251:10: note: in definition of macro ‘defineRunTimeSelectionTableDestructor’
+     void baseType::destroy##argNames##ConstructorTables()                      \
+          ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:207:9: note: in expansion of macro ‘defineTemplateRunTimeSelectionTable’
+         defineTemplateRunTimeSelectionTable                                    \
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+lnInclude/makeSprayParcelDragModels.H:37:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:79:1: note: in expansion of macro ‘makeSprayParcelDragModels’
+ makeSprayParcelDragModels(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:209:13: note: ‘static void Foam::ParticleForce<CloudType>::destroydictionaryConstructorTables() [with CloudType = Foam::KinematicCloud<Foam::Cloud<Foam::SprayParcel<Foam::ReactingParcel<Foam::ThermoParcel<Foam::KinematicParcel<Foam::particle> > > > > >]’ previously declared here
+             ParticleForce<kinematicCloudType>,                                 \
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/src/OpenFOAM/lnInclude/runTimeSelectionTables.H:251:10: note: in definition of macro ‘defineRunTimeSelectionTableDestructor’
+     void baseType::destroy##argNames##ConstructorTables()                      \
+          ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ParticleForce.H:207:9: note: in expansion of macro ‘defineTemplateRunTimeSelectionTable’
+         defineTemplateRunTimeSelectionTable                                    \
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeParcelForces.H:54:5: note: in expansion of macro ‘makeParticleForceModel’
+     makeParticleForceModel(CloudType);                                         \
+     ^~~~~~~~~~~~~~~~~~~~~~
+parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.C:59:1: note: in expansion of macro ‘makeParcelForces’
+ makeParcelForces(basicSprayCloud);
+ ^~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8/wmake/rules/General/transform:25: recipe for target 'Make/linux64Gcc82DPInt32Opt/parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.o' failed
+make: *** [Make/linux64Gcc82DPInt32Opt/parcels/derived/basicSprayParcel/makeBasicSprayParcelSubmodels.o] Error 1

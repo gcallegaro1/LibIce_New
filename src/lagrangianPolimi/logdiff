@@ -1,0 +1,692 @@
+diff intermediate/lnInclude/ConeInjection.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ConeInjection.C
+381,383d380
+<     
+<     //Pout << "Foam::ConeInjection<CloudType>::setProperties" << endl;
+< 
+467,472d463
+< 
+<             //Pout << "massTotal = " << this->massTotal() << endl;
+<             //Pout << "volumeTotal = " << this->volumeTotal() << endl;
+<             //Pout << "Umag = " << Umag << ", Umag*dirVec = " << Umag*dirVec << ", position = " << parcel.position()  << endl;
+<             //Pout << "rho = " << parcel.rho() << endl;
+< 
+Only in intermediate/lnInclude/: ConeNozzleInjection.C
+Only in intermediate/lnInclude/: ConeNozzleInjection.H
+diff intermediate/lnInclude/InjectionModel.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/InjectionModel.C
+231,232c231
+<     const scalar massAdded,
+<     const vector momentumAdded
+---
+>     const scalar massAdded
+251,252d249
+<     momentumInjected_ += returnReduce(momentumAdded, sumOp<vector>());
+< 
+260d256
+< 
+285d280
+<     momentumInjected_(this->template getModelProperty<vector>("momentumInjected")),
+313d307
+<     momentumInjected_(this->template getModelProperty<vector>("momentumInjected")),
+384d377
+<     momentumInjected_(im.momentumInjected_),
+444d436
+<     vector momentumAdded = vector::zero;
+489,491d480
+<                     
+<                     //Pout << "new particle pos = " << pos << endl;
+<                     
+507d495
+<                     // Assign the parcels to the injector index
+509d496
+< 
+534d520
+<                     momentumAdded += pPtr->nParticle()*pPtr->mass()*pPtr->U();
+549c535
+<     postInjectCheck(parcelsAdded, massAdded, momentumAdded);
+---
+>     postInjectCheck(parcelsAdded, massAdded);
+559,560c545
+<     const scalar trackTime,
+<     const scalar injectorI
+---
+>     const scalar trackTime
+576d560
+<     vector momentumAdded = vector::zero;
+620,622d603
+<             // Assign the parcels to the injector index
+<             assignParcelsToInjector(parcelI, newParcels, injectorI, *pPtr);
+< 
+643d623
+<             momentumAdded += pPtr->nParticle()*pPtr->mass()*pPtr->U();
+648c628
+<     postInjectCheck(parcelsAdded, massAdded, momentumAdded);
+---
+>     postInjectCheck(parcelsAdded, massAdded);
+657,659c637,638
+<         << "        mass introduced             = " << massInjected_ << nl
+<         << "        momentum introduced             = " << momentumInjected_ << nl;
+<         
+---
+>         << "        mass introduced             = " << massInjected_ << nl;
+> 
+663d641
+<         this->setModelProperty("momentumInjected", momentumInjected_);
+diff intermediate/lnInclude/InjectionModel.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/InjectionModel.H
+112,113d111
+<             //- Total momentum injected to date [kg*m/s]
+<             vector momentumInjected_;
+179,180c177
+<             const scalar massAdded,
+<             const vector momentumAdded
+---
+>             const scalar massAdded
+277,279d273
+<             //- Return momentum of particles injected (cumulative)
+<             inline vector momentumInjected() const;
+< 
+327,328c321
+<                 const scalar trackTime,
+<                 const scalar injectorI
+---
+>                 const scalar trackTime
+329a323
+> 
+diff intermediate/lnInclude/InjectionModelI.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/InjectionModelI.H
+57,62d56
+< template<class CloudType>
+< Foam::vector Foam::InjectionModel<CloudType>::momentumInjected() const
+< {
+<     return momentumInjected_;
+< }
+< 
+diff intermediate/lnInclude/InjectionModelList.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/InjectionModelList.C
+207c207
+<         this->operator[](i).injectSteadyState(cloud, td, trackTime, i);
+---
+>         this->operator[](i).injectSteadyState(cloud, td, trackTime);
+diff intermediate/lnInclude/KinematicCloud.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/KinematicCloud.C
+99d98
+<     
+207c206
+<        
+---
+> 
+209c208,209
+<         
+---
+> 
+> 
+255c255
+< 
+---
+>     
+298d297
+<     
+438a438
+>     
+495,496c495,496
+<     )
+< 
+---
+>     )    
+>     
+666d665
+<     
+diff intermediate/lnInclude/KinematicCloud.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/KinematicCloud.H
+243c243,244
+<             volScalarField sprayLiquidInCells_;             
+---
+>             volScalarField sprayLiquidInCells_; 
+>             
+245d245
+< 
+525d524
+< 
+diff intermediate/lnInclude/KinematicCloudI.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/KinematicCloudI.H
+599,626d598
+< template<class CloudType>
+< inline const Foam::volScalarField&
+< Foam::KinematicCloud<CloudType>::voidFraction() const
+< {
+<     return voidFraction_;
+< }
+< 
+< template<class CloudType>
+< inline const Foam::volScalarField&
+< Foam::KinematicCloud<CloudType>::spraySMD() const
+< {
+<     return spraySMD_;
+< }
+< 
+< template<class CloudType>
+< inline const Foam::volScalarField&
+< Foam::KinematicCloud<CloudType>::sprayDND() const
+< {
+<     return sprayDND_;
+< }
+< 
+< template<class CloudType>
+< inline const Foam::volScalarField&
+< Foam::KinematicCloud<CloudType>::sprayLiquidInCells() const
+< {
+<     return sprayLiquidInCells_;
+< }
+< 
+diff intermediate/lnInclude/KinematicParcel.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/KinematicParcel.C
+116c116
+<         
+---
+> 
+119a120
+> 
+146,147c147,148
+<         cloud.UTrans()[this->cell()] += np0*dUTrans;       
+<         
+---
+>         cloud.UTrans()[this->cell()] += np0*dUTrans;
+> 
+169,171d169
+<     
+<     //Pout << "Calc velocity with Re = " << Re << ", mu = " << mu << endl;
+< 
+181d178
+<     //Pout << "Fcp = " << Fcp << endl;
+183d179
+<     //Pout << "Fncp = " << Fncp <<  endl;
+185d180
+<     //Pout << "massEff = " << massEff << endl;
+215d209
+< 
+217,218d210
+<     
+<     //Pout << "acp + ancp = " << acp + ancp << ", bcp = " << bcp << endl;
+222,226d213
+<     
+<     vector Ustar = (acp + U_/dt)/(1/dt + bcp);
+<     //Pout << "Ustar = " << Ustar << ", dt = " << dt << ", acp = " << acp << ", bcp = " << bcp << endl;
+<     
+<     //vector oMom = mass * U_;
+228,229d214
+<     vector Uold = U_;     
+<         
+233d217
+< 
+236,237d219
+<     //Pout << "old U = " << mag(Uold) << ", new U = " << mag(Unew) << ", delta = " << mag(Unew-Uold) << endl;
+<     
+305d286
+<     
+311,312d291
+<     //Pout << "Foam::KinematicParcel<ParcelType>::move" << endl;
+< 
+318,321d296
+<     
+<     //Pout << "initial step fraction = " << p.stepFraction() << endl;
+< 
+<     //label oldCell = p.cell();
+327d301
+< 
+345d318
+<         //Pout << "pre track: sf " << sfrac << endl;
+349,354c322
+<             p.trackToFace(f*s - d, f);            
+<             
+<             //Pout << "dist = " << mag(p.position() - start) << ", U = " << mag(U_) 
+<             //<< ", dt*U = " << mag(trackTime*U_) << ", trackTime = " << trackTime 
+<             //<< ", f*s = " << mag(f*s) << ", f*s-d = " << mag(f*s-d) << endl;
+<             
+---
+>             p.trackToFace(f*s - d, f);
+diff intermediate/lnInclude/KinematicParcel.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/KinematicParcel.H
+269c269
+< 
+---
+>             
+442,443d441
+<             
+< 
+478,479c476,477
+<                        
+< 
+---
+>             
+>             
+diff intermediate/lnInclude/KinematicParcelI.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/KinematicParcelI.H
+148c148
+<     injector_(injector)
+---
+>     injector_(1)
+432d431
+<     //Pout << "::Re, Urel = " << mag(U - Uc) << ", nuc = " << muc/rhoc << ", rhoc = " << rhoc << ", muc = " << muc << endl;
+diff intermediate/lnInclude/KinematicParcelIO.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/KinematicParcelIO.C
+183c183
+< 
+---
+>     
+201c201
+<         
+---
+> 
+248c248
+<         
+---
+> 
+diff intermediate/lnInclude/LiquidEvaporationBoil.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/LiquidEvaporationBoil.C
+92c92,93
+<             Info<< "    " << activeLiquids_[i] << endl;
+---
+>             Info<< "    test " << activeLiquids_[i] << endl;
+>             Info<< "   test " <<  endl;
+94a96
+>             Info<< "    " << liqToCarrierMap_[i] << endl;
+102a105
+>             Info<< "    " << liqToLiqMap_[i] << endl;
+170,171d172
+<     //Pout << "X fuels = " << X << endl;
+< 
+217d217
+<         
+224,225d223
+<             //Pout << "nu = " << nu << ", Dab = " << Dab << ", ps = " << ps << ", Ts = " << Ts << endl;
+< 
+229d226
+<             //Pout << "Sc = " << Sc << ", Sh = " << Sh << endl;
+diff intermediate/lnInclude/makeParcelInjectionModels.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeParcelInjectionModels.H
+33d32
+< #include "ConeNozzleInjection.H"
+50d48
+<     makeInjectionModelType(ConeNozzleInjection, CloudType);                          \
+diff intermediate/lnInclude/makeReactingMultiphaseParcelInjectionModels.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeReactingMultiphaseParcelInjectionModels.H
+33d32
+< #include "ConeNozzleInjection.H"
+48d46
+<     makeInjectionModelType(ConeNozzleInjection, CloudType);                          \
+diff intermediate/lnInclude/makeReactingParcelInjectionModels.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/makeReactingParcelInjectionModels.H
+33d32
+< #include "ConeNozzleInjection.H"
+48d46
+<     makeInjectionModelType(ConeNozzleInjection, CloudType);                    \
+diff intermediate/lnInclude/ReactingCloud.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ReactingCloud.C
+105c105,106
+<     rhoTrans_(thermo.carrier().species().size())
+---
+>     rhoTrans_(thermo.carrier().species().size()),
+>     rhoTransInjector_(this->subModelProperties().subDict("injectionModels").toc().size())
+140a142,175
+>     forAll(rhoTransInjector_, i)
+>     {
+>         rhoTransInjector_.set
+>         (
+>             i,
+>             new PtrList<volScalarField::Internal>
+>             (
+>                 thermo.carrier().species().size()
+>             )
+>         );
+>         
+>         forAll(rhoTransInjector_[i], j)
+>         {
+>             const word& specieName = thermo.carrier().species()[j];
+>             rhoTransInjector_[i].set
+>             (
+>                 j,
+>                 new volScalarField::Internal
+>                 (
+>                     IOobject
+>                     (
+>                         this->name() + ":rhoTransInjector_" + name(i) + specieName,
+>                         this->db().time().timeName(),
+>                         this->db(),
+>                         IOobject::READ_IF_PRESENT,
+>                         IOobject::AUTO_WRITE
+>                     ),
+>                     this->mesh(),
+>                     dimensionedScalar(dimMass, 0)
+>                 )
+>             );
+>         }
+>     } 
+>     
+147d181
+< 
+161c195,196
+<     rhoTrans_(c.rhoTrans_.size())
+---
+>     rhoTrans_(c.rhoTrans_.size()),
+>     rhoTransInjector_(c.rhoTransInjector_.size())
+183a219,251
+>     forAll(rhoTransInjector_, i)
+>     {
+>         rhoTransInjector_.set
+>         (
+>             i,
+>             new PtrList<volScalarField::Internal>
+>             (
+>                 this->thermo().carrier().species().size()
+>             )
+>         );
+>         
+>         forAll(rhoTransInjector_[i], j)
+>         {
+>             const word& specieName = this->thermo().carrier().species()[j];
+>             rhoTransInjector_[i].set
+>             (
+>                 j,
+>                 new volScalarField::Internal
+>                 (
+>                     IOobject
+>                     (
+>                         this->name() + ":rhoTransInjector_" + name(i) + specieName,
+>                         this->db().time().timeName(),
+>                         this->db(),
+>                         IOobject::READ_IF_PRESENT,
+>                         IOobject::AUTO_WRITE
+>                     ),
+>                     this->mesh(),
+>                     dimensionedScalar(dimMass, 0)
+>                 )
+>             );
+>         }
+>     }    
+280a349,355
+>     }
+>     forAll(rhoTransInjector_, i)
+>     {
+>         forAll(rhoTransInjector_[i], j)
+>         {
+>             rhoTransInjector_[i][j].field() = 0.0;
+>         }
+diff intermediate/lnInclude/ReactingCloud.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ReactingCloud.H
+114c114,115
+< 
+---
+>             //- Mass transfer fields - one per each injector
+>             PtrList<PtrList<volScalarField::Internal> > rhoTransInjector_;
+238a240,245
+>                     //- Return const access to mass source fields for different injectors
+>                     inline const PtrList<PtrList<volScalarField::Internal> >& rhoTransInjector() const;
+> 
+>                     //- Return reference to mass source fields for different injectors
+>                     inline PtrList<PtrList<volScalarField::Internal> >& rhoTransInjector(); 
+>                     
+256c263,265
+< 
+---
+>                     //- Return mass source term for each injector [kg/m^3/s]
+>                     
+>                     inline tmp<volScalarField::Internal> SrhoPerInjector(const label i) const;
+diff intermediate/lnInclude/ReactingCloudI.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ReactingCloudI.H
+99a100,113
+> template<class CloudType>
+> inline const Foam::PtrList<Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>>&
+> Foam::ReactingCloud<CloudType>::rhoTransInjector() const
+> {
+>     return rhoTransInjector_;
+> }
+> 
+> template<class CloudType>
+> inline Foam::PtrList<Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>>&
+> Foam::ReactingCloud<CloudType>::rhoTransInjector()
+> {
+>     return rhoTransInjector_;
+> }
+> 
+256a271,295
+> template<class CloudType>
+> inline Foam::tmp<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>
+> Foam::ReactingCloud<CloudType>::SrhoPerInjector(const label i) const
+> {
+>     tmp<volScalarField::Internal> trhoTransPerInjector
+>     (
+>         volScalarField::Internal::New
+>         (
+>             this->name() + ":rhoTransInjector" + name(i),
+>             this->mesh(),
+>             dimensionedScalar
+>             (
+>                 rhoTransInjector_[i][0].dimensions()/dimTime/dimVolume,
+>                 0
+>             )
+>         )
+>     );
+> 
+>     if (this->solution().coupled())
+>     {
+>         scalarField& sourceField = trhoTransPerInjector.ref();
+>         forAll(rhoTransInjector_[i], j)
+>         {
+>             sourceField += rhoTransInjector_[i][j];
+>         }
+257a297,301
+>         sourceField /= this->db().time().deltaTValue()*this->mesh().V();
+>     }
+> 
+>     return trhoTransPerInjector;
+> }
+diff intermediate/lnInclude/ReactingParcel.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ReactingParcel.C
+83,98d82
+<     /*
+<     Pout << "calc phase change: "
+<             << ", dt = " << dt 
+<             << ", Re = " << Re
+<             << ", Pr = " << Pr
+<             << ", d = " << d 
+<             << ", nus = " << nus 
+<             << ", Tdash = " << Tdash 
+<             << ", Tsdash = " << Tsdash
+<             << ", td.pc = " << td.pc()
+<             << ", td.Tc = " << td.Tc() 
+<             << ", X = " << X
+<             << ", Y = " << Y
+<             << endl;
+<     */                      
+<     
+354c338,339
+<     
+---
+> 
+> 
+370d354
+< 
+520c504
+< 
+---
+>                 scalar ha = composition.carrier().Ha(gid, td.pc(), T0);
+521a506,508
+>                 
+>                 cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dmi;
+>                 
+522a510
+>                 cloud.haTrans()[this->cell()] += dmi*ha;
+531,532d518
+<     
+<     //Info << "pre correct, rhos = " << rhos << ", mus = " << mus << ", nus = " << mus/rhos << ", Ts = " << Ts << ", Cs = " << Cs << endl;
+536,538d521
+<     
+<     //Pout << "calculating velocity with: " << "Ts = " << Ts << ", rhos = " << rhos << endl;    
+<         
+541,543d523
+<     //Info << "ReactingParcel::calc, rhos = " << rhos << ", U0 = " << mag(U0) 
+<     //        << ", Uc = " << mag(td.Uc()) << ", d = " << this->d() << ", mus = " 
+<     //        << mus << ", nus = " << mus/rhos << ", Rey = " << Res << endl;
+589c569,570
+< 
+---
+>             scalar ha = composition.carrier().Ha(gid, td.pc(), T0);
+>             
+590a572,574
+>             
+>             cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dm;
+>             
+592a577
+>             cloud.haTrans()[this->cell()] += dm*ha;
+597,601d581
+<         
+<         //Pout << "Utrans = " <<  cloud.UTrans()[this->cell()] << ", celli = " << this->cell() << endl;
+<         //Pout << "celli = " << this->cell() << ", sms = " << cloud.UTrans()[this->cell()]/cloud.UTrans().mesh().V()[this->cell()]/cloud.UTrans().mesh().time().deltaTValue() 
+<         //    << ", V = " << cloud.UTrans().mesh().V()[this->cell()] << endl;
+<         
+607c587,589
+< 
+---
+>         // For heat transfer, change in hs equals to the change in ha
+>         cloud.haTrans()[this->cell()] += np0*dhsTrans;
+>         
+diff intermediate/lnInclude/SphereDragForce.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/SphereDragForce.C
+33,35d32
+<     
+<     //Pout << "Reynolds = " << Re << endl;
+<     
+91d87
+<     //Pout << "muc = " << muc << ", Re = " << Re << ", rho = " << p.rho() << ", d = " << p.d() << endl;
+diff intermediate/lnInclude/ThermoCloud.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ThermoCloud.C
+191a192,207
+>     ),
+>     haTrans_
+>     (
+>         new volScalarField::Internal
+>         (
+>             IOobject
+>             (
+>                 this->name() + ":haTrans",
+>                 this->db().time().timeName(),
+>                 this->db(),
+>                 IOobject::READ_IF_PRESENT,
+>                 IOobject::AUTO_WRITE
+>             ),
+>             this->mesh(),
+>             dimensionedScalar(dimEnergy, 0)
+>         )
+263c279,295
+<     )
+---
+>     ),
+>     haTrans_
+>     (
+>         new volScalarField::Internal
+>         (
+>             IOobject
+>             (
+>                 this->name() + ":haTrans",
+>                 this->db().time().timeName(),
+>                 this->db(),
+>                 IOobject::NO_READ,
+>                 IOobject::NO_WRITE,
+>                 false
+>             ),
+>             c.haTrans()
+>         )
+>     ) 
+343c375,376
+<     hsCoeff_(nullptr)
+---
+>     hsCoeff_(nullptr),
+>     haTrans_(nullptr)
+408a442
+>     haTrans_->field() = 0.0;
+diff intermediate/lnInclude/ThermoCloud.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ThermoCloud.H
+144c144,145
+< 
+---
+>             //- Absolute enthalpy transfer [J/kg]
+>             autoPtr<volScalarField::Internal> haTrans_;
+291a293,303
+>                     //- Absolute enthalpy transfer [J/kg]
+>                     inline volScalarField::Internal& haTrans();
+> 
+>                     //- Absolute enthalpy transfer [J/kg]
+>                     inline const volScalarField::Internal&
+>                         haTrans() const;
+> 
+>                     inline tmp<volScalarField::Internal> STotEnthalpy() const; 
+>                     
+>                     //- Return sensible enthalpy source term [J/kg/m^3/s]
+>                     inline tmp<volScalarField::Internal> Sh() const;                         
+diff intermediate/lnInclude/ThermoCloudI.H /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ThermoCloudI.H
+220a221,226
+> template<class CloudType>
+> inline Foam::DimensionedField<Foam::scalar, Foam::volMesh>&
+> Foam::ThermoCloud<CloudType>::haTrans()
+> {
+>     return haTrans_();
+> }
+221a228,293
+> template<class CloudType>
+> inline const Foam::DimensionedField<Foam::scalar, Foam::volMesh>&
+> Foam::ThermoCloud<CloudType>::haTrans() const
+> {
+>     return haTrans_();
+> }
+> 
+> template<class CloudType>
+> inline Foam::tmp<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>
+> Foam::ThermoCloud<CloudType>::STotEnthalpy() const
+> {
+>     tmp<volScalarField::Internal> thaTrans
+>     (
+>         volScalarField::Internal::New
+>         (
+>             this->name() + ":haTrans",
+>             this->mesh(),
+>             dimensionedScalar
+>             (
+>                 haTrans_().dimensions()/dimTime/dimVolume,
+>                 0
+>             )
+>         )
+>     );
+>     if (this->solution().coupled())
+>     {
+>         scalarField& sourceField = thaTrans.ref();    
+>         //const volScalarField Cp(thermo_.thermo().Cp());
+>        // const volScalarField::Internal
+>            //     Vdt(this->mesh().V()*this->db().time().deltaT());
+>         sourceField = haTrans_;
+>         sourceField /= this->db().time().deltaTValue()*this->mesh().V();
+>     }
+> 
+>     return thaTrans;
+> }
+> 
+> template<class CloudType>
+> inline Foam::tmp<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>
+> Foam::ThermoCloud<CloudType>::Sh() const
+> {
+>     tmp<volScalarField::Internal> thsTrans
+>     (
+>         volScalarField::Internal::New
+>         (
+>             this->name() + ":hsTrans",
+>             this->mesh(),
+>             dimensionedScalar
+>             (
+>                 hsTrans_().dimensions()/dimTime/dimVolume,
+>                 0
+>             )
+>         )
+>     );
+>     if (this->solution().coupled())
+>     {
+>         scalarField& sourceField = thsTrans.ref();    
+>         //const volScalarField Cp(thermo_.thermo().Cp());
+>        // const volScalarField::Internal
+>            //     Vdt(this->mesh().V()*this->db().time().deltaT());
+>         sourceField = hsTrans_;
+>         sourceField /= this->db().time().deltaTValue()*this->mesh().V();
+>     }
+> 
+>     return thsTrans;
+> }
+diff intermediate/lnInclude/ThermoParcel.C /home/tlucch/OpenFOAM/Collaborations/Qiyan/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude/ThermoParcel.C
+128,136c128
+<     
+<     /*
+<     Pout << "Foam::ThermoParcel<ParcelType>::calcSurfaceValues: " 
+<         << ", mus = " << mus 
+<         << ", rhos = " << rhos 
+<         << ", kappas = " << kappas 
+<         << ", mugas = " << td.muInterp().interpolate(this->coordinates(), tetIs) << endl;
+<     */
+<     
+---
+> 

@@ -1,0 +1,3 @@
+freePistonColdEngineDyMFoam.C
+
+EXE = $(POLIMI_APPBIN)/freePistonColdEngineDyMFoam

@@ -1,0 +1,20 @@
+flowCoefficient/pipeInflowOutflow/pipeInflowOutflow.C
+flowCoefficient/unsteadyPipeInflowOutflow/unsteadyPipeInflowOutflow.C
+flowCoefficient/engineValve0D/engineValve0D.C
+gasExchange/simplePipe/simplePipe.C
+gasExchange/simpleUnsteadyPipe/simpleUnsteadyPipe.C
+gasExchange/transferPipe/transferPipe.C
+gasExchange/gasExchangeSystem/gasExchangeSystem.C
+gasExchange/gasExchangeSystem/newGasExchangeSystem.C
+gasExchange/intakeExhaustTransfer/intakeExhaustTransfer.C
+gasExchange/intakeExhaust/intakeExhaust.C
+gasExchange/intakeExhaustSteady/intakeExhaustSteady.C
+
+heatRelease/heatRelease/heatRelease.C
+heatRelease/heatRelease/newHeatRelease.C
+
+heatRelease/WiebeQ/WiebeQ.C
+
+splitCycleFunctions/splitCycleFunctions.C
+
+LIB = $(POLIMI_LIBBIN)/libsplitCycle

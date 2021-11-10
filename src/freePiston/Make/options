@@ -1,0 +1,28 @@
+EXE_INC = \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/psiReactionThermo/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/specie/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/thermophysicalProperties/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels \
+    -I$(LIB_SRC)/MomentumTransportModels/momentumTransportModels/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/compressible/lnInclude \
+    -I$(LIB_SRC)/ODE/lnInclude \
+    -I$(POLIMI_SRC)/enginePolimi/lnInclude \
+    -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include
+    /*-DFULLDEBUG -g -O0*/ 
+    
+LIB_LIBS = \
+    -lfiniteVolume \
+    -lfluidThermoMomentumTransportModels \
+    -lthermophysicalTransportModels \
+    -lpsiReactionThermophysicalTransportModels \
+    -lspecie \
+    -lODE \
+    -lthermophysicalProperties \
+    $(POLIMI_LIBBIN)/libenginePolimi.so \
+

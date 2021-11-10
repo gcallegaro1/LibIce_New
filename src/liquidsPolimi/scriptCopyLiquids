@@ -1,0 +1,55 @@
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR3a/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR3b/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR3c/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR5a/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR5b/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR5c/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR5d/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 MDOR5e/
+
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 NC12H26/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 NC7H16/
+
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 R5A/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 R5B/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 R5C/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 R5D/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 R5E/
+
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiC10H20/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiC11H10/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiC12H26/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiC18H38/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiC9H12/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 VDIIC8H18/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiNC11H24/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiNC5H12/
+cp -r /home/tlucch/OpenFOAM/OpenFOAM-8/src/thermophysicalModels/thermophysicalProperties/liquidProperties/C7H16 vdiNC7H16/
+
+sed -i 's/C7H16/MDOR3a/g'  MDOR3a/*
+sed -i 's/C7H16/MDOR3b/g'  MDOR3b/*
+sed -i 's/C7H16/MDOR3c/g'  MDOR3c/*
+sed -i 's/C7H16/MDOR5a/g'  MDOR5a/*
+sed -i 's/C7H16/MDOR5b/g'  MDOR5b/*
+sed -i 's/C7H16/MDOR5c/g'  MDOR5c/*
+sed -i 's/C7H16/MDOR5d/g'  MDOR5d/*
+sed -i 's/C7H16/MDOR5e/g'  MDOR5e/*
+sed -i 's/C7H16/NC12H26/g'  NC12H26/*
+sed -i 's/C7H16/NC7H16/g'  NC7H16/*
+
+sed -i 's/C7H16/R5A/g'  R5A/*
+sed -i 's/C7H16/R5B/g'  R5B/*
+sed -i 's/C7H16/R5C/g'  R5C/*
+sed -i 's/C7H16/R5D/g'  R5D/*
+sed -i 's/C7H16/R5E/g'  R5E/*
+
+sed -i 's/C7H16/vdiC10H20/g'  vdiC10H20/*
+sed -i 's/C7H16/vdiC11H10/g'  vdiC11H10/*
+sed -i 's/C7H16/vdiC12H26/g'  vdiC12H26/*
+sed -i 's/C7H16/vdiC18H38/g'  vdiC18H38/*
+sed -i 's/C7H16/vdiC9H12/g'  vdiC9H12/*
+sed -i 's/C7H16/VDIIC8H18/g'  VDIIC8H18/*
+sed -i 's/C7H16/vdiNC11H24/g'  vdiNC11H24/*
+sed -i 's/C7H16/vdiNC5H12/g'  vdiNC5H12/*
+sed -i 's/C7H16/vdiNC7H16/g'  vdiNC7H16/*
+
