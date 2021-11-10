@@ -1,61 +1,61 @@
 EXE_INC = \
+    -I$(POLIMI_SOL)/include \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
-    -I$(LIB_SRC)/meshTools/lnInclude \
-    -I$(LIB_SRC)/sampling/lnInclude \
     -I$(LIB_SRC)/dynamicMesh/lnInclude \
     -I$(LIB_SRC)/dynamicFvMesh/lnInclude \
-    -I$(LIB_SRC)/TurbulenceModels/turbulenceModels/lnInclude \
-    -I$(LIB_SRC)/TurbulenceModels/compressible/lnInclude \
-    -I$(LIB_SRC)/lagrangian/basic/lnInclude \
-    -I$(LIB_SRC)/lagrangian/intermediate/lnInclude \
-    -I$(LIB_SRC)/lagrangian/spray/lnInclude \
-    -I$(LIB_SRC)/lagrangian/distributionModels/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I$(LIB_SRC)/sampling/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/momentumTransportModels/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/compressible/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/psiReactionThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/specie/lnInclude \
-    -I$(LIB_SRC)/transportModels/compressible/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/thermophysicalProperties/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \
-    -I$(LIB_SRC)/thermophysicalModels/chemistryModel/lnInclude \
-    -I$(LIB_SRC)/radiationModels/lnInclude \
-    -I$(LIB_SRC)/ODE/lnInclude \
     -I$(LIB_SRC)/regionModels/regionModel/lnInclude \
     -I$(LIB_SRC)/regionModels/surfaceFilmModels/lnInclude \
+    -I$(LIB_SRC)/radiationModels/lnInclude \
+    -I$(LIB_SRC)/lagrangian/basic/lnInclude \
+    -I$(LIB_SRC)/lagrangian/distributionModels/lnInclude \
+    -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/mixturesPolimi/lnInclude \
-    -I$(POLIMI_SOL)/include \
     -I$(POLIMI_SRC)/enginePolimi/lnInclude \
     -I$(POLIMI_SRC)/enginePolimi/include \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude \
     -I$(POLIMI_SRC)/liquidsPolimi/lnInclude \
     -I$(POLIMI_SRC)/postProcessingPolimi/patchHeatTransfer \ 
-    -I$(POLIMI_SRC)/postProcessingPolimi/heatTransferInclude
+    -I$(POLIMI_SRC)/postProcessingPolimi/heatTransferInclude \
+    -I$(POLIMI_SRC)/lagrangianPolimi/intermediate/lnInclude \
+    -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \
+
+    # -DFULLDEBUG -g -O0
 
 EXE_LIBS = \
     -lfiniteVolume \
     -lmeshTools \
     -lsampling \
-    -lturbulenceModels \
-    -lcompressibleTurbulenceModels \
-    -llagrangian \
-    -llagrangianIntermediate \
-    -llagrangianTurbulence \
-    -llagrangianSpray \
+    -lmomentumTransportModels \
+    -lfluidThermoMomentumTransportModels \
+    -lthermophysicalTransportModels \
+    -lpsiReactionThermophysicalTransportModels \
     -lspecie \
-    -lcompressibleTransportModels \
     -lfluidThermophysicalModels \
     -lthermophysicalProperties \
     -lreactionThermophysicalModels \
     -lSLGThermo \
-    -lchemistryModel \
-    -lradiationModels \
-    -lODE \
     -lregionModels \
     -lsurfaceFilmModels \
     -lfvOptions \
     -ldynamicMesh \
     -ldynamicFvMesh \
+    -lradiationModels \
+    -llagrangian \
+    -llagrangianTurbulence \
     $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
     $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
     $(POLIMI_LIBBIN)/libenginePolimi.so \
-    $(POLIMI_LIBBIN)/libmixturesPolimi.so \
-    $(POLIMI_LIBBIN)/libturbulenceModelsPolimi.so     
+    $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
+    $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
+

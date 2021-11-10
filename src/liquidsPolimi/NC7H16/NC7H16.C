@@ -1,8 +1,8 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Copyright (C) 2011-2019 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -84,8 +84,8 @@ Foam::NC7H16::NC7H16()
     ),
     mu_(-24.451, 1533.1, 2.0087, 0.0, 0.0),
     mug_(6.672e-08, 0.82837, 85.752, 0.0),
-    K_(0.215, -0.000303, 0.0, 0.0, 0.0, 0.0),
-    Kg_(-0.070028, 0.38068, -7049.9, -2400500.0),
+    kappa_(0.215, -0.000303, 0.0, 0.0, 0.0, 0.0),
+    kappag_(-0.070028, 0.38068, -7049.9, -2400500.0),
     sigma_(540.20, 0.054143, 1.2512, 0.0, 0.0, 0.0),
     D_(147.18, 20.1, 100.204, 28.0)
 {}
@@ -94,19 +94,19 @@ Foam::NC7H16::NC7H16()
 Foam::NC7H16::NC7H16
 (
     const liquidProperties& l,
-    const NSRDSfunc5& density,
-    const NSRDSfunc1& vapourPressure,
-    const NSRDSfunc6& heatOfVapourisation,
-    const NSRDSfunc14& heatCapacity,
-    const NSRDSfunc0& enthalpy,
-    const NSRDSfunc7& idealGasHeatCapacity,
-    const NSRDSfunc4& secondVirialCoeff,
-    const NSRDSfunc1& dynamicViscosity,
-    const NSRDSfunc2& vapourDynamicViscosity,
-    const NSRDSfunc0& thermalConductivity,
-    const NSRDSfunc2& vapourThermalConductivity,
-    const NSRDSfunc6& surfaceTension,
-    const APIdiffCoefFunc& vapourDiffussivity
+    const thermophysicalFunctions::NSRDS5& density,
+    const thermophysicalFunctions::NSRDS1& vapourPressure,
+    const thermophysicalFunctions::NSRDS6& heatOfVapourisation,
+    const thermophysicalFunctions::NSRDS14& heatCapacity,
+    const thermophysicalFunctions::NSRDS0& enthalpy,
+    const thermophysicalFunctions::NSRDS7& idealGasHeatCapacity,
+    const thermophysicalFunctions::NSRDS4& secondVirialCoeff,
+    const thermophysicalFunctions::NSRDS1& dynamicViscosity,
+    const thermophysicalFunctions::NSRDS2& vapourDynamicViscosity,
+    const thermophysicalFunctions::NSRDS0& thermalConductivity,
+    const thermophysicalFunctions::NSRDS2& vapourThermalConductivity,
+    const thermophysicalFunctions::NSRDS6& surfaceTension,
+    const thermophysicalFunctions::APIdiffCoef& vapourDiffusivity
 )
 :
     liquidProperties(l),
@@ -119,68 +119,27 @@ Foam::NC7H16::NC7H16
     B_(secondVirialCoeff),
     mu_(dynamicViscosity),
     mug_(vapourDynamicViscosity),
-    K_(thermalConductivity),
-    Kg_(vapourThermalConductivity),
+    kappa_(thermalConductivity),
+    kappag_(vapourThermalConductivity),
     sigma_(surfaceTension),
-    D_(vapourDiffussivity)
-{}
-
-
-Foam::NC7H16::NC7H16(Istream& is)
-:
-    liquidProperties(is),
-    rho_(is),
-    pv_(is),
-    hl_(is),
-    Cp_(is),
-    h_(is),
-    Cpg_(is),
-    B_(is),
-    mu_(is),
-    mug_(is),
-    K_(is),
-    Kg_(is),
-    sigma_(is),
-    D_(is)
+    D_(vapourDiffusivity)
 {}
 
 
 Foam::NC7H16::NC7H16(const dictionary& dict)
 :
-    liquidProperties(dict),
-    rho_(dict.subDict("rho")),
-    pv_(dict.subDict("pv")),
-    hl_(dict.subDict("hl")),
-    Cp_(dict.subDict("Cp")),
-    h_(dict.subDict("h")),
-    Cpg_(dict.subDict("Cpg")),
-    B_(dict.subDict("B")),
-    mu_(dict.subDict("mu")),
-    mug_(dict.subDict("mug")),
-    K_(dict.subDict("K")),
-    Kg_(dict.subDict("Kg")),
-    sigma_(dict.subDict("sigma")),
-    D_(dict.subDict("D"))
-{}
+    NC7H16()
+{
+    readIfPresent(*this, dict);
+}
 
 
-Foam::NC7H16::NC7H16(const NC7H16& liq)
-:
-    liquidProperties(liq),
-    rho_(liq.rho_),
-    pv_(liq.pv_),
-    hl_(liq.hl_),
-    Cp_(liq.Cp_),
-    h_(liq.h_),
-    Cpg_(liq.Cpg_),
-    B_(liq.B_),
-    mu_(liq.mu_),
-    mug_(liq.mug_),
-    K_(liq.K_),
-    Kg_(liq.Kg_),
-    sigma_(liq.sigma_),
-    D_(liq.D_)
-{}
+// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+void Foam::NC7H16::write(Ostream& os) const
+{
+    liquidProperties::write(*this, os);
+}
 
 
 // ************************************************************************* //

@@ -1,7 +1,60 @@
 VDIfunctions	       = VDIfunctions
 Yawsfunctions	       = Yawsfunctions
 
+LEO1/LEO1.C
+HFO/HFO.C
+gasoline/gasoline.C
+sazhinDiesel/sazhinDiesel.C
 
+MDOR3a/MDOR3a.C
+MDOR3b/MDOR3b.C
+MDOR3c/MDOR3c.C
 
+MDOR5a/MDOR5a.C
+MDOR5b/MDOR5b.C
+MDOR5c/MDOR5c.C
+MDOR5d/MDOR5d.C
+MDOR5e/MDOR5e.C
+
+NC7H16/NC7H16.C
+NC12H26/NC12H26.C
+
+R5A/R5A.C
+R5B/R5B.C
+R5C/R5C.C
+R5D/R5D.C
+R5E/R5E.C
+
+VDIfunctions/VDIfunc1/VDIfunc1.C
+VDIfunctions/VDIfunc2/VDIfunc2.C
+VDIfunctions/VDIfunc3/VDIfunc3.C
+VDIfunctions/VDIfunc4/VDIfunc4.C
+VDIfunctions/VDIfunc5/VDIfunc5.C
+VDIfunctions/VDIfunc6/VDIfunc6.C
+VDIfunctions/VDIfunc7/VDIfunc7.C
+VDIfunctions/VDIfunc8/VDIfunc8.C
+VDIfunctions/VDIfunc9/VDIfunc9.C
+VDIfunctions/VDIfunc10/VDIfunc10.C
+VDIfunctions/VDIfunc11/VDIfunc11.C
+VDIfunctions/VDIfunc12/VDIfunc12.C
+
+Yawsfunctions/Yawsfunc1/Yawsfunc1.C
+Yawsfunctions/Yawsfunc2/Yawsfunc2.C
+Yawsfunctions/Yawsfunc3/Yawsfunc3.C
+Yawsfunctions/Yawsfunc6/Yawsfunc6.C
+Yawsfunctions/Yawsfunc7/Yawsfunc7.C
+Yawsfunctions/Yawsfunc8/Yawsfunc8.C
+Yawsfunctions/Yawsfunc9/Yawsfunc9.C
+Yawsfunctions/Yawsfunc10/Yawsfunc10.C
+Yawsfunctions/Yawsfunc11/Yawsfunc11.C
+Yawsfunctions/Yawsfunc12/Yawsfunc12.C
+
+vdiC12H26/vdiC12H26.C
+vdiNC7H16/vdiNC7H16.C
+vdiIC8H18/vdiIC8H18.C
+vdiC5H12/vdiC5H12.C
+vdiNC11H24/vdiNC11H24.C
+
+OME/OME.C
 
 LIB = $(POLIMI_LIBBIN)/libliquidPropertiesPolimi

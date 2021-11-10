@@ -79,13 +79,13 @@ inline Foam::scalar Foam::HFO::mug(scalar p, scalar T) const
 
 inline Foam::scalar Foam::HFO::kappa(scalar p, scalar T) const
 {
-    return K_.f(p, T);
+    return kappa_.f(p, T);
 }
 
 
 inline Foam::scalar Foam::HFO::kappag(scalar p, scalar T) const
 {
-    return Kg_.f(p, T);
+    return kappag_.f(p, T);
 }
 
 

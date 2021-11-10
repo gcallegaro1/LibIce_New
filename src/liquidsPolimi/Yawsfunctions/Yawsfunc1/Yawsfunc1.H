@@ -60,6 +60,8 @@ Description
 
 namespace Foam
 {
+namespace thermophysicalFunctions
+{
 
 /*---------------------------------------------------------------------------*\
                            Class Yawsfunc1 Declaration
@@ -105,29 +107,17 @@ public:
             return pow(10.0, a_ + b_/T + c_*log10(T) + d_*T + e_*T*T)*133.322;
         }
 
+        using thermophysicalFunction::write;
+
         //- Write the function coefficients
-        void writeData(Ostream& os) const
-        {
-            os  << a_ << token::SPACE
-                << b_ << token::SPACE
-                << c_ << token::SPACE
-                << d_ << token::SPACE
-                << e_;
-        }
+        virtual void write(Ostream& os) const;
 
-
-    // Ostream Operator
-
-        friend Ostream& operator<<(Ostream& os, const Yawsfunc1& f)
-        {
-            f.writeData(os);
-            return os;
-        }
 };
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End namespace thermophysicalFunctions
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

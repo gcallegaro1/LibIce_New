@@ -33,7 +33,10 @@ Description
 #include "fvCFD.H"
 #include "engineTime.H"
 #include "engineTopoChangerMesh.H"
-#include "turbulentFluidThermoModel.H"
+
+#include "fluidThermoMomentumTransportModel.H"
+#include "psiReactionThermophysicalTransportModel.H"
+
 #include "basicSprayCloud.H"
 #include "psiReactionThermo.H"
 #include "radiationModel.H"
@@ -123,7 +126,7 @@ int main(int argc, char *argv[])
 
         if(meshChanged)
         {
-            turbulence->turbulenceModel::correct();
+            turbulence->momentumTransportModel::correct();
         }
         
         if(mesh.moving())
@@ -158,6 +161,7 @@ int main(int argc, char *argv[])
             if (pimple.turbCorr())
             {
                 turbulence->correct();
+                thermophysicalTransport->correct();
             }
         }
 

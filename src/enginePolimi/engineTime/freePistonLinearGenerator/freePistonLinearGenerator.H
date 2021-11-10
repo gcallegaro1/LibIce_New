@@ -61,7 +61,12 @@ SourceFiles
 #include "dimensionedScalar.H"
 #include "Function1.H"
 
+//#include "LEMGeneratorModel.H"
+#include "linearGeneratorModel.H"
+
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
 
 namespace Foam
 {
@@ -76,11 +81,16 @@ class freePistonLinearGenerator
 {
     // Private Data
 
+        dimensionedScalar bore_;
+
         autoPtr<Function1<scalar>> pistonPositionTime_;
         
         // multiplier of piston surface
         scalar cGasSpring_; 
-        
+
+        // multiplier of piston surface
+        scalar cVolGasSpring_; 
+                
         // mass of the piston
         scalar pistonMass_;
         
@@ -105,6 +115,31 @@ class freePistonLinearGenerator
         // old piston position
         mutable scalar oldPistonPosition_;
                 
+        // friction coefficient
+        scalar Cf_;
+        
+        // generator equivalent friction coefficient
+        //scalar Cgf_;
+        autoPtr<linearGeneratorModel> linearGenerator_;       
+        
+        // generator equivalent friction coefficient
+        //scalar Cgf0_;
+
+        // gas spring pressure
+        mutable scalar pGasSpring_;
+	
+	//Electric Force
+	mutable scalar Fel_;
+
+	//Output Current
+	mutable scalar i_;
+
+	//Output Voltage;
+	mutable scalar e_;
+	
+	//Output instant power;
+	mutable scalar p_;
+        
 
 
 public:
@@ -140,11 +175,17 @@ public:
         // Conversion
 
             //- Calculate the piston position from the engine geometry
-            //  and given crank angle.
-            scalar pistonPosition(const scalar theta) const;
+            //  and given time.
+            scalar pistonPosition(const scalar t) const;
 
 
         // Access
+
+            //- Return the engines bore
+            const dimensionedScalar& bore() const
+            {
+                return bore_;
+            }
 
             //- Return current engine time
             virtual scalar theta() const;
@@ -178,6 +219,12 @@ public:
                 return p0Gas_;
             } 
         
+            // initial gas spring pressure (with engine piston at "assumed BDC")
+            scalar pGasSpring() const
+            {
+                return pGasSpring_;
+            } 
+        
             // cp/cv ratio of the gas spring
             scalar kGasSpring() const
             {
@@ -208,9 +255,42 @@ public:
                 return oldPistonPosition_;            
             }
             
-            scalar pistonHeadDistance() const;
+               // piston Velocity
+            scalar pistonVel() const
+            {
+                return pistonVel_;            
+            }
 
-    
+	    // Electric Force
+	    scalar Felectric() const
+            {
+                return Fel_;            
+            }
+
+	    // Output Current
+	    scalar I() const
+            {
+                return i_;            
+            }
+
+	    // Output Voltage 
+	    scalar V() const
+            {
+                return e_;            
+            }
+            
+            // Output instant power
+	    scalar Power() const
+            {
+                return p_;            
+            }
+            
+            scalar pistonHeadDistance() const;
+            
+            void setGasSpringVolume(); 
+            
+            //void setElectricLoad();
+
     // Member Operators
 
         //- Disallow default bitwise assignment

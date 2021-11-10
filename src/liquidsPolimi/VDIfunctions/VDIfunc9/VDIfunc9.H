@@ -60,6 +60,8 @@ Description
 
 namespace Foam
 {
+namespace thermophysicalFunctions
+{
 
 /*---------------------------------------------------------------------------*\
                            Class VDIfunc9 Declaration
@@ -103,34 +105,21 @@ public:
         //- Evaluate the function and return the result
         scalar f(scalar, scalar T) const
         {
-	    scalar Tr =  min(T, Tc_)/Tc_;
+    	    scalar Tr =  min(T, Tc_)/Tc_;
             return a_ * pow(1.0 - Tr, b_ + c_*Tr + d_*pow(Tr, 2.0) + e_*pow(Tr, 3.0));
         }
 
+        using thermophysicalFunction::write;
+
         //- Write the function coefficients
-        void writeData(Ostream& os) const
-        {
-            os  << a_ << token::SPACE
-                << b_ << token::SPACE
-                << c_ << token::SPACE
-                << d_ << token::SPACE
-                << e_ << token::SPACE
-                << Tc_ ;
-        }
+        virtual void write(Ostream& os) const;
 
-
-    // Ostream Operator
-
-        friend Ostream& operator<<(Ostream& os, const VDIfunc9& f)
-        {
-            f.writeData(os);
-            return os;
-        }
 };
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End namespace thermophysicalFunctions
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -1,8 +1,8 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Copyright (C) 2011-2019 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -53,147 +53,72 @@ Foam::vdiNC7H16::vdiNC7H16()
         0.3495,
         1.52e+4
     ),
+    rho_(5.2745973, 0.07741, 557.342, 0.13673),
     pv_(-7.6299, 1.32281, -3.7472, -1.7724, Tc(), Pc()),
+    hl_(499720.0, 0.39266, -0.005169, -0.003931, 0.005262, Tc()),
     Cp_(1925.0, -0.238, 0.001105, 0.001081e-02, 0.0),
-    Cpg_(-104.9, 6.982, -0.003907, 0.000844e-03, -0.000154e-03),
     h_(-144.67, -1.7028e-01, 8.4057e-05, W()),
+    Cpg_(-104.9, 6.982, -0.003907, 0.000844e-03, -0.000154e-03),
     B_(Tc(), Pc(), omega(), W()*1e-03),
     mu_(-12.805, 1237.54, 0.001869, 0.002546e-03, 0.0),
     mug_(-0.05425e-05, 0.22117e-07, -0.02853e-10, 0.0, 0.0),
-    rho_(5.2745973, 0.07741, 557.342, 0.13673),
-    hl_(499720.0, 0.39266, -0.005169, -0.003931, 0.005262, Tc()),
-    K_(0.2149, -0.02998e-02, -0.0003e-04, 0.00103e-07, -0.0012e-10),
-    Kg_(-5.44e-03, 0.033e-03, 0.08802e-06, 0.0, 0.0),
+    kappa_(0.2149, -0.02998e-02, -0.0003e-04, 0.00103e-07, -0.0012e-10),
+    kappag_(-7.22e-03, 0.027e-03, 0.07379e-06, 0.0, 0.0),
     sigma_(0.05422, 1.25287, 0.0, 0.0, 0.0, Tc()),
-/*
-    rho_(61.38396836, 0.26211, 540.2, 0.28141),
-    pv_(87.829, -6996.4, -9.8802, 7.2099e-06, 2.0),
-    hl_(540.20, 499121.791545248, 0.38795, 0.0, 0.0, 0.0),
-    Cp_
-    (
-        540.20,
-        6.11976102401216,
-        3137.69909384855,
-        182.274175063868,
-       -254.530511150515
-    ),
-    h_
-    (
-       -3.1469964e+6,
-        7.3072e+3,
-       -3.52884e+1,
-        1.10637e-1,
-       -1.634831e-4,
-        9.64941e-8
-    ),
-    Cpg_(1199.05392998284, 3992.85457666361, 1676.6, 2734.42177956968, 756.4),
-    B_
-    (
-        0.00274040956448844,
-       -2.90407568560137,
-       -440900.562851782,
-       -8.78208454752305e+17,
-        1.28238393676899e+20
-    ),
-    mu_(-24.451, 1533.1, 2.0087, 0.0, 0.0),
-    mug_(6.672e-08, 0.82837, 85.752, 0.0),
-    K_(0.215, -0.000303, 0.0, 0.0, 0.0, 0.0),
-    Kg_(-0.070028, 0.38068, -7049.9, -2400500.0),
-    sigma_(540.20, 0.054143, 1.2512, 0.0, 0.0, 0.0),*/
     D_(147.18, 20.1, 100.204, 28.0)
+
 {}
 
 
 Foam::vdiNC7H16::vdiNC7H16
 (
     const liquidProperties& l,
-    const VDIfunc8& density,
-    const VDIfunc1& vapourPressure,
-    const VDIfunc9& heatOfVapourisation,
-    const VDIfunc2& heatCapacity,
-    const VDIfunc4& enthalpy,
-    const VDIfunc3& idealGasHeatCapacity,
-    const VDIfunc5& secondVirialCoeff,
-    const VDIfunc6& dynamicViscosity,
-    const VDIfunc7& vapourDynamicViscosity,
-    const VDIfunc10& thermalConductivity,
-    const VDIfunc11& vapourThermalConductivity,
-    const VDIfunc12& surfaceTension,
-    const APIdiffCoefFunc& vapourDiffussivity
+    const thermophysicalFunctions::VDIfunc8& density,
+    const thermophysicalFunctions::VDIfunc1& vapourPressure,
+    const thermophysicalFunctions::VDIfunc9& heatOfVapourisation,
+    const thermophysicalFunctions::VDIfunc2& heatCapacity,
+    const thermophysicalFunctions::VDIfunc4& enthalpy,
+    const thermophysicalFunctions::VDIfunc3& idealGasHeatCapacity,
+    const thermophysicalFunctions::VDIfunc5& secondVirialCoeff,
+    const thermophysicalFunctions::VDIfunc6& dynamicViscosity,
+    const thermophysicalFunctions::VDIfunc7& vapourDynamicViscosity,
+    const thermophysicalFunctions::VDIfunc10& thermalConductivity,
+    const thermophysicalFunctions::VDIfunc11& vapourThermalConductivity,
+    const thermophysicalFunctions::VDIfunc12& surfaceTension,
+    const thermophysicalFunctions::APIdiffCoef& vapourDiffusivity
 )
 :
     liquidProperties(l),
+    rho_(density),
     pv_(vapourPressure),
+    hl_(heatOfVapourisation),
     Cp_(heatCapacity),
-    Cpg_(idealGasHeatCapacity),
     h_(enthalpy),
+    Cpg_(idealGasHeatCapacity),
     B_(secondVirialCoeff),
     mu_(dynamicViscosity),
     mug_(vapourDynamicViscosity),
-    rho_(density),
-    hl_(heatOfVapourisation),
-    K_(thermalConductivity),
-    Kg_(vapourThermalConductivity),
+    kappa_(thermalConductivity),
+    kappag_(vapourThermalConductivity),
     sigma_(surfaceTension),
-    D_(vapourDiffussivity)
-{}
-
-
-Foam::vdiNC7H16::vdiNC7H16(Istream& is)
-:
-    liquidProperties(is),
-    pv_(is),
-    Cp_(is),
-    Cpg_(is),
-    h_(is),
-    B_(is),
-    mu_(is),
-    mug_(is),
-    rho_(is),
-    hl_(is),
-    K_(is),
-    Kg_(is),
-    sigma_(is),
-    D_(is)
+    D_(vapourDiffusivity)
 {}
 
 
 Foam::vdiNC7H16::vdiNC7H16(const dictionary& dict)
 :
-    liquidProperties(dict),
-    pv_(dict.subDict("pv")),
-    Cp_(dict.subDict("Cp")),
-    Cpg_(dict.subDict("Cpg")),
-    h_(dict.subDict("h")),
-    B_(dict.subDict("B")),
-    mu_(dict.subDict("mu")),
-    mug_(dict.subDict("mug")),
-    rho_(dict.subDict("rho")),
-    hl_(dict.subDict("hl")),
-    K_(dict.subDict("K")),
-    Kg_(dict.subDict("Kg")),
-    sigma_(dict.subDict("sigma")),
-    D_(dict.subDict("D"))
-{}
+    vdiNC7H16()
+{
+    readIfPresent(*this, dict);
+}
 
 
-Foam::vdiNC7H16::vdiNC7H16(const vdiNC7H16& liq)
-:
-    liquidProperties(liq),
-    pv_(liq.pv_),
-    Cp_(liq.Cp_),
-    Cpg_(liq.Cpg_),
-    h_(liq.h_),
-    B_(liq.B_),
-    mu_(liq.mu_),
-    mug_(liq.mug_),
-    rho_(liq.rho_),
-    hl_(liq.hl_),
-    K_(liq.K_),
-    Kg_(liq.Kg_),
-    sigma_(liq.sigma_),
-    D_(liq.D_)
-{}
+// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+void Foam::vdiNC7H16::write(Ostream& os) const
+{
+    liquidProperties::write(*this, os);
+}
 
 
 // ************************************************************************* //

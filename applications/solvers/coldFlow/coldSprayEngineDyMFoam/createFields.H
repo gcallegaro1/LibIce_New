@@ -140,5 +140,5 @@ fields.add(thermo.he());
     #include "createClouds.H"
 #endif
     
-#include "createRadiationModel.H"
+//#include "createRadiationModel.H"
 #include "createFvOptions.H"

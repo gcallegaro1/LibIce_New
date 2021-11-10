@@ -19,11 +19,14 @@
         fvm::ddt(rho, Z)
       + mvConvection->fvmDiv(phi, Z)
       - fvm::laplacian((thermo.mu()+rSct * turbulence->mut()), Z)
+      ==
+        fvOptions(rho, Z)
+      #ifdef _withSpray
+      + parcels.Srho()
+      #endif
     );
+   
     
-    #ifdef _withSpray
-        ZEqn += parcels.Srho(rho);
-    #endif
 
     ZEqn.solve("Yi");
 

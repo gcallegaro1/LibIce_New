@@ -4,6 +4,8 @@ engineTime/crankConRod/crankConRod.C
 engineTime/freePiston/freePiston.C
 engineTime/freePistonLinearGenerator/freePistonLinearGenerator.C
 
+
+
 multiCycleEngineTime/multiCycleEngineTime.C
 
 ignition/ignition.C
@@ -69,5 +71,11 @@ engineTopoChangerMesh/pistonLayerGraded/addPistonLayerGradedMeshModifiers.C
 engineTopoChangerMesh/pistonLayerGraded/pistonLayerGraded.C
 
 cylinderAveragedFunctions/cylinderAveragedFunctions.C
+
+linearGeneratorModel/linearGeneratorModel/linearGeneratorModel.C
+linearGeneratorModel/linearGeneratorModel/newLinearGeneratorModel.C
+
+linearGeneratorModel/constant/constantLinearGeneratorModel.C
+linearGeneratorModel/LEMGeneratorModel/LEMGeneratorModel.C
 
 LIB = $(POLIMI_LIBBIN)/libenginePolimi

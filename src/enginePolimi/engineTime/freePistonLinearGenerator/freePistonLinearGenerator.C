@@ -26,6 +26,8 @@ License
 #include "freePistonLinearGenerator.H"
 #include "addToRunTimeSelectionTable.H"
 #include "fvCFD.H"
+#include "wedgeFvPatch.H"
+#include "cyclicFvPatch.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -57,21 +59,34 @@ Foam::freePistonLinearGenerator::freePistonLinearGenerator
         constantName
     ),
     
+    bore_(dict_.lookup("bore")),
+    
     pistonPositionTime_
     (
         Function1<scalar>::New("pistonPositionTime", dict_)
     ),
     
     cGasSpring_(readScalar(dict_.lookup("cGasSpring"))),
+    cVolGasSpring_(readScalar(dict_.lookup("cVolGasSpring"))),
     pistonMass_(readScalar(dict_.lookup("pistonMass"))),
     p0Gas_(readScalar(dict_.lookup("p0Gas"))),
     kGasSpring_(readScalar(dict_.lookup("kGasSpring"))),
-    V0GasSpring_(readScalar(dict_.lookup("V0GasSpring"))),
+    V0GasSpring_(-1),
     VGasSpring_(V0GasSpring_),
     pistonVel_(0.0),    
     actualPistonPosition_(0.0),    
-    oldPistonPosition_(actualPistonPosition_)
-{}
+    oldPistonPosition_(actualPistonPosition_),
+    Cf_(readScalar(dict_.lookup("Cf"))),
+    Fel_(0.0),
+    i_(0.0),
+    e_(0.0),
+    p_(0.0),
+    linearGenerator_(linearGeneratorModel::New(*this))
+    
+   
+{
+    
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -93,13 +108,84 @@ Foam::scalar Foam::freePistonLinearGenerator::deltaTheta() const
     return deltaTValue();
 }
 
-Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar theta) const
+/*
+void Foam::freePistonLinearGenerator::setElectricLoad()
 {
-    if(theta < this->value())
+    Cgf_ = Cgf0_;   
+}
+*/
+
+
+void Foam::freePistonLinearGenerator::setGasSpringVolume()
+{
+    if(V0GasSpring_ < 0)
     {
+        const fvMesh& mesh = this->lookupObject<fvMesh>("region0");  
+        scalar vol = gSum(mesh.V());
+
+
+
+            scalar angleOfSector = 0;
+            scalar nSectors = 1;
+
+            bool foundCyclics = false;
+
+            forAll(mesh.boundary(), patchi)
+            {
+                if(!foundCyclics && isA<cyclicFvPatch>(mesh.boundary()[patchi]) && (mesh.boundary()[patchi].size() > 0) )
+                {
+                    foundCyclics = true;
+                    if(mesh.boundary()[patchi].size() > 0)
+                    {
+                        vector n = mesh.boundary()[patchi].Sf()[0];
+                        n /= mag(n);
+                        angleOfSector = 2.0 * ::acos(mag(n.y()));
+                    }
+                }
+            }
+
+            forAll(mesh.boundary(), patchi)
+            {
+                if(!foundCyclics && isA<wedgeFvPatch>(mesh.boundary()[patchi]))
+                {
+                    foundCyclics = true;
+                    if(mesh.boundary()[patchi].size() > 0)
+                    {
+                        vector n = mesh.boundary()[patchi].Sf()[0];
+                        n /= mag(n);
+                        angleOfSector = 2.0 * ::acos(mag(n.y()));
+                    }
+                }
+            }
+
+
+
+            reduce(foundCyclics, orOp<bool>());
+
+            if(!foundCyclics)
+            {
+                angleOfSector = 2.0*constant::mathematical::pi;
+            }
+            
+            scalar volFrac = angleOfSector /  (2.0*constant::mathematical::pi);
+
+
+        V0GasSpring_ = cVolGasSpring_ * vol / volFrac;
+        
+        Info << "Initial gas spring volume is: " << V0GasSpring_ << endl;
+
+        VGasSpring_ = V0GasSpring_;
+    }
+        
+
+}
+
+Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) const
+{
     
-        Info << "old theta =  " << theta << "; p = " << oldPistonPosition_ << endl;
-       
+    if(time < this->value())
+    {
+        Info << "old theta =  " << time << "; p = " << oldPistonPosition_ << endl;       
         return oldPistonPosition_;
     }
     else
@@ -109,6 +195,53 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar theta)
         {
           
             const fvMesh& mesh = this->lookupObject<fvMesh>("region0");  
+
+
+            scalar angleOfSector = 0;
+            scalar nSectors = 1;
+
+            bool foundCyclics = false;
+
+            forAll(mesh.boundary(), patchi)
+            {
+                if(!foundCyclics && isA<cyclicFvPatch>(mesh.boundary()[patchi]) && (mesh.boundary()[patchi].size() > 0) )
+                {
+                    foundCyclics = true;
+                    if(mesh.boundary()[patchi].size() > 0)
+                    {
+                        vector n = mesh.boundary()[patchi].Sf()[0];
+                        n /= mag(n);
+                        angleOfSector = 2.0 * ::acos(mag(n.y()));
+                    }
+                }
+            }
+
+            forAll(mesh.boundary(), patchi)
+            {
+                if(!foundCyclics && isA<wedgeFvPatch>(mesh.boundary()[patchi]))
+                {
+                    foundCyclics = true;
+                    if(mesh.boundary()[patchi].size() > 0)
+                    {
+                        vector n = mesh.boundary()[patchi].Sf()[0];
+                        n /= mag(n);
+                        angleOfSector = 2.0 * ::acos(mag(n.y()));
+                    }
+                }
+            }
+
+
+
+            reduce(foundCyclics, orOp<bool>());
+
+            if(!foundCyclics)
+            {
+                angleOfSector = 2.0*constant::mathematical::pi;
+            }
+            
+            scalar volFrac = angleOfSector /  (2.0*constant::mathematical::pi);
+            
+            Info << "angle of sector is : " << angleOfSector << endl;
             
             Info << "FOUND P" << endl;
        
@@ -124,25 +257,44 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar theta)
             
             forAll(pistonPatch, facei)
             {
-                pistonArea += pistonPatch.magSf()[facei];
-                pistonForce +=  pistonPatch.magSf()[facei] * p.boundaryField()[pistonPatchID][facei];
-            }
-
+                pistonArea += pistonPatch.magSf()[facei]/volFrac;
+                pistonForce +=  pistonPatch.magSf()[facei] * p.boundaryField()[pistonPatchID][facei]/volFrac;
+            }            
+         
             Info << "Cylinder gas force = " << pistonForce << endl;
             
             scalar gasSpringArea = pistonArea * cGasSpring_;
             scalar deltaVGasSpring = gasSpringArea * (-actualPistonPosition_);
-            VGasSpring_ =  V0GasSpring_ +  deltaVGasSpring;
+            VGasSpring_ =  V0GasSpring_  +  deltaVGasSpring;
 
-            Info << "Gas Spring Volume = " << VGasSpring_ << endl;
+            Info << "Gas Spring Volume = " << VGasSpring_ << ", V0 = " << V0GasSpring_ << ", actualPistonPosition = " << actualPistonPosition_ << ", dv = " << deltaVGasSpring << endl;
             
-            scalar pGasSpring = p0Gas_ * pow(V0GasSpring_/VGasSpring_, kGasSpring_);              
+            pGasSpring_ = p0Gas_ * pow((V0GasSpring_)/VGasSpring_, kGasSpring_);              
             
-            scalar gasSpringForce = pGasSpring * gasSpringArea;
+            Info << "Gas spring pressure = " << pGasSpring_ << ", p0Gas = " << p0Gas_ << ", Vol ratio = " << V0GasSpring_/VGasSpring_ << endl;
+            
+            scalar gasSpringForce = pGasSpring_ * gasSpringArea;
 
             Info << "Gas Spring force = " << gasSpringForce << endl;
             
-            scalar Ftot = -(gasSpringForce - pistonForce);
+            //scalar Ffric = -(Cf_ + Cgf_)*pistonVel_;
+            scalar Ffric = -(Cf_)*pistonVel_;
+
+            scalar timeVal_ = this->value() ;
+            Fel_ = linearGenerator_->FGen(pistonVel_, timeVal_); 
+
+	    e_ = linearGenerator_->E(actualPistonPosition_, pistonVel_);
+
+	    i_ = linearGenerator_->C(actualPistonPosition_, pistonVel_, timeVal_);
+	    
+	    p_= linearGenerator_->Power(actualPistonPosition_, pistonVel_, timeVal_);
+
+	    //if ( timeVal_ < 0.07 && actualPistonPosition_ < 0.08)
+	    //{
+		//Fel_ = 2853;
+	    //} 
+          
+            scalar Ftot = -(gasSpringForce - pistonForce - Ffric - Fel_);
 
             Info << "Total force = " << Ftot << endl;
                     
@@ -160,7 +312,7 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar theta)
                     
             oldPistonPosition_ = actualPistonPosition_;
 
-            Info << "new theta =  " << theta << "; p = " << actualPistonPosition_ << endl;
+            Info << "new theta =  " << time << "; p = " << actualPistonPosition_ << endl;
             
             return actualPistonPosition_;        
         }    

@@ -1,8 +1,8 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Copyright (C) 2011-2018 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -26,8 +26,7 @@ License
 inline Foam::scalar Foam::R5B::rho(scalar p, scalar T) const
 {
     return 1.08887E+03+T*(-6.52920E-01+T*5.39705E-09);
-
-//y = 5.39705E-09x2 - 6.52920E-01x + 1.08887E+03    
+    //return rho_.f(p, T);
 }
 
 
@@ -40,7 +39,6 @@ inline Foam::scalar Foam::R5B::pv(scalar p, scalar T) const
 inline Foam::scalar Foam::R5B::hl(scalar p, scalar T) const
 {
     return hl_.f(p, T);
-//    return 4.31E+05+T*(-7.90E+02+T*(1.37E+00+T*(1.02E-03+T*(-1.10E-05+T*(1.83E-08+T*(-9.81E-12))))));
 }
 
 
@@ -82,13 +80,13 @@ inline Foam::scalar Foam::R5B::mug(scalar p, scalar T) const
 
 inline Foam::scalar Foam::R5B::kappa(scalar p, scalar T) const
 {
-    return K_.f(p, T);
+    return kappa_.f(p, T);
 }
 
 
 inline Foam::scalar Foam::R5B::kappag(scalar p, scalar T) const
 {
-    return Kg_.f(p, T);
+    return kappag_.f(p, T);
 }
 
 

@@ -30,13 +30,16 @@ License
 
 namespace Foam
 {
+namespace thermophysicalFunctions
+{
     defineTypeNameAndDebug(VDIfunc9, 0);
     addToRunTimeSelectionTable(thermophysicalFunction, VDIfunc9, dictionary);
+}
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::VDIfunc9::VDIfunc9
+Foam::thermophysicalFunctions::VDIfunc9::VDIfunc9
 (
     const scalar a,
     const scalar b,
@@ -54,7 +57,7 @@ Foam::VDIfunc9::VDIfunc9
     Tc_(Tc)
 {}
 
-Foam::VDIfunc9::VDIfunc9(const dictionary& dict)
+Foam::thermophysicalFunctions::VDIfunc9::VDIfunc9(const dictionary& dict)
 :
     a_(readScalar(dict.lookup("a"))),
     b_(readScalar(dict.lookup("b"))),
@@ -63,6 +66,17 @@ Foam::VDIfunc9::VDIfunc9(const dictionary& dict)
     e_(readScalar(dict.lookup("e"))),
     Tc_(readScalar(dict.lookup("Tc")))
 {}
+
+
+void Foam::thermophysicalFunctions::VDIfunc9::write(Ostream& os) const
+{
+    writeEntry(os, "a", a_);
+    writeEntry(os, "b", b_);
+    writeEntry(os, "c", c_);
+    writeEntry(os, "d", d_);
+    writeEntry(os, "e", e_);
+    writeEntry(os, "Tc", Tc_);
+}
 
 
 // ************************************************************************* //

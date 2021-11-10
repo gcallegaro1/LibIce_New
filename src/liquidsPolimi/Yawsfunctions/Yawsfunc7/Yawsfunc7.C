@@ -30,13 +30,16 @@ License
 
 namespace Foam
 {
+namespace thermophysicalFunctions
+{
     defineTypeNameAndDebug(Yawsfunc7, 0);
     addToRunTimeSelectionTable(thermophysicalFunction, Yawsfunc7, dictionary);
+}
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::Yawsfunc7::Yawsfunc7
+Foam::thermophysicalFunctions::Yawsfunc7::Yawsfunc7
 (
     const scalar a,
     const scalar b,
@@ -48,7 +51,7 @@ Foam::Yawsfunc7::Yawsfunc7
     c_(c)
 {}
 
-Foam::Yawsfunc7::Yawsfunc7(const dictionary& dict)
+Foam::thermophysicalFunctions::Yawsfunc7::Yawsfunc7(const dictionary& dict)
 :
     a_(readScalar(dict.lookup("a"))),
     b_(readScalar(dict.lookup("b"))),
@@ -56,4 +59,10 @@ Foam::Yawsfunc7::Yawsfunc7(const dictionary& dict)
 {}
 
 
+void Foam::thermophysicalFunctions::Yawsfunc7::write(Ostream& os) const
+{
+    writeEntry(os, "a", a_);
+    writeEntry(os, "b", b_);
+    writeEntry(os, "c", c_);
+}
 // ************************************************************************* //

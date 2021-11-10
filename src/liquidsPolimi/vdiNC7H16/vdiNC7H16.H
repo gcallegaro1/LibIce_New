@@ -1,8 +1,8 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Copyright (C) 2011-2019 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -36,6 +36,16 @@ SourceFiles
 #define vdiNC7H16_H
 
 #include "liquidProperties.H"
+#include "Yawsfunc1.H"
+#include "Yawsfunc2.H"
+#include "Yawsfunc3.H"
+#include "Yawsfunc6.H"
+#include "Yawsfunc7.H"
+#include "Yawsfunc8.H"
+#include "Yawsfunc9.H"
+#include "Yawsfunc10.H"
+#include "Yawsfunc11.H"
+#include "Yawsfunc12.H"
 #include "VDIfunc1.H"
 #include "VDIfunc2.H"
 #include "VDIfunc3.H"
@@ -48,7 +58,17 @@ SourceFiles
 #include "VDIfunc10.H"
 #include "VDIfunc11.H"
 #include "VDIfunc12.H"
-#include "APIdiffCoefFunc.H"
+
+#include "NSRDS0ThermophysicalFunction.H"
+#include "NSRDS1ThermophysicalFunction.H"
+#include "NSRDS2ThermophysicalFunction.H"
+#include "NSRDS3ThermophysicalFunction.H"
+#include "NSRDS4ThermophysicalFunction.H"
+#include "NSRDS5ThermophysicalFunction.H"
+#include "NSRDS6ThermophysicalFunction.H"
+#include "NSRDS7ThermophysicalFunction.H"
+#include "NSRDS14ThermophysicalFunction.H"
+#include "APIdiffCoefThermophysicalFunction.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -63,24 +83,26 @@ class vdiNC7H16
 :
     public liquidProperties
 {
-    // Private data
+    // Private Data
 
-        VDIfunc1 pv_;
-        VDIfunc2 Cp_;
-        VDIfunc3 Cpg_;
-        VDIfunc4 h_;
-        VDIfunc5 B_;
-        VDIfunc6 mu_;
-        VDIfunc7 mug_;
-        VDIfunc8 rho_;
-        VDIfunc9 hl_;
-        VDIfunc10 K_;
-        VDIfunc11 Kg_;
-        VDIfunc12 sigma_;
-        APIdiffCoefFunc D_;
+        thermophysicalFunctions::VDIfunc8 rho_;
+        thermophysicalFunctions::VDIfunc1 pv_;
+        thermophysicalFunctions::VDIfunc9 hl_;
+        thermophysicalFunctions::VDIfunc2 Cp_;
+        thermophysicalFunctions::VDIfunc4 h_;
+        thermophysicalFunctions::VDIfunc3 Cpg_;
+        thermophysicalFunctions::VDIfunc5 B_;
+        thermophysicalFunctions::VDIfunc6 mu_;
+        thermophysicalFunctions::VDIfunc7 mug_;
+        thermophysicalFunctions::VDIfunc10 kappa_;
+        thermophysicalFunctions::VDIfunc11 kappag_;
+        thermophysicalFunctions::VDIfunc12 sigma_;
+        thermophysicalFunctions::APIdiffCoef D_;
 
 
 public:
+
+    friend class liquidProperties;
 
     //- Runtime type information
     TypeName("vdiNC7H16");
@@ -95,29 +117,23 @@ public:
         vdiNC7H16
         (
             const liquidProperties& l,
-            const VDIfunc8& density,
-            const VDIfunc1& vapourPressure,
-            const VDIfunc9& heatOfVapourisation,
-            const VDIfunc2& heatCapacity,
-            const VDIfunc4& enthalpy,
-            const VDIfunc3& idealGasHeatCapacity,
-            const VDIfunc5& secondVirialCoeff,
-            const VDIfunc6& dynamicViscosity,
-            const VDIfunc7& vapourDynamicViscosity,
-            const VDIfunc10& thermalConductivity,
-            const VDIfunc11& vapourThermalConductivity,
-            const VDIfunc12& surfaceTension,
-            const APIdiffCoefFunc& vapourDiffussivity
+            const thermophysicalFunctions::VDIfunc8& density,
+            const thermophysicalFunctions::VDIfunc1& vapourPressure,
+            const thermophysicalFunctions::VDIfunc9& heatOfVapourisation,
+            const thermophysicalFunctions::VDIfunc2& heatCapacity,
+            const thermophysicalFunctions::VDIfunc4& enthalpy,
+            const thermophysicalFunctions::VDIfunc3& idealGasHeatCapacity,
+            const thermophysicalFunctions::VDIfunc5& secondVirialCoeff,
+            const thermophysicalFunctions::VDIfunc6& dynamicViscosity,
+            const thermophysicalFunctions::VDIfunc7& vapourDynamicViscosity,
+            const thermophysicalFunctions::VDIfunc10& thermalConductivity,
+            const thermophysicalFunctions::VDIfunc11& vapourThermalConductivity,
+            const thermophysicalFunctions::VDIfunc12& surfaceTension,
+            const thermophysicalFunctions::APIdiffCoef& vapourDiffusivity
         );
-
-        //- Construct from Istream
-        vdiNC7H16(Istream& is);
 
         //- Construct from dictionary
         vdiNC7H16(const dictionary& dict);
-
-        //- Construct copy
-        vdiNC7H16(const vdiNC7H16& liq);
 
         //- Construct and return clone
         virtual autoPtr<liquidProperties> clone() const
@@ -137,13 +153,13 @@ public:
         //- Heat of vapourisation [J/kg]
         inline scalar hl(scalar p, scalar T) const;
 
-        //- Liquid heat capacity [J/(kg K)]
+        //- Liquid heat capacity [J/kg/K]
         inline scalar Cp(scalar p, scalar T) const;
 
-        //- Liquid Enthalpy [J/kg]
+        //- Liquid enthalpy [J/kg]
         inline scalar h(scalar p, scalar T) const;
 
-        //- Ideal gas heat capacity [J/(kg K)]
+        //- Ideal gas heat capacity [J/kg/K]
         inline scalar Cpg(scalar p, scalar T) const;
 
         //- Second Virial Coefficient [m^3/kg]
@@ -155,48 +171,26 @@ public:
         //- Vapour viscosity [Pa s]
         inline scalar mug(scalar p, scalar T) const;
 
-        //- Liquid thermal conductivity  [W/(m K)]
+        //- Liquid thermal conductivity  [W/m/K]
         inline scalar kappa(scalar p, scalar T) const;
 
-        //- Vapour thermal conductivity  [W/(m K)]
+        //- Vapour thermal conductivity  [W/m/K]
         inline scalar kappag(scalar p, scalar T) const;
 
         //- Surface tension [N/m]
         inline scalar sigma(scalar p, scalar T) const;
 
-        //- Vapour diffussivity [m2/s]
+        //- Vapour diffusivity [m^2/s]
         inline scalar D(scalar p, scalar T) const;
 
-        //- Vapour diffussivity [m2/s] with specified binary pair
+        //- Vapour diffusivity [m^2/s] with specified binary pair
         inline scalar D(scalar p, scalar T, scalar Wb) const;
 
 
     // I-O
 
         //- Write the function coefficients
-        void writeData(Ostream& os) const
-        {
-            liquidProperties::writeData(os); os << nl;
-            rho_.writeData(os); os << nl;
-            pv_.writeData(os); os << nl;
-            hl_.writeData(os); os << nl;
-            Cp_.writeData(os); os << nl;
-            Cpg_.writeData(os); os << nl;
-            B_.writeData(os); os << nl;
-            mu_.writeData(os); os << nl;
-            mug_.writeData(os); os << nl;
-            K_.writeData(os); os << nl;
-            Kg_.writeData(os); os << nl;
-            sigma_.writeData(os); os << nl;
-            D_.writeData(os); os << endl;
-        }
-
-        //- Ostream Operator
-        friend Ostream& operator<<(Ostream& os, const vdiNC7H16& l)
-        {
-            l.writeData(os);
-            return os;
-        }
+        void write(Ostream& os) const;
 };
 
 

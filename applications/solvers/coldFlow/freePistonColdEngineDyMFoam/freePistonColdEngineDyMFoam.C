@@ -50,6 +50,12 @@ Description
 
 #include "freePistonLinearGenerator.H"
 
+#include "gasExchangeSystem.H"
+#include "heatRelease.H"
+#include "cyclicFvPatch.H"
+#include "wedgeFvPatch.H"
+
+
 //#include "freePiston.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -88,6 +94,11 @@ int main(int argc, char *argv[])
 
     #include "createZZ2.H"
 
+    #include "readCombustionProperties.H"
+
+    #include "createCombustionAndGasExhange.H"
+    
+
     #define _isEngineSolver
 
     #include "createBasicLibICEOutput.H"
@@ -112,6 +123,10 @@ int main(int argc, char *argv[])
 
     #include "readTimeStepList.H"
 
+    #include "createMultiCycleControl.H"
+
+    runTime.setGasSpringVolume();
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
     
     Info<< "\nStarting time loop\n" << endl;
@@ -123,6 +138,10 @@ int main(int argc, char *argv[])
         #include "setDeltaT.H"
 
         runTime++;
+
+        scalar p0Work = p.weightedAverage(mesh.V()).value();
+        scalar V0Work = gSum(mesh.V());
+
 
         Info<< "Crank angle = " << runTime.theta() << runTime.unit() << endl;
         
@@ -140,7 +159,23 @@ int main(int argc, char *argv[])
 
         phi -= meshFlux;
 
+        gasExchange->update();
+
+        Info << "checking ignition , H = " << runTime.pistonHeadDistance() << ", ignitionH = " << ignitionH << endl;
+        if(runTime.pistonHeadDistance() < ignitionH && !ignitionSet)
+        {            
+            Info << "Setting ignition, H = " << runTime.pistonHeadDistance() << endl;
+            heatReleaseComb->setIgnitionTime(runTime.value()); 
+            ignitionSet = true;      
+            //runTime.setElectricLoad();
+            trapAirMass = fvc::domainIntegrate(rho*composition.Y("air")).value();
+            trapFuelMass = fvc::domainIntegrate(rho*composition.Y("fuel")).value();
+        }        
+        
+        heatReleaseComb->update(gasProperties);
+
         #include "rhoEqn.H"
+
 
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
@@ -148,7 +183,9 @@ int main(int argc, char *argv[])
         
             #include "UEqn.H"
             #include "YEqn.H"
+
             #include "EEqn.H"
+            //#include "EaEqn.H"
 
             #include "ZEqn.H"
 
@@ -166,6 +203,9 @@ int main(int argc, char *argv[])
 
         //#include "logSummary.H"
 
+        scalar p1Work = p.weightedAverage(mesh.V()).value();
+        scalar V1Work = gSum(mesh.V());
+        
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicLibICEOutputSets.H"
         #include "writeChargeMotionsLibICEOutput.H"
@@ -177,6 +217,8 @@ int main(int argc, char *argv[])
 
         phi += meshFlux;
 
+        #include "checkCycle.H"
+        
         runTime.write();
 
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
