@@ -77,5 +77,6 @@ linearGeneratorModel/linearGeneratorModel/newLinearGeneratorModel.C
 
 linearGeneratorModel/constant/constantLinearGeneratorModel.C
 linearGeneratorModel/LEMGeneratorModel/LEMGeneratorModel.C
+linearGeneratorModel/uniform/uniformLinearGeneratorModel.C
 
 LIB = $(POLIMI_LIBBIN)/libenginePolimi
