@@ -61,7 +61,9 @@ LEMGeneratorModel::LEMGeneratorModel
     Tau_(readScalar(coeffsDict_.lookup("Tau"))),
     Taup_(readScalar(coeffsDict_.lookup("Taup"))),
     Bm_(0.0),
-    v_(0.0),
+    v1_(0.0),
+    v2_(0.0),
+    v3_(0.0),
     Cr_(0.0),
     current_(0.0)
 {
@@ -90,26 +92,37 @@ scalar LEMGeneratorModel::FGen(scalar pistonVel, scalar time) const
    	
 }
 
-scalar LEMGeneratorModel::E(scalar position, scalar pistonVel) const
+scalar LEMGeneratorModel::E1(scalar position, scalar pistonVel) const
 {
     return  H_ * N_ * Hc_ * hm_ * (Mu_ / ge_ ) * (8/ Foam::constant::mathematical::pi) * Foam::sin ( Foam::constant::mathematical::pi * Tau_ / ( 2 * Taup_)) * Foam::sin ( Foam::constant::mathematical::pi * position / Taup_) * pistonVel ;
 }
 
+scalar LEMGeneratorModel::E2(scalar position, scalar pistonVel) const
+{
+    return  H_ * N_ * Hc_ * hm_ * (Mu_ / ge_ ) * (8/ Foam::constant::mathematical::pi) * Foam::sin ( Foam::constant::mathematical::pi * Tau_ / ( 2 * Taup_)) * Foam::sin (( Foam::constant::mathematical::pi * position / Taup_) - (2 * Foam::constant::mathematical::pi /3 )) * pistonVel ;
+}
+
+
+scalar LEMGeneratorModel::E3(scalar position, scalar pistonVel) const
+{
+    return  H_ * N_ * Hc_ * hm_ * (Mu_ / ge_ ) * (8/ Foam::constant::mathematical::pi) * Foam::sin ( Foam::constant::mathematical::pi * Tau_ / ( 2 * Taup_)) * Foam::sin (( Foam::constant::mathematical::pi * position / Taup_) + (2 * Foam::constant::mathematical::pi /3 )) * pistonVel ;
+}
+
 scalar LEMGeneratorModel::C(scalar position, scalar pistonVel, scalar time) const
 {
-    v_ = H_ * N_ * Hc_ * hm_ * (Mu_ / ge_ ) * (8/ Foam::constant::mathematical::pi) * Foam::sin ( Foam::constant::mathematical::pi * Tau_ / ( 2 * Taup_)) * Foam::sin ( Foam::constant::mathematical::pi * position / Taup_) * pistonVel ;
+    v1_ = H_ * N_ * Hc_ * hm_ * (Mu_ / ge_ ) * (8/ Foam::constant::mathematical::pi) * Foam::sin ( Foam::constant::mathematical::pi * Tau_ / ( 2 * Taup_)) * Foam::sin ( Foam::constant::mathematical::pi * position / Taup_) * pistonVel ;
 
-    return  (v_ / ( Rs_+Rl_ )) * (1-Foam::exp( (-(Rs_+Rl_)/Ls_) * time) );
+    return  (v1_ / ( Rs_+Rl_ )) * (1-Foam::exp( (-(Rs_+Rl_)/Ls_) * time) );
 
 }
 
 scalar LEMGeneratorModel::Power(scalar position, scalar pistonVel, scalar time) const
 { 
-    v_ = H_ * N_ * Hc_ * hm_ * (Mu_ / ge_ ) * (8/ Foam::constant::mathematical::pi) * Foam::sin ( Foam::constant::mathematical::pi * Tau_ / ( 2 * Taup_)) * Foam::sin ( Foam::constant::mathematical::pi * position / Taup_) * pistonVel;
+    v1_ = H_ * N_ * Hc_ * hm_ * (Mu_ / ge_ ) * (8/ Foam::constant::mathematical::pi) * Foam::sin ( Foam::constant::mathematical::pi * Tau_ / ( 2 * Taup_)) * Foam::sin ( Foam::constant::mathematical::pi * position / Taup_) * pistonVel;
  
-    current_=(v_ / ( Rs_+Rl_ )) * (1-Foam::exp( (-(Rs_+Rl_)/Ls_) * time) );
+    current_=(v1_ / ( Rs_+Rl_ )) * (1-Foam::exp( (-(Rs_+Rl_)/Ls_) * time) );
  
-    return  1.732*v_*current_;
+    return  1.732*v1_*current_;
 }
 } // End namespace Foam
 

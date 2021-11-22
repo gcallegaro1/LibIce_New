@@ -79,7 +79,9 @@ Foam::freePistonLinearGenerator::freePistonLinearGenerator
     Cf_(readScalar(dict_.lookup("Cf"))),
     Fel_(0.0),
     i_(0.0),
-    e_(0.0),
+    e1_(0.0),
+    e2_(0.0),
+    e3_(0.0),
     p_(0.0),
     linearGenerator_(linearGeneratorModel::New(*this))
     
@@ -283,7 +285,11 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) 
             scalar timeVal_ = this->value() ;
             Fel_ = linearGenerator_->FGen(pistonVel_, timeVal_); 
 
-	    e_ = linearGenerator_->E(actualPistonPosition_, pistonVel_);
+	    e1_ = linearGenerator_->E1(actualPistonPosition_, pistonVel_);
+	    
+	    e2_ = linearGenerator_->E2(actualPistonPosition_, pistonVel_);
+	    
+	    e3_ = linearGenerator_->E3(actualPistonPosition_, pistonVel_);
 
 	    i_ = linearGenerator_->C(actualPistonPosition_, pistonVel_, timeVal_);
 	    

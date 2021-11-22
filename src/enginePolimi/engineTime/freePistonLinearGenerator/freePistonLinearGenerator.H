@@ -134,8 +134,14 @@ class freePistonLinearGenerator
 	//Output Current
 	mutable scalar i_;
 
-	//Output Voltage;
-	mutable scalar e_;
+	//Output Voltage of the phase A;
+	mutable scalar e1_;
+	
+	//Output Voltage of the phase B;
+	mutable scalar e2_;
+	
+	//Output Voltage of the phase C;
+	mutable scalar e3_;
 	
 	//Output instant power;
 	mutable scalar p_;
@@ -274,9 +280,21 @@ public:
             }
 
 	    // Output Voltage 
-	    scalar V() const
+	    scalar V1() const
             {
-                return e_;            
+                return e1_;            
+            }
+            
+            // Output Voltage 
+	    scalar V2() const
+            {
+                return e2_;            
+            }
+            
+            // Output Voltage 
+	    scalar V3() const
+            {
+                return e3_;            
             }
             
             // Output instant power

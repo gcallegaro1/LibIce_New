@@ -87,7 +87,15 @@ public:
         {
             return 0;
         }
-        scalar E(scalar position, scalar pistonVel) const 		//voltage
+        scalar E1(scalar position, scalar pistonVel) const 		//voltage phase A
+        {
+            return 0;
+        }
+         scalar E2(scalar position, scalar pistonVel) const 		//voltage phase B
+        {
+            return 0;
+        }
+         scalar E3(scalar position, scalar pistonVel) const 		//voltage phase C
         {
             return 0;
         }

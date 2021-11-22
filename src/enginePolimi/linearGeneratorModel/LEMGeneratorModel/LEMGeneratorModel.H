@@ -71,7 +71,9 @@ private:
     scalar Tau_;
     scalar Taup_;
     mutable scalar Cr_;
-    mutable scalar v_;
+    mutable scalar v1_;
+    mutable scalar v2_;
+    mutable scalar v3_;
     mutable scalar current_;
 
     
@@ -97,9 +99,11 @@ public:
     // Member Functions
 	
         scalar FGen(scalar vel, scalar time) const;
-        scalar C(scalar position, scalar pistonVel, scalar time) const; //current
-        scalar E(scalar position, scalar pistonVel) const; 		//voltage
-        scalar Power(scalar position, scalar pistonVel, scalar time) const; //instant electric power
+	scalar C(scalar position, scalar pistonVel, scalar time) const; //current
+	scalar E1(scalar position, scalar pistonVel) const; 		//phase A
+	scalar E2(scalar position, scalar pistonVel) const; 		//phase B
+	scalar E3(scalar position, scalar pistonVel) const; 		//phase C
+	scalar Power(scalar position, scalar pistonVel, scalar time) const; //instant electric power
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

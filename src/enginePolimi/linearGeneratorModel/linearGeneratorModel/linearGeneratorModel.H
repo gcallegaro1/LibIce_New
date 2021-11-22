@@ -92,7 +92,9 @@ public:
     // Member Functions
 
         virtual scalar FGen(scalar vel, scalar time) const = 0;
-	virtual scalar E(scalar position, scalar vel) const = 0;
+	virtual scalar E1(scalar position, scalar vel) const = 0;
+	virtual scalar E2(scalar position, scalar vel) const = 0;
+	virtual scalar E3(scalar position, scalar vel) const = 0;
 	virtual scalar C(scalar position, scalar vel, scalar time) const = 0;
 	virtual scalar Power(scalar position, scalar vel, scalar time) const = 0;
         
