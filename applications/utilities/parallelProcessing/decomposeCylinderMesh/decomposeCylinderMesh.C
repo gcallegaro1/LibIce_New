@@ -32,6 +32,7 @@ Description
 
 #include "argList.H"
 #include "engineTime.H"
+#include "crankConRod.H"
 #include "engineTopoChangerMesh.H"
 #include "OFstream.H"
 #include "SortableList.H"
@@ -40,6 +41,7 @@ Description
 #include "cyclicFvPatch.H"
 #include "cyclicAMIPolyPatch.H"
 #include "SortableList.H"
+#include "timeSelector.H"
 
 using namespace Foam;
 
@@ -61,11 +63,11 @@ int main(int argc, char *argv[])
     #include "createEngineTime.H"
 
     // Get times list
-    instantList Times = runTime.times();
+    //instantList Times = runTime.times();
+    //#include "checkTimeOptions.H"
+    //runTime.setTime(Times[startTime], startTime);
 
-    #include "checkTimeOptions.H"
-
-    runTime.setTime(Times[startTime], startTime);
+    //instantList timeDirs = timeSelector::select0(runTime, args);
 
     #include "createEngineDynamicMesh.H"
 
