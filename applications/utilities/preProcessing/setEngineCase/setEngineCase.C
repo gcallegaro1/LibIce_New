@@ -227,7 +227,9 @@ int main(int argc, char *argv[])
     #include "setComposition.H"      
    
     #include "setSprayModels.H"
-
+    
+    // added option to remove log files
+    
     if(purgeLogFiles)
     {
         forAll(logFileNames, i)
