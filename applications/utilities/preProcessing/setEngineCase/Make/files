@@ -1,0 +1,3 @@
+setEngineCase.C
+
+EXE = $(POLIMI_APPBIN)/setEngineCase

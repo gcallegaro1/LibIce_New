@@ -114,6 +114,11 @@ public:
         {
             tStart_ = GREAT;
         }
+
+        scalar combustionDuration() const
+        {
+            return 0;
+        }
         
     //- calculate the soot distribution
         void update(const PtrList<gasHThermoPhysics>& thermoData);

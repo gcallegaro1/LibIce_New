@@ -140,7 +140,7 @@ public:
         virtual void setIgnitionTime(const scalar) = 0;
         virtual void unsetIgnition() = 0;
         
-
+        virtual scalar combustionDuration() const = 0;
 };
 
 
@@ -153,4 +153,3 @@ public:
 #endif
 
 // ************************************************************************* //
-

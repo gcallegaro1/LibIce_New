@@ -190,7 +190,7 @@ void WiebeYCCV::update(const PtrList<gasHThermoPhysics>& thermoData)
                
         }
 
-        WiebeSummary_ << t << "\t" << xb << endl;
+        WiebeSummary_ << t << "\t" << xb  << endl;
 
     }
 
@@ -243,6 +243,10 @@ void WiebeYCCV::setIgnitionTime(const scalar ts)
     }    
 }
 
+scalar WiebeYCCV::combustionDuration() const
+{
+        return cycleDtComb_;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

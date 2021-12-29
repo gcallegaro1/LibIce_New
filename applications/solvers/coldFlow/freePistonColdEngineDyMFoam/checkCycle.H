@@ -1,3 +1,5 @@
+        scalar cycleDTComb = heatReleaseComb->combustionDuration();
+
         curVCyl = gSum(mesh.V());
         
         scalar dvCyl = curVCyl - vCylOld;
@@ -11,8 +13,7 @@
 
             scalar tCycleStart = timeAtStartCycle;
             scalar tCycleEnd = runTime.value();
-                                
-        
+                                       
             Info << "Piston is at BDC, new cycle" << endl;
             Info << "Current cycle is : " << curCycle << endl;
             
@@ -35,23 +36,25 @@
             Info << "Compression ratio = " << vCylMax/vCylMin <<  endl;
             Info << "Gas Spring Compression ratio = " << vGSMax/vGSMin <<  endl;
             
-            cycleOut << curCycle << "\t"    // 1
-            << cycleTime << "\t"            // 2
-            << 1.0 / cycleTime << "\t"      // 3
-            <<  60.0 / cycleTime << "\t"    // 4 
-            << vCylMax/vCylMin << "\t"    // 5
-            << vGSMax/vGSMin << "\t"    // 6
-            <<  cycleWork/volFrac << "\t"           // 7 
-            <<  cycleWork/volFrac/cycleTime << "\t"  // 8
-            <<  cycleRoHR << "\t"  // 9
-            <<  cycleWork/cycleRoHR << "\t"  // 10
-            << cycleRoHR/trapFuelMass << "\t"
-            << ignitionH 
+            cycleOut << curCycle << "\t"                    // 1    Cycle Number
+            << cycleTime << "\t"                            // 2    Cycle Duration
+            << 1.0 / cycleTime << "\t"                      // 3    Frequency
+            <<  60.0 / cycleTime << "\t"                    // 4    Equivalent RPM
+            << vCylMax/vCylMin << "\t"                      // 5    Engine Compression Ratio
+            << vGSMax/vGSMin << "\t"                        // 6    Gas Spring CR
+            <<  cycleWork/volFrac << "\t"                   // 7    Engine Work
+            <<  cycleWork/volFrac/cycleTime << "\t"         // 8    Engine Power
+            <<  cycleRoHR/volFrac << "\t"                   // 9    Heat released by combustion (cycle by cycle)
+            <<  cycleWork/cycleRoHR << "\t"                 // 10   Efficiency
+            << cycleRoHR/trapFuelMass << "\t"               // 11    ?
+            << ignitionH << "\t"                            // 12    Ignition Position (from PistonHead)
+            << cycleDTComb << "\t"                          // 13    Combustion Duration (cycle by cycle)
+            << cycleRoHR/volFrac/cycleTime                  // 14    Power released by combustion (cycle by cycle)
             << endl;
 
-            cyclePhasing << curCycle << "\t"    // 1
-            << tCycleStart << "\t" 
-            << tCycleEnd << "\t"
+            cyclePhasing << curCycle << "\t"                // 1        Cycle Number
+            << tCycleStart << "\t"                          // 2        Cycle Starting Time
+            << tCycleEnd << "\t"                            // 3        Cycle Ending Time
             << endl;
 
             vCylMin = GREAT;
@@ -64,14 +67,14 @@
 
             theoAirMass = gasExchange->pOverT()/(gasProperties[airIndex].R())*(cylDispl);
             
-            gasExchangeOut << curCycle << "\t"  //1
-            << cylDispl << "\t"
-            << trapAirMass << "\t"
-            << pumpAirMass << "\t" 
-            << theoAirMass << "\t"
-            << trapAirMass/(theoAirMass+SMALL) << "\t"
-            << pumpAirMass/(theoAirMass+SMALL) << "\t"
-            << trapAirMass/(pumpAirMass+SMALL) << endl;
+            gasExchangeOut << curCycle << "\t"              // 1         
+            << cylDispl << "\t"                             // 2         
+            << trapAirMass << "\t"                          // 3
+            << pumpAirMass << "\t"                          // 4
+            << theoAirMass << "\t"                          // 5
+            << trapAirMass/(theoAirMass+SMALL) << "\t"      // 6
+            << pumpAirMass/(theoAirMass+SMALL) << "\t"      // 7
+            << trapAirMass/(pumpAirMass+SMALL) << endl;     // 8
                         
             pumpAirMass = 0.0;
                                    
