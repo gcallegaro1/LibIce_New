@@ -42,10 +42,6 @@ dimensionedScalar stroke
     engineGeometry.lookup("stroke")
 );
 
-dimensionedScalar rpm
-(
-    engineGeometry.lookup("rpm")
-);
 
 scalar Cup
 (
