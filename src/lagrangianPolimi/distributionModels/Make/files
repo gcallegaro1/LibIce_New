@@ -1,0 +1,5 @@
+
+logNormal/logNormal.C
+NukiyamaTanasawa/NukiyamaTanasawa.C
+
+LIB = $(POLIMI_LIBBIN)/libdistributionModelsPolimi
