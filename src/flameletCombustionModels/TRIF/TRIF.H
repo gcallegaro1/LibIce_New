@@ -663,7 +663,7 @@ public:
 
             );
 
-
+            /*
             virtual void MZUpdateChemicalCompositionVirtualFuel
             (
                 const scalarField& Z,
@@ -691,7 +691,9 @@ public:
                     "void TRIF::MZUpdateChemicalCompositionVirtualFuel"
                 );
             }
-
+            */
+            
+            /*
             virtual void MZUpdateChemicalCompositionParallelVirtualFuel
             (
                 const scalarField& Z,
@@ -719,6 +721,7 @@ public:
                     "void TRIF::MZUpdateChemicalCompositionParallelVirtualFuel"
                 );
             }
+            */
 
             scalarField computePureMixingSolution
             (

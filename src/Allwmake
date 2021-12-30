@@ -5,6 +5,11 @@ wmake libso progressVariable
 
 cd $POLIMI_SRC
 
+cd lagrangianPolimi
+./Allwmake
+
+cd $POLIMI_SRC
+
 wmake libso flameletCombustionLibrary
 
 cd thermophysicalModelsPolimi
@@ -13,7 +18,7 @@ cd thermophysicalModelsPolimi
 #wmake libso mixturesPolimi
 
 #to be ported
-#wmake libso sootModelPolimi
+wmake libso sootModelPolimi
 #wmake libso chemicalEquilibriumPolimi
 
 wmake libso scalarDissipationRate

@@ -65,14 +65,14 @@ int main(int argc, char *argv[])
     argList::validOptions.insert("T0IVC", "Initial H2O Mass Fractions");
 
     argList::validOptions.insert("heatTransferModel", "Name of the heat transfer boundary condition");
-    
-    
+
+
 #   include "setRootCase.H"
 #   include "createTime.H"
 #   include "createMesh.H"
 
     const bool initializeCase = args.optionFound("initialize");
-    
+
     if(initializeCase)
     {
         scalar initO2 = readScalar(IStringStream(args.options()["O2"])());
@@ -134,10 +134,10 @@ int main(int argc, char *argv[])
 
         if(args.optionFound("otherSpecies"))
         {
-        
+
             wordList otherSpeciesNames(IStringStream(args.options()["otherSpecies"])());
             otherSpeciesMassFractions = scalarField(IStringStream(args.options()["otherSpeciesMassFractions"])());
-            
+
             PtrList<volScalarField> otherSpeciesY(otherSpeciesNames.size());
             forAll(otherSpeciesY, os)
             {
@@ -159,13 +159,13 @@ int main(int argc, char *argv[])
                         zeroGradientFvPatchScalarField::typeName
                     )
                 );
-                
-                otherSpeciesY[os].write();            
+
+                otherSpeciesY[os].write();
             }
-        }                
-            
+        }
+
         scalar initN2 = 1.0 - initO2 - initCO2 - initH2O - sum(otherSpeciesMassFractions);
-        
+
         volScalarField N2
         (
             IOobject
@@ -182,7 +182,7 @@ int main(int argc, char *argv[])
         );
 
         N2.write();
-        
+
         scalar initp = readScalar(IStringStream(args.options()["p0IVC"])());
 
         volScalarField p
@@ -197,7 +197,11 @@ int main(int argc, char *argv[])
             ),
             mesh
         );
-        p.internalField() = initp;
+
+        volScalarField::Internal& pIf = p;
+        scalarField& pVals = pIf;
+
+        pVals = initp;
         p.correctBoundaryConditions();
         p.write();
 
@@ -217,7 +221,10 @@ int main(int argc, char *argv[])
             mesh
         );
 
-        T.internalField() = initT;
+        volScalarField::Internal& TIf = T;
+        scalarField& tVals = TIf;
+
+        tVals = initT;
 
         label pistonIndex = mesh.boundaryMesh().findPatchID("piston");
         label linerIndex = mesh.boundaryMesh().findPatchID("liner");
@@ -227,25 +234,25 @@ int main(int argc, char *argv[])
         scalar tLiner = readScalar(IStringStream(args.options()["TLiner"])());
         scalar tCylinderHead = readScalar(IStringStream(args.options()["TCylinderHead"])());
 
-        T.boundaryField()[pistonIndex] == tPiston;
-        T.boundaryField()[linerIndex] == tLiner;
-        T.boundaryField()[cylinderHeadIndex] == tCylinderHead;
+        T.boundaryFieldRef()[pistonIndex] == tPiston;
+        T.boundaryFieldRef()[linerIndex] == tLiner;
+        T.boundaryFieldRef()[cylinderHeadIndex] == tCylinderHead;
 
         if(args.optionFound("otherBoundaries"))
-        {        
+        {
             wordList otherBoundaries(IStringStream(args.options()["otherBoundaries"])());
             scalarField otherBoundaryTemperatures = scalarField(IStringStream(args.options()["otherBoundaryTemperatures"])());
-            
+
             forAll(otherBoundaries, obi)
             {
                 if(mesh.boundaryMesh().findPatchID(otherBoundaries[obi]) < 0)
                 {
-                    FatalError << "Patch called " << otherBoundaries[obi] << " not found" << abort(FatalError); 
+                    FatalError << "Patch called " << otherBoundaries[obi] << " not found" << abort(FatalError);
                 }
                 else
                 {
                     label boundaryIndex = mesh.boundaryMesh().findPatchID(otherBoundaries[obi]);
-                    T.boundaryField()[boundaryIndex] == otherBoundaryTemperatures[obi];
+                    T.boundaryFieldRef()[boundaryIndex] == otherBoundaryTemperatures[obi];
                 }
             }
 
@@ -254,8 +261,8 @@ int main(int argc, char *argv[])
         T.correctBoundaryConditions();
 
         T.write();
-        
-    
+
+
     }
 
     if(args.optionFound("heatTransferModel"))
@@ -263,7 +270,7 @@ int main(int argc, char *argv[])
 
         word heatTransferModelType = IStringStream(args.options()["heatTransferModel"])();
         heatTransferModelType += "WallFunction";
-        
+
         volScalarField T
         (
             IOobject
@@ -279,10 +286,10 @@ int main(int argc, char *argv[])
 
         wordList alphatBoundaryTypes(T.boundaryField().size());
 
-        const volScalarField::GeometricBoundaryField& tbf = T.boundaryField();
-        
+        const volScalarField::Boundary& tbf = T.boundaryField();
+
         alphatBoundaryTypes = tbf.types();
-        
+
         forAll(mesh.boundary(), patchi)
         {
             if(typeid(mesh.boundary()[patchi]) == typeid(wallFvPatch))
@@ -290,7 +297,7 @@ int main(int argc, char *argv[])
                 alphatBoundaryTypes[patchi] = heatTransferModelType;
             }
         }
-                
+
         volScalarField alphat
         (
             IOobject
@@ -305,9 +312,9 @@ int main(int argc, char *argv[])
             dimensionedScalar("zero", dimensionSet(1, -1, -1, 0, 0, 0, 0), 0.0),
             alphatBoundaryTypes
         );
-        
+
         alphat.write();
-        
+
     }
 
     Info<< "\n end\n";

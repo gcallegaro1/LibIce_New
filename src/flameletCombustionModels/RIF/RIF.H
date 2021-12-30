@@ -606,7 +606,8 @@ public:
 
             );
 
-
+    
+            /*
             virtual void MZUpdateChemicalCompositionVirtualFuel
             (
                 const scalarField& Z,
@@ -628,7 +629,9 @@ public:
                 const scalar& nFuel,
                 const scalar& stoichiometricMixtureFraction
             );
-
+            */
+    
+            /*
             virtual void MZUpdateChemicalCompositionParallelVirtualFuel
             (
                 const scalarField& Z,
@@ -650,7 +653,7 @@ public:
                 const scalar& nFuel,
                 const scalar& stoichiometricMixtureFraction
             );
-
+            */
 
             scalarField computePureMixingSolution
             (

@@ -493,18 +493,28 @@ void Foam::ADFflameletLibrary::updateComposition
     }
 
 
-    List<volScalarField::Boundary*> bY(Y.size());
-    List<volScalarField::Boundary*> bYoutput(Youtput.size());
-
+   
+    PtrList<volScalarField::Boundary> bY(Y.size());
     forAll(bY, ns)
     {
-        bY.append(&Y[ns].boundaryFieldRef());
+        bY.set
+        (
+            ns, 
+            new volScalarField::Boundary(Y[ns].boundaryFieldRef())
+        );
     }
 
+    PtrList<volScalarField::Boundary> bYoutput(Youtput.size());
     forAll(bYoutput, ns)
     {
-        bYoutput.append(&Youtput[ns].boundaryFieldRef());
+        bYoutput.set
+        (
+            ns, 
+            new volScalarField::Boundary(Youtput[ns].boundaryFieldRef())
+        );
     }
+
+
 
     forAll(Z.boundaryField(), patchi)
     {
@@ -592,22 +602,38 @@ void Foam::ADFflameletLibrary::updateComposition
                 bY[i][patchi][facei] = 0.0;
             }
 
-            bY[fuelIndexes_[0]][patchi][facei] = interpData[1+virtualIndexing::fuel];
-            bY[o2Index_][patchi][facei] = interpData[1+virtualIndexing::O2];
-            bY[n2Index_][patchi][facei] = interpData[1+virtualIndexing::N2];
-            bY[co2Index_][patchi][facei] = interpData[1+virtualIndexing::CO2];
-            bY[h2oIndex_][patchi][facei] = interpData[1+virtualIndexing::H2O];
-            bY[h2Index_][patchi][facei] = interpData[1+virtualIndexing::H2];
-            bY[coIndex_][patchi][facei] = interpData[1+virtualIndexing::CO];
+            bY[fuelIndexes_[0]][patchi][facei] = interpData[2+virtualIndexing::fuel];
+            bY[o2Index_][patchi][facei] = interpData[2+virtualIndexing::O2];
+            bY[n2Index_][patchi][facei] = interpData[2+virtualIndexing::N2];
+            bY[co2Index_][patchi][facei] = interpData[2+virtualIndexing::CO2];
+            bY[h2oIndex_][patchi][facei] = interpData[2+virtualIndexing::H2O];
+            bY[h2Index_][patchi][facei] = interpData[2+virtualIndexing::H2];
+            bY[coIndex_][patchi][facei] = interpData[2+virtualIndexing::CO];
 
             forAll(Youtput, i)
             {
-                bYoutput[i][patchi][facei] = interpData[1+nVirtualSpecies+i];
+                //Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[2+nVirtualSpecies+i];
+                bYoutput[i][patchi][facei] = interpData[2+nVirtualSpecies+i];
             }
 
         }
     }
-
+    
+    forAll(bY, ns)
+    {
+        Y[ns].boundaryFieldRef() = bY[ns];
+    }
+    
+    forAll(bYoutput, ns)
+    {
+        Youtput[ns].boundaryFieldRef() = bYoutput[ns];
+    }
+        
+    forAll(Y, i)
+    {
+       // Info << "Updating 10 " << endl;
+        Y[i].correctBoundaryConditions();
+    }
     forAll(Youtput, i)
     {
         Info << "Youtput = " << Youtput[i].name() << ", max = " << max(Youtput[i]) << ", min = " << min(Youtput[i]) << endl;
