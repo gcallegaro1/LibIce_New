@@ -209,7 +209,7 @@ void Foam::fixedMomentEnthalpyFvPatchScalarField::updateCoeffs()
         forAll(Yi, ns)
         {
 //            Pout << "Yi = " << Yi[ns][facei] << endl;
-            mixture += Yi[ns][facei]/gasProperties[ns].W() * gasProperties[ns];
+            mixture += Yi[ns][facei] * gasProperties[ns];
         }
 
 //        Pout << "Yi = " << hw[facei]  << endl;

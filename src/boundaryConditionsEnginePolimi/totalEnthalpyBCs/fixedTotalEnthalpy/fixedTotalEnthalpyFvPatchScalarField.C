@@ -137,7 +137,7 @@ void Foam::fixedTotalEnthalpyFvPatchScalarField::updateCoeffs()
         gasHThermoPhysics mixture = 0.0 * gasProperties[0];
         forAll(Y, ns)
         {
-            mixture += Y[ns].boundaryField()[patchi][facei]/gasProperties[ns].W() * gasProperties[ns];
+            mixture += Y[ns].boundaryField()[patchi][facei] * gasProperties[ns];
         }
         htotw[facei] = mixture.Hs(pw[facei], Tw[facei]) + mixture.Hf();
     }

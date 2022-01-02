@@ -60,14 +60,16 @@ void RIF::getVirtualSpeciesComposition
         scalar Ti = T_[RIFcelli];
         scalar pi = p_[RIFcelli];
 
-        gasHThermoPhysics mixture = Y_[0][RIFcelli] / gasProperties_[0].W() * gasProperties_[0];
+        //gasHThermoPhysics mixture = Y_[0][RIFcelli] / gasProperties_[0].W() * gasProperties_[0];
+        gasHThermoPhysics mixture = Y_[0][RIFcelli] * gasProperties_[0];
 
         scalar HiFromSpecies = 0.0;
         HiFromSpecies += Y_[0][RIFcelli] * gasProperties_[0].Ha(pi, Ti);
 
         for(label kk = 1; kk < Y_.size(); kk++)
         {
-            mixture += Y_[kk][RIFcelli] / gasProperties_[kk].W() * gasProperties_[kk];
+            //mixture += Y_[kk][RIFcelli] / gasProperties_[kk].W() * gasProperties_[kk];
+            mixture += Y_[kk][RIFcelli] * gasProperties_[kk];
             HiFromSpecies += Y_[kk][RIFcelli] * gasProperties_[kk].Ha(pi, Ti);
         }
 
@@ -392,14 +394,16 @@ void RIF::getVirtualSpeciesComposition
             scalar Ti = T_.boundaryField()[patchi][rifFacei];
             scalar pi = p_.boundaryField()[patchi][rifFacei];
 
-            gasHThermoPhysics mixture = Y_[0].boundaryField()[patchi][rifFacei] / gasProperties_[0].W() * gasProperties_[0];
+            //gasHThermoPhysics mixture = Y_[0].boundaryField()[patchi][rifFacei] / gasProperties_[0].W() * gasProperties_[0];
+            gasHThermoPhysics mixture = Y_[0].boundaryField()[patchi][rifFacei] * gasProperties_[0];
 
             scalar HiFromSpecies = 0.0;
             HiFromSpecies += Y_[0].boundaryField()[patchi][rifFacei] * gasProperties_[0].Ha(pi, Ti);
 
             for(label kk = 1; kk < Y_.size(); kk++)
             {
-                mixture += Y_[kk].boundaryField()[patchi][rifFacei] / gasProperties_[kk].W() * gasProperties_[kk];
+                //mixture += Y_[kk].boundaryField()[patchi][rifFacei] / gasProperties_[kk].W() * gasProperties_[kk];
+                mixture += Y_[kk].boundaryField()[patchi][rifFacei] * gasProperties_[kk];
                 HiFromSpecies += Y_[kk].boundaryField()[patchi][rifFacei] * gasProperties_[kk].Ha(pi, Ti);
             }
 

@@ -124,23 +124,6 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
     label nCorrected = 0;
     label nRestored = 0;
 
-/*
-    scalar maxFuelPar = max(virtualFuelZPar_);
-    scalar maxCO2Par = max(virtualCO2ZPar_);
-    scalar maxCOPar = max(virtualCOZPar_);
-    scalar maxH2OPar = max(virtualH2OZPar_);
-    scalar maxO2Par = max(virtualO2ZPar_);
-    scalar maxN2Par = max(virtualN2ZPar_);
-    scalar maxH2Par =  max(virtualH2ZPar_);
-
-    scalar minFuelPar = min(virtualFuelZPar_);
-    scalar minCO2Par = min(virtualCO2ZPar_);
-    scalar minCOPar = min(virtualCOZPar_);
-    scalar minH2OPar = min(virtualH2OZPar_);
-    scalar minO2Par = min(virtualO2ZPar_);
-    scalar minN2Par = min(virtualN2ZPar_);
-    scalar minH2Par =  min(virtualH2ZPar_);
-*/
 
     forAll(Z, CFDcelli)
     {
@@ -741,8 +724,6 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
             zErr[CFDcelli] = mag(estZ - Zi)/(Zi+VSMALL);
             zFromBetaPDF[CFDcelli] = (estZ);
 
-
-
             YCFD[fuelIndexCFD_][CFDcelli] = interpolateXY(Zi, zInterp_, virtualFuelZInterp_);
             YCFD[co2IndexCFD_][CFDcelli] = interpolateXY(Zi, zInterp_, virtualCO2ZInterp_);
             YCFD[coIndexCFD_][CFDcelli] = interpolateXY(Zi, zInterp_, virtualCOZInterp_);
@@ -776,94 +757,6 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
             }
 
         }
-
-/*
-
-        {
-
-
-            if
-            (
-                YCFD[fuelIndexCFD_][CFDcelli] >  maxFuelPar+SMALL
-                ||
-                YCFD[fuelIndexCFD_][CFDcelli] <  minFuelPar-SMALL
-            )
-            {
-                Pout << "method = " << calcMethod << "," << "unbounded fuel = " << YCFD[fuelIndexCFD_][CFDcelli] << ", min = " << minFuelPar << ", max = " << maxFuelPar
-                << ", estZ = " << estZ << ", Zi = " << Zi << ", alpha = " << alpha << ", beta = " << beta << ", acfd = " << alphaField[CFDcelli] << ",bcfd = " << betaField[CFDcelli] << endl;
-            }
-
-            if
-            (
-                YCFD[n2IndexCFD_][CFDcelli] >  maxN2Par+SMALL
-                ||
-                YCFD[n2IndexCFD_][CFDcelli] <  minN2Par-SMALL
-            )
-            {
-                Pout << "method = " << calcMethod << "," << "unbounded N2 = " << YCFD[n2IndexCFD_][CFDcelli] << ", min = " << minN2Par << ", max = " << maxN2Par
-                << ", estZ = " << estZ << ", Zi = " << Zi << ", alpha = " << alpha << ", beta = " << beta << ", acfd = " << alphaField[CFDcelli] << ",bcfd = " << betaField[CFDcelli] << endl;
-            }
-
-            if
-            (
-                YCFD[co2IndexCFD_][CFDcelli] >  maxCO2Par+SMALL
-                ||
-                YCFD[co2IndexCFD_][CFDcelli] <  minCO2Par-SMALL
-            )
-            {
-                Pout << "method = " << calcMethod << "," << "unbounded CO2 = " << YCFD[co2IndexCFD_][CFDcelli] << ", min = " << minCO2Par << ", max = " << maxCO2Par
-                << ", estZ = " << estZ << ", Zi = " << Zi << ", alpha = " << alpha << ", beta = " << beta << ", acfd = " << alphaField[CFDcelli] << ",bcfd = " << betaField[CFDcelli] << endl;
-            }
-
-            if
-            (
-                YCFD[coIndexCFD_][CFDcelli] >  maxCOPar+SMALL
-                ||
-                YCFD[coIndexCFD_][CFDcelli] <  minCOPar-SMALL
-            )
-            {
-                Pout << "method = " << calcMethod << "," << "unbounded CO = " << YCFD[coIndexCFD_][CFDcelli] << ", min = " << minCOPar << ", max = " << maxCOPar
-                << ", estZ = " << estZ << ", Zi = " << Zi << ", alpha = " << alpha << ", beta = " << beta << ", acfd = " << alphaField[CFDcelli] << ",bcfd = " << betaField[CFDcelli] << endl;
-            }
-
-            if
-            (
-                YCFD[h2IndexCFD_][CFDcelli] >  maxH2Par+SMALL
-                ||
-                YCFD[h2IndexCFD_][CFDcelli] <  minH2Par-SMALL
-            )
-            {
-                Pout << "method = " << calcMethod << "," << "unbounded H2 = " << YCFD[h2IndexCFD_][CFDcelli] << ", min = " << minH2Par << ", max = " << maxH2Par
-                << ", estZ = " << estZ << ", Zi = " << Zi << ", alpha = " << alpha << ", beta = " << beta << ", acfd = " << alphaField[CFDcelli] << ",bcfd = " << betaField[CFDcelli] << endl;
-            }
-
-            if
-            (
-                YCFD[o2IndexCFD_][CFDcelli] >  maxO2Par+SMALL
-                ||
-                YCFD[o2IndexCFD_][CFDcelli] <  minO2Par-SMALL
-            )
-            {
-                Pout << "method = " << calcMethod << "," << "unbounded O2 = " << YCFD[o2IndexCFD_][CFDcelli] << ", min = " << minO2Par << ", max = " << maxO2Par
-                << ", estZ = " << estZ << ", Zi = " << Zi << ", alpha = " << alpha << ", beta = " << beta << ", acfd = " << alphaField[CFDcelli] << ",bcfd = " << betaField[CFDcelli] << endl;
-            }
-
-            if
-            (
-                YCFD[h2oIndexCFD_][CFDcelli] >  maxH2OPar+SMALL
-                ||
-                YCFD[h2oIndexCFD_][CFDcelli] <  minH2OPar-SMALL
-            )
-            {
-                Pout << "method = " << calcMethod << "," << "unbounded H2O = " << YCFD[h2oIndexCFD_][CFDcelli] << ", min = " << minH2OPar << ", max = " << maxH2OPar
-                << ", estZ = " << estZ << ", Zi = " << Zi << ", alpha = " << alpha << ", beta = " << beta << ", acfd = " << alphaField[CFDcelli] << ",bcfd = " << betaField[CFDcelli] << endl;
-
-            }
-
-
-        }
-*/
-
 
     }
 

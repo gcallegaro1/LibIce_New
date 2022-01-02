@@ -124,25 +124,29 @@ void RIF::initialize
 
     Info << "fuelIndex = " << fuelIndex << ", name = " << Y_[fuelIndex].name() << endl;
 
+    /*
     List<volScalarField::Boundary*> bY(Y_.size());
 
     forAll(bY, ns)
     {
         bY.append(&Y_[ns].boundaryFieldRef());
     }
-
+    */
+    
     forAll(Y_, ns)
     {
-
+        
+        volScalarField::Boundary& Ybf = Y_[ns].boundaryFieldRef();
+        
         if(ns != fuelIndex)
         {
             forAll( Y_[ns].boundaryField()[airPatch], facei)
             {
-                bY[ns][airPatch][facei] = speciesInAir[ns];
+                Ybf[airPatch][facei] = speciesInAir[ns];
             }
             forAll(Y_[ns].boundaryField()[fuelPatch], facei)
             {
-                bY[ns][fuelPatch][facei] = 0.0;
+                Ybf[fuelPatch][facei] = 0.0;
             }
 
             airMixture += Y_[ns].boundaryField()[airPatch][0]/gasProperties_[ns].W() * gasProperties_[ns];
@@ -153,11 +157,11 @@ void RIF::initialize
 
             forAll(Y_[ns].boundaryField()[airPatch], facei)
             {
-                bY[ns][airPatch][facei] = 0.0;
+                Ybf[airPatch][facei] = 0.0;
             }
             forAll(Y_[ns].boundaryField()[fuelPatch], facei)
             {
-                bY[ns][fuelPatch][facei] = 1.0;
+                Ybf[fuelPatch][facei] = 1.0;
             }
 
             fuelMixture += 1.0/gasProperties_[ns].W() * gasProperties_[ns];

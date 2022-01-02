@@ -202,7 +202,7 @@ void Foam::fixedSPDFTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
         gasHThermoPhysics mixture = 0.0 * gasProperties[0];
         forAll(Yi, ns)
         {
-            mixture += Yi[ns][facei]/gasProperties[ns].W() * gasProperties[ns];
+            mixture += Yi[ns][facei] * gasProperties[ns];
         }
         hw[facei] = mixture.Ha(pw[facei], Tw[facei]);
     }

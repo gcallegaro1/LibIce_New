@@ -144,7 +144,7 @@ void Foam::gradientTotalEnthalpyFvPatchScalarField::updateCoeffs()
         gasHThermoPhysics mixture = 0.0 * gasProperties[0];
         forAll(Y, ns)
         {
-            mixture += Y[ns][celli]/gasProperties[ns].W() * gasProperties[ns];
+            mixture += Y[ns][celli] * gasProperties[ns];
         }
         scalar Ti = T[celli];
         scalar pi = p[celli];
@@ -156,7 +156,7 @@ void Foam::gradientTotalEnthalpyFvPatchScalarField::updateCoeffs()
         gasHThermoPhysics mixture = 0.0 * gasProperties[0];
         forAll(Y, ns)
         {
-            mixture += Y[ns].boundaryField()[patchi][facei]/gasProperties[ns].W() * gasProperties[ns];
+            mixture += Y[ns].boundaryField()[patchi][facei] * gasProperties[ns];
         }
         hw[facei] = mixture.Hs(pw[facei], Tw[facei]) + mixture.Hf();
     }

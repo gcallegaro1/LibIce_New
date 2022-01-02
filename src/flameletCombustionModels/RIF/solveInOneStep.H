@@ -72,11 +72,16 @@
                 }
             }
 
-            RRNO_ = 0.0;
+            forAll(RRNO_, celli)
+            {
+                RRNO_[celli] = 0.0;
+                RRNO2_[celli] = 0.0;
+                RRN2O_[celli] = 0.0;
+            }
+
+
             RRNO_.correctBoundaryConditions();
-            RRNO2_ = 0.0;
             RRNO2_.correctBoundaryConditions();
-            RRN2O_ = 0.0;
             RRN2O_.correctBoundaryConditions();
 
             forAll(RRSpecies_, i)
@@ -110,7 +115,8 @@
 
 
                     volScalarField::Internal& RRiF = RRi;
-                    RRiF = chemistry_.RR(i);
+                    scalarField& RRiFf = RRiF;
+                    RRiFf = chemistry_.RR(i);
 
                     if(solveUpToMaxZ_)
                     {

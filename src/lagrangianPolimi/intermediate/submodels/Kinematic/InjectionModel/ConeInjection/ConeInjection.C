@@ -28,6 +28,7 @@ License
 #include "Constant.H"
 #include "mathematicalConstants.H"
 #include "unitConversion.H"
+#include "phaseProperties.H"
 
 using namespace Foam::constant::mathematical;
 
@@ -184,7 +185,9 @@ Foam::ConeInjection<CloudType>::ConeInjection
     dOuter_(vGreat),
     Umag_(owner.db().time(), "Umag"),
     Cd_(owner.db().time(), "Cd"),
-    Pinj_(owner.db().time(), "Pinj")
+    Pinj_(owner.db().time(), "Pinj"),
+    curVelocity_(0)
+
 {
     duration_ = owner.db().time().userTimeToTime(duration_);
 
@@ -231,7 +234,8 @@ Foam::ConeInjection<CloudType>::ConeInjection
     dOuter_(im.dOuter_),
     Umag_(im.Umag_),
     Cd_(im.Cd_),
-    Pinj_(im.Pinj_)
+    Pinj_(im.Pinj_),
+    curVelocity_(im.curVelocity_)
 {}
 
 
@@ -453,6 +457,7 @@ void Foam::ConeInjection<CloudType>::setProperties
         case ftConstantVelocity:
         {
             parcel.U() = Umag_.value(t)*dirVec;
+            curVelocity_ = mag(parcel.U());
             break;
         }
         case ftPressureDrivenVelocity:
@@ -461,6 +466,7 @@ void Foam::ConeInjection<CloudType>::setProperties
             const scalar rho = parcel.rho();
             const scalar Umag = ::sqrt(2*(Pinj_.value(t) - pAmbient)/rho);
             parcel.U() = Umag*dirVec;
+            curVelocity_ = mag(parcel.U());
             break;
         }
         case ftFlowRateAndDischarge:
@@ -471,7 +477,8 @@ void Foam::ConeInjection<CloudType>::setProperties
             const scalar Umag =
                 massFlowRate/(parcel.rho()*Cd_.value(t)*A);
             parcel.U() = Umag*dirVec;
-
+            curVelocity_ = mag(parcel.U());
+            
             //Pout << "massTotal = " << this->massTotal() << endl;
             //Pout << "volumeTotal = " << this->volumeTotal() << endl;
             //Pout << "Umag = " << Umag << ", Umag*dirVec = " << Umag*dirVec << ", position = " << parcel.position()  << endl;
@@ -485,8 +492,17 @@ void Foam::ConeInjection<CloudType>::setProperties
         }
     }
 
+    Pout << "CurVelocity = " << curVelocity_ << endl;    
+    
     // Set the particle diameter
     parcel.d() = sizeDistribution_->sample();
+}
+
+template<class CloudType>
+Foam::scalar Foam::ConeInjection<CloudType>::velocity(scalar time) const
+{
+    reduce(curVelocity_, maxOp<scalar>());
+    return curVelocity_;
 }
 
 

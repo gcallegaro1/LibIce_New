@@ -42,7 +42,9 @@ Description
 #include "CorrectPhi.H"
 #include "fvOptions.H"
 #include "thermoPhysicsTypes.H"
-
+#include "wedgeFvPatch.H"
+#include "symmetryFvPatch.H"
+#include "cyclicFvPatch.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])

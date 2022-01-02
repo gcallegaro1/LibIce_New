@@ -233,7 +233,7 @@ void Foam::gradientSPDFEnthalpyFvPatchScalarField::updateCoeffs()
         gasHThermoPhysics mixture = 0.0 * gasProperties[0];
         forAll(YiCells, ns)
         {
-            mixture += YiCells[ns][facei]/gasProperties[ns].W() * gasProperties[ns];
+            mixture += YiCells[ns][facei] * gasProperties[ns];
         }
         scalar Ti = Tsf[celli];
         scalar pi = p[celli];
@@ -245,7 +245,7 @@ void Foam::gradientSPDFEnthalpyFvPatchScalarField::updateCoeffs()
         gasHThermoPhysics mixture = 0.0 * gasProperties[0];
         forAll(Yi, ns)
         {
-            mixture += Yi[ns][facei]/gasProperties[ns].W() * gasProperties[ns];
+            mixture += Yi[ns][facei] * gasProperties[ns];
         }
         hw[facei] = mixture.Hs(pw[facei], Tw[facei]);
     }

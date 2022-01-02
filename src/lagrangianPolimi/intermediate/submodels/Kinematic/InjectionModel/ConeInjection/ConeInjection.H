@@ -223,6 +223,7 @@ private:
         const autoPtr<distributionModel> sizeDistribution_;
 
 
+        
         // Disc geometry
 
             //- The inner disc diameter [m]
@@ -243,6 +244,7 @@ private:
             //- Injection pressure [Pa]
             TimeFunction1<scalar> Pinj_;
 
+        mutable scalar curVelocity_;
 
     // Private Member Functions
 
@@ -362,17 +364,19 @@ public:
             {
                 return constant::mathematical::pi*(sqr(dOuter_)-sqr(dInner_)) / 4.0;
             }
-            
+
             virtual scalar Cd() const
             {
                 return Cd_.integrate(0, duration_)/duration_;
             }
-            
+
             virtual scalar duration() const
             {
                 return duration_;
             }
-            
+
+            virtual scalar velocity(scalar t) const;
+
             virtual vector actualDirection(scalar t) const
             {
                 return direction_.value(t);
@@ -382,7 +386,7 @@ public:
             {
                 return 2.0*constant::mathematical::pi*(thetaOuter_.value(t))/180.0;
             }
-            
+
 
 
 };

@@ -2,37 +2,37 @@
 
     PtrList<volScalarField> basicFieldsToAverage(scalarFieldsToAverage.size());
     forAll(basicFieldsToAverage, filei)
-    {    
+    {
         Info << "searching for " << scalarFieldsToAverage[filei] << " in basic output for average" << endl;
-        
+
         volScalarField& f = const_cast<volScalarField&>
         (mesh.lookupObject<volScalarField>(scalarFieldsToAverage[filei]));
 
-        basicFieldsToAverage.set(filei, f);            
+        basicFieldsToAverage.set(filei, f);
     }
 
     PtrList<volScalarField> basicFieldsToIntegrate(scalarFieldsToIntegrate.size());
     forAll(basicFieldsToIntegrate, filei)
-    {    
+    {
         Info << "searching for " << scalarFieldsToIntegrate[filei] << " in basic output for integration" << endl;
-        
+
         volScalarField& f = const_cast<volScalarField&>
         (mesh.lookupObject<volScalarField>(scalarFieldsToIntegrate[filei]));
 
-        basicFieldsToIntegrate.set(filei, f);            
+        basicFieldsToIntegrate.set(filei, f);
     }
 
     scalar cylMass = fvc::domainIntegrate(rho).value();
-    
+
     scalarField avgData(scalarFieldsToAverage.size(), 0.0);
     scalarField integralData(scalarFieldsToIntegrate.size(), 0.0);
 
     forAll(scalarFieldsToAverage, fieldi)
     {
         //scalar avgData = 0.0;
-        
+
         const volScalarField& f = basicFieldsToAverage[fieldi];
-        
+
         if(f.name() == "p")
         {
             avgData[fieldi] = f.weightedAverage(mesh.V()).value();
@@ -54,7 +54,7 @@
 
             forAll(massY, i)
             {
-                mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
+                mixture += massY[i] * gasProperties[i];
             }
 
             scalar tAverage = 0.0;
@@ -63,10 +63,12 @@
 
             if(he.name() == "e")
             {
+                Info << "he.name() = e" << endl;
                 tAverage = mixture.TEs(totEnergy/cylMass, pAveraged, 1000.0);
             }
             else
             {
+                Info << "he.name() = hs" << endl;
                 tAverage = mixture.THs(totEnergy/cylMass, pAveraged, 1000.0);
             }
 
@@ -90,31 +92,31 @@
             averageScalarFiles[fieldi] << runTime.timeName();
             averageScalarFiles[fieldi] << tab << avgData[fieldi];
             averageScalarFiles[fieldi] << endl;
-            
+
         }
     }
-    
-    scalar totFuel = fvc::domainIntegrate(rho*Z).value();    
-    scalar totVol = gSum(mesh.V()) ;    
-    
+
+    scalar totFuel = fvc::domainIntegrate(rho*Z).value();
+    scalar totVol = gSum(mesh.V()) ;
+
     if(Pstream::master())
     {
-        massBalOut << runTime.timeName(); 
-        massBalOut << tab << cylMass; 
+        massBalOut << runTime.timeName();
+        massBalOut << tab << cylMass;
         massBalOut << endl;
 
         fuelMassOut << runTime.timeName();
         fuelMassOut << tab << totFuel;
         fuelMassOut << endl;
-        
+
         cylVolOut << runTime.timeName();
         cylVolOut << tab << totVol;
         cylVolOut << endl;
-        
+
         CoNumOut << runTime.timeName();
         CoNumOut << tab << CoNum;
         CoNumOut << endl;
-        
+
     }
 
     forAll(scalarFieldsToIntegrate, fieldi)
@@ -130,7 +132,7 @@
             integratedScalarFiles[fieldi] << tab << integralData[fieldi];
             integratedScalarFiles[fieldi] << endl;
         }
-    }        
+    }
 
 }
 

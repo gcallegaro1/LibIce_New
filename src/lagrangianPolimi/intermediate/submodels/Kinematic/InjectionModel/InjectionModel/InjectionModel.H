@@ -187,7 +187,7 @@ protected:
             const scalar injectorI,
             parcelType& parcel
         );
-        
+
 public:
 
     //- Runtime type information
@@ -360,12 +360,12 @@ public:
             {
                 return 0;
             }
-            
+
             virtual scalar area() const
             {
                 return 0;
             }
-            
+
             virtual scalar Cd() const
             {
                 return 1;
@@ -375,13 +375,18 @@ public:
             {
                 return 0;
             }
-            
+
             virtual vector actualDirection(scalar t) const
             {
                 return vector::zero;
             }
 
             virtual scalar actualThetaOuter(scalar t) const
+            {
+                return 0;
+            }
+
+            virtual scalar velocity(scalar t) const
             {
                 return 0;
             }

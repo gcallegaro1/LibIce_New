@@ -2,5 +2,5 @@ wmake $FOAM_SRC/lagrangian/basic
 wmake $POLIMI_SRC/lagrangianPolimi/intermediate
 wmake $POLIMI_SRC/lagrangianPolimi/spray
 wmake $POLIMI_SOL/coldFlow/coldSprayFoam
-
+wmake $POLIMI_SOL/Diesel/RIFdieselFoam
 
