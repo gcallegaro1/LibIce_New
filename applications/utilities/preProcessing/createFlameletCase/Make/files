@@ -1,0 +1,3 @@
+createFlameletCase.C
+
+EXE = $(POLIMI_APPBIN)/createFlameletCase

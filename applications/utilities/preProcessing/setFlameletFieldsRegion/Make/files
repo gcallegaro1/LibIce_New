@@ -1,0 +1,3 @@
+setFlameletFieldsRegion.C
+
+EXE = $(POLIMI_APPBIN)/setFlameletFieldsRegion
