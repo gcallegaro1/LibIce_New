@@ -106,7 +106,48 @@ void Foam::ConeInjection<CloudType>::setFlowType()
     }
 }
 
+template<class CloudType>
+void Foam::ConeInjection<CloudType>::setConeAngleMethod()
+{
+    const word coneAngle =
+        this->coeffDict().template lookupOrDefault<word>
+        (
+            "coneAngle",
+            word::null
+        );
 
+    if (coneAngle == "constant" || coneAngle == word::null)
+    {
+        coneAngle_ = constant;
+    }
+    else if (coneAngle == "blob")
+    {
+        coneAngle_ = blob;
+
+        this->coeffDict().lookup("LDRatio") >> LDRatio_;
+        
+        constantFt_ = Switch(this->coeffDict().lookup("constantFt"));
+     /*   scalar A = 3.0 + LDRatio_*0.28;
+        scalar ftGam = 0;
+        scalar ft = sqrt(3.0)/6.0;
+    
+        if(!constantFt_)
+        {
+            FatalErrorInFunction
+            << "only 'constantFt' is available"
+            << exit(FatalError);
+        }
+        scalar tanAlphaHalf = 4.0*constant::mathematical::pi / A * sqrt(rhoAmbient/rhoFuel) * ft;
+        thetaOuter_.reset(180.0 * atan(tanAlphaHalf) / constant::mathematical::pi;);*/
+        
+    }
+    else
+    {
+        FatalErrorInFunction
+            << "coneAngle must be either 'constant' or 'blob'"
+            << exit(FatalError);
+    }
+}
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
@@ -120,6 +161,7 @@ Foam::ConeInjection<CloudType>::ConeInjection
     InjectionModel<CloudType>(dict, owner, modelName, typeName),
     injectionMethod_(imPoint),
     flowType_(ftConstantVelocity),
+    coneAngle_(constant),
     position_
     (
         TimeFunction1<vector>
@@ -183,17 +225,34 @@ Foam::ConeInjection<CloudType>::ConeInjection
     ),
     dInner_(vGreat),
     dOuter_(vGreat),
+    LDRatio_(vGreat),
+    constantFt_(true),
     Umag_(owner.db().time(), "Umag"),
     Cd_(owner.db().time(), "Cd"),
     Pinj_(owner.db().time(), "Pinj"),
-    curVelocity_(0)
-
+    curVelocity_(0),
+    penetrationCorrectionForGasDensity_(false),
+    penetrationCorrectionfactor_(1.0)
 {
+    
+    if(this->coeffDict().found("penetrationCorrectionForGasDensity"))
+    {
+        penetrationCorrectionForGasDensity_ = Switch(this->coeffDict().lookup("penetrationCorrectionForGasDensity"));
+    }
+    
+    if(penetrationCorrectionForGasDensity_)
+    {
+        penetrationCorrectionfactor_ = readScalar(this->coeffDict().lookup("penetrationCorrectionfactor"));
+    }
+    
     duration_ = owner.db().time().userTimeToTime(duration_);
 
     setInjectionMethod();
 
     setFlowType();
+    
+    setConeAngleMethod();
+    //Info << "spray cone angle is calcuted using " << coneAngle_ << " thetaOuter = "<< thetaOuter_.value(0) << endl;
 
     // Set total volume to inject
     this->volumeTotal_ = flowRateProfile_.integrate(0, duration_);
@@ -218,6 +277,7 @@ Foam::ConeInjection<CloudType>::ConeInjection
     InjectionModel<CloudType>(im),
     injectionMethod_(im.injectionMethod_),
     flowType_(im.flowType_),
+    coneAngle_(im.coneAngle_),
     position_(im.position_),
     positionIsConstant_(im.positionIsConstant_),
     direction_(im.direction_),
@@ -232,6 +292,8 @@ Foam::ConeInjection<CloudType>::ConeInjection
     sizeDistribution_(im.sizeDistribution_().clone().ptr()),
     dInner_(im.dInner_),
     dOuter_(im.dOuter_),
+    LDRatio_(im.LDRatio_),
+    constantFt_(im.constantFt_),
     Umag_(im.Umag_),
     Cd_(im.Cd_),
     Pinj_(im.Pinj_),
@@ -311,7 +373,58 @@ Foam::scalar Foam::ConeInjection<CloudType>::volumeToInject
     }
 }
 
-
+template<class CloudType>
+Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
+(
+    const scalar t, 
+   // const scalar Umag, 
+    const scalar rhoFuel,
+    const scalar rhoAmbient
+) const
+{
+    scalar thetaOuter = thetaOuter_.value(t);;
+    switch (coneAngle_)
+    {
+        case constant:
+        {
+            thetaOuter = thetaOuter_.value(t);
+            break;
+        }
+        case blob:
+        {
+          //  scalar rhoFuel = parcel.rho();
+           // scalar rhoAmbient = this->owner().rhoAmbient();
+           // scalar sigma = parcel.sigma();
+           // scalar muLiquid = parcel.mu();
+           // scalar weberLiquid = rhoFuel * sqr(Umag) * dOuter_ / sigma;
+            //scalar reynoldsLiquid = rhoFuel * (Umag) * dOuter_ / muLiquid;
+            scalar A = 3.0 + LDRatio_*0.28;
+            scalar ftGam = 0;
+            scalar ft = sqrt(3.0)/6.0;
+    
+            if(!constantFt_)
+            {
+                FatalErrorInFunction
+                << "only 'constantFt' is available"
+                << exit(FatalError);
+                /*if (weberLiquid > SMALL && reynoldsLiquid > SMALL)
+                {
+                    ftGam = sqr(reynoldsLiquid/weberLiquid)*(rhoFuel/rhoAmbient);
+                    ft = sqrt(3.0)/6.0*(1-exp(-10.0*ftGam));
+                }
+                else
+                {
+                    ft = sqrt(3.0)/6.0;
+                }*/
+            }    
+    
+            scalar tanAlphaHalf = 4.0*constant::mathematical::pi / A * sqrt(rhoAmbient/rhoFuel) * ft;
+            thetaOuter = 180.0 * atan(tanAlphaHalf) / constant::mathematical::pi;
+        }
+       // Info << "thetaOuter" << thetaOuter <<endl;
+        return thetaOuter;
+    }
+}
 template<class CloudType>
 void Foam::ConeInjection<CloudType>::setPositionAndCell
 (
@@ -395,12 +508,13 @@ void Foam::ConeInjection<CloudType>::setProperties
     Random& rndGen = this->owner().rndGen();
 
     const scalar t = time - this->SOI_;
-
+    
     // Get the angle from the axis and the vector perpendicular from the axis.
     // If injecting at a point, then these are calculated from two new random
     // numbers. If a disc, then these calculations have already been done in
     // setPositionAndCell, so the angle and vector can be reverse engineered
     // from the position.
+
     scalar theta = vGreat;
     vector tanVec = vector::max;
     switch (injectionMethod_)
@@ -419,7 +533,7 @@ void Foam::ConeInjection<CloudType>::setProperties
                     sqrt
                     (
                         (1 - frac)*sqr(thetaInner_.value(t))
-                        + frac*sqr(thetaOuter_.value(t))
+                        + frac*sqr(thetaOuter(t, parcel.rho(), this->owner().rhoAmbient()))
                     )
                 );
             break;
@@ -433,7 +547,7 @@ void Foam::ConeInjection<CloudType>::setProperties
                 degToRad
                 (
                     (1 - frac)*thetaInner_.value(t)
-                    + frac*thetaOuter_.value(t)
+                    + frac*thetaOuter(t, parcel.rho(), this->owner().rhoAmbient())
                 );
             break;
         }
@@ -478,7 +592,7 @@ void Foam::ConeInjection<CloudType>::setProperties
                 massFlowRate/(parcel.rho()*Cd_.value(t)*A);
             parcel.U() = Umag*dirVec;
             curVelocity_ = mag(parcel.U());
-            
+
             //Pout << "massTotal = " << this->massTotal() << endl;
             //Pout << "volumeTotal = " << this->volumeTotal() << endl;
             //Pout << "Umag = " << Umag << ", Umag*dirVec = " << Umag*dirVec << ", position = " << parcel.position()  << endl;
@@ -491,9 +605,21 @@ void Foam::ConeInjection<CloudType>::setProperties
             break;
         }
     }
-
-    Pout << "CurVelocity = " << curVelocity_ << endl;    
     
+    // Correct the velocity
+    if (!penetrationCorrectionForGasDensity_)
+    {
+        // do nothing
+    }
+    else
+    {
+        const scalar rhoAmbient = this->owner().rhoAmbient();
+        
+        parcel.U() *= penetrationCorrectionfactor_ * pow(rhoAmbient/1.292, -0.22);
+        curVelocity_ = mag(parcel.U());
+    }
+    
+    Pout << "CurVelocity = " << curVelocity_ << endl; 
     // Set the particle diameter
     parcel.d() = sizeDistribution_->sample();
 }
@@ -504,7 +630,6 @@ Foam::scalar Foam::ConeInjection<CloudType>::velocity(scalar time) const
     reduce(curVelocity_, maxOp<scalar>());
     return curVelocity_;
 }
-
 
 template<class CloudType>
 bool Foam::ConeInjection<CloudType>::fullyDescribed() const

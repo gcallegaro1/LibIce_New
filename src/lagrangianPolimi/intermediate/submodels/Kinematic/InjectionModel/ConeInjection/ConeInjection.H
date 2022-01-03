@@ -175,7 +175,11 @@ public:
         ftFlowRateAndDischarge
     };
 
-
+    enum coneAngle
+    {
+        constant,
+        blob
+    };
 private:
 
     // Private Data
@@ -185,6 +189,8 @@ private:
 
         //- Flow type
         flowType flowType_;
+        
+        coneAngle coneAngle_;
 
         //- Position of the injector
         const TimeFunction1<vector> position_;
@@ -223,7 +229,6 @@ private:
         const autoPtr<distributionModel> sizeDistribution_;
 
 
-        
         // Disc geometry
 
             //- The inner disc diameter [m]
@@ -231,7 +236,10 @@ private:
 
             //- The outer disc diameter [m]
             scalar dOuter_;
-
+          
+            scalar LDRatio_;
+            
+            Switch constantFt_;
 
         // Velocity model coefficients
 
@@ -243,8 +251,12 @@ private:
 
             //- Injection pressure [Pa]
             TimeFunction1<scalar> Pinj_;
-
-        mutable scalar curVelocity_;
+            
+            mutable scalar curVelocity_;
+ 
+           // switch penetrationCorrection_;
+            Switch penetrationCorrectionForGasDensity_;
+            scalar penetrationCorrectionfactor_;
 
     // Private Member Functions
 
@@ -253,6 +265,8 @@ private:
 
         //- Set the injection flow type
         void setFlowType();
+        
+        void setConeAngleMethod();
 
 
 public:
@@ -312,7 +326,13 @@ public:
             return direction_;
         }
 
-
+        virtual const TimeFunction1<scalar>& thetaOuter() const
+        {
+            return thetaOuter_;
+        }
+        
+        virtual scalar thetaOuter(const scalar t, const scalar rhoFuel, const scalar rhoAmbient) const;
+        
         virtual const scalar& dInner() const
         {
             return dInner_;
@@ -364,17 +384,17 @@ public:
             {
                 return constant::mathematical::pi*(sqr(dOuter_)-sqr(dInner_)) / 4.0;
             }
-
+            
             virtual scalar Cd() const
             {
                 return Cd_.integrate(0, duration_)/duration_;
             }
-
+            
             virtual scalar duration() const
             {
                 return duration_;
             }
-
+            
             virtual scalar velocity(scalar t) const;
 
             virtual vector actualDirection(scalar t) const
@@ -386,7 +406,6 @@ public:
             {
                 return 2.0*constant::mathematical::pi*(thetaOuter_.value(t))/180.0;
             }
-
 
 
 };
