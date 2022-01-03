@@ -270,6 +270,9 @@ protected:
             //- Injected from injector (needed e.g. for calculating distance
             //  from injector)
             scalar injector_;
+            
+            //- collisionIndex  
+            label collisionIndex_;
 
 
     // Protected Member Functions
@@ -312,6 +315,7 @@ public:
           + " tTurb"
           + " (UTurbx UTurby UTurbz)"
           + "injector"
+          + "collisionIndex"
         );
 
 
@@ -440,6 +444,8 @@ public:
             //- Return const access to injector id
             inline scalar injector() const;
             
+            //- Return const access to collision index
+            inline label collisionIndex() const;            
 
         // Edit
 
@@ -476,7 +482,8 @@ public:
             //- Return access to injector id
             inline scalar& injector();
                        
-
+            //- Return access to collision index
+            inline label& collisionIndex(); 
         // Helper functions
 
             //- Cell owner mass

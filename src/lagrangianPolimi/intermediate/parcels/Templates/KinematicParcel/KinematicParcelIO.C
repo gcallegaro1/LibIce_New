@@ -63,7 +63,8 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
     age_(0.0),
     tTurb_(0.0),
     UTurb_(Zero),
-    injector_(1)
+    injector_(1),
+    collisionIndex_(0)
 {
     if (readFields)
     {
@@ -80,6 +81,7 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
             tTurb_ = readScalar(is);
             is >> UTurb_;
             injector_ = readScalar(is);
+            collisionIndex_ = readLabel(is);
         }
         else
         {
@@ -180,6 +182,13 @@ void Foam::KinematicParcel<ParcelType>::readFields(CloudType& c)
         write
     );
     c.checkFieldIOobject(c, injector);
+    
+    IOField<label> collisionIndex
+    (
+        c.fieldIOobject("collisionIndex", IOobject::MUST_READ),
+        write
+    );
+    c.checkFieldIOobject(c, collisionIndex);    
 
     label i = 0;
 
@@ -198,6 +207,7 @@ void Foam::KinematicParcel<ParcelType>::readFields(CloudType& c)
         p.tTurb_ = tTurb[i];
         p.UTurb_ = UTurb[i];
         p.injector_ = injector[i];
+        p.collisionIndex_ = collisionIndex[i];
         
         i++;
     }
@@ -227,6 +237,7 @@ void Foam::KinematicParcel<ParcelType>::writeFields(const CloudType& c)
     IOField<scalar> tTurb(c.fieldIOobject("tTurb", IOobject::NO_READ), np);
     IOField<vector> UTurb(c.fieldIOobject("UTurb", IOobject::NO_READ), np);
     IOField<scalar> injector(c.fieldIOobject("injector", IOobject::NO_READ), np);
+    IOField<label> collisionIndex(c.fieldIOobject("collisionIndex", IOobject::NO_READ), np);    
     
     label i = 0;
 
@@ -245,6 +256,7 @@ void Foam::KinematicParcel<ParcelType>::writeFields(const CloudType& c)
         tTurb[i] = p.tTurb();
         UTurb[i] = p.UTurb();
         injector[i] = p.injector();
+        collisionIndex[i] = p.collisionIndex();
         
         i++;
     }
@@ -262,6 +274,7 @@ void Foam::KinematicParcel<ParcelType>::writeFields(const CloudType& c)
     tTurb.write(write);
     UTurb.write(write);
     injector.write(write);
+    collisionIndex.write(write);
 }
 
 
@@ -287,7 +300,8 @@ Foam::Ostream& Foam::operator<<
             << token::SPACE << p.age()
             << token::SPACE << p.tTurb()
             << token::SPACE << p.UTurb()
-            << token::SPACE << p.injector();
+            << token::SPACE << p.injector()
+            << token::SPACE << p.collisionIndex();
     }
     else
     {

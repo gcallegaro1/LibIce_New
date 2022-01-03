@@ -113,7 +113,7 @@ void Foam::KinematicParcel<ParcelType>::calc
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     const scalar np0 = nParticle_;
     const scalar mass0 = mass();
-        
+ //   Pout << "rhoc before Re " << td.rhoc() << endl;    
     // Reynolds number
     const scalar Re = this->Re(td);
 
@@ -132,7 +132,7 @@ void Foam::KinematicParcel<ParcelType>::calc
 
     // Motion
     // ~~~~~~
-
+  //  Pout << "rhoc before calcVelocity " << td.rhoc() << endl;
     // Calculate new particle velocity
     this->U_ =
         calcVelocity(cloud, td, dt, Re, td.muc(), mass0, Su, dUTrans, Spu);
@@ -175,7 +175,7 @@ const Foam::vector Foam::KinematicParcel<ParcelType>::calcVelocity
         static_cast<typename TrackCloudType::parcelType::trackingData&>(td);
 
     const typename TrackCloudType::forceType& forces = cloud.forces();
-
+  //  Pout << "rhoc before calcCoupled " << ttd.rhoc() << endl;
     // Momentum source due to particle forces
     const forceSuSp Fcp = forces.calcCoupled(p, ttd, dt, mass, Re, mu);
     //Pout << "Fcp = " << Fcp << endl;
@@ -215,7 +215,7 @@ const Foam::vector Foam::KinematicParcel<ParcelType>::calcVelocity
 
     // Integrate to find the new parcel velocity
     
-    //Pout << "acp + ancp = " << acp + ancp << ", bcp = " << bcp << endl;
+   // Pout << "acp + ancp = " << acp + ancp << ", bcp = " << bcp << endl;
     const vector deltaU = cloud.UIntegrator().delta(U_, dt, acp + ancp, bcp);
     const vector deltaUncp = ancp*dt;
     const vector deltaUcp = deltaU - deltaUncp;
@@ -265,7 +265,8 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
     age_(p.age_),
     tTurb_(p.tTurb_),
     UTurb_(p.UTurb_),
-    injector_(p.injector_)
+    injector_(p.injector_),
+    collisionIndex_(p.collisionIndex_)
 {}
 
 
@@ -287,7 +288,8 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
     age_(p.age_),
     tTurb_(p.tTurb_),
     UTurb_(p.UTurb_),
-    injector_(p.injector_)
+    injector_(p.injector_),
+    collisionIndex_(p.collisionIndex_)
 {}
 
 

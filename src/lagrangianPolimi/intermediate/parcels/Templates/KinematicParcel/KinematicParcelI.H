@@ -90,7 +90,8 @@ inline Foam::KinematicParcel<ParcelType>::KinematicParcel
     age_(0.0),
     tTurb_(0.0),
     UTurb_(Zero),
-    injector_(1)
+    injector_(1),
+    collisionIndex_(0)
 {}
 
 
@@ -113,7 +114,8 @@ inline Foam::KinematicParcel<ParcelType>::KinematicParcel
     age_(0.0),
     tTurb_(0.0),
     UTurb_(Zero),
-    injector_(1)
+    injector_(1),
+    collisionIndex_(0)
 {}
 
 
@@ -145,7 +147,8 @@ inline Foam::KinematicParcel<ParcelType>::KinematicParcel
     age_(0.0),
     tTurb_(0.0),
     UTurb_(Zero),
-    injector_(injector)
+    injector_(injector),
+    collisionIndex_(0)
 {}
 
 
@@ -269,6 +272,12 @@ inline Foam::scalar Foam::KinematicParcel<ParcelType>::injector() const
 }
 
 template<class ParcelType>
+inline Foam::label Foam::KinematicParcel<ParcelType>::collisionIndex() const
+{
+    return collisionIndex_;
+}
+
+template<class ParcelType>
 inline bool& Foam::KinematicParcel<ParcelType>::active()
 {
     return active_;
@@ -344,6 +353,13 @@ inline Foam::scalar& Foam::KinematicParcel<ParcelType>::injector()
 }
 
 template<class ParcelType>
+inline Foam::label& Foam::KinematicParcel<ParcelType>::collisionIndex()
+{
+    return collisionIndex_;
+}
+
+
+template<class ParcelType>
 inline Foam::scalar Foam::KinematicParcel<ParcelType>::massCell
 (
     const trackingData& td
@@ -415,6 +431,7 @@ inline Foam::scalar Foam::KinematicParcel<ParcelType>::Re
     const trackingData& td
 ) const
 {
+  //  Pout << "::Re, Urel = " << mag(U_ - td.Uc()) << ", nuc = " << td.muc()/rhoc << ", rhoc = " << rhoc << ", muc = " << td.muc() << endl;
     return Re(td.rhoc(), U_, td.Uc(), d_, td.muc());
 }
 
@@ -429,7 +446,7 @@ inline Foam::scalar Foam::KinematicParcel<ParcelType>::Re
     const scalar muc
 )
 {
-    //Pout << "::Re, Urel = " << mag(U - Uc) << ", nuc = " << muc/rhoc << ", rhoc = " << rhoc << ", muc = " << muc << endl;
+  //  Pout << "::Re, Urel = " << mag(U - Uc) << ", nuc = " << muc/rhoc << ", rhoc = " << rhoc << ", muc = " << muc << endl;
     return rhoc*mag(U - Uc)*d/max(muc, rootVSmall);
 }
 
