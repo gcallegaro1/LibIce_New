@@ -247,6 +247,11 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
         static_cast<typename TrackCloudType::parcelType::trackingData&>(td);
 
     const typename TrackCloudType::forceType& forces = cloud.forces();
+    
+    const vector& pos = this->position();
+    const vector& injectionPos = this->position0();
+    
+    scalar dInj =  cloud.injectors()[this->injector()].diameter();
 
     if (cloud.breakup().solveOscillationEq())
     {
@@ -281,7 +286,9 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
             dt,
             g,
             this->d(),
+            this->liquidCore(),
             this->tc(),
+            this->tcRT(),
             this->ms(),
             this->nParticle(),
             this->KHindex(),
@@ -298,7 +305,14 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
             Urmag,
             this->tMom(),
             dChild,
-            parcelMassChild
+            parcelMassChild, //scalar& massChild from breakup models
+            pos,
+            injectionPos,
+            dInj,
+            cloud.pAmbient(),
+            cloud.rndGen(),
+            cloud.rhoAmbient(),
+            cloud.muAmbient()
         )
     )
     {
@@ -319,13 +333,15 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
             forces.calcNonCoupled(*child, ttd, dt, massChild, Re, muAv);
 
         child->age() = 0.0;
-        child->liquidCore() = 0.0;
-        child->KHindex() = 1.0;
+        child->liquidCore() = -0.7;//0.0;
+        child->KHindex() = this->KHindex() + 2.0;//1.0
         child->y() = cloud.breakup().y0();
         child->yDot() = cloud.breakup().yDot0();
         child->tc() = 0.0;
-        child->ms() = -great;
+        child->tcRT() = 0.0;
+        child->ms() = this->ms();//-great;
         child->injector() = this->injector();
+        child->collisionIndex() = this->collisionIndex();
         child->tMom() = massChild/(Fcp.Sp() + Fncp.Sp());
         child->user() = 0.0;
         child->calcDispersion(cloud, td, dt);
@@ -445,6 +461,7 @@ Foam::SprayParcel<ParcelType>::SprayParcel(const SprayParcel<ParcelType>& p)
     y_(p.y_),
     yDot_(p.yDot_),
     tc_(p.tc_),
+    tcRT_(p.tcRT_),
     ms_(p.ms_),
     //injector_(p.injector_),
     tMom_(p.tMom_),
@@ -469,6 +486,7 @@ Foam::SprayParcel<ParcelType>::SprayParcel
     y_(p.y_),
     yDot_(p.yDot_),
     tc_(p.tc_),
+    tcRT_(p.tcRT_),
     ms_(p.ms_),
     //injector_(p.injector_),
     tMom_(p.tMom_),

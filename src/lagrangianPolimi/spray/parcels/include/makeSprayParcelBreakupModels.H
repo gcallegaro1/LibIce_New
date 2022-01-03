@@ -32,6 +32,7 @@ License
 #include "PilchErdman.H"
 #include "ReitzDiwakar.H"
 #include "ReitzKHRT.H"
+#include "KHRT.H"
 #include "TAB.H"
 #include "ETAB.H"
 #include "SHF.H"
@@ -45,6 +46,7 @@ License
     makeBreakupModelType(PilchErdman, CloudType);                              \
     makeBreakupModelType(ReitzDiwakar, CloudType);                             \
     makeBreakupModelType(ReitzKHRT, CloudType);                                \
+    makeBreakupModelType(KHRT, CloudType);                                     \
     makeBreakupModelType(TAB, CloudType);                                      \
     makeBreakupModelType(ETAB, CloudType);                                     \
     makeBreakupModelType(SHF, CloudType);

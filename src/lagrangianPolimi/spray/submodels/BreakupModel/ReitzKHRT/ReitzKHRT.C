@@ -82,7 +82,9 @@ bool Foam::ReitzKHRT<CloudType>::update
     const scalar dt,
     const vector& g,
     scalar& d,
+    scalar& liquidCore,
     scalar& tc,
+    scalar& tcRT,
     scalar& ms,
     scalar& nParticle,
     scalar& KHindex,
@@ -93,13 +95,20 @@ bool Foam::ReitzKHRT<CloudType>::update
     const scalar mu,
     const scalar sigma,
     const vector& U,
-    const scalar rhoc,
-    const scalar muc,
+    const scalar rhoc, 
+    const scalar muc, 
     const vector& Urel,
     const scalar Urmag,
     const scalar tMom,
     scalar& dChild,
-    scalar& massChild
+    scalar& massChild,   
+    const vector& pos,
+    const vector& injectionPos,
+    const scalar& injectorDiameter,
+    const scalar pAmbient,
+    Random& rndGen,
+    const scalar rhoAmbient, 
+    const scalar muAmbient
 )
 {
     bool addParcel = false;
@@ -177,15 +186,16 @@ bool Foam::ReitzKHRT<CloudType>::update
         tc = -great;
         scalar nDrops = d/lambdaRT;
         d = cbrt(d3/nDrops);
+       // KHindex = 2.5;
     }
     // otherwise check for KH breakup
-    else if (dc < d)
+    else if ((dc < d) ) 
     {
         // no breakup below Weber = 12
-        if (weGas > weberLimit_)
+        if (weGas > weberLimit_) 
         {
             scalar fraction = dt/tauKH;
-
+           // KHindex = 1.5;
             // reduce the diameter according to the rate-equation
             d = (fraction*dc + d)/(1.0 + fraction);
 

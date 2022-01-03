@@ -124,6 +124,7 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     y_(0.0),
     yDot_(0.0),
     tc_(0.0),
+    tcRT_(0.0),
     ms_(0.0),
     //injector_(1.0),
     tMom_(great),
@@ -150,6 +151,7 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     y_(0.0),
     yDot_(0.0),
     tc_(0.0),
+    tcRT_(0.0),
     ms_(0.0),
     //injector_(1.0),
     tMom_(great),
@@ -179,6 +181,7 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     const scalar y,
     const scalar yDot,
     const scalar tc,
+    const scalar tcRT,
     const scalar ms,
     //const scalar injector,
     const scalar tMom,
@@ -214,6 +217,7 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     y_(y),
     yDot_(yDot),
     tc_(tc),
+    tcRT_(tcRT),
     ms_(ms),
     //injector_(injector),
     tMom_(tMom),
@@ -306,6 +310,13 @@ template<class ParcelType>
 inline Foam::scalar Foam::SprayParcel<ParcelType>::tc() const
 {
     return tc_;
+}
+
+
+template<class ParcelType>
+inline Foam::scalar Foam::SprayParcel<ParcelType>::tcRT() const
+{
+    return tcRT_;
 }
 
 
@@ -404,6 +415,13 @@ template<class ParcelType>
 inline Foam::scalar& Foam::SprayParcel<ParcelType>::tc()
 {
     return tc_;
+}
+
+
+template<class ParcelType>
+inline Foam::scalar& Foam::SprayParcel<ParcelType>::tcRT()
+{
+    return tcRT_;
 }
 
 

@@ -90,7 +90,9 @@ bool Foam::TAB<CloudType>::update
     const scalar dt,
     const vector& g,
     scalar& d,
+    scalar& liquidCore,
     scalar& tc,
+    scalar& tcRT,
     scalar& ms,
     scalar& nParticle,
     scalar& KHindex,
@@ -101,17 +103,22 @@ bool Foam::TAB<CloudType>::update
     const scalar mu,
     const scalar sigma,
     const vector& U,
-    const scalar rhoc,
-    const scalar muc,
+    const scalar rhoc, 
+    const scalar muc, 
     const vector& Urel,
     const scalar Urmag,
     const scalar tMom,
     scalar& dChild,
-    scalar& massChild
+    scalar& massChild,   
+    const vector& pos,
+    const vector& injectionPos,
+    const scalar& injectorDiameter,
+    const scalar pAmbient,
+    Random& rndGen,
+    const scalar rhoAmbient, 
+    const scalar muAmbient
 )
 {
-    Random& rndGen = this->owner().rndGen();
-
     scalar r = 0.5*d;
     scalar r2 = r*r;
     scalar r3 = r*r2;
