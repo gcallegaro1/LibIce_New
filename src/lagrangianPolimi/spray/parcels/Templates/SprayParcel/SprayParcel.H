@@ -167,6 +167,8 @@ protected:
             //- Characteristic time (used in atomization and/or breakup model)
             scalar tc_;
 
+            //- Characteristic time (used in atomization and/or breakup model)
+            scalar tcRT_;
             //- Stripped parcel mass due to breakup
             scalar ms_;
 
@@ -233,6 +235,7 @@ public:
             const scalar y,
             const scalar yDot,
             const scalar tc,
+            const scalar tcRT,
             const scalar ms,
             //const scalar injector,
             const scalar tMom,
@@ -329,6 +332,8 @@ public:
 
             //- Return const access to atomization characteristic time
             inline scalar tc() const;
+            
+            inline scalar tcRT() const;
 
             //- Return const access to stripped parcel mass
             inline scalar ms() const;
@@ -374,6 +379,8 @@ public:
 
             //- Return access to atomization characteristic time
             inline scalar& tc();
+            
+            inline scalar& tcRT();
 
             //- Return access to stripped parcel mass
             inline scalar& ms();

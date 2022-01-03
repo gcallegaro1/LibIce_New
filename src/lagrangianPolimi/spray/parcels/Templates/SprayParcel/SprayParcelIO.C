@@ -56,6 +56,7 @@ Foam::SprayParcel<ParcelType>::SprayParcel
     y_(0.0),
     yDot_(0.0),
     tc_(0.0),
+    tcRT_(0.0),
     ms_(0.0),
     //injector_(1.0),
     tMom_(great),
@@ -75,6 +76,7 @@ Foam::SprayParcel<ParcelType>::SprayParcel
             y_ = readScalar(is);
             yDot_ = readScalar(is);
             tc_ = readScalar(is);
+            tcRT_ = readScalar(is);
             ms_ = readScalar(is);
             //injector_ = readScalar(is);
             tMom_ = readScalar(is);
@@ -176,6 +178,13 @@ void Foam::SprayParcel<ParcelType>::readFields
         write
     );
     c.checkFieldIOobject(c, tc);
+    
+    IOField<scalar> tcRT
+    (
+        c.fieldIOobject("tcRT", IOobject::MUST_READ),
+        write
+    );
+    c.checkFieldIOobject(c, tcRT);
 
     IOField<scalar> ms
     (
@@ -221,6 +230,7 @@ void Foam::SprayParcel<ParcelType>::readFields
         p.y_ = y[i];
         p.yDot_ = yDot[i];
         p.tc_ = tc[i];
+        p.tcRT_ = tcRT[i];
         p.ms_ = ms[i];
         //p.injector_ = injector[i];
         p.tMom_ = tMom[i];
@@ -272,6 +282,7 @@ void Foam::SprayParcel<ParcelType>::writeFields
     IOField<scalar> y(c.fieldIOobject("y", IOobject::NO_READ), np);
     IOField<scalar> yDot(c.fieldIOobject("yDot", IOobject::NO_READ), np);
     IOField<scalar> tc(c.fieldIOobject("tc", IOobject::NO_READ), np);
+    IOField<scalar> tcRT(c.fieldIOobject("tcRT", IOobject::NO_READ), np);
     IOField<scalar> ms(c.fieldIOobject("ms", IOobject::NO_READ), np);
 
     /*
@@ -299,6 +310,7 @@ void Foam::SprayParcel<ParcelType>::writeFields
         y[i] = p.y_;
         yDot[i] = p.yDot_;
         tc[i] = p.tc_;
+        tcRT[i] = p.tcRT_;
         ms[i] = p.ms_;
         //injector[i] = p.injector_;
         tMom[i] = p.tMom_;
@@ -318,6 +330,7 @@ void Foam::SprayParcel<ParcelType>::writeFields
     y.write(write);
     yDot.write(write);
     tc.write(write);
+    tcRT.write(write);
     ms.write(write);
     //injector.write(write);
     tMom.write(write);
@@ -347,6 +360,7 @@ Foam::Ostream& Foam::operator<<
         << token::SPACE << p.y()
         << token::SPACE << p.yDot()
         << token::SPACE << p.tc()
+        << token::SPACE << p.tcRT()
         << token::SPACE << p.ms()
         //<< token::SPACE << p.injector()
         << token::SPACE << p.tMom()

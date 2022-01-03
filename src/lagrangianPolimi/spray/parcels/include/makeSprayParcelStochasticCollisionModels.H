@@ -31,6 +31,8 @@ License
 #include "NoStochasticCollision.H"
 #include "ORourkeCollision.H"
 #include "TrajectoryCollision.H"
+#include "ORourkeExtendCollision.H"
+#include "TrajectoryExtendCollision.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -39,7 +41,9 @@ License
     makeStochasticCollisionModel(CloudType);                                   \
     makeStochasticCollisionModelType(NoStochasticCollision, CloudType);        \
     makeStochasticCollisionModelType(ORourkeCollision, CloudType);             \
-    makeStochasticCollisionModelType(TrajectoryCollision, CloudType);
+    makeStochasticCollisionModelType(TrajectoryCollision, CloudType);          \
+    makeStochasticCollisionModelType(ORourkeExtendCollision, CloudType);       \
+    makeStochasticCollisionModelType(TrajectoryExtendCollision, CloudType);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

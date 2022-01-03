@@ -121,9 +121,11 @@ public:
         virtual bool update
         (
             const scalar dt,
-            const vector& g,
+   	    const vector& g,
             scalar& d,
+            scalar& liquidCore,
             scalar& tc,
+            scalar& tcRT,
             scalar& ms,
             scalar& nParticle,
             scalar& KHindex,
@@ -134,13 +136,20 @@ public:
             const scalar mu,
             const scalar sigma,
             const vector& U,
-            const scalar rhoc,
-            const scalar muc,
+            const scalar rhoc, 
+            const scalar muc, 
             const vector& Urel,
             const scalar Urmag,
             const scalar tMom,
             scalar& dChild,
-            scalar& massChild
+            scalar& massChild,   
+            const vector& pos,
+            const vector& injectionPos,
+            const scalar& injectorDiameter,
+            const scalar pAmbient,
+            Random& rndGen,
+            const scalar rhoAmbient, 
+            const scalar muAmbient
     );
 };
 

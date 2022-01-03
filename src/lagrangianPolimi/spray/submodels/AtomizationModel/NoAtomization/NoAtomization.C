@@ -85,6 +85,7 @@ void Foam::NoAtomization<CloudType>::update
     scalar& d,
     scalar& liquidCore,
     scalar& tc,
+    scalar& tcRT,
     const scalar rho,
     const scalar mu,
     const scalar sigma,
@@ -94,17 +95,16 @@ void Foam::NoAtomization<CloudType>::update
     const vector& pos,
     const vector& injectionPos,
     const scalar& injectorDiameter,
-    const vector& injectorDirection,
-    const scalar& injectorOuterAngle,
+    const vector injectionDirection,
+    const scalar coneAngle,
     const scalar pAmbient,
     const scalar chi,
     Random& rndGen,
     const scalar rhoAmbient,
     const scalar muAmbient,
     const scalar d0,
-    const scalar magU0,
-    const scalar age,
-    const vector& Udrop
+    const vector U0,
+    const scalar age
 ) const
 {}
 

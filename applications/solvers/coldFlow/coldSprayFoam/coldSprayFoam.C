@@ -45,6 +45,7 @@ Description
 #include "wedgeFvPatch.H"
 #include "symmetryFvPatch.H"
 #include "cyclicFvPatch.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
@@ -77,6 +78,7 @@ int main(int argc, char *argv[])
     #include "writeBasicSprayOutput.H"
     
     #include "createDropletDistributionOutput.H"
+    #include "createDropletCollisionOutput.H"
 
     turbulence->validate();
 
@@ -171,7 +173,8 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
 
-       //#include "writeDropletDistributionOutput.H"
+       #include "writeDropletDistributionOutput.H"
+       #include "writeDropletCollisionOutput.H"
 
         rho = thermo.rho();
 
