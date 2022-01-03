@@ -166,6 +166,9 @@ void Foam::SprayParcel<ParcelType>::calcAtomization
         cloud.composition();
 
     typedef typename TrackCloudType::sprayCloudType sprayCloudType;
+    
+    typedef typename TrackCloudType::kinematicCloudType kinematicCloudType;
+    
     const AtomizationModel<sprayCloudType>& atomization =
         cloud.atomization();
 
@@ -200,9 +203,49 @@ void Foam::SprayParcel<ParcelType>::calcAtomization
 
     scalar dInj =  cloud.injectors()[this->injector()].diameter();
 
-    
+        vector dirInj = Zero;
+    scalar thetaOuter  = 0.0;    
+
+    const InjectionModel<kinematicCloudType>& refInjectorPlume = cloud.injectors()[this->injector()];    
+
+    if(isA<ConeInjection<kinematicCloudType>>(refInjectorPlume))
+    {         
+        const ConeInjection<kinematicCloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<kinematicCloudType>&>(cloud.injectors()[this->injector()]);  
+                 
+        dInj = refConeInjectorPlume.dOuter();
+        dirInj = refConeInjectorPlume.direction().value(0);
+        thetaOuter = degToRad(refConeInjectorPlume.thetaOuter(currentTime - soi, this->rho(), cloud.rhoAmbient()));
+    }
 
     atomization.update
+    (
+        dt,
+        this->d(),
+        this->liquidCore(),
+        this->tc(),
+        this->tcRT(),
+        this->rho(),
+        mu_,
+        sigma_,
+        volFlowRate,
+        rhoAv,
+        Urel,
+        pos,
+        injectionPos,
+        dInj,
+        dirInj,
+        thetaOuter,
+        cloud.pAmbient(),
+        chi,
+        cloud.rndGen(),
+        cloud.rhoAmbient(),
+        cloud.muAmbient(),
+        this->d0(),
+        this->U0(),       
+        this->age()
+    );
+
+   /* atomization.update
     (
         dt,
         this->d(),
@@ -228,7 +271,7 @@ void Foam::SprayParcel<ParcelType>::calcAtomization
         mag(this->U0()),       
         this->age(),
         this->U()
-    );
+    );*/
 }
 
 
