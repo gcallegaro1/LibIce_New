@@ -57,16 +57,28 @@ class ImposedVelocityDragForce
 :
     public ParticleForce<CloudType>
 {
+
 public:
 
     // Static Member Functions
 
         //- Drag coefficient multiplied by Reynolds number
         static scalar CdRe(const scalar Re);
+      //  static scalar CdRe0(const scalar Re0, const vector U0, const vector Ud);
+        mutable volVectorField Us_;
+        //scalar Ctb_; 
         
-        scalar Ctb_; 
+       // scalar nOfBreakupLen_;
+        
+        mutable bool firstTimeStep_;
+        
+        mutable vector disAcct_;
 
         const liquidMixtureProperties& liquids_;
+        
+        word penetrationCalcMethod_;
+        
+        
 
     //- Runtime type information
     TypeName("imposedVelocityDrag");
@@ -113,6 +125,9 @@ public:
                 const scalar Re,
                 const scalar muc
             ) const;
+            
+            void setUs() const;
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
