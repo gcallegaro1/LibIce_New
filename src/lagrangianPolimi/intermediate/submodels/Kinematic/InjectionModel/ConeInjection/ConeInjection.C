@@ -492,7 +492,7 @@ void Foam::ConeInjection<CloudType>::setProperties
         }
     }
 
-    Pout << "CurVelocity = " << curVelocity_ << endl;    
+    //Pout << "CurVelocity = " << curVelocity_ << endl;    
     
     // Set the particle diameter
     parcel.d() = sizeDistribution_->sample();
@@ -501,7 +501,7 @@ void Foam::ConeInjection<CloudType>::setProperties
 template<class CloudType>
 Foam::scalar Foam::ConeInjection<CloudType>::velocity(scalar time) const
 {
-    reduce(curVelocity_, maxOp<scalar>());
+    //reduce(curVelocity_, maxOp<scalar>());
     return curVelocity_;
 }
 
