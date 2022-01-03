@@ -110,7 +110,8 @@ bool Foam::TrajectoryCollision<CloudType>::collideParcels
                 scalar xx = this->owner().rndGen().template sample01<scalar>();
 
                 // collision occurs
-                if (xx > collProb)
+              //  if (xx > collProb)
+                if (xx < collProb) //Qiyan, modified according to Nordin's thesis
                 {
                     if (d1 > d2)
                     {

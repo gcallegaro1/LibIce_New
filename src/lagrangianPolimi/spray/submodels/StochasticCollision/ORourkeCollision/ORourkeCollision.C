@@ -226,6 +226,12 @@ bool Foam::ORourkeCollision<CloudType>::collideSorted
     // Coalescence
     if (coalescence_ && prob < coalesceProb)
     {
+        //coalescence: collisionIndex = 1
+      //  Info << p1.collisionIndex() << endl;
+        
+        p1.collisionIndex() = 1;
+        p2.collisionIndex() = 1;
+        
         // Number of the droplets that coalesce
         scalar nProb = prob*nP2/nP1;
 
@@ -251,6 +257,11 @@ bool Foam::ORourkeCollision<CloudType>::collideSorted
     // Grazing collision (no coalescence)
     else
     {
+        //Grazing collision: collisionIndex = 2
+        
+        p1.collisionIndex() = 2;
+        p2.collisionIndex() = 2;
+        
         scalar gf = sqrt(prob) - sqrt(coalesceProb);
         scalar denom = 1.0 - sqrt(coalesceProb);
         if (denom < 1.0e-5)
