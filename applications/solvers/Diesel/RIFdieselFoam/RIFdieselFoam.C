@@ -92,6 +92,7 @@ int main(int argc, char *argv[])
     bool debugRIF = false;
 
     #define _withSpray
+    #define _flameletCombustionModel
 
     #include "postProcess.H"
 
@@ -111,26 +112,6 @@ int main(int argc, char *argv[])
     #include "readFlameletCombustionProperties.H"
 
     #include "createZZ2Chi.H"
-
-
-/*
-    scalar gasMass0 = fvc::domainIntegrate(rho).value();
-
-    if (twoDSpray)
-    {
-        gasMass0 *= constant::mathematical::twoPi/angleOfWedge;
-    }
-
-    scalar totMassInjected = 0;
-
-    forAll(parcels.injectors(), inji)
-    {
-        totMassInjected += parcels.injectors()[inji].massInjected();
-    }
-
-    gasMass0 -=
-        totMassInjected - parcels.massInSystem();
-*/
 
     #include "createZTracers.H"
 

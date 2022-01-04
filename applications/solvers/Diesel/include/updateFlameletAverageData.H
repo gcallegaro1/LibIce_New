@@ -5,6 +5,8 @@
             mass0[ns] = (fvc::domainIntegrate(rho*Y[ns])).value();
         }
 
+        #ifdef _flameletCombustionModel
+
         PtrList<scalarField> mass0InFlamelets(nFlamelets);
         forAll(mass0InFlamelets, mi)
         {
@@ -25,4 +27,5 @@
                 }
             }
         }
-
+        
+        #endif

@@ -72,6 +72,9 @@ Description
 #include "computeChiStMean.H"
 
 #include "wallFvPatch.H"
+#include "cyclicFvPatch.H"
+#include "wedgeFvPatch.H"
+
 
 #include "AngelbergerWallFunctionFvPatchScalarField.H"
 #include "HanReitzWallFunctionFvPatchScalarField.H"
@@ -86,7 +89,7 @@ typedef gasHThermoPhysics gasMixtureProperties;
 int main(int argc, char *argv[])
 {
     #define _withSpray
-    
+
     #include "postProcess.H"
 
     #include "setRootCaseLists.H"
@@ -101,28 +104,34 @@ int main(int argc, char *argv[])
     #include "createRhoUfIfPresent.H"
 
     #include "readBasicCombustionProperties.H"
-    
+
     #include "createGasProperties.H"
 
     #include "createZZ2.H"
-    
-    #include "createFlameletLibrary.H"    
+
+    #include "createFlameletLibrary.H"
     #include "createSoot.H"
-    
-    #include "createTracers.H"    
-    #include "createhhu.H" 
+
+    #include "createTracers.H"
+    #include "createhhu.H"
     #include "createAlphaTu.H"
     #include "createZTracers.H"
 
     #include "createScalarDissipationRate.H"
     #include "initializeProgressVariable.H"
 
-    
     #include "createBasicLibICEOutput.H"
     #include "createBasicSprayOutput.H"
-    #include "createDieselOutput.H"
+    #include "createHeatTransferOutput.H"
+    #include "createLibICECombustionOutput.H"
+
+    #include "check2DSprayCase.H"
+    #include "setInitialFlameletDomainAverageData.H"
+
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
+    #include "writeHeatTransferOutput.H"
+    #include "writeLibICEFlameletCombustionOutput.H"
 
     turbulence->validate();
 
@@ -188,13 +197,9 @@ int main(int argc, char *argv[])
                 #include "meshCourantNo.H"
             }
         }
-        scalarField mass0(Y.size(), 0.0);
 
-        forAll(mass0, ns)
-        {
-            mass0[ns] = (fvc::domainIntegrate(rho*Y[ns])).value();
-        }
-        
+        #include "updateFlameletAverageData.H"
+
         Info << "Evolving Spray" << endl;
         parcels.evolve();
 
@@ -252,7 +257,7 @@ int main(int argc, char *argv[])
             volScalarField
             (
                 IOobject
-                (       
+                (
                     "pvNone",
                     runTime.timeName(),
                     mesh,
@@ -265,7 +270,7 @@ int main(int argc, char *argv[])
             )
         );
 
-        
+
         Pout << "pvs post, max Z = " << max(Z.internalField()) << ", min Z = " << min(Z.internalField()) << endl;
 
         Info << "Max PVS = " << max(pvS).value() << endl;
@@ -294,8 +299,8 @@ int main(int argc, char *argv[])
         if(totFuel < minFuelVap)
         {
             pvS *= 0.0;
-        }        
-        
+        }
+
         #include "rhoEqn.H"
         PtrList<volScalarField::Internal> evapSpray(Y.size());
 
@@ -317,15 +322,15 @@ int main(int argc, char *argv[])
             Pout << "PRE: updating Chi with Zst = " << flamelets->stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;
             if(totFuel > minFuelVap)
             {
-                
+
                 if(flamelets->ChiNeeded())
                 {
-                    updateAlphaAndBeta(alphaPDF, betaPDF, Z, Z2);                               
+                    updateAlphaAndBeta(alphaPDF, betaPDF, Z, Z2);
                     sdr->computeFz();
                     sdr->computeChiSt();
                 }
-            }            
-            
+            }
+
             #include "ZEqn.H"
 
          //   #include "EEqn.H"
@@ -360,9 +365,14 @@ int main(int argc, char *argv[])
             }
         }
         dieselSoot->calculate();
+
+
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
-        #include "writeDieselOutput.H"
+        #include "writeHeatTransferOutput.H"
+        #include "writeLibICEFlameletCombustionOutput.H"
+
+        #include "spraySummary.H"
 
         rho = thermo.rho();
 

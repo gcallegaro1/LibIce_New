@@ -46,24 +46,28 @@
 
     bool firstTimeStep = true;
 
-    PtrList<scalarField> mass0InFlamelets(nFlamelets);
-    forAll(mass0InFlamelets, mi)
-    {
-        mass0InFlamelets.set
-        (
-            mi,
-            new scalarField(Y.size(), 0.0)
-        );
-    }
+    #ifdef _flameletCombustionModel
 
-    if(!firstTimeStep)
-    {
+        PtrList<scalarField> mass0InFlamelets(nFlamelets);
         forAll(mass0InFlamelets, mi)
         {
-            forAll(mass0InFlamelets[mi], ns)
+            mass0InFlamelets.set
+            (
+                mi,
+                new scalarField(Y.size(), 0.0)
+            );  
+        }
+
+        if(!firstTimeStep)
+        {
+            forAll(mass0InFlamelets, mi)
             {
-                mass0InFlamelets[mi][ns] = (fvc::domainIntegrate(rho*Y[ns]*If[mi])).value();
+                forAll(mass0InFlamelets[mi], ns)
+                {
+                    mass0InFlamelets[mi][ns] = (fvc::domainIntegrate(rho*Y[ns]*If[mi])).value();
+                }
             }
         }
-    }
+    
+    #endif
 
