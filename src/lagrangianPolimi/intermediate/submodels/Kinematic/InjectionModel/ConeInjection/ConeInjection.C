@@ -382,7 +382,7 @@ Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
     const scalar rhoAmbient
 ) const
 {
-    scalar thetaOuter = thetaOuter_.value(t);;
+    scalar thetaOuter = thetaOuter_.value(t);
     switch (coneAngle_)
     {
         case constant:
