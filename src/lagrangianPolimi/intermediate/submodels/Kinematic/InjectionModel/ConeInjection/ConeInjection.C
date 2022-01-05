@@ -388,6 +388,8 @@ Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
         case constant:
         {
             thetaOuter = thetaOuter_.value(t);
+           // Pout << "thetaOuter" << thetaOuter <<endl;
+            
             break;
         }
         case blob:
@@ -421,9 +423,9 @@ Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
             scalar tanAlphaHalf = 4.0*constant::mathematical::pi / A * sqrt(rhoAmbient/rhoFuel) * ft;
             thetaOuter = 180.0 * atan(tanAlphaHalf) / constant::mathematical::pi;
         }
-       // Info << "thetaOuter" << thetaOuter <<endl;
-        return thetaOuter;
     }
+  //  Pout << "thetaOuter" << thetaOuter <<endl;
+    return thetaOuter;
 }
 template<class CloudType>
 void Foam::ConeInjection<CloudType>::setPositionAndCell
@@ -549,7 +551,10 @@ void Foam::ConeInjection<CloudType>::setProperties
                     (1 - frac)*thetaInner_.value(t)
                     + frac*thetaOuter(t, parcel.rho(), this->owner().rhoAmbient())
                 );
+          //  Pout << "thetaOuter(t, parcel.rho(), this->owner().rhoAmbient()) " << thetaOuter(t, parcel.rho(), this->owner().rhoAmbient()) <<endl;
+          //  Pout << "theta " << theta <<endl;    
             break;
+            
         }
         default:
         {
