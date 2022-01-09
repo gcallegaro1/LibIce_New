@@ -16,7 +16,8 @@
       + mvConvection->fvmDiv(phi, h)
       + thermophysicalTransport->divq(h)
      ==
-       DpDt
+       //DpDt
+       dpdt
      + parcels.STotEnthalpy()
     );
 
@@ -24,6 +25,8 @@
     {
         hEqn += (fvc::ddt(rho, K) + fvc::div(phi, K));
     }
+
+    hEqn.solve();
 
     volScalarField& Tthermo =  const_cast<volScalarField&>
         (mesh.lookupObject<volScalarField>("T"));

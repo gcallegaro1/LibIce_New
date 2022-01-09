@@ -135,6 +135,8 @@ int main(int argc, char *argv[])
 
     turbulence->validate();
 
+    scalar deltaP = 0;
+    
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info<< "\nStarting time loop\n" << endl;
@@ -142,6 +144,11 @@ int main(int argc, char *argv[])
     while (pimple.run(runTime))
     {
         scalar pAvOld = p.weightedAverage(mesh.V()).value();
+        p0Work = pAvOld;
+        v0Work = gSum(mesh.V())*nSectors;
+
+        deltaP = -p.weightedAverage(mesh.V()).value();
+
         #include "readDyMControls.H"
 
         // Store divrhoU from the previous mesh so that it can be mapped
@@ -370,11 +377,17 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
+        #include "writeLibICECombustionOutput.H"        
         #include "writeLibICEFlameletCombustionOutput.H"
 
         #include "spraySummary.H"
 
         rho = thermo.rho();
+
+        pAv = p.weightedAverage(mesh.V()).value();
+        dpdt = fvc::ddt(p);
+        dpdtAv = dpdt.weightedAverage(mesh.V()).value();
+
 
         runTime.write();
 

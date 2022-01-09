@@ -51,6 +51,30 @@ volScalarField rho
 
 rho.writeOpt() = IOobject::AUTO_WRITE;
 
+
+dimensionedScalar rhoMax
+(
+    dimensionedScalar::lookupOrDefault
+    (
+        "rhoMax",
+        pimple.dict(),
+        dimDensity,
+        great
+    )
+);
+
+dimensionedScalar rhoMin
+(
+    dimensionedScalar::lookupOrDefault
+    (
+        "rhoMin",
+        pimple.dict(),
+        dimDensity,
+        0
+    )
+);
+
+
 Info<< "Reading field U\n" << endl;
 volVectorField U
 (
@@ -73,6 +97,21 @@ volScalarField& hs = thermo.he();
 const volScalarField& mu = thermo.mu();
 
 #include "compressibleCreatePhi.H"
+
+
+surfaceScalarField meshFlux
+(
+    IOobject
+    (
+        "meshFlux",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("phi", phi.dimensions(), 0)
+);
 
 volScalarField kappa
 (

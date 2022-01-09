@@ -70,4 +70,9 @@
         }
     
     #endif
-
+    
+    scalar p0Work = p.weightedAverage(mesh.V()).value();
+    scalar p1Work = p0Work;
+    
+    scalar v0Work = gSum(mesh.V())*nSectors;
+    scalar v1Work = v0Work;

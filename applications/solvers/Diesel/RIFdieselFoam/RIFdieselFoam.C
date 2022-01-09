@@ -120,7 +120,6 @@ int main(int argc, char *argv[])
 
     #include "createHeatTransferOutput.H"
 
-    #include "createLibICECombustionOutput.H"
 
     #include "setInitialFlameletDomainAverageData.H"
 
@@ -134,8 +133,10 @@ int main(int argc, char *argv[])
     #include "readMultiComponentFuelProperties.H"
 
     #include "createRRSpecies.H"
+    #include "createLibICECombustionOutput.H"
 
     #include "createRIFOutput.H"
+
 
     //#include "createDropletDistributionOutput.H"
 
@@ -147,22 +148,24 @@ int main(int argc, char *argv[])
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
-    Info << "writeLibICEFlameletCombustionOutput" << endl;
     #include "writeLibICEFlameletCombustionOutput.H"
-    Info << "writeRIFOutput" << endl;
     #include "writeRIFOutput.H"
-    Info << "writeRIFOutput END" << endl;
 
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-
+    scalar deltaP = 0;
+    
     Info<< "\nStarting time loop\n" << endl;
 
     while (pimple.run(runTime))
     {
 
         scalar pAvOld = p.weightedAverage(mesh.V()).value();
+        p0Work = pAvOld;
+        v0Work = gSum(mesh.V())*nSectors;
+
+        deltaP = -p.weightedAverage(mesh.V()).value();
 
         #include "readDyMControls.H"
 
@@ -293,12 +296,21 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
+        #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeRIFOutput.H"
         #include "spraySummary.H"
 
 
         rho = thermo.rho();
+
+        deltaP += p.weightedAverage(mesh.V()).value();
+        deltaP /= runTime.deltaTValue();
+
+        forAll(dpdtTot, celli)
+        {
+            dpdtTot[celli] = deltaP;
+        }
 
         #include "setFlamelets.H"
 

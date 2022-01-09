@@ -48,6 +48,10 @@ Description
 #include "crankConRod.H"
 #include "freePiston.H"
 
+#include "cyclicFvPatch.H"
+#include "wedgeFvPatch.H"
+
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])

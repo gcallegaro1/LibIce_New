@@ -430,29 +430,5 @@
         updateCAfterNormalization = Switch(tableGenDict.lookup("updateCAfterNormalization"));
     }
 
-
-/*
-    Switch limitIgnitionWithChi(false);
-    scalar ChiIgnition = 0.0;
-
-    if(tableGenDict.found("limitIgnitionWithChi"))
-    {
-        limitIgnitionWithChi = Switch(tableGenDict.lookup("limitIgnitionWithChi"));
-        ChiIgnition = readScalar(tableGenDict.lookup("ChiIgnition"));
-    }
-*/
-
-/*
-    Switch limitIgnitionRange = false;
-    scalar minZIgnitionRange = flamelets->ZMinForLibrary();
-    scalar maxZIgnitionRange = flamelets->ZMaxForLibrary();
-    scalar minCOutOfIgnitionRange = 0.0;
-
-    if(tableGenDict.found("limitIgnitionRange"))
-    {
-        limitIgnitionRange = Switch(tableGenDict.lookup("limitIgnitionRange"));
-        minZIgnitionRange = readScalar(tableGenDict.lookup("minZIgnitionRange"));
-        maxZIgnitionRange = readScalar(tableGenDict.lookup("maxZIgnitionRange"));
-        minCOutOfIgnitionRange = readScalar(tableGenDict.lookup("minCOutOfIgnitionRange"));
-    }
-*/
+    scalar dpdtAv = dpdt.weightedAverage(mesh.V()).value();
+    scalar pAv = p.weightedAverage(mesh.V()).value();

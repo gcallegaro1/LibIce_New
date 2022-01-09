@@ -42,6 +42,13 @@ Description
 #include "pimpleControl.H"
 #include "crankConRod.H"
 
+#include "momentumTransportModel.H"
+#include "fluidThermophysicalTransportModel.H"
+#include "psiReactionThermophysicalTransportModel.H"
+#include "psiReactionThermo.H"
+#include "SLGThermo.H"
+#include "thermoPhysicsTypes.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -161,10 +168,11 @@ int main(int argc, char *argv[])
     if(args.optionFound("noTurb"))
     {
         U.correctBoundaryConditions();
-        U.write(); 
-        return 0;  
+        U.write();
+        return 0;
     }
 
+/*
     volScalarField k
     (
         IOobject
@@ -189,6 +197,18 @@ int main(int argc, char *argv[])
         ),
         mesh
     );
+*/
+
+    volScalarField& k = const_cast<volScalarField&>
+            (mesh.lookupObject<volScalarField>("k"));
+
+    volScalarField& epsilon = const_cast<volScalarField&>
+            (mesh.lookupObject<volScalarField>("epsilon"));
+
+/*
+    volScalarField& omegaTurb = const_cast<volScalarField&>
+            (mesh.lookupObject<volScalarField>("omega"));
+*/
 
     scalar uMeanP = 2.0 * stroke.value() * rpm.value() / 60.0;
     scalar up = Cup * uMeanP;
@@ -206,8 +226,8 @@ int main(int argc, char *argv[])
         epsilon[celli] = epsMean;
     }
 
-    k.correctBoundaryConditions();
-    epsilon.correctBoundaryConditions();
+    //k.correctBoundaryConditions();
+    //epsilon.correctBoundaryConditions();
     U.correctBoundaryConditions();
 
 
@@ -223,12 +243,10 @@ int main(int argc, char *argv[])
             "omega",
             runTime.timeName(),
             mesh,
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
+            IOobject::MUST_READ,
+            IOobject::AUTO_WRITE
         ),
-        mesh,
-        dimensionedScalar("zero", dimless/dimTime, 0.0),
-        zeroGradientFvPatchScalarField::typeName
+        mesh
     );
 
     forAll(omegaTurb, celli)

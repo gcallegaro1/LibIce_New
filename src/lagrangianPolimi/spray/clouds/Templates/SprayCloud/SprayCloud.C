@@ -245,6 +245,75 @@ void Foam::SprayCloud<CloudType>::evolve()
 }
 
 
+
+template<class CloudType>
+void Foam::SprayCloud<CloudType>::autoMap(const mapPolyMesh& mapper)
+{
+
+    Info << "Spray AUTOMAP" << endl;
+
+/*
+    vectorField curPositions(0);
+
+    forAllConstIter(typename SprayCloud<CloudType>, *this, iter)
+    {
+        const parcelType& p = iter();
+        curPositions.append(p.position()); 
+        Pout << "PRE map" << endl;
+        Pout << "PRE position = " << p.position() << endl;
+    }
+*/
+
+    Cloud<parcelType>::autoMap(mapper);
+
+/*
+    forAllConstIter(typename SprayCloud<CloudType>, *this, iter)
+    {
+        const parcelType& p = iter();
+        Pout << "POST automap" << endl;
+        Pout << "POST automap position = " << p.position() << endl;
+    }
+*/
+
+    this->updateMesh();
+
+//    Cloud<parcelType>::autoMap(mapper);
+
+/*
+    label curPositionLabel = 0;
+    forAllConstIter(typename SprayCloud<CloudType>, *this, iter)
+    {
+        const parcelType& p = iter();
+        
+        const label celli = p.cell();
+        vector position = curPositions[curPositionLabel];
+
+        if(!this->mesh().primitiveMesh::pointInCell(position, celli))        
+        {
+        
+            label newCell = -1;
+            label newTetFacei = -1;
+            label newTetPti = -1;
+            
+            this->mesh().findCellFacePt(position,  newCell, newTetFacei, newTetPti);
+
+            if(newCell != celli)
+            {
+                Pout << "Cell is changed, cell = " << celli << ", newCell = " << newCell << endl;
+            }
+            
+        }
+        
+        curPositionLabel++;
+        
+        Pout << "POST updateMesh" << endl;
+        Pout << "POST updateMesh position = " << p.position() << endl;
+    }
+*/
+
+}
+
+
 template<class CloudType>
 void Foam::SprayCloud<CloudType>::info()
 {

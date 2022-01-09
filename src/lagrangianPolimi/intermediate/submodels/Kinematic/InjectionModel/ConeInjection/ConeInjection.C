@@ -245,25 +245,26 @@ Foam::ConeInjection<CloudType>::ConeInjection
         penetrationCorrectionfactor_ = readScalar(this->coeffDict().lookup("penetrationCorrectionfactor"));
     }
     
+    Info << "Duration PRE = " << duration_ << endl;
+        
     duration_ = owner.db().time().userTimeToTime(duration_);
+
+    Info << "Duration POST = " << duration_ << endl;
 
     setInjectionMethod();
 
     setFlowType();
     
     setConeAngleMethod();
-    //Info << "spray cone angle is calcuted using " << coneAngle_ << " thetaOuter = "<< thetaOuter_.value(0) << endl;
+
+    Info << "flow rate profile" << flowRateProfile_ << endl;
 
     // Set total volume to inject
-    this->volumeTotal_ = flowRateProfile_.integrate(0, duration_);
+    this->volumeTotal_ = flowRateProfile_.integrate(0, owner.db().time().timeToUserTime(duration_));
     
+    Info << "Volume total = " << this->volumeTotal_ << endl;
+        
     updateMesh();
-
-    //scalar areaNozz = constant::mathematical::pi*(sqr(dOuter_)-sqr(dInner_))/4.0;
-       
-    //scalar averageVelocity = this->volumeTotal_/duration_/areaNozz;
-    
-    //Info << "average injection velocity = " << averageVelocity <<  " m/s" << endl;
 
 }
 
@@ -363,9 +364,13 @@ Foam::scalar Foam::ConeInjection<CloudType>::volumeToInject
     const scalar time1
 )
 {
+
+    Pout << "volume to inject, t0 = " << time0 << ", t1 = " << time1 << endl;
+
     if (time0 >= 0 && time0 < duration_)
     {
-        return flowRateProfile_.integrate(time0, time1);
+        //return flowRateProfile_.integrate(time0, time1);
+        return flowRateProfile_.integrate(this->owner().db().time().timeToUserTime(time0), this->owner().db().time().timeToUserTime(time1));
     }
     else
     {
@@ -504,13 +509,14 @@ void Foam::ConeInjection<CloudType>::setProperties
     typename CloudType::parcelType& parcel
 )
 {
-    
-    //Pout << "Foam::ConeInjection<CloudType>::setProperties" << endl;
+   
 
-    Random& rndGen = this->owner().rndGen();
+    Random& rndGen = this->owner().rndGen();    
 
     const scalar t = time - this->SOI_;
-    
+   
+    Pout << "Foam::ConeInjection<CloudType>::setProperties, t = " << t << ", time = " << time << ", SOI = " << this->SOI_ << endl;
+
     // Get the angle from the axis and the vector perpendicular from the axis.
     // If injecting at a point, then these are calculated from two new random
     // numbers. If a disc, then these calculations have already been done in
@@ -592,16 +598,17 @@ void Foam::ConeInjection<CloudType>::setProperties
         {
             const scalar A = 0.25*pi*(sqr(dOuter_) - sqr(dInner_));
             const scalar massFlowRate =
-                this->massTotal()*flowRateProfile_.value(t)/this->volumeTotal();
+                this->massTotal()*flowRateProfile_.value(this->owner().db().time().timeToUserTime(t))/this->volumeTotal();
             const scalar Umag =
                 massFlowRate/(parcel.rho()*Cd_.value(t)*A);
             parcel.U() = Umag*dirVec;
             curVelocity_ = mag(parcel.U());
 
-            //Pout << "massTotal = " << this->massTotal() << endl;
-            //Pout << "volumeTotal = " << this->volumeTotal() << endl;
-            //Pout << "Umag = " << Umag << ", Umag*dirVec = " << Umag*dirVec << ", position = " << parcel.position()  << endl;
-            //Pout << "rho = " << parcel.rho() << endl;
+            Pout << "massTotal = " << this->massTotal() << endl;
+            Pout << "flowRateProfile = " << flowRateProfile_.value(this->owner().db().time().timeToUserTime(t)) << ", t = " << t << endl;
+            Pout << "volumeTotal = " << this->volumeTotal() << endl;
+            Pout << "Umag = " << Umag << ", Umag*dirVec = " << Umag*dirVec << ", position = " << parcel.position()  << endl;
+            Pout << "rho = " << parcel.rho() << endl;
 
             break;
         }

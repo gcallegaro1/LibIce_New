@@ -878,6 +878,9 @@ void Foam::KinematicCloud<CloudType>::patchData
 template<class CloudType>
 void Foam::KinematicCloud<CloudType>::updateMesh()
 {
+    
+    Info << "Foam::KinematicCloud<CloudType>::updateMesh()" << endl;
+
     updateCellOccupancy();
     injectors_.updateMesh();
     cellLengthScale_ = mag(cbrt(mesh_.V()));
