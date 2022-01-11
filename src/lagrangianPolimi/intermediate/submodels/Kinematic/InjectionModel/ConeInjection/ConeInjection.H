@@ -257,6 +257,11 @@ private:
            // switch penetrationCorrection_;
             Switch penetrationCorrectionForGasDensity_;
             scalar penetrationCorrectionfactor_;
+            
+            // correct injected mass to account for real fuel properties
+            Switch correctInjectedMassWithLHV_;
+            scalar refLHV_;
+            scalar curLHV_;
 
     // Private Member Functions
 

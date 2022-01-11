@@ -19,6 +19,9 @@ accordionValve/accordionValve.C
 simpleEnginePiston/simpleEnginePiston.C
 enginePiston/enginePiston.C
 
+simpleOpposedEnginePiston/simpleOpposedEnginePiston.C
+opposedEnginePiston/opposedEnginePiston.C
+
 engineTopoChangerMesh/constrainedLaplacianFvMotionSolver/constrainedLaplacianFvMotionSolver.C
 engineTopoChangerMesh/basicMotionSolver/basicMotionSolver.C
 

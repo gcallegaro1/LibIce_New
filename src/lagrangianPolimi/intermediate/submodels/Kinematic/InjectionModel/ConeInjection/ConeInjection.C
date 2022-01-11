@@ -232,7 +232,10 @@ Foam::ConeInjection<CloudType>::ConeInjection
     Pinj_(owner.db().time(), "Pinj"),
     curVelocity_(0),
     penetrationCorrectionForGasDensity_(false),
-    penetrationCorrectionfactor_(1.0)
+    penetrationCorrectionfactor_(1.0),
+    correctInjectedMassWithLHV_(this->coeffDict().lookupOrDefault("correctInjectedMassWithLHV", false)),
+    refLHV_(this->coeffDict().lookupOrDefault("refLHV", 1.0)),
+    curLHV_(this->coeffDict().lookupOrDefault("curLHV", 1.0))
 {
     
     if(this->coeffDict().found("penetrationCorrectionForGasDensity"))
@@ -263,8 +266,21 @@ Foam::ConeInjection<CloudType>::ConeInjection
     this->volumeTotal_ = flowRateProfile_.integrate(0, owner.db().time().timeToUserTime(duration_));
     
     Info << "Volume total = " << this->volumeTotal_ << endl;
+
+    if(correctInjectedMassWithLHV_)
+    {
+        Info << "Injected fuel mass will be scaled reduced from : " << this->massTotal() << " kg, to : " <<  refLHV_/curLHV_ * this->massTotal() << " kg"  << endl;
+        Info << "Flow coefficient will be scaled by : " << refLHV_/curLHV_ << " , to account for the mass variation" << endl;
+    
+    }
+    else
+    {
+        refLHV_= 1.0;
+        curLHV_ = 1.0;
+    }
         
     updateMesh();
+
 
 }
 
@@ -598,9 +614,9 @@ void Foam::ConeInjection<CloudType>::setProperties
         {
             const scalar A = 0.25*pi*(sqr(dOuter_) - sqr(dInner_));
             const scalar massFlowRate =
-                this->massTotal()*flowRateProfile_.value(this->owner().db().time().timeToUserTime(t))/this->volumeTotal();
+                (refLHV_/curLHV_) * this->massTotal()*flowRateProfile_.value(this->owner().db().time().timeToUserTime(t))/this->volumeTotal();
             const scalar Umag =
-                massFlowRate/(parcel.rho()*Cd_.value(t)*A);
+                massFlowRate/(parcel.rho()*(refLHV_/curLHV_)*Cd_.value(t)*A);
             parcel.U() = Umag*dirVec;
             curVelocity_ = mag(parcel.U());
 

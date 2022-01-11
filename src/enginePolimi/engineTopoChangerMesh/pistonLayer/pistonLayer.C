@@ -329,7 +329,7 @@ bool Foam::pistonLayer::update()
             movePoints(topoChangeMap().preMotionPoints());
             newPoints = topoChangeMap().preMotionPoints();
         }
-        setV0();
+//        setV0();
 //        resetMotion();
     }
 

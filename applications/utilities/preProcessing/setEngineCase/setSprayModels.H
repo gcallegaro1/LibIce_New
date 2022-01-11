@@ -1,5 +1,6 @@
     Switch setSprayModels(false);
     
+    /*
     if(engineSetup.found("setSpraySubModels"))
     {
         setSprayModels = Switch(engineSetup.lookup("setSpraySubModels"));
@@ -64,7 +65,8 @@
         }
 
     }    
-
+    */
+    
     typedef VectorSpace<Vector<scalar>, scalar, 2> pair;    
 
     Switch setInjectionData(false);
@@ -76,6 +78,8 @@
     
     if(setInjectionData)
     {
+        
+
         dictionary injectionDataDict(engineSetup.subDict("injectionData"));       
         
         label nInjections(readLabel(injectionDataDict.lookup("nInjections")));
@@ -86,15 +90,21 @@
         
         scalarField SOIValues(injectionDataDict.lookup("SOIValues"));
         
-        scalar diameter(readScalar(injectionDataDict.lookup("diameter")));
-        scalar Cd(readScalar(injectionDataDict.lookup("Cd")));
-        scalar hydraulicDelay(readScalar(injectionDataDict.lookup("hydraulicDelay")));
+        scalarField dInner(injectionDataDict.lookup("dInnerValues"));
+        scalarField dOuter(injectionDataDict.lookup("dOuterValues"));
+
+        scalarField CdValues(injectionDataDict.lookup("CdValues"));
+        scalarField hydraulicDelayValues(injectionDataDict.lookup("hydraulicDelayValues"));
         scalar temperature(readScalar(injectionDataDict.lookup("temperature")));
         
         scalarField injectedMass(injectionDataDict.lookup("massValues"));
-        scalarField parcels(injectionDataDict.lookup("parcels"));
+        scalarField parcelsPerSecond(injectionDataDict.lookup("parcelsPerSecond"));
 
-        scalarField X(injectionDataDict.lookup("X"));
+        scalarField thetaInnerValues(injectionDataDict.lookup("thetaInnerValues"));
+        scalarField thetaOuterValues(injectionDataDict.lookup("thetaOuterValues"));
+        
+        wordList liquidSpecies(injectionDataDict.lookup("liquidSpecies"));
+        scalarField Y(injectionDataDict.lookup("liquidSpeciesMassFractions"));
         
         Switch correctInjectedMassWithLHV(false);
         scalar refLHV = 1.0;
@@ -118,12 +128,11 @@
             );
         }
         
-
-        IOdictionary injectorProperties
+        IOdictionary sprayCloudProperties
         (
             IOobject
             (
-                "injectorProperties",
+                "sprayCloudProperties",
                 caseRunTime.constant(),
                 caseRunTime,
                 IOobject::MUST_READ,
@@ -132,22 +141,63 @@
             )
         );
         
-
-        PtrList<dictionary> injectorDictionaries(nInjections);
+        dictionary subModelsDict(sprayCloudProperties.subDict("subModels"));
+        dictionary injectionModels(subModelsDict.subDict("injectionModels"));
         
-        forAll(injectorDictionaries, inji)
+        subModelsDict.remove("injectionModels");
+        
+        sprayCloudProperties.remove("subModels");
+                
+        dictionary injectorDicts;
+        //PtrList<dictionary> injectorDictionaries(nInjections);
+        
+        for(label inji = 0; inji < nInjections; inji++)
         {
-            injectorDictionaries.set(inji, new dictionary());
-            injectorDictionaries[inji].add("injectorType", injectorType);
+            //injectorDictionaries.set(inji, new dictionary());
+            //injectorDictionaries[inji].add("injectorType", injectorType);
             
             //dictionary injectorTypeProps;    
             //word injectorTypeName = injectorType+"Coeffs";
 
             dictionary injectorTypeProps;    
-            word injectorTypeName = injectorType+"Props";
+            word injectorTypeName = "injection" + Foam::name(inji);
+
+            injectorTypeProps.add("type", injectorType);                       
+            injectorTypeProps.add("SOI", SOIValues[inji]);
+            injectorTypeProps.add("massTotal", injectedMass[inji]);
+
+            injectorTypeProps.add("parcelBasisType", "mass");
+            injectorTypeProps.add("injectionMethod", "disc");
+            injectorTypeProps.add("flowType", "flowRateAndDischarge");
+
+            injectorTypeProps.add("dInner", dInnerValues[inji]);
+            injectorTypeProps.add("dOuter", dOuterValues[inji]);
 
 
+            injectorTypeProps.add("position", positions[inji]);
+            injectorTypeProps.add("direction", directions[inji]);
+            //injectorTypeProps.add("Cd", Cd);
+    
+            if(correctInjectedMassWithLHV)
+            {
+                injectorTypeProps.add("correctInjectedMassWithLHV", correctInjectedMassWithLHV);
+                injectorTypeProps.add("refLHV", refLHV);
+                injectorTypeProps.add("curLHV", curLHV);
+            }
             
+            injectorTypeProps.add("massFlowRateProfile", injectedMassFlowRates[inji]);
+
+            injectorDicts.add(injectorTypeName, injectorTypeProps);
+            
+            /*
+            injectorDictionaries.set
+            (
+                inji,
+                new dictionary(injectorTypeName, injectorTypeProps)
+            );
+            */
+            
+            /*            
 
             injectorTypeProps.add("position", positions[inji]);
             injectorTypeProps.add("direction", directions[inji]);
@@ -174,13 +224,19 @@
             injectorTypeProps.add("massFlowRateProfile", injectedMassFlowRates[inji]);
 
             injectorDictionaries[inji].add(injectorTypeName, injectorTypeProps);
+            */
         }
         
-        injectorProperties.add("", injectorDictionaries);
+        //injectorProperties.add("", injectorDictionaries);
 
-        injectorProperties.regIOobject::write();        
+        //injectorProperties.regIOobject::write();        
+        subModelsDict.add("injectionModel", injectorDicts);
+        
+        sprayCloudProperties.add("subModels", subModelsDict);
+        sprayCloudProperties.regIOobject::write();                
 
     }        
-        
+    
+
     
 
