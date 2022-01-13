@@ -1,3 +1,14 @@
+dimensionedScalar rpm("great", dimless/dimTime, GREAT);
+    
+if(isA<crankConRod>(runTime))
+{
+    crankConRod& cCR = static_cast<crankConRod&>(runTimePtr());
+    rpm = cCR.rpm();
+}
+else
+{
+    rpm = 1.0/6.0;
+}
 OFstream chargeMotionsZone(path/"chargeMotions"+extensionSets);
 Switch writeChargeMotionsData(LibICEOutputSets.lookup("writeChargeMotionsData"));
 

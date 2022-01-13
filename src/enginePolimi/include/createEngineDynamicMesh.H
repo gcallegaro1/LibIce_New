@@ -39,6 +39,7 @@
         runTime.engineDict().lookup("checkMesh")
     );
     
+    /*
     dimensionedScalar rpm("great", dimless/dimTime, GREAT);
     
     if(isA<crankConRod>(runTime))
@@ -46,5 +47,6 @@
         crankConRod& cCR = static_cast<crankConRod&>(runTimePtr());
         rpm = cCR.rpm();
     }
+    */
     
     

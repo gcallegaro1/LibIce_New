@@ -122,6 +122,74 @@ Foam::dimensionedScalar Foam::engineTime::pistonSpeed() const
     );
 }
 
+
+// Opposed piston free-piston
+Foam::dimensionedScalar Foam::engineTime::piston1Position() const
+{
+    return dimensionedScalar
+    (
+        "piston1Position",
+        dimLength,
+        piston1Position(theta())
+    );
+}
+
+// Opposed piston free-piston
+Foam::dimensionedScalar Foam::engineTime::piston1Displacement() const
+{
+    return dimensionedScalar
+    (
+        "piston1Displacement",
+        dimLength,
+        piston1Position(theta() - deltaTheta()) - piston1Position().value()
+    );
+}
+
+// Opposed piston free-piston
+Foam::dimensionedScalar Foam::engineTime::piston1Speed() const
+{
+    return dimensionedScalar
+    (
+        "piston1Speed",
+        dimVelocity,
+        piston1Displacement().value()/(deltaTValue() + vSmall)
+    );
+}
+
+// Opposed piston free-piston
+Foam::dimensionedScalar Foam::engineTime::piston2Position() const
+{
+    return dimensionedScalar
+    (
+        "piston2Position",
+        dimLength,
+        piston2Position(theta())
+    );
+}
+
+// Opposed piston free-piston
+Foam::dimensionedScalar Foam::engineTime::piston2Displacement() const
+{
+    return dimensionedScalar
+    (
+        "piston2Displacement",
+        dimLength,
+        piston2Position(theta() - deltaTheta()) - piston2Position().value()
+    );
+}
+
+// Opposed piston free-piston
+Foam::dimensionedScalar Foam::engineTime::piston2Speed() const
+{
+    return dimensionedScalar
+    (
+        "piston2Speed",
+        dimVelocity,
+        piston2Displacement().value()/(deltaTValue() + vSmall)
+    );
+}
+
+
 void Foam::engineTime::setWriteInterval(const scalar& deltaTheta, label resetIndex)
 {
 

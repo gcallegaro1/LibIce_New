@@ -131,6 +131,13 @@ public:
             //  and given crank angle.
             scalar pistonPosition(const scalar theta) const;
 
+            //- Calculate the piston position from the engine geometry
+            //  and given crank angle.
+            scalar piston1Position(const scalar theta) const;
+
+            //- Calculate the piston position from the engine geometry
+            //  and given crank angle.
+            scalar piston2Position(const scalar theta) const;
 
         // Access
 

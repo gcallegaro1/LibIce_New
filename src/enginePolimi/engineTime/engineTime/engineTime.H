@@ -122,6 +122,10 @@ public:
             //- Calculate the piston position from the engine geometry
             //  and given timr (CA or s)
             virtual scalar pistonPosition(const scalar theta) const = 0;
+            
+            virtual scalar piston1Position(const scalar theta) const = 0;
+            
+            virtual scalar piston2Position(const scalar theta) const = 0;
 
 
         // Access
@@ -151,6 +155,24 @@ public:
 
             //- Return piston speed for current time step
             dimensionedScalar pistonSpeed() const;
+
+            //- Return current piston 1 position (opposed piston free-piston engine)
+            dimensionedScalar piston1Position() const;
+
+            //- Return piston 1 displacement for current time step (opposed piston free-piston engine)
+            dimensionedScalar piston1Displacement() const;
+
+            //- Return piston 1 speed for current time step (opposed piston free-piston engine)
+            dimensionedScalar piston1Speed() const;
+            
+            //- Return current piston 2 position (opposed piston free-piston engine)
+            dimensionedScalar piston2Position() const;
+
+            //- Return piston 2 displacement for current time step (opposed piston free-piston engine)
+            dimensionedScalar piston2Displacement() const;
+
+            //- Return piston 2 speed for current time step (opposed piston free-piston engine)
+            dimensionedScalar piston2Speed() const;
 
 
             //- Return the engine revolution speed (expressed in rev/sec)

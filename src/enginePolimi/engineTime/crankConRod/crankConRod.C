@@ -264,7 +264,15 @@ Foam::scalar Foam::crankConRod::pistonPosition(const scalar theta) const
 
 }
 
+Foam::scalar Foam::crankConRod::piston1Position(const scalar theta) const
+{
+    return pistonPosition(theta);
+}
 
+Foam::scalar Foam::crankConRod::piston2Position(const scalar theta) const
+{
+    return -pistonPosition(theta);
+}
 
 Foam::scalar Foam::crankConRod::userTimeToTime(const scalar theta) const
 {

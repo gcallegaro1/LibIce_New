@@ -87,5 +87,15 @@ Foam::scalar Foam::freePiston::pistonPosition(const scalar theta) const
     return pistonPositionTime_->value(theta);
 }
 
+Foam::scalar Foam::freePiston::piston1Position(const scalar theta) const
+{
+    return pistonPosition(theta);
+}
+
+Foam::scalar Foam::freePiston::piston2Position(const scalar theta) const
+{
+    return 0;
+}
+
 
 // ************************************************************************* //

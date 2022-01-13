@@ -65,10 +65,8 @@ engineTopoChangerMesh/flatLayerAR/addFlatLayerARMeshModifiers.C
 engineTopoChangerMesh/pistonLayer/addPistonLayerMeshModifiers.C
 engineTopoChangerMesh/pistonLayer/pistonLayer.C
 
-/*
 engineTopoChangerMesh/opposedPistonLayer/addOpposedPistonLayerMeshModifiers.C
-engineTopoChangerMesh/opposedPistonLayer/opposedPistonLayeristonLayer.C
-*/
+engineTopoChangerMesh/opposedPistonLayer/opposedPistonLayer.C
 
 polyTopoChangersPolimi/gradingLayerAdditionRemoval/gradingLayerAdditionRemoval.C
 polyTopoChangersPolimi/gradingLayerAdditionRemoval/addCellLayerGraded.C

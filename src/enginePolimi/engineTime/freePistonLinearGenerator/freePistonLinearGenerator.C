@@ -326,6 +326,16 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) 
 
 }
 
+Foam::scalar Foam::freePistonLinearGenerator::piston1Position(const scalar t) const
+{
+    return pistonPosition(t);
+}
+
+Foam::scalar Foam::freePistonLinearGenerator::piston2Position(const scalar t) const
+{
+    return -pistonPosition(t);
+}
+
 
 Foam::scalar Foam::freePistonLinearGenerator::pistonHeadDistance() const
 {
