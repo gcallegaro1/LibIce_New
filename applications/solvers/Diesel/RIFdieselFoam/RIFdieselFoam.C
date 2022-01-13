@@ -134,6 +134,8 @@ int main(int argc, char *argv[])
 
     #include "createRRSpecies.H"
     #include "createLibICECombustionOutput.H"
+    #include "createLibICEMixingOutput.H"    
+
 
     #include "createRIFOutput.H"
 
@@ -149,6 +151,7 @@ int main(int argc, char *argv[])
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"
+    #include "writeLibICEMixingOutput.H"    
     #include "writeRIFOutput.H"
 
 
@@ -298,6 +301,7 @@ int main(int argc, char *argv[])
         #include "writeHeatTransferOutput.H"
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
+        #include "writeLibICEMixingOutput.H"    
         #include "writeRIFOutput.H"
         #include "spraySummary.H"
 

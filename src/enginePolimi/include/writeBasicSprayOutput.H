@@ -43,7 +43,7 @@ vector sourceSpray = sum(parcels.UTrans()).value();
 vector linearMom = parcels.linearMomentumOfSystem();
 reduce(linearMom, sumOp<vector>());
 
-    sprayMomSummary << runTime.value() << "\t" 
+    sprayMomSummary << runTime.timeName() << "\t" 
     << parcels.injectors()[0].momentumInjected() << "\t" 
     << linearMom << "\t" 
     << gasMom  << "\t" 
@@ -52,7 +52,7 @@ reduce(linearMom, sumOp<vector>());
     << sourceSpray << "\t"
     << endl;
 
-    sprayMomSummaryX << runTime.value() << "\t" 
+    sprayMomSummaryX << runTime.timeName() << "\t" 
     << parcels.injectors()[0].momentumInjected().x() << "\t" 
     << linearMom.x() << "\t" 
     << gasMom.x()  << "\t" 
@@ -61,7 +61,7 @@ reduce(linearMom, sumOp<vector>());
     << sourceSpray.x() << "\t"
     << endl;
 
-    sprayMomSummaryZ << runTime.value() << "\t" 
+    sprayMomSummaryZ << runTime.timeName() << "\t" 
     << parcels.injectors()[0].momentumInjected().z() << "\t" 
     << linearMom.z() << "\t" 
     << gasMom.z()  << "\t" 

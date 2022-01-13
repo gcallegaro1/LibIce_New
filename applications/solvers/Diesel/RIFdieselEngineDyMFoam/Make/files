@@ -1,0 +1,3 @@
+RIFdieselEngineDyMFoam.C
+
+EXE = $(POLIMI_APPBIN)/RIFdieselEngineDyMFoam

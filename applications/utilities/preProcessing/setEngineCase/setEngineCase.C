@@ -36,6 +36,10 @@ Description
 #include "OFstream.H"
 #include "IFstream.H"
 #include "timeSelector.H"
+#include "entry.H"
+#include "primitiveEntry.H"
+#include "stringListOps.H"
+#include "regIOobject.H"
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -221,12 +225,13 @@ int main(int argc, char *argv[])
     #include "moveMesh.H"
 
     #include "setSimulationControls.H"
-
-    #include "setFlow.H"
+    #include "setSprayModels.H"
 
     #include "setComposition.H"      
    
-    #include "setSprayModels.H"
+
+    #include "setFlow.H"
+
     
     // added option to remove log files
     

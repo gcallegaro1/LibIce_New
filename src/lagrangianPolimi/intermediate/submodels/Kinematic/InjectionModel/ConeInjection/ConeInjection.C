@@ -250,7 +250,7 @@ Foam::ConeInjection<CloudType>::ConeInjection
     
     Info << "Duration PRE = " << duration_ << endl;
         
-    duration_ = owner.db().time().userTimeToTime(duration_);
+    //duration_ = owner.db().time().userTimeToTime(duration_);
 
     Info << "Duration POST = " << duration_ << endl;
 

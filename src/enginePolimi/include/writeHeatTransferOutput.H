@@ -1,0 +1,62 @@
+label nWalls = 0;
+scalarField surfHeat(nWalls);
+{
+        Info << "writing heat fluxes" << endl;
+        surfaceScalarField heatFlux =
+            fvc::interpolate(thermophysicalTransport->alphaEff())*fvc::snGrad(hs);
+
+        const surfaceScalarField::Boundary& patchHeatFlux =
+            heatFlux.boundaryField();
+
+        forAll(patchHeatFlux, patchi)
+        {
+            if (typeid(mesh.boundary()[patchi]) == typeid(wallFvPatch))
+            {
+                nWalls++;
+            }
+        }
+
+        surfHeat.setSize(nWalls, 0);
+
+        label curPatch = 0;
+
+        forAll(patchHeatFlux, patchi)
+        {
+            if (typeid(mesh.boundary()[patchi]) == typeid(wallFvPatch))
+            {
+                surfHeat[curPatch] =
+                sum
+                (
+                    mesh.magSf().boundaryField()[patchi]
+                    *
+                    patchHeatFlux[patchi]
+                );
+                curPatch++;
+            }
+        }
+
+}
+
+forAll(surfHeat, kk)
+{
+    reduce(surfHeat[kk], sumOp<scalar>());
+}
+
+if
+(
+    !Pstream::parRun()
+    ||
+    (Pstream::parRun() && Pstream::master())
+)
+{
+        heatOut << runTime.timeName() << " ";
+
+        forAll(surfHeat, kk)
+        {
+            heatOut << surfHeat[kk] * nSectors  << "\t" ;
+        }
+
+        heatOut << endl;
+
+        totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors  << endl;
+}

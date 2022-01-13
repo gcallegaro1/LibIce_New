@@ -391,6 +391,11 @@ public:
                 return 0;
             }
 
+            virtual scalar curMfr(scalar t) const
+            {
+                return 0;
+            }
+
         // I-O
 
             //- Write injection info to stream

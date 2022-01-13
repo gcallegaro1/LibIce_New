@@ -1,7 +1,7 @@
-
 #ifndef _globalPath
 
-    fileName path = args.globalCaseName();
+    //fileName path = args.globalCaseName();
+    fileName path = args.rootPath()+"/"+args.globalCaseName();
     #define _globalPath
 
 #endif
