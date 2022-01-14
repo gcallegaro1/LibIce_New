@@ -8,7 +8,7 @@
 License
     This file is part of OpenFOAM.
 
-    OpenFOAM is free software: you can redistribute it and/or modify it
+    OpenFOAM is free software: you can redistribute it and/or modify itref_
     under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
@@ -269,7 +269,7 @@ Foam::ConeInjection<CloudType>::ConeInjection
 
     if(correctInjectedMassWithLHV_)
     {
-        Info << "Injected fuel mass will be scaled reduced from : " << this->massTotal() << " kg, to : " <<  refLHV_/curLHV_ * this->massTotal() << " kg"  << endl;
+        Info << "Injected fuel mass will be scaled by " <<  refLHV_/curLHV_   << endl;
         Info << "Flow coefficient will be scaled by : " << refLHV_/curLHV_ << " , to account for the mass variation" << endl;
     
     }
@@ -614,9 +614,9 @@ void Foam::ConeInjection<CloudType>::setProperties
         {
             const scalar A = 0.25*pi*(sqr(dOuter_) - sqr(dInner_));
             const scalar massFlowRate =
-                (refLHV_/curLHV_) * this->massTotal()*flowRateProfile_.value(this->owner().db().time().timeToUserTime(t))/this->volumeTotal();
+                 this->massTotal()*flowRateProfile_.value(this->owner().db().time().timeToUserTime(t))/this->volumeTotal();
             const scalar Umag =
-                massFlowRate/(parcel.rho()*(refLHV_/curLHV_)*Cd_.value(t)*A);
+                massFlowRate/(parcel.rho()*Cd_.value(t)*A);
             parcel.U() = Umag*dirVec;
             curVelocity_ = mag(parcel.U());
 

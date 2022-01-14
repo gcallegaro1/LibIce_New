@@ -230,6 +230,8 @@
             refLHV = readScalar(injectionDataDict.lookup("refLHV"));
             curLHV = readScalar(injectionDataDict.lookup("curLHV"));
         }
+        
+        scalar massRatio = refLHV/curLHV;
 
         PtrList<List<pair> > injectedMassFlowRates(nInjections);
         
@@ -278,7 +280,7 @@
 
             injectorTypeProps.add("type", injectorType);                       
             injectorTypeProps.add("SOI", SOIValues[inji]);
-            injectorTypeProps.add("massTotal", injectedMass[inji]);
+            injectorTypeProps.add("massTotal", injectedMass[inji]*massRatio);
 
             injectorTypeProps.add("parcelBasisType", "mass");
             injectorTypeProps.add("injectionMethod", "disc");
@@ -309,7 +311,7 @@
             injectorTypeProps.add("direction", directions[inji]);
 
             injectorTypeProps.add("parcelsPerSecond", parcelsPerSecond[inji]);
-            injectorTypeProps.add("Cd", CdValues[inji]);
+            injectorTypeProps.add("Cd", CdValues[inji]*massRatio);
 
             injectorTypeProps.add("thetaInner", thetaInnerValues[inji]);
             injectorTypeProps.add("thetaOuter", thetaOuterValues[inji]);
