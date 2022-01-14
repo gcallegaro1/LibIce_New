@@ -303,7 +303,7 @@
 
             injectorTypeProps.add("duration", injDuration);
             
-            injectorTypeProps.add("massFlowRateProfile", injectedMassFlowRates[inji]);
+            injectorTypeProps.add("flowRateProfile", injectedMassFlowRates[inji]);
 
             injectorTypeProps.add("position", positions[inji]);
             injectorTypeProps.add("direction", directions[inji]);
@@ -348,7 +348,7 @@
             
         }                
                
-        subModelsDict.add("injectionModel", injectorDicts);
+        subModelsDict.add("injectionModels", injectorDicts);
         
         sprayCloudProperties.add("subModels", subModelsDict);
         sprayCloudProperties.regIOobject::write();                

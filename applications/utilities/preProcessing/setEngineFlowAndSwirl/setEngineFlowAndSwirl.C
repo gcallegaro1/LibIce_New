@@ -210,6 +210,9 @@ int main(int argc, char *argv[])
             (mesh.lookupObject<volScalarField>("omega"));
 */
 
+
+
+
     scalar uMeanP = 2.0 * stroke.value() * rpm.value() / 60.0;
     scalar up = Cup * uMeanP;
     scalar kMean = 1.5 * ::sqr(up);

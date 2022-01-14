@@ -49,14 +49,31 @@ if
     (Pstream::parRun() && Pstream::master())
 )
 {
-        heatOut << runTime.timeName() << " ";
+        #ifdef _isEngineSolver
 
-        forAll(surfHeat, kk)
-        {
-            heatOut << surfHeat[kk] * nSectors  << "\t" ;
-        }
+            heatOut << runTime.timeName() << " ";
 
-        heatOut << endl;
+            forAll(surfHeat, kk)
+            {
+                heatOut << surfHeat[kk] * nSectors / (runTime.rpm().value()*6.0)  << "\t" ;
+            }
 
-        totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors  << endl;
+            heatOut << endl;
+            
+            totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors  / (runTime.rpm().value()*6.0) << endl;
+
+        #else
+
+            heatOut << runTime.timeName() << " ";
+
+            forAll(surfHeat, kk)
+            {
+                heatOut << surfHeat[kk] * nSectors  << "\t" ;
+            }
+
+            heatOut << endl;
+            
+            totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors   << endl;
+
+        #endif
 }

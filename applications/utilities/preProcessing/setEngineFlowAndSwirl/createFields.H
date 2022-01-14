@@ -53,6 +53,7 @@ scalar CL
     readScalar(engineGeometry.lookup("CL"))
 );
 
+dimensionedScalar rpm(engineGeometry.lookupOrDefault("rpm", dimensionedScalar("zero", dimless/dimTime, 0.0)));
 
 Info<< "Reading field U\n" << endl;
 volVectorField U

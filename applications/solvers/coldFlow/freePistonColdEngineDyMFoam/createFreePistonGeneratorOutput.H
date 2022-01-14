@@ -4,6 +4,7 @@ OFstream cycleOut(path/"cycleOutput"+extension);
 
 OFstream QCombOut(path/"QCombOutput"+extension);
 
+/*
 scalar angleOfSector = 0;
 scalar nSectors = 1;
 
@@ -44,6 +45,7 @@ if(!foundCyclics)
 {
     angleOfSector = 2.0*constant::mathematical::pi;
 }
+*/
             
 scalar volFrac = angleOfSector /  (2.0*constant::mathematical::pi);
 

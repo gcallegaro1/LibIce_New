@@ -237,12 +237,10 @@ Foam::pistonLayer::pistonLayer
 
     if(addZonesAndMods)
     {
-        Pout << "add zones and modifiers" << endl;
         addZonesAndModifiers();
     }
     else
     {
-        Pout << "add mesh zones" << endl;
         addMeshZones();
     }
     setVirtualPistonPosition();
