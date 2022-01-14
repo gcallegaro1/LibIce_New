@@ -76,3 +76,5 @@ wmake libso flameletCombustionModels
 #wmakeLnInclude all chemistryModelPolimi
 #wmake libso chemistryModelPolimi
 
+wmake libso freePiston
+
