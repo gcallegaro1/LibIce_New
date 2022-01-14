@@ -123,7 +123,8 @@ public:
             //  and given crank angle.
             scalar piston1Position(const scalar theta) const;
             scalar piston2Position(const scalar theta) const;
-
+            scalar pistonPosition(const scalar theta) const;
+            
 
         // Access
 

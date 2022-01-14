@@ -85,17 +85,19 @@ Foam::scalar Foam::opposedFreePiston::deltaTheta() const
     return deltaTValue();
 }
 
-
 Foam::scalar Foam::opposedFreePiston::piston1Position(const scalar theta) const
 {
     return piston1PositionTime_->value(theta);
 }
-
 
 Foam::scalar Foam::opposedFreePiston::piston2Position(const scalar theta) const
 {
     return piston2PositionTime_->value(theta);
 }
 
+Foam::scalar Foam::opposedFreePiston::pistonPosition(const scalar theta) const
+{
+    return piston1Position(theta);
+}
 
 // ************************************************************************* //

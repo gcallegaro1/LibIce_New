@@ -66,11 +66,11 @@ void Foam::opposedPistonLayer::addMeshZones()
     Info<< "Time = " << engTime().theta() << endl
         << "Adding zones to the engine mesh" << endl;
 
-    //fz = 1: faces where layer are added/removed
-    //pz = 2: points below the virtual piston faces and head points
+    //fz = 2: faces where layer are added/removed for each piston
+    //pz = 3: points below the virtual piston 1 and piston 2 faces and head points
 
-    DynamicList<pointZone*> pz(2);
-    DynamicList<faceZone*> fz(1);
+    DynamicList<pointZone*> pz(3);
+    DynamicList<faceZone*> fz(2);
     DynamicList<cellZone*> cz(0);
 
     label nPointZones = 0;
@@ -97,10 +97,10 @@ void Foam::opposedPistonLayer::addMeshZones()
     }
 
     // Add piston 1 layer addition/removal
-    if (piston1().patch1ID().active())
+    if (piston1().patchID().active())
     {
 
-        pointSet movingPiston1Points(*this, piston1().piston1PointSetName());
+        pointSet movingPiston1Points(*this, piston1().pistonPointSetName());
 
         pz[nPointZones] =
             new pointZone
@@ -116,10 +116,10 @@ void Foam::opposedPistonLayer::addMeshZones()
     }
     
     // Add piston 2 layer addition/removal
-    if (piston2().patch2ID().active())
+    if (piston2().patchID().active())
     {
 
-        pointSet movingPiston2Points(*this, piston2().piston2PointSetName());
+        pointSet movingPiston2Points(*this, piston2().pistonPointSetName());
 
         pz[nPointZones] =
             new pointZone
@@ -170,7 +170,7 @@ void Foam::opposedPistonLayer::addMeshModifiers()
     }
 
 
-    List<polyMeshModifier*> tm(1);
+    List<polyMeshModifier*> tm(2);
     label nMods = 0;
 
     // Add piston layer addition

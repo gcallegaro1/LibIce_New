@@ -1,10 +1,10 @@
-    // Add piston 1 layer addition/removal
-    if (piston1().patch1ID().active())
+    // Add piston 1 and piston 2 layer addition/removal
+    if (piston1().patchID().active() && piston2().patchID().active())
     {
 
-        Info << "Adding a layer addition/removal mesh modifier to piston 1" << endl;
+        Info << "Adding a layer addition/removal mesh modifier to piston 1 and piston 2" << endl;
     
-        topoChanger_.setSize(nMods+1);
+        topoChanger_.setSize(nMods+2);
          
         topoChanger_.set
         (
@@ -20,17 +20,7 @@
             )    
         );
         nMods++;
-        Info << "piston1Layer" << endl;
-        Info << nMods << endl;            
-    }
-    // Add piston 2 layer addition/removal
-    if (piston2().patch2ID().active())
-    {
-
-        Info << "Adding a layer addition/removal mesh modifier to piston 2" << endl;
-    
-        topoChanger_.setSize(nMods+1);
-         
+        
         topoChanger_.set
         (
             nMods,
@@ -45,6 +35,18 @@
             )    
         );
         nMods++;
-        Info << "piston2Layer" << endl;
-        Info << nMods << endl;            
+        
+        Info << "piston1Layer and piston2Layer done" << endl;
+        Info << "nMods = " << nMods << endl;            
+    }
+    else
+    {
+        if (!piston1().patchID().active())
+        {
+            Info << "Piston 1 not found for layer addition/removal" << endl;
+        }  
+        else
+        {
+            Info << "Piston 2 not found for layer addition/removal" << endl;
+        }  
     }

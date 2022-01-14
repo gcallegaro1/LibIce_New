@@ -45,7 +45,7 @@ AUTHOR
 #define opposedPistonLayer_H
 
 #include "engineTopoChangerMesh.H"
-#include "opposedEnginePiston.H"
+#include "enginePiston.H"
 #include "motionSolver.H"
 #include "polyPatchID.H"
 #include "polyMesh.H"
@@ -69,10 +69,10 @@ class opposedPistonLayer
     // Private data
 
         //- Piston 1 patch
-        opposedEnginePiston piston1_;
+        enginePiston piston1_;
         
         //- Piston 2 patch
-        opposedEnginePiston piston2_;
+        enginePiston piston2_;
 
         //- Layering-to-deformation switch in crank-angle degrees
         scalar deformSwitch_;
@@ -207,12 +207,12 @@ public:
             return deckHeight_;
         }*/
 
-        const opposedEnginePiston& piston1() const
+        const enginePiston& piston1() const
         {
             return piston1_;
         }
         
-        const opposedEnginePiston& piston2() const
+        const enginePiston& piston2() const
         {
             return piston2_;
         }

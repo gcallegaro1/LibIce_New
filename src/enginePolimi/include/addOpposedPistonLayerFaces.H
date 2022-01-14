@@ -1,9 +1,9 @@
-    if (piston1().patch1ID().active())
+    if (piston1().patchID().active())
     {
 
         // add faces for piston 1 layering
 
-        faceSet piston1FaceSet(*this, piston1().piston1FaceSetName());
+        faceSet piston1FaceSet(*this, piston1().pistonFaceSetName());
 
 //        labelList pistonLabels(pistonFaceSet.toc());
 
@@ -62,12 +62,12 @@
 
     }
     
-    if (piston2().patch2ID().active())
+    if (piston2().patchID().active())
     {
 
         // add faces for piston 2 layering
 
-        faceSet piston2FaceSet(*this, piston2().piston2FaceSetName());
+        faceSet piston2FaceSet(*this, piston2().pistonFaceSetName());
 
 //        labelList pistonLabels(pistonFaceSet.toc());
 

@@ -96,8 +96,7 @@ void Foam::opposedPistonLayer::checkAndCalculate()
             piston1Index = i;
             foundPiston1 = true;
         }
-        Info << boundary()[i].name() << endl;
-        if (boundary()[i].name() == "piston2")
+        else if (boundary()[i].name() == "piston2")
         {
             piston2Index = i;
             foundPiston2 = true;
@@ -204,7 +203,7 @@ void Foam::opposedPistonLayer::setVirtualPistonPosition()
         // should loop over facepoints...
         forAll(f2, j)
         {
-            virtualPiston2Position() = min(virtualPiston2Position(), points()[f2[j]].z());
+            virtualPiston2Position() = max(virtualPiston2Position(), points()[f2[j]].z());
         }
     }
 
@@ -309,11 +308,11 @@ bool Foam::opposedPistonLayer::update()
     label oldCellSize = cells().size();
 
     scalar deltaZ1 = engTime().piston1Displacement().value();
-    Info<< "deltaZ piston 1 = " << deltaZ1 << " Piston 1 at:" << piston1Position()
+    Info<< "deltaZ piston 1 = " << deltaZ1 << ", Piston 1 at: " << piston1Position()
         << endl;
         
     scalar deltaZ2 = engTime().piston2Displacement().value();
-    Info<< "deltaZ piston 2 = " << deltaZ2 << " Piston 2 at:" << piston2Position()
+    Info<< "deltaZ piston 2 = " << deltaZ2 << ", Piston 2 at: " << piston2Position()
         << endl;    
         
     virtualPiston1Position() += deltaZ1;
@@ -336,7 +335,7 @@ bool Foam::opposedPistonLayer::update()
             topoChanger_[piston2LayerID]
         );    
 
-    bool realDeformation = deformation(); // To check (maybe...)
+    bool realDeformation = deformation(); 
 
     pointField oldPoints = points();
 
@@ -388,6 +387,7 @@ bool Foam::opposedPistonLayer::update()
 
     Info << "virtualPiston1Position = " << virtualPiston1Position() << endl;
     Info << "virtualPiston2Position = " << virtualPiston2Position() << endl;
+    Info << "deckHeight = " << deckHeight_ << endl;
 
     // Mesh in three parts:
     // - pistonPoints - move with deltaZ
