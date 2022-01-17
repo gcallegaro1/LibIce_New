@@ -111,6 +111,14 @@ void RIF::evolveRegion()
 
     volScalarField dpdt = fvc::ddt(p_);
 
+    forAll(regionMesh().C(), celli)
+    {
+        scalar x = regionMesh().C()[celli].x();
+
+        dpdt[celli] = dpdt[celli] * (1- x);
+       
+    }
+
     label airPatch = regionMesh().boundaryMesh().findPatchID(airInletName_);
 
     scalar time = regionMesh().time().value();

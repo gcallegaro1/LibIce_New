@@ -514,7 +514,7 @@ void RIF::NOxReactionRateParallel
                 segLimitedInf = true;
                 nLimitedSegInf++;
                 nLimitedSeg++;
-                Z2i = segZ2Min_ * Zi;
+                Z2i = segZ2Min_ * Zi * (1 - Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }
@@ -523,7 +523,7 @@ void RIF::NOxReactionRateParallel
                 segLimitedSup = true;
                 nLimitedSegSup++;
                 nLimitedSeg++;
-                Z2i = segZ2Max_ * Zi;
+                Z2i = segZ2Max_ * Zi * (1 - Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }
@@ -1366,7 +1366,7 @@ void RIF::updateRRSpeciesParallel
                 segLimitedInf = true;
                 nLimitedSegInf++;
                 nLimitedSeg++;
-                Z2i = segZ2Min_ * Zi;
+                Z2i = segZ2Min_ * Zi * (1 - Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }
@@ -1375,7 +1375,7 @@ void RIF::updateRRSpeciesParallel
                 segLimitedSup = true;
                 nLimitedSegSup++;
                 nLimitedSeg++;
-                Z2i = segZ2Max_ * Zi;
+                Z2i = segZ2Max_ * Zi * (1 - Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }
@@ -1417,14 +1417,14 @@ void RIF::updateRRSpeciesParallel
             scalar zMinForIntegral = 0;
             scalar zMaxForIntegral = 1.0;
 
-            if((zAtPMax > SMALL) && (zAtPMax < 1.0-SMALL))
+         /*    if((zAtPMax > SMALL) && (zAtPMax < 1.0-SMALL))
             {
                 zMinForIntegral = pow(1e-5*betaMax, 1.0 / (alpha -1));
             }
             if((zAtPMax > SMALL) && (zAtPMax < 1.0-SMALL))
             {
                 zMaxForIntegral = 1.0 - pow(1e-5*betaMax, 1.0 / (beta -1));
-            }
+            }*/ //still needed?
 
             //Pout << "zMinForIntegral = " << zMinForIntegral << ", zMaxForIntegral = " << zMaxForIntegral << ", Z = " << Zi << endl;
 

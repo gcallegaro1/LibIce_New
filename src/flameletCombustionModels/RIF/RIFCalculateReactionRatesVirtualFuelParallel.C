@@ -166,7 +166,7 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
                 segLimitedInf = true;
                 nLimitedSegInf++;
                 nLimitedSeg++;
-                Z2i = segZ2Min_ * Zi;
+                Z2i = segZ2Min_ * Zi * (1 - Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }
@@ -175,7 +175,7 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
                 segLimitedSup = true;
                 nLimitedSegSup++;
                 nLimitedSeg++;
-                Z2i = segZ2Max_ * Zi;
+                Z2i = segZ2Max_ * Zi * (1 - Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }
@@ -236,14 +236,14 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
             scalar zMinForIntegral = 0;
             scalar zMaxForIntegral = 1.0;
 
-            if((zAtPMax > SMALL) && (zAtPMax < 1.0-SMALL))
+           /* if((zAtPMax > SMALL) && (zAtPMax < 1.0-SMALL))
             {
                 zMinForIntegral = pow(1e-5*betaMax, 1.0 / (alpha -1));
             }
             if((zAtPMax > SMALL) && (zAtPMax < 1.0-SMALL))
             {
                 zMaxForIntegral = 1.0 - pow(1e-5*betaMax, 1.0 / (beta -1));
-            }
+            }*///needed ?
 
             //Pout << "zMinForIntegral = " << zMinForIntegral << ", zMaxForIntegral = " << zMaxForIntegral << ", Z = " << Zi << endl;
 
@@ -624,7 +624,7 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
 
                         forAll(outputSpeciesIndexes_, ns)
                         {
-                            Youtput[ns][CFDcelli] = yOutputHomog[fuelIndexCFD_] + (yOutputBetaPDF[fuelIndexCFD_]-yOutputHomog[fuelIndexCFD_])*segRatio;
+                            Youtput[ns][CFDcelli] = yOutputHomog[ns] + (yOutputBetaPDF[ns]-yOutputHomog[ns])*segRatio;
                         }
 
                     }
@@ -707,7 +707,7 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
 
                         forAll(outputSpeciesIndexes_, ns)
                         {
-                            Youtput[ns][CFDcelli] = yOutputDishomog[fuelIndexCFD_] + (yOutputBetaPDF[fuelIndexCFD_]-yOutputDishomog[fuelIndexCFD_])*segRatio;
+                            Youtput[ns][CFDcelli] = yOutputDishomog[ns] + (yOutputBetaPDF[ns]-yOutputDishomog[ns])*segRatio;
                         }
 
                     }

@@ -231,7 +231,13 @@
             curLHV = readScalar(injectionDataDict.lookup("curLHV"));
         }
         
+        
         scalar massRatio = refLHV/curLHV;
+
+        if(correctInjectedMassWithLHV)
+        {    
+            Info << "Injected fuel mass will be corrected by: " << massRatio << endl;
+        }
 
         PtrList<List<pair> > injectedMassFlowRates(nInjections);
         
@@ -280,6 +286,12 @@
 
             injectorTypeProps.add("type", injectorType);                       
             injectorTypeProps.add("SOI", SOIValues[inji]);
+
+            if(correctInjectedMassWithLHV)
+            {    
+                Info << "Correcting injected mass from: " << injectedMass[inji]*1e6 << "mg to " << injectedMass[inji]*massRatio*1e6 << " mg" << endl;
+            }
+            
             injectorTypeProps.add("massTotal", injectedMass[inji]*massRatio);
 
             injectorTypeProps.add("parcelBasisType", "mass");

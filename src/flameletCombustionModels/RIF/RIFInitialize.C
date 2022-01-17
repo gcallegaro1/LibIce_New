@@ -149,7 +149,7 @@ void RIF::initialize
                 Ybf[fuelPatch][facei] = 0.0;
             }
 
-            airMixture += Y_[ns].boundaryField()[airPatch][0]/gasProperties_[ns].W() * gasProperties_[ns];
+            airMixture += Y_[ns].boundaryField()[airPatch][0] * gasProperties_[ns];
 
         }
         else
@@ -350,7 +350,7 @@ void RIF::initializeMultiFuel
                 bY[ns][fuelPatch][facei] = fuelMassFractions[curFuelLabel];
             }
 
-            fuelMixture += fuelMassFractions[curFuelLabel]/gasProperties_[ns].W() * gasProperties_[ns];
+            fuelMixture += fuelMassFractions[curFuelLabel] * gasProperties_[ns];
        }
 
         Y_[ns].correctBoundaryConditions();
@@ -406,7 +406,8 @@ void RIF::initializeMultiFuel
                 Y_[ns][celli] = fuelMassFractions[curFuelLabel] * x;
                 sumY += Y_[ns][celli];
             }
-            mixture += Y_[ns][celli]/gasProperties_[ns].W() * gasProperties_[ns];
+
+            mixture += Y_[ns][celli] * gasProperties_[ns];
         }
 
         forAll(Y_, ns)
