@@ -16,8 +16,8 @@
       + mvConvection->fvmDiv(phi, h)
       + thermophysicalTransport->divq(h)
      ==
-       //DpDt
-       dpdt
+       DpDt
+       //dpdt
      + parcels.STotEnthalpy()
     );
 
@@ -73,6 +73,20 @@
     }
 
     h.correctBoundaryConditions();
+
+    //hs.internalField() = h.internalField();
+    forAll(hs, celli)
+    {
+        hs[celli] = h[celli];
+    }
+
+    forAll(hs, celli)
+    {
+        forAll(Y, ns)
+        {
+            hs[celli] -= Y[ns][celli] * gasProperties[ns].Hf();
+        }
+    }
 
     volScalarField::Boundary& hsb = hs.boundaryFieldRef();
 

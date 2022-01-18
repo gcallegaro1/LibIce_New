@@ -103,11 +103,11 @@
 
     }
 
-    Info << "max T = " << max(T).value() << ", min T = " << min(T).value() << endl;
-    Info << "max Tfromh = " << max(Tfromh) << ", min Tfromh = " << min(Tfromh) << endl;
+    Pout << "max T = " << max(T).value() << ", min T = " << min(T).value() << endl;
+    Pout << "max Tfromh = " << max(Tfromh) << ", min Tfromh = " << min(Tfromh) << endl;
 
-    Info << "created, h max = " << max(h).value() << ", h min = " << min(h).value() << endl;
+    Pout << "created, h max = " << max(h).value() << ", h min = " << min(h).value() << endl;
 
-    Info << "created, hs max = " << max(hs).value() << ", hs min = " << min(hs).value() << endl;
+    Pout << "created, hs max = " << max(hs).value() << ", hs min = " << min(hs).value() << endl;
 
     fields.add(h);

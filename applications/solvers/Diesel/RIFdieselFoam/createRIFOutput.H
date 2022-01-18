@@ -22,11 +22,11 @@ Info << "average p = " << averageP << endl;
 
 scalar averageCv = 0;
 
-gasHThermoPhysics mixture = .0 * averageY[0] / gasProperties[0].W() * gasProperties[0];
+gasHThermoPhysics mixture = .0 * averageY[0] * gasProperties[0];
 
 forAll(Y, kk)
 {
-    mixture += averageY[kk] / gasProperties[kk].W() * gasProperties[kk];
+    mixture += averageY[kk]  * gasProperties[kk];
 }
 
 Info    << "Average Cv is " << mixture.Cv(averageP, averageT) << " J/(kg K), Average Cp is "

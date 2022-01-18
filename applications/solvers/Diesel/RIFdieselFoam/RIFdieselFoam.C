@@ -296,13 +296,6 @@ int main(int argc, char *argv[])
         #include "calculateSoot.H"
         #include "computePollutants.H"
 
-        #include "writeBasicLibICEOutput.H"
-        #include "writeBasicSprayOutput.H"
-        #include "writeHeatTransferOutput.H"
-        #include "writeLibICECombustionOutput.H"
-        #include "writeLibICEFlameletCombustionOutput.H"
-        #include "writeLibICEMixingOutput.H"    
-        #include "writeRIFOutput.H"
         #include "spraySummary.H"
 
 
@@ -351,7 +344,15 @@ int main(int argc, char *argv[])
 
         pAv = p.weightedAverage(mesh.V()).value();
         dpdt = fvc::ddt(p);
-        dpdtAv = dpdt.weightedAverage(mesh.V()).value();
+        dpdtAv = (pAv - pAvOld)/runTime.deltaTValue();
+
+        #include "writeBasicLibICEOutput.H"
+        #include "writeBasicSprayOutput.H"
+        #include "writeHeatTransferOutput.H"
+        #include "writeLibICECombustionOutput.H"
+        #include "writeLibICEFlameletCombustionOutput.H"
+        #include "writeLibICEMixingOutput.H"    
+        #include "writeRIFOutput.H"
 
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"

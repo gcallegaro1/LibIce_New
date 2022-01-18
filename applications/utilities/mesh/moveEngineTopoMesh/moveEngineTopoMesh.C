@@ -126,7 +126,7 @@ int main(int argc, char *argv[])
 
         runTime++;
     
-        Info<< "Crank angle = " << runTime.theta() << " CA-deg" << endl;
+        Info<< "Crank angle = " << runTime.timeName() << " CA-deg" << endl;
 
         mesh.update();
 

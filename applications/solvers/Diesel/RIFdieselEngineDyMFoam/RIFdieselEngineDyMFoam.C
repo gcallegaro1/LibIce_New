@@ -251,7 +251,7 @@ int main(int argc, char *argv[])
 
         #include  "solveFlamelets.H"
 
-        #include "rhoEqn.H"
+        //#include "rhoEqn.H"
 
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
@@ -316,16 +316,6 @@ int main(int argc, char *argv[])
         #include "computePollutants.H"
         #include "computeNOx.H"
 
-        #include "writeBasicLibICEOutput.H"
-        #include "writeBasicSprayOutput.H"
-        #include "writeHeatTransferOutput.H"
-        #include "writeLibICECombustionOutput.H"
-        #include "writeLibICEFlameletCombustionOutput.H"
-        #include "writeLibICEMixingOutput.H"
-        #include "writeRIFOutput.H"
-        #include "spraySummary.H"
-
-
         rho = thermo.rho();
 
         deltaP += p.weightedAverage(mesh.V()).value();
@@ -336,8 +326,13 @@ int main(int argc, char *argv[])
             dpdtTot[celli] = deltaP;
         }
 
+        #include "spraySummary.H"
         #include "setFlamelets.H"
 
+        meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
+
+        phi += meshFlux;
+        
         if (runTime.write())
         {
 //            chemistry.dQ()().write();
@@ -371,7 +366,16 @@ int main(int argc, char *argv[])
 
         pAv = p.weightedAverage(mesh.V()).value();
         dpdt = fvc::ddt(p);
-        dpdtAv = dpdt.weightedAverage(mesh.V()).value();
+        dpdtAv = (pAv - pAvOld)/runTime.deltaTValue();
+
+        #include "writeBasicLibICEOutput.H"
+        #include "writeBasicSprayOutput.H"
+        #include "writeHeatTransferOutput.H"
+        #include "writeLibICECombustionOutput.H"
+        #include "writeLibICEFlameletCombustionOutput.H"
+        #include "writeLibICEMixingOutput.H"
+        #include "writeRIFOutput.H"
+
 
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"

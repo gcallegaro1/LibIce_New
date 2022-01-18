@@ -177,6 +177,8 @@ int main(int argc, char *argv[])
     
         rho = thermo.rho();
     
+        phi += meshFlux;
+            
         #include "checkTimeStepList.H"
 
         runTime.write();
