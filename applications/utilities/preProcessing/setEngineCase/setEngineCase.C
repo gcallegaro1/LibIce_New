@@ -40,6 +40,12 @@ Description
 #include "primitiveEntry.H"
 #include "stringListOps.H"
 #include "regIOobject.H"
+#include "TimeFunction1.H"
+#include "dictionaryEntry.H"
+#include "primitiveEntry.H"
+#include "Table.H" 
+#include "linearInterpolationWeights.H"
+#include "Function1.H"
 
 #include <sys/types.h>
 #include <sys/stat.h>

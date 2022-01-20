@@ -29,6 +29,8 @@ License
 #include "mathematicalConstants.H"
 #include "unitConversion.H"
 #include "phaseProperties.H"
+#include "Table.H"
+#include "linearInterpolationWeights.H"
 
 using namespace Foam::constant::mathematical;
 
@@ -125,12 +127,12 @@ void Foam::ConeInjection<CloudType>::setConeAngleMethod()
         coneAngle_ = blob;
 
         this->coeffDict().lookup("LDRatio") >> LDRatio_;
-        
+
         constantFt_ = Switch(this->coeffDict().lookup("constantFt"));
      /*   scalar A = 3.0 + LDRatio_*0.28;
         scalar ftGam = 0;
         scalar ft = sqrt(3.0)/6.0;
-    
+
         if(!constantFt_)
         {
             FatalErrorInFunction
@@ -139,7 +141,7 @@ void Foam::ConeInjection<CloudType>::setConeAngleMethod()
         }
         scalar tanAlphaHalf = 4.0*constant::mathematical::pi / A * sqrt(rhoAmbient/rhoFuel) * ft;
         thetaOuter_.reset(180.0 * atan(tanAlphaHalf) / constant::mathematical::pi;);*/
-        
+
     }
     else
     {
@@ -189,6 +191,7 @@ Foam::ConeInjection<CloudType>::ConeInjection
     (
         this->coeffDict().template lookup<scalar>("parcelsPerSecond")
     ),
+
     flowRateProfile_
     (
         TimeFunction1<scalar>
@@ -198,6 +201,7 @@ Foam::ConeInjection<CloudType>::ConeInjection
             this->coeffDict()
         )
     ),
+
     thetaInner_
     (
         TimeFunction1<scalar>
@@ -237,19 +241,19 @@ Foam::ConeInjection<CloudType>::ConeInjection
     refLHV_(this->coeffDict().lookupOrDefault("refLHV", 1.0)),
     curLHV_(this->coeffDict().lookupOrDefault("curLHV", 1.0))
 {
-    
+
     if(this->coeffDict().found("penetrationCorrectionForGasDensity"))
     {
         penetrationCorrectionForGasDensity_ = Switch(this->coeffDict().lookup("penetrationCorrectionForGasDensity"));
     }
-    
+
     if(penetrationCorrectionForGasDensity_)
     {
         penetrationCorrectionfactor_ = readScalar(this->coeffDict().lookup("penetrationCorrectionfactor"));
     }
-    
+
     Info << "Duration PRE = " << duration_ << endl;
-        
+
     //duration_ = owner.db().time().userTimeToTime(duration_);
 
     Info << "Duration POST = " << duration_ << endl;
@@ -257,28 +261,28 @@ Foam::ConeInjection<CloudType>::ConeInjection
     setInjectionMethod();
 
     setFlowType();
-    
+
     setConeAngleMethod();
 
     Info << "flow rate profile" << flowRateProfile_ << endl;
 
     // Set total volume to inject
     this->volumeTotal_ = flowRateProfile_.integrate(0, owner.db().time().timeToUserTime(duration_));
-    
+
     Info << "Volume total = " << this->volumeTotal_ << endl;
 
     if(correctInjectedMassWithLHV_)
     {
         Info << "Injected fuel mass will be scaled by " <<  refLHV_/curLHV_   << endl;
         Info << "Flow coefficient will be scaled by : " << refLHV_/curLHV_ << " , to account for the mass variation" << endl;
-    
+
     }
     else
     {
         refLHV_= 1.0;
         curLHV_ = 1.0;
     }
-        
+
     updateMesh();
 
 
@@ -381,7 +385,7 @@ Foam::scalar Foam::ConeInjection<CloudType>::volumeToInject
 )
 {
 
-    Pout << "volume to inject, t0 = " << time0 << ", t1 = " << time1 << endl;
+    //Pout << "volume to inject, t0 = " << time0 << ", t1 = " << time1 << endl;
 
     if (time0 >= 0 && time0 < duration_)
     {
@@ -397,8 +401,8 @@ Foam::scalar Foam::ConeInjection<CloudType>::volumeToInject
 template<class CloudType>
 Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
 (
-    const scalar t, 
-   // const scalar Umag, 
+    const scalar t,
+   // const scalar Umag,
     const scalar rhoFuel,
     const scalar rhoAmbient
 ) const
@@ -410,7 +414,7 @@ Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
         {
             thetaOuter = thetaOuter_.value(t);
            // Pout << "thetaOuter" << thetaOuter <<endl;
-            
+
             break;
         }
         case blob:
@@ -424,7 +428,7 @@ Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
             scalar A = 3.0 + LDRatio_*0.28;
             scalar ftGam = 0;
             scalar ft = sqrt(3.0)/6.0;
-    
+
             if(!constantFt_)
             {
                 FatalErrorInFunction
@@ -439,8 +443,8 @@ Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
                 {
                     ft = sqrt(3.0)/6.0;
                 }*/
-            }    
-    
+            }
+
             scalar tanAlphaHalf = 4.0*constant::mathematical::pi / A * sqrt(rhoAmbient/rhoFuel) * ft;
             thetaOuter = 180.0 * atan(tanAlphaHalf) / constant::mathematical::pi;
         }
@@ -525,13 +529,13 @@ void Foam::ConeInjection<CloudType>::setProperties
     typename CloudType::parcelType& parcel
 )
 {
-   
 
-    Random& rndGen = this->owner().rndGen();    
+
+    Random& rndGen = this->owner().rndGen();
 
     const scalar t = time - this->SOI_;
-   
-    Pout << "Foam::ConeInjection<CloudType>::setProperties, t = " << t << ", time = " << time << ", SOI = " << this->SOI_ << endl;
+
+    //Pout << "Foam::ConeInjection<CloudType>::setProperties, t = " << t << ", time = " << time << ", SOI = " << this->SOI_ << endl;
 
     // Get the angle from the axis and the vector perpendicular from the axis.
     // If injecting at a point, then these are calculated from two new random
@@ -574,9 +578,9 @@ void Foam::ConeInjection<CloudType>::setProperties
                     + frac*thetaOuter(t, parcel.rho(), this->owner().rhoAmbient())
                 );
           //  Pout << "thetaOuter(t, parcel.rho(), this->owner().rhoAmbient()) " << thetaOuter(t, parcel.rho(), this->owner().rhoAmbient()) <<endl;
-          //  Pout << "theta " << theta <<endl;    
+          //  Pout << "theta " << theta <<endl;
             break;
-            
+
         }
         default:
         {
@@ -620,11 +624,12 @@ void Foam::ConeInjection<CloudType>::setProperties
             parcel.U() = Umag*dirVec;
             curVelocity_ = mag(parcel.U());
 
-            Pout << "massTotal = " << this->massTotal() << endl;
-            Pout << "flowRateProfile = " << flowRateProfile_.value(this->owner().db().time().timeToUserTime(t)) << ", t = " << t << endl;
-            Pout << "volumeTotal = " << this->volumeTotal() << endl;
-            Pout << "Umag = " << Umag << ", Umag*dirVec = " << Umag*dirVec << ", position = " << parcel.position()  << endl;
-            Pout << "rho = " << parcel.rho() << endl;
+            //Pout << "massTotal = " << this->massTotal() << endl;
+            //Pout << "t = " << t << ", flowRateProfile = " << flowRateProfile_.value(this->owner().db().time().timeToUserTime(t)) << ", t = " << t << ", t val = " << this->owner().db().time().timeToUserTime(t) << endl;
+            //Pout << "mfr = " << flowRateProfile_ << endl;
+            //Pout << "volumeTotal = " << this->volumeTotal() << endl;
+            //Pout << "Umag = " << Umag << ", Umag*dirVec = " << Umag*dirVec << ", position = " << parcel.position()  << endl;
+            //Pout << "rho = " << parcel.rho() << endl;
 
             break;
         }
@@ -633,7 +638,7 @@ void Foam::ConeInjection<CloudType>::setProperties
             break;
         }
     }
-    
+
     // Correct the velocity
     if (!penetrationCorrectionForGasDensity_)
     {
@@ -642,12 +647,12 @@ void Foam::ConeInjection<CloudType>::setProperties
     else
     {
         const scalar rhoAmbient = this->owner().rhoAmbient();
-        
+
         parcel.U() *= penetrationCorrectionfactor_ * pow(rhoAmbient/1.292, -0.22);
         curVelocity_ = mag(parcel.U());
     }
-    
-    Pout << "CurVelocity = " << curVelocity_ << endl; 
+
+    //Pout << "CurVelocity = " << curVelocity_ << endl;
     // Set the particle diameter
     parcel.d() = sizeDistribution_->sample();
 }

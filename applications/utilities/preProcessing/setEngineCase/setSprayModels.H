@@ -239,17 +239,45 @@
             Info << "Injected fuel mass will be corrected by: " << massRatio << endl;
         }
 
-        PtrList<List<pair> > injectedMassFlowRates(nInjections);
+        PtrList<List<Tuple2<scalar,scalar> > > injectedMassFlowRates(nInjections);
         
         forAll(injectedMassFlowRates, inji)
         {
             injectedMassFlowRates.set
             (
                 inji,
-                new List<pair>(injectionDataDict.lookup("massFlowRate"+Foam::name(inji)))
+                new List<Tuple2<scalar,scalar> >(injectionDataDict.lookup("massFlowRate"+Foam::name(inji)))
             );
         }
         
+        List<Tuple2<scalar,scalar> > injList(0);
+        
+        forAll(injectedMassFlowRates[0], vali)
+        {
+            injList.append(Tuple2<scalar,scalar>(injectedMassFlowRates[0][vali].first(),injectedMassFlowRates[0][vali].second()));    
+        }
+        
+        Info << "injList = " << injList << endl;
+        
+        Function1s::Table<scalar> injTable
+        (
+            "table",
+            Function1s::tableBase::boundsHandling::clamp,
+            linearInterpolationWeights::typeName,
+            injList
+        );
+
+        /*
+        
+        OStringStream os;
+    
+        os << token::BEGIN_LIST << Foam::name(0.0) << token::SPACE << Foam::name(2.0) << token::END_LIST << token::NL;
+    
+        Info << "os 1 = " << IStringStream(os.str()) << endl;
+        Info << "os 2 = " << os.str() << endl;
+        Info << "os 3 = " << os << endl;
+        */
+                
         IOdictionary sprayCloudProperties
         (
             IOobject
@@ -309,8 +337,10 @@
             }
             
             label injMassSize =  injectedMassFlowRates[inji].size(); 
+            Tuple2<scalar, scalar> injFirst = injectedMassFlowRates[inji][0];
+            Tuple2<scalar, scalar> injLast = injectedMassFlowRates[inji][injMassSize - 1];
             
-            scalar injDuration = injectedMassFlowRates[inji][injMassSize - 1][0] - injectedMassFlowRates[inji][0][0];
+            scalar injDuration = injectedMassFlowRates[inji][injMassSize - 1].first() - injectedMassFlowRates[inji][0].first();
             
             //Info << "injectedMassFlowRates = " << injectedMassFlowRates[inji] << endl;
             //Info << "duration is " << injDuration << endl;
@@ -318,6 +348,7 @@
             injectorTypeProps.add("duration", injDuration);
             
             injectorTypeProps.add("flowRateProfile", injectedMassFlowRates[inji]);
+            //injectorTypeProps.add("flowRateProfile", injTable);
 
             injectorTypeProps.add("position", positions[inji]);
             injectorTypeProps.add("direction", directions[inji]);
@@ -365,8 +396,17 @@
         subModelsDict.add("injectionModels", injectorDicts);
         
         sprayCloudProperties.add("subModels", subModelsDict);
-        sprayCloudProperties.regIOobject::write();                
-
+        sprayCloudProperties.regIOobject::write();     
+        
+        // modify the sprayCloudProperties dictionary to add the table entry to the flow rate profile
+        
+        if(setInjectionData)
+        {            
+            fileName sprayDict =   args.path()/caseName/"constant/sprayCloudProperties";                          
+            string addTableEntry = "sed -i 's/flowRateProfile/flowRateProfile table/g' " + sprayDict;
+            label iRun0 = runCommand(addTableEntry, test);
+        }
+        
     }        
     
 

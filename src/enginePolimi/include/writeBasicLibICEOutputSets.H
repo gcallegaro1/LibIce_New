@@ -112,7 +112,8 @@ if(outputZoneIndex > -1)
 
             forAll(massY, i)
             {
-                mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
+                //mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
+                mixture += massY[i] * gasProperties[i];
             }
 
             scalar tAverage = 0.0;
@@ -157,7 +158,8 @@ if(outputZoneIndex > -1)
 
                 forAll(massY, i)
                 {
-                    mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
+                    //mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
+                    mixture += massY[i]  * gasProperties[i];
                 }
 
                 scalar tAverage = 0.0;

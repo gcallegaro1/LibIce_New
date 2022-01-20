@@ -189,7 +189,7 @@ private:
 
         //- Flow type
         flowType flowType_;
-        
+
         coneAngle coneAngle_;
 
         //- Position of the injector
@@ -217,6 +217,9 @@ private:
         const label parcelsPerSecond_;
 
         //- Flow rate profile relative to SOI []
+        //const List<Tuple2<scalar,scalar> > flowRateProfileList_;
+
+        //- Flow rate profile relative to SOI []
         const TimeFunction1<scalar> flowRateProfile_;
 
         //- Inner half-cone angle relative to SOI [deg]
@@ -236,9 +239,9 @@ private:
 
             //- The outer disc diameter [m]
             scalar dOuter_;
-          
+
             scalar LDRatio_;
-            
+
             Switch constantFt_;
 
         // Velocity model coefficients
@@ -251,13 +254,13 @@ private:
 
             //- Injection pressure [Pa]
             TimeFunction1<scalar> Pinj_;
-            
+
             mutable scalar curVelocity_;
- 
+
            // switch penetrationCorrection_;
             Switch penetrationCorrectionForGasDensity_;
             scalar penetrationCorrectionfactor_;
-            
+
             // correct injected mass to account for real fuel properties
             Switch correctInjectedMassWithLHV_;
             scalar refLHV_;
@@ -270,7 +273,7 @@ private:
 
         //- Set the injection flow type
         void setFlowType();
-        
+
         void setConeAngleMethod();
 
 
@@ -335,9 +338,9 @@ public:
         {
             return thetaOuter_;
         }
-        
+
         virtual scalar thetaOuter(const scalar t, const scalar rhoFuel, const scalar rhoAmbient) const;
-        
+
         virtual const scalar& dInner() const
         {
             return dInner_;
@@ -389,17 +392,17 @@ public:
             {
                 return constant::mathematical::pi*(sqr(dOuter_)-sqr(dInner_)) / 4.0;
             }
-            
+
             virtual scalar Cd() const
             {
                 return Cd_.integrate(0, duration_)/duration_;
             }
-            
+
             virtual scalar duration() const
             {
                 return duration_;
             }
-            
+
             virtual scalar velocity(scalar t) const;
 
             virtual vector actualDirection(scalar t) const
