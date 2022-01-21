@@ -76,6 +76,9 @@ class opposedPistonLayer
 
         //- Layering-to-deformation switch in crank-angle degrees
         scalar deformSwitch_;
+        
+        //- User-provide name of the liner patch
+        word linerName_;
 
         //- name of the head pointSet
         word headPointsSetName_;

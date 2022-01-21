@@ -101,7 +101,7 @@ void Foam::opposedPistonLayer::checkAndCalculate()
             piston2Index = i;
             foundPiston2 = true;
         }
-        else if (boundary()[i].name() == "liner")
+        else if (boundary()[i].name() == linerName_)
         {
             linerIndex = i;
             foundLiner = true;
@@ -225,6 +225,7 @@ Foam::opposedPistonLayer::opposedPistonLayer
     piston1_(*this, engTime().engineDict().subDict("piston1")),
     piston2_(*this, engTime().engineDict().subDict("piston2")),
     deformSwitch_(readScalar(engTime().engineDict().lookup("deformAngle"))),
+    linerName_(engTime().engineDict().lookup("linerName")),
     headPointsSetName_(engTime().engineDict().lookup("headPointsSetName")),
     piston1Position_(-GREAT),
     piston2Position_(-GREAT),
