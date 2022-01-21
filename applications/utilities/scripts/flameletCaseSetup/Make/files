@@ -1,0 +1,3 @@
+flameletCaseSetup.C
+
+EXE = $(POLIMI_APPBIN)/flameletCaseSetup
