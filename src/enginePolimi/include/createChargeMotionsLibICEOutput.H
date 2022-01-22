@@ -7,7 +7,7 @@ if(isA<crankConRod>(runTime))
 }
 else
 {
-    rpm = 1.0/6.0;
+    rpm.value() = 1.0/6.0;
 }
 OFstream chargeMotionsZone(path/"chargeMotions"+extensionSets);
 Switch writeChargeMotionsData(LibICEOutputSets.lookup("writeChargeMotionsData"));

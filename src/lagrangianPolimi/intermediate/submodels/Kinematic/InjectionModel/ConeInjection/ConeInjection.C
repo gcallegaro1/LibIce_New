@@ -529,7 +529,8 @@ void Foam::ConeInjection<CloudType>::setProperties
     typename CloudType::parcelType& parcel
 )
 {
-
+    
+    curVelocity_ = 0;
 
     Random& rndGen = this->owner().rndGen();
 
