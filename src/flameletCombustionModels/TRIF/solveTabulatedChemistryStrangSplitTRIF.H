@@ -500,7 +500,7 @@
 
                     forAll(Y_, i)
                     {
-                        rhoMixture += Y_[i].boundaryField()[patchi][facei]/gasProperties_[i].W()*gasProperties_[i];
+                        rhoMixture += Y_[i].boundaryField()[patchi][facei] *gasProperties_[i];
                     }
 
                     brho[patchi][facei] = rhoMixture.rho(p_.boundaryField()[patchi][facei], T_.boundaryField()[patchi][facei]);

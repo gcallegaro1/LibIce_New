@@ -63,5 +63,18 @@ namespace Foam
         label nZIntervals,
         label cSize
     );
+    
+    label getADFTableFullIndex
+    (
+        label pIndex,
+        label tIndex,
+        label chiIndex,
+        label zIndex,
+        label cIndex,
+        label nTIntervals,
+        label nChiIntervals,
+        label nZIntervals,
+        label cSize
+    );
 
 }

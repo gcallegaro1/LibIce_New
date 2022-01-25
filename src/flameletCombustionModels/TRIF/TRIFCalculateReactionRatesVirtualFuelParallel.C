@@ -181,7 +181,7 @@ void TRIF::updateChemicalCompositionParallelVirtualFuel
                 segLimitedInf = true;
                 nLimitedSegInf++;
                 nLimitedSeg++;
-                Z2i = segZ2Min_ * Zi;
+                Z2i = segZ2Min_ * Zi * (1-Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }
@@ -190,7 +190,7 @@ void TRIF::updateChemicalCompositionParallelVirtualFuel
                 segLimitedSup = true;
                 nLimitedSegSup++;
                 nLimitedSeg++;
-                Z2i = segZ2Max_ * Zi;
+                Z2i = segZ2Max_ * Zi * (1-Zi);
                 alpha = Beta1(Zi, Z2i);
                 beta = Beta2(Zi, Z2i);
             }

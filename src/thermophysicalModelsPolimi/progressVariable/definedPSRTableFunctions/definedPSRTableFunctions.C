@@ -226,6 +226,32 @@ namespace Foam
         return fullI;
 
     }
+    
+    label getADFTableFullIndex
+    (
+        label pIndex,
+        label tIndex,
+        label chiIndex,
+        label zIndex,
+        label cIndex,
+        label nTIntervals,
+        label nChiIntervals,
+        label nZIntervals,
+        label cSize
+    )
+    {
+        
+        //return cIndex + cSize*(zIndex+nZIntervals*(tIndex + nTIntervals*pIndex));
+
+        label fullI =   pIndex *   (nTIntervals) *  (nChiIntervals) * (nZIntervals) *  (cSize)  +
+                        tIndex *   (nChiIntervals) * (nZIntervals) *  (cSize)  +
+                        chiIndex * (nZIntervals) *  (cSize)  +
+                        zIndex *   (cSize) +
+                        cIndex ;
+                        
+        return fullI;
+
+    }
 
 
 }

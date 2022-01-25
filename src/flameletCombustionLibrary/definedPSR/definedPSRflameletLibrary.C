@@ -493,7 +493,7 @@ void Foam::definedPSRflameletLibrary::updateComposition
         }
     }
 
-    List<volScalarField::Boundary*> bY(Y.size());
+ /*   List<volScalarField::Boundary*> bY(Y.size());
     List<volScalarField::Boundary*> bYoutput(Youtput.size());
     
     forAll(bY, ns)
@@ -504,8 +504,41 @@ void Foam::definedPSRflameletLibrary::updateComposition
     forAll(bYoutput, ns)
     {
         bYoutput.append(&Youtput[ns].boundaryFieldRef());
+    }*/
+    //PtrList<volScalarField::Boundary> bY(Y.size());
+    List<volScalarField::Boundary*> bY(Y.size());
+    forAll(bY, ns)
+    {
+        bY[ns] = &Y[ns].boundaryFieldRef();
+        //bY.set(ns, &Y[ns].boundaryFieldRef());
     }
 
+    //PtrList<volScalarField::Boundary> bYoutput(Youtput.size());
+    List<volScalarField::Boundary*> bYoutput(Youtput.size());
+    forAll(bYoutput, ns)
+    {
+        bYoutput[ns] = &Youtput[ns].boundaryFieldRef();
+    }
+   /* PtrList<volScalarField::Boundary> bY(Y.size());
+    forAll(bY, ns)
+    {
+        bY.set
+        (
+            ns, 
+            new volScalarField::Boundary(Y[ns].boundaryFieldRef())
+        );
+    }
+
+    PtrList<volScalarField::Boundary> bYoutput(Youtput.size());
+    forAll(bYoutput, ns)
+    {
+        bYoutput.set
+        (
+            ns, 
+            new volScalarField::Boundary(Youtput[ns].boundaryFieldRef())
+        );
+    }
+    */
     forAll(Z.boundaryField(), patchi)
     {
         forAll(Z.boundaryField()[patchi],facei)
@@ -547,7 +580,8 @@ void Foam::definedPSRflameletLibrary::updateComposition
             forAll(Y, i)
             {
                 //Y[i].boundaryFieldRef()[patchi][facei] = 0.0;
-                bY[i][patchi][facei] = 0.0;
+                (*bY[i])[patchi][facei] = 0.0;
+                //bY[i][patchi][facei] = 0.0;
             }
 
             //Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::fuel];
@@ -558,23 +592,45 @@ void Foam::definedPSRflameletLibrary::updateComposition
             //Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2];
             //Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO];
 
-            bY[fuelIndexes_[0]][patchi][facei] = interpData[1+virtualIndexing::fuel];
-            bY[o2Index_][patchi][facei] = interpData[1+virtualIndexing::O2];
-            bY[n2Index_][patchi][facei] = interpData[1+virtualIndexing::N2];
-            bY[co2Index_][patchi][facei] = interpData[1+virtualIndexing::CO2];
-            bY[h2oIndex_][patchi][facei] = interpData[1+virtualIndexing::H2O];
-            bY[h2Index_][patchi][facei] = interpData[1+virtualIndexing::H2];
-            bY[coIndex_][patchi][facei] = interpData[1+virtualIndexing::CO];
+         /*   bY[fuelIndexes_[0]][patchi][facei] = interpData[2+virtualIndexing::fuel];
+            bY[o2Index_][patchi][facei] = interpData[2+virtualIndexing::O2];
+            bY[n2Index_][patchi][facei] = interpData[2+virtualIndexing::N2];
+            bY[co2Index_][patchi][facei] = interpData[2+virtualIndexing::CO2];
+            bY[h2oIndex_][patchi][facei] = interpData[2+virtualIndexing::H2O];
+            bY[h2Index_][patchi][facei] = interpData[2+virtualIndexing::H2];
+            bY[coIndex_][patchi][facei] = interpData[2+virtualIndexing::CO];*/
+            
+            (*bY[fuelIndexes_[0]])[patchi][facei] = interpData[2+virtualIndexing::fuel];
+            (*bY[o2Index_])[patchi][facei] = interpData[2+virtualIndexing::O2];
+            (*bY[n2Index_])[patchi][facei] = interpData[2+virtualIndexing::N2];
+            (*bY[co2Index_])[patchi][facei] = interpData[2+virtualIndexing::CO2];
+            (*bY[h2oIndex_])[patchi][facei] = interpData[2+virtualIndexing::H2O];
+            (*bY[h2Index_])[patchi][facei] = interpData[2+virtualIndexing::H2];
+            (*bY[coIndex_])[patchi][facei] = interpData[2+virtualIndexing::CO];            
 
             forAll(Youtput, i)
             {
                 //Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[2+nVirtualSpecies+i];
-                bYoutput[i][patchi][facei] = interpData[1+nVirtualSpecies+i];
+                (*bYoutput[i])[patchi][facei] = interpData[2+nVirtualSpecies+i];
+                
+                //Info << "bYoutput[i][patchi][facei]" << (*bYoutput[i])[patchi][facei] <<endl;
+                
+               // Info << "Youtput[i][patchi][facei]" << Youtput[i].boundaryField()[patchi][facei] <<endl;
             }
 
         }
     }
-
+    
+   /* forAll(bY, ns)
+    {
+        Y[ns].boundaryFieldRef() = bY[ns];
+    }
+    
+    forAll(bYoutput, ns)
+    {
+        Youtput[ns].boundaryFieldRef() = bYoutput[ns];
+    }*/
+    
     forAll(Y, i)
     {
         Y[i].correctBoundaryConditions();
@@ -799,6 +855,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                 while(timeLeft > SMALL)
                 {
 
+                    curDt = min(timeLeft, (ATOL_*deltaT));
+                    
                     getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
 
                     label icPost = icNext;
@@ -870,7 +928,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                         {
                             scalar dtStar = (c1-pv0)*(t1-t0)/max((c1-c0), SMALL);
                             //curDt = min(timeLeft, max(1e-2*deltaT, dtStar));
-                            curDt = min(timeLeft, max(ATOL_*deltaT, dtStar));
+                            curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
                         }
 
                         if((t1 - t0) < SMALL)
@@ -959,7 +1017,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                         if(pv1Star > c1)
                         {
                             scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
-                            curDt = min(timeLeft, max(ATOL_*deltaT, dtStar));
+                            curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
                         }
                         //curDt = dtStep;
 
@@ -968,7 +1026,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                     pv0 = pv1;
                     pv1 = pv1 + cDot * curDt;
 
-                    pv1Normalized = pv1;
+                    pv1Normalized = pv1/max(cMax-cMin, SMALL);
+                    pv1Normalized = max(min(pv1Normalized, 1.0), 0.0);
 
                     timeLeft -= curDt;
 
@@ -984,7 +1043,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
 
                 if(useNormalizedC_)
                 {
-                    pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)/deltaT;
+                    pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)/max(cMax - cMin, SMALL)/deltaT;
                 }
 /*
                 scalarField interpData = multiLinearInterpolation

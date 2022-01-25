@@ -108,6 +108,16 @@
                     }
                 }
             }
+            forAll(zForLibrary_, celli)
+            {
+                if(!unlockIgnition_)
+                {
+                    if(zForLibrary_[celli] > zMaxForIgnition_)
+                    {
+                        pvSource_[celli] = 0.0;
+                    }                
+                }
+            }
 
             forAll(zForLibrary_, celli)
             {
@@ -224,6 +234,14 @@
             c_.correctBoundaryConditions();
             normalizedC_.correctBoundaryConditions();
 
+            if(max(normalizedC_).value() > maxCUnlock_ && !unlockIgnition_)
+            {
+                unlockIgnition_ = true;
+                Info << "Unlocking reaction rate source term for Z > " <<   zMaxForIgnition_ << ", now set at : " << fcl_->ZMaxForLibrary() 
+                    << " at Time = " << regionMesh().time().value() << ", T max = " << max(T_).value()  << endl;        
+                zMaxForIgnition_ = fcl_->ZMaxForLibrary();
+            }
+            
 
             if(verbose_)
             {
@@ -412,7 +430,7 @@
 
                     forAll(Y_, i)
                     {
-                        rhoMixture += Y_[i].boundaryField()[patchi][facei]/gasProperties_[i].W()*gasProperties_[i];
+                        rhoMixture += Y_[i].boundaryField()[patchi][facei]*gasProperties_[i];
                     }
 
                     brho[patchi][facei] = rhoMixture.rho(p_.boundaryField()[patchi][facei], T_.boundaryField()[patchi][facei]);

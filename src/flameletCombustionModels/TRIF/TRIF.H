@@ -361,7 +361,10 @@ private:
         Switch StrangSplit_;
 
         Switch fullyImplicit_;
-
+        scalar equivMaxForIgnition_;         
+        scalar zMaxForIgnition_;        
+        bool unlockIgnition_;
+        scalar maxCUnlock_;
         void setParallelVectors();
 //        void updateParallelVectors();
 //        void updateInterpolationVectors();

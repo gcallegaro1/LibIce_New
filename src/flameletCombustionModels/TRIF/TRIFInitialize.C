@@ -116,7 +116,7 @@ void TRIF::initialize
 
     forAll(bY, ns)
     {
-        bY.append(&Y_[ns].boundaryFieldRef());
+        bY[ns] = &Y_[ns].boundaryFieldRef();
     }
 
     forAll(Y_, ns)
@@ -125,14 +125,14 @@ void TRIF::initialize
         {
             forAll( Y_[ns].boundaryField()[airPatch], facei)
             {
-                bY[ns][airPatch][facei] = speciesInAir[ns];
+                (*bY[ns])[airPatch][facei] = speciesInAir[ns];
             }
             forAll(Y_[ns].boundaryField()[fuelPatch], facei)
             {
-                bY[ns][fuelPatch][facei] = 0.0;
+                (*bY[ns])[fuelPatch][facei] = 0.0;
             }
 
-            airMixture += Y_[ns].boundaryField()[airPatch][0]/gasProperties_[ns].W() * gasProperties_[ns];
+            airMixture += Y_[ns].boundaryField()[airPatch][0] * gasProperties_[ns];
 
         }
         else
@@ -140,14 +140,14 @@ void TRIF::initialize
 
             forAll( Y_[ns].boundaryField()[airPatch], facei)
             {
-                 bY[ns][airPatch][facei] = 0.0;
+                 (*bY[ns])[airPatch][facei] = 0.0;
             }
             forAll(Y_[ns].boundaryField()[fuelPatch], facei)
             {
-                 bY[ns][fuelPatch][facei] = 1.0;
+                 (*bY[ns])[fuelPatch][facei] = 1.0;
             }
 
-            fuelMixture += 1.0/gasProperties_[ns].W() * gasProperties_[ns];
+            fuelMixture += 1.0 * gasProperties_[ns];
 
         }
 
@@ -176,7 +176,7 @@ void TRIF::initialize
 
     forAll(bY, ns)
     {
-        bYtracers.append(&Ytracers_[ns].boundaryFieldRef());
+        bYtracers[ns] = &Ytracers_[ns].boundaryFieldRef();
     }
 
 
@@ -199,7 +199,7 @@ void TRIF::initialize
                 Y_[ns][celli] = x;
                 sumY += Y_[ns][celli];
             }
-            mixture += Y_[ns][celli]/gasProperties_[ns].W() * gasProperties_[ns];
+            mixture += Y_[ns][celli] * gasProperties_[ns];
         }
         forAll(Y_, ns)
         {
@@ -217,7 +217,7 @@ void TRIF::initialize
                 {
                     forAll(Ytracers_[kk].boundaryField()[patchi], facei)
                     {
-                        bYtracers[kk][patchi][facei] = speciesInAir[kk];
+                        (*bYtracers[kk])[patchi][facei] = speciesInAir[kk];
                     }
                 }
 
@@ -234,7 +234,7 @@ void TRIF::initialize
                 {
                     forAll(Ytracers_[kk].boundaryField()[patchi], facei)
                     {
-                        bYtracers[kk][patchi][facei] = Y_[kk].boundaryField()[patchi][facei];
+                        (*bYtracers[kk])[patchi][facei] = Y_[kk].boundaryField()[patchi][facei];
                     }
                 }
 
@@ -294,11 +294,13 @@ void TRIF::initialize
     // set Tu
 
     volScalarField::Boundary& bTu = Tu_.boundaryFieldRef();
-
-
+    
+    scalarField& Turef = Tu_.ref();
+    
     if(fcl_->assumeMixingLine())
     {
-        Tu_ = Tair;
+        //Tu_ = Tair;
+        Turef = Tair;
 
         forAll(regionMesh().boundary(), patchi)
         {
@@ -319,6 +321,7 @@ void TRIF::initialize
     //#include "createFieldsForTabulation.H"
 
     normalizedC_ = 0.0;
+
     volScalarField c0L = fcl_->c0(regionMesh().time().deltaTValue(), zForLibrary_, z2ForLibrary_, normalizedC_, c2ForLibrary_, chiForLibrary_, Tu_, p_, shSourceForLibrary_);
 
     //c0_.internalField() = c0L.internalField();
@@ -326,7 +329,7 @@ void TRIF::initialize
     volScalarField::Internal& c0i = c0_;
     volScalarField::Internal& c0Li = c0L;
 
-    c0i = c0Li;
+    c0i = c0Li;//?
 
     volScalarField::Boundary& bc0 = c0_.boundaryFieldRef();
 
@@ -350,7 +353,7 @@ void TRIF::initialize
     volScalarField::Internal& cMaxi = cMax_;
     volScalarField::Internal& cMaxLi = cMaxL;
 
-    cMaxi = cMaxLi;
+    cMaxi = cMaxLi;//?
 
     volScalarField::Boundary& bcMax = cMax_.boundaryFieldRef();
 
@@ -503,7 +506,7 @@ void TRIF::initializeMultiFuel
                 bY[ns][fuelPatch][facei] = 0.0;
             }
 
-            airMixture += Y_[ns].boundaryField()[airPatch][0]/gasProperties_[ns].W() * gasProperties_[ns];
+            airMixture += Y_[ns].boundaryField()[airPatch][0] * gasProperties_[ns];
         }
         else
         {
@@ -517,7 +520,7 @@ void TRIF::initializeMultiFuel
                 bY[ns][fuelPatch][facei] = fuelMassFractions[curFuelLabel];
             }
 
-            fuelMixture += fuelMassFractions[curFuelLabel]/gasProperties_[ns].W() * gasProperties_[ns];
+            fuelMixture += fuelMassFractions[curFuelLabel] * gasProperties_[ns];
        }
 
         Y_[ns].correctBoundaryConditions();
@@ -573,7 +576,7 @@ void TRIF::initializeMultiFuel
                 Y_[ns][celli] = fuelMassFractions[curFuelLabel] * x;
                 sumY += Y_[ns][celli];
             }
-            mixture += Y_[ns][celli]/gasProperties_[ns].W() * gasProperties_[ns];
+            mixture += Y_[ns][celli] * gasProperties_[ns];
         }
 
         forAll(Y_, ns)

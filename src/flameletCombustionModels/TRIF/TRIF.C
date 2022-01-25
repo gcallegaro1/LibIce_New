@@ -69,7 +69,7 @@ TRIF::TRIF
 
     thermo_(pThermo_()),
 
-    chemistry_
+   /* chemistry_
     (
         IOobject
         (
@@ -79,8 +79,20 @@ TRIF::TRIF
             IOobject::MUST_READ_IF_MODIFIED,
             IOobject::NO_WRITE
         )
-    ),
+    ),*/
 
+    chemistry_
+    (
+        IOobject
+        (
+            "chemistryProperties",
+            regionMesh().time().constant(),
+            regionMesh(),
+            IOobject::MUST_READ,
+            IOobject::NO_WRITE
+        )
+    ),
+    
     composition_(thermo_.composition()),
     Y_(composition_.Y()),
     Ytracers_(Y_.size()),
@@ -680,9 +692,11 @@ TRIF::TRIF
     coarseFuelInterpolation_(true),
     coeffZStoichForVirtualSpecies_(4.0),
     StrangSplit_(false),
-    fullyImplicit_(false)
+    fullyImplicit_(false),
 
-
+    zMaxForIgnition_(fcl_->ZMaxForLibrary()),   
+    unlockIgnition_(false),
+    maxCUnlock_(1.0) 
 
 {
 
@@ -825,11 +839,17 @@ TRIF::TRIF
     setParallelVectors();
     setInterpolationVectors();
 
-
     initializeHHu();
     computeRhou();
 
+    if(chemistry_.found("equivMaxForIgnition"))
+    {
+        equivMaxForIgnition_ = readScalar(chemistry_.lookup("equivMaxForIgnition"));  
+        zMaxForIgnition_ = equivMaxForIgnition_/(equivMaxForIgnition_ - 1.0 + 1.0/fcl_->stoichiometricMixtureFraction());
+        maxCUnlock_ = readScalar(chemistry_.lookup("maxCUnlock"));  
+        Info << "up to ignition, reaction rate will be limited for Z > " << zMaxForIgnition_ << endl;
 
+    }
     Info << "end constructor TRIF" << endl;
 
 }
@@ -856,9 +876,9 @@ TRIF::TRIF
         IOobject
         (
             "chemistryProperties",
-            mesh.time().constant(),
-            mesh,
-            IOobject::MUST_READ_IF_MODIFIED,
+            regionMesh().time().constant(),
+            regionMesh(),
+            IOobject::MUST_READ,
             IOobject::NO_WRITE
         )
     ),
@@ -1460,7 +1480,11 @@ TRIF::TRIF
     coarseFuelInterpolation_(true),
     coeffZStoichForVirtualSpecies_(4.0),
     StrangSplit_(false),
-    fullyImplicit_(false)
+    fullyImplicit_(false),
+    
+    zMaxForIgnition_(fcl_->ZMaxForLibrary()),
+    unlockIgnition_(false),
+    maxCUnlock_(1.0)     
 {
 
     Info    << nl << "Multiple representative interactive flamelet combustion model with tabulated kinetics."
@@ -1609,6 +1633,15 @@ TRIF::TRIF
 
     initializeHHu();
     computeRhou();
+    
+    if(chemistry_.found("equivMaxForIgnition"))
+    {
+        equivMaxForIgnition_ = readScalar(chemistry_.lookup("equivMaxForIgnition"));  
+        zMaxForIgnition_ = equivMaxForIgnition_/(equivMaxForIgnition_ - 1.0 + 1.0/fcl_->stoichiometricMixtureFraction());
+        maxCUnlock_ = readScalar(chemistry_.lookup("maxCUnlock"));          
+        Info << "up to ignition, reaction rate will be limited for Z > " << zMaxForIgnition_ << endl;
+        
+    }    
 
     Info << "end constructor TRIF" << endl;
 

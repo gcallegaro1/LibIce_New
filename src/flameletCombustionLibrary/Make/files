@@ -9,6 +9,7 @@ definedPSR/definedPSRflameletLibrary.C
 definedPSRDualFuel/definedPSRDualFuel.C
 definedPSRPDF/PSRPDFflameletLibrary.C
 ADFLibrary/ADFflameletLibrary.C
+definedADFPDF/ADFPDFflameletLibrary.C
 FGMLibrary/FGMflameletLibrary.C
 FGMLibrary5D/FGMflameletLibrary5D.C
 

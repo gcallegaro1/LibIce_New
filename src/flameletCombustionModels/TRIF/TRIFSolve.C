@@ -206,7 +206,7 @@ void TRIF::updateTemperatureField()
             gasHThermoPhysics uMixture = 0.0 * gasProperties_[0];
             forAll(Y_, ns)
             {
-                uMixture += Ytracers_[ns][celli] / gasProperties_[ns].W() * gasProperties_[ns];
+                uMixture += Ytracers_[ns][celli] * gasProperties_[ns];
             }
 
             Cpu[celli] = uMixture.Cp(p_[celli], Tu_[celli]);
@@ -222,7 +222,7 @@ void TRIF::updateTemperatureField()
                 gasHThermoPhysics uMixture = 0.0 * gasProperties_[0];
                 forAll(Y_, ns)
                 {
-                    uMixture += Ytracers_[ns].boundaryField()[patchi][facei] / gasProperties_[ns].W() * gasProperties_[ns];
+                    uMixture += Ytracers_[ns].boundaryField()[patchi][facei] * gasProperties_[ns];
                 }
 
                 bCpu[patchi][facei]  = uMixture.Cp(p_.boundaryField()[patchi][facei], Tu_.boundaryField()[patchi][facei]);
@@ -269,7 +269,7 @@ void TRIF::updateTemperatureField()
 
                 forAll(Y_, ns)
                 {
-                    uMixture += Ytracers_[ns].boundaryField()[airPatch][facei] / gasProperties_[ns].W() * gasProperties_[ns];
+                    uMixture += Ytracers_[ns].boundaryField()[airPatch][facei] * gasProperties_[ns];
                 }
 
                 bhu[airPatch][facei] = uMixture.Ha(p_.boundaryField()[airPatch][facei], Tnew);
@@ -356,7 +356,7 @@ void TRIF::updateTemperatureField()
             gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
             forAll(Y_, ns)
             {
-                mixture += Y_[ns][celli] / gasProperties_[ns].W() * gasProperties_[ns];
+                mixture += Y_[ns][celli] * gasProperties_[ns];
             }
 
             h_[celli] = mixture.Ha(p_[celli], T_[celli]);
@@ -373,7 +373,7 @@ void TRIF::updateTemperatureField()
             gasHThermoPhysics uMixture = 0.0 * gasProperties_[0];
             forAll(Y_, ns)
             {
-                uMixture += Ytracers_[ns][celli] / gasProperties_[ns].W() * gasProperties_[ns];
+                uMixture += Ytracers_[ns][celli] * gasProperties_[ns];
             }
 
             Tu_[celli] = uMixture.THa(hu_[celli], p_[celli], Tu_[celli]);

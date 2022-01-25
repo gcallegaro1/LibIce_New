@@ -303,17 +303,18 @@ void RIF::initializeMultiFuel
         regionMesh().lookupObject<volScalarField>("T")
     );
 
-    List<volScalarField::Boundary*> bY(Y_.size());
+  /*  List<volScalarField::Boundary*> bY(Y_.size());
 
     forAll(bY, ns)
     {
         bY.append(&Y_[ns].boundaryFieldRef());
-    }
+    }*/
 
-
+    
     forAll(Y_, ns)
     {
 
+        volScalarField::Boundary& Ybf = Y_[ns].boundaryFieldRef();
         bool isNotFuel = true;
         label curFuelLabel = -1;
         forAll(fuelLabels, kk)
@@ -329,11 +330,11 @@ void RIF::initializeMultiFuel
         {
             forAll( Y_[ns].boundaryField()[airPatch], facei)
             {
-                bY[ns][airPatch][facei] = speciesInAir[ns];
+                Ybf[airPatch][facei] = speciesInAir[ns];
             }
             forAll(Y_[ns].boundaryField()[fuelPatch], facei)
             {
-                bY[ns][fuelPatch][facei] = 0.0;
+                Ybf[fuelPatch][facei] = 0.0;
             }
 
             airMixture += Y_[ns].boundaryField()[airPatch][0]  * gasProperties_[ns];
@@ -343,11 +344,11 @@ void RIF::initializeMultiFuel
 
             forAll( Y_[ns].boundaryField()[airPatch], facei)
             {
-                bY[ns][airPatch][facei] = 0.0;
+                Ybf[airPatch][facei] = 0.0;
             }
             forAll(Y_[ns].boundaryField()[fuelPatch], facei)
             {
-                bY[ns][fuelPatch][facei] = fuelMassFractions[curFuelLabel];
+                Ybf[fuelPatch][facei] = fuelMassFractions[curFuelLabel];
             }
 
             fuelMixture += fuelMassFractions[curFuelLabel] * gasProperties_[ns];
@@ -406,7 +407,6 @@ void RIF::initializeMultiFuel
                 Y_[ns][celli] = fuelMassFractions[curFuelLabel] * x;
                 sumY += Y_[ns][celli];
             }
-
             mixture += Y_[ns][celli] * gasProperties_[ns];
         }
 

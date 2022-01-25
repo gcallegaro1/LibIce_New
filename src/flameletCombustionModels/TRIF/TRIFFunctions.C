@@ -136,19 +136,20 @@ void TRIF::initializeHHu()
     }
 
     volScalarField& hs = thermo_.he();
-    volScalarField::Internal& hi = h_;
-    volScalarField::Internal& hsi = hs;
+    volScalarField::Internal& hi = h_.ref();
+    volScalarField::Internal& hsi = hs.ref();
 
     //h_.internalField() = hs.internalField();
     hi = hsi;
-
     forAll(Y_, ns)
     {
-        volScalarField::Internal& Yi = Y_[ns];
+        volScalarField::Internal& Yi = Y_[ns].ref();
         scalar Hc =  gasProperties()[ns].Hf();
-        hi += Yi * Hc;
+        forAll(Yi, celli)
+        {
+            hi[celli] += Yi[celli] * Hc;
+        }
     }
-
     volScalarField::Boundary& bh = h_.boundaryFieldRef();
 
     forAll(Y_, ns)
@@ -162,7 +163,7 @@ void TRIF::initializeHHu()
             }
         }
     }
-
+    
     forAll(h_.boundaryField(), patchi)
     {
         forAll(h_.boundaryField()[patchi], facei)
@@ -190,7 +191,7 @@ void TRIF::initializeHHu()
 
                 forAll(Y_, ns)
                 {
-                    mixture += Y_[ns].boundaryField()[patchi][facei] / gasProperties_[ns].W() * gasProperties_[ns] ;
+                    mixture += Y_[ns].boundaryField()[patchi][facei] * gasProperties_[ns] ;
                 }
 
                 ph[facei] = mixture.Ha(pP[facei], pT[facei]);
@@ -219,7 +220,7 @@ void TRIF::initializeHHu()
 
         forAll(Y_, ns)
         {
-            mixture += Y_[ns][celli]/gasProperties_[ns].W()*gasProperties_[ns];
+            mixture += Y_[ns][celli]*gasProperties_[ns];
         }
 
         Tfromh[celli] = mixture.THa(h_[celli], p_[celli], 800.0);
@@ -232,10 +233,12 @@ void TRIF::initializeHHu()
         Info << "max Tfromh = " << max(Tfromh) << ", min Tfromh = " << min(Tfromh) << endl;
     }
     volScalarField::Internal& hui = hu_;
-    hui = 0.0;
-
+    
+   // hui = 0.0;
+  //  Info << "hui" << endl;
     forAll(rho_, celli)
     {
+        hui[celli] = 0.0;
         scalarField Yunb(Y_.size());
         forAll(Yunb, kk)
         {
@@ -244,7 +247,8 @@ void TRIF::initializeHHu()
 
         forAll(Yunb, ns)
         {
-            hu_[celli] += Yunb[ns] * gasProperties_[ns].Ha(p_[celli], Tu_[celli]);
+           // hu_[celli] += Yunb[ns] * gasProperties_[ns].Ha(p_[celli], Tu_[celli]);
+            hui[celli] += Yunb[ns] * gasProperties_[ns].Ha(p_[celli], Tu_[celli]);
         }
     }
 
@@ -291,7 +295,7 @@ void TRIF::initializeHHu()
 
         forAll(Yunb, ns)
         {
-            mixture += Yunb[ns]/gasProperties_[ns].W()*gasProperties_[ns];
+            mixture += Yunb[ns] * gasProperties_[ns];
         }
 
         Tufromh[celli] = mixture.THa(hu_[celli], p_[celli], 800.0);
@@ -319,7 +323,7 @@ void TRIF::initializeHHu()
 
         forAll(Yunb, ns)
         {
-            mixture += Yunb[ns]/gasProperties_[ns].W()*gasProperties_[ns];
+            mixture += Yunb[ns] * gasProperties_[ns];
         }
 
         rhou_[celli] = mixture.rho(p_[celli], Tu_[celli]);
@@ -344,7 +348,7 @@ void TRIF::initializeHHu()
 
             forAll(Yunb, ns)
             {
-                mixture += Yunb[ns]/gasProperties_[ns].W()*gasProperties_[ns];
+                mixture += Yunb[ns] *gasProperties_[ns];
             }
 
             brhou[patchi][facei] = mixture.rho(p_.boundaryField()[patchi][facei], Tu_.boundaryField()[patchi][facei]);

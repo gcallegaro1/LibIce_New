@@ -346,7 +346,7 @@ Foam::ADFflameletLibrary::ADFflameletLibrary
 
 //    Pout << "post max SET 2" << endl;
 
-    if((tableSizeFromInterval - tableSizeFromFields) > SMALL)
+    if(tableSizeFromInterval != tableSizeFromFields)
     {
         FatalErrorIn("Size from table arrays: ") << tableSizeFromInterval << "not consistent with data fields: " << tableSizeFromFields << abort(FatalError);
     }
@@ -494,24 +494,16 @@ void Foam::ADFflameletLibrary::updateComposition
 
 
    
-    PtrList<volScalarField::Boundary> bY(Y.size());
+    List<volScalarField::Boundary*> bY(Y.size());
     forAll(bY, ns)
     {
-        bY.set
-        (
-            ns, 
-            new volScalarField::Boundary(Y[ns].boundaryFieldRef())
-        );
+        bY[ns] = &Y[ns].boundaryFieldRef();
     }
 
-    PtrList<volScalarField::Boundary> bYoutput(Youtput.size());
+    List<volScalarField::Boundary*> bYoutput(Youtput.size());
     forAll(bYoutput, ns)
     {
-        bYoutput.set
-        (
-            ns, 
-            new volScalarField::Boundary(Youtput[ns].boundaryFieldRef())
-        );
+        bYoutput[ns] = &Youtput[ns].boundaryFieldRef();
     }
 
 
@@ -599,36 +591,26 @@ void Foam::ADFflameletLibrary::updateComposition
 
             forAll(Y, i)
             {
-                bY[i][patchi][facei] = 0.0;
+                (*bY[i])[patchi][facei] = 0.0;
             }
 
-            bY[fuelIndexes_[0]][patchi][facei] = interpData[2+virtualIndexing::fuel];
-            bY[o2Index_][patchi][facei] = interpData[2+virtualIndexing::O2];
-            bY[n2Index_][patchi][facei] = interpData[2+virtualIndexing::N2];
-            bY[co2Index_][patchi][facei] = interpData[2+virtualIndexing::CO2];
-            bY[h2oIndex_][patchi][facei] = interpData[2+virtualIndexing::H2O];
-            bY[h2Index_][patchi][facei] = interpData[2+virtualIndexing::H2];
-            bY[coIndex_][patchi][facei] = interpData[2+virtualIndexing::CO];
+            (*bY[fuelIndexes_[0]])[patchi][facei] = interpData[1+virtualIndexing::fuel];
+            (*bY[o2Index_])[patchi][facei] = interpData[1+virtualIndexing::O2];
+            (*bY[n2Index_])[patchi][facei] = interpData[1+virtualIndexing::N2];
+            (*bY[co2Index_])[patchi][facei] = interpData[1+virtualIndexing::CO2];
+            (*bY[h2oIndex_])[patchi][facei] = interpData[1+virtualIndexing::H2O];
+            (*bY[h2Index_])[patchi][facei] = interpData[1+virtualIndexing::H2];
+            (*bY[coIndex_])[patchi][facei] = interpData[1+virtualIndexing::CO];
 
             forAll(Youtput, i)
             {
                 //Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[2+nVirtualSpecies+i];
-                bYoutput[i][patchi][facei] = interpData[2+nVirtualSpecies+i];
+                (*bYoutput[i])[patchi][facei] = interpData[1+nVirtualSpecies+i];
             }
 
         }
     }
     
-    forAll(bY, ns)
-    {
-        Y[ns].boundaryFieldRef() = bY[ns];
-    }
-    
-    forAll(bYoutput, ns)
-    {
-        Youtput[ns].boundaryFieldRef() = bYoutput[ns];
-    }
-        
     forAll(Y, i)
     {
        // Info << "Updating 10 " << endl;
@@ -832,6 +814,7 @@ Foam::tmp<volScalarField> Foam::ADFflameletLibrary::pvSource
                 tableData_[tableData_.size() - 2]
             );
 
+            scalar pv1Normalized = pv1;
             pv0 *= (cMax - cMin);
             pv0 += cMin;
 
@@ -853,12 +836,13 @@ Foam::tmp<volScalarField> Foam::ADFflameletLibrary::pvSource
             scalar curDt = deltaT;
             label nSteps = 0;
 
-            //scalar pv1Normalized = pv1;
 
             while(timeLeft > SMALL)
             {
 
-                getClosestIndexes(icPrev, icNext, max((pv1-cMin)/(max(VSMALL, cMax - cMin)), minCForCDot_), cInterval_, 0, 1);
+                curDt = min(timeLeft, (ATOL_*deltaT));
+                
+                getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
 
                 label icPost = icNext;
 
@@ -908,12 +892,14 @@ Foam::tmp<volScalarField> Foam::ADFflameletLibrary::pvSource
 
                     c0 *= (cMax - cMin);
                     c0 += cMin;
-
+                    
+                    cDot *= (cMax - cMin);
+                    
                     scalar pv1Star = pv0 + cDot * curDt;
                     if(pv1Star > c1)
                     {
                         scalar dtStar = (c1-pv0)/max(cDot, SMALL);
-                        curDt = min(timeLeft, max(ATOL_*deltaT, dtStar));
+                        curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
                     }
 
                 }
@@ -921,15 +907,16 @@ Foam::tmp<volScalarField> Foam::ADFflameletLibrary::pvSource
                 pv0 = pv1;
                 pv1 = pv1 + cDot * curDt;
 
-                //pv1Normalized = (pv1-cMin)/max(VSMALL, cMax - cMin);
+                pv1Normalized = (pv1-cMin)/max(VSMALL, cMax - cMin);
+                pv1Normalized = max(min(pv1Normalized, 1.0), 0.0);
                 timeLeft -= curDt;
 
                 nSteps++;
 
             }
 
-            pvDot[celli] = rho[celli]*(pv1 - pv00)*(cMax - cMin)/deltaT;
-
+           // pvDot[celli] = rho[celli]*(pv1 - pv00)*(cMax - cMin)/deltaT;
+            pvDot[celli] = rho[celli]*(pv1 - pv00)/deltaT;
             // use non normalized data
 
             if(zi < ZMinForLibrary_)
