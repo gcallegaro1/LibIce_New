@@ -1,0 +1,3 @@
+repairADFTable.C
+
+EXE = $(POLIMI_APPBIN)/repairADFTable
