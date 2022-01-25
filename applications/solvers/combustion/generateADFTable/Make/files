@@ -1,0 +1,3 @@
+generateADFTable.C
+
+EXE = $(POLIMI_APPBIN)/generateADFTable
