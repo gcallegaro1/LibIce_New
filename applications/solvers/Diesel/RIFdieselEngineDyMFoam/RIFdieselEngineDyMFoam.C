@@ -294,8 +294,8 @@ int main(int argc, char *argv[])
                     Info << "POST: Y name = " << Y[ns].name() << ", max = " << max(Y[ns]).value() << ", min = " << min(Y[ns]).value() << endl;
                 }
 
-
             }
+            
             #include "hEqn.H"
 
             // --- PISO loop

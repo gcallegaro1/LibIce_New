@@ -1,3 +1,0 @@
-makeLayeredMesh.C
-
-EXE = $(POLIMI_APPBIN)/makeLayeredMesh

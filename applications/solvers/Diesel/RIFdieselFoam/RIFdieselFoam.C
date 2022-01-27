@@ -232,7 +232,7 @@ int main(int argc, char *argv[])
 
         #include  "solveFlamelets.H"
 
-        #include "rhoEqn.H"
+        //#include "rhoEqn.H"
 
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
