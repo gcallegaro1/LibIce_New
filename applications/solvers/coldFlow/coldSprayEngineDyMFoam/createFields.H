@@ -106,7 +106,7 @@ autoPtr<psiReactionThermophysicalTransportModel> thermophysicalTransport
     psiReactionThermophysicalTransportModel::New(turbulence(), thermo)
 );
 
-
+thermophysicalTransport->correct();
 Info<< "Creating field dpdt\n" << endl;
 volScalarField dpdt
 (

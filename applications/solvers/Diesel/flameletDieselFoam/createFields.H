@@ -139,6 +139,9 @@ RASthermophysicalTransport
 (
     RASThermophysicalTransportModel<psiReactionThermophysicalTransportModel>::New(turbulence(), thermo)
 );
+
+
+thermophysicalTransport->correct();
     
 typedef
     turbulenceThermophysicalTransportModels::eddyDiffusivity

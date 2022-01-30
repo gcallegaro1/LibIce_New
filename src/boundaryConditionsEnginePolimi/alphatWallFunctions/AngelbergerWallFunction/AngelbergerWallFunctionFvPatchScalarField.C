@@ -167,7 +167,7 @@ AngelbergerWallFunctionFvPatchScalarField
 void AngelbergerWallFunctionFvPatchScalarField::updateCoeffs()
 {
     if (updated())
-    {
+    {        
         return;
     }
 

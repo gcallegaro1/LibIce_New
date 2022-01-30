@@ -10,11 +10,15 @@
 
     Info << "PRE solve h, max = " << max(h.internalField()).value() << ", min h = " << min(h.internalField()).value() << endl;
 
+    //volScalarField alphaEff = thermophysicalTransport->alphaEff();
+    //alphaEff.correctBoundaryConditions(); 
+
     fvScalarMatrix hEqn
     (
         fvm::ddt(rho, h)
       + mvConvection->fvmDiv(phi, h)
       + thermophysicalTransport->divq(h)
+      //- fvm::laplacian(alphaEff,h)
      ==
        DpDt
        //dpdt
