@@ -116,25 +116,25 @@
 
     hs.correctBoundaryConditions();
 
-    Info << "pre correct = " << max(T.internalField()) << ", pre correct TfromHS = " << min(T.internalField())  << endl;
-    Info << "pre correct, maxhs = " << max(hs.internalField()) << ", pre correct minhs = " << min(hs.internalField()) << endl;
+    //Info << "pre correct = " << max(T.internalField()) << ", pre correct TfromHS = " << min(T.internalField())  << endl;
+    //Info << "pre correct, maxhs = " << max(hs.internalField()) << ", pre correct minhs = " << min(hs.internalField()) << endl;
 
-    if(Pstream::parRun() || debugRIF)
-    {
-        Pout << "pre correct = " << max(T.internalField()) << ", pre correct TfromHS = " << min(T.internalField())  << endl;
-        Pout << "pre correct, maxhs = " << max(hs.internalField()) << ", pre correct minhs = " << min(hs.internalField()) << endl;
-    }
+    //if(Pstream::parRun() || debugRIF)
+    //{
+    //    Pout << "pre correct = " << max(T.internalField()) << ", pre correct TfromHS = " << min(T.internalField())  << endl;
+    //    Pout << "pre correct, maxhs = " << max(hs.internalField()) << ", pre correct minhs = " << min(hs.internalField()) << endl;
+    //}
 
     thermo.correct();
 
-    Info << "post correct, maxhs = " << max(hs.internalField()) << ", post correct minhs = " << min(hs.internalField()) << endl;
-    Info << "post correct TfromHS = " << max(T.internalField()) << ", post correct TfromHS = " << min(T.internalField())  << endl;
+    //Info << "post correct, maxhs = " << max(hs.internalField()) << ", post correct minhs = " << min(hs.internalField()) << endl;
+    //Info << "post correct TfromHS = " << max(T.internalField()) << ", post correct TfromHS = " << min(T.internalField())  << endl;
 
-    if(Pstream::parRun() || debugRIF)
-    {
-        Pout << "post correct, maxhs = " << max(hs.internalField()) << ", post correct minhs = " << min(hs.internalField()) << endl;
-        Pout << "post correct TfromHS = " << max(T.internalField()) << ", post correct TfromHS = " << min(T.internalField())  << endl;
-    }
+    //if(Pstream::parRun() || debugRIF)
+    //{
+    //    Pout << "post correct, maxhs = " << max(hs.internalField()) << ", post correct minhs = " << min(hs.internalField()) << endl;
+    //    Pout << "post correct TfromHS = " << max(T.internalField()) << ", post correct TfromHS = " << min(T.internalField())  << endl;
+    //}
 
 
 

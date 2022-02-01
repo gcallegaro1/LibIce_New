@@ -365,10 +365,10 @@ Foam::label Foam::ConeInjection<CloudType>::parcelsToInject
     if (time0 >= 0 && time0 < duration_)
     {
         //// Standard calculation
-        //return floor(parcelsPerSecond_*(time1 - time0));
+        return floor(parcelsPerSecond_*(time1 - time0));
 
         // Modified calculation to make numbers exact
-        return floor(parcelsPerSecond_*time1 - this->parcelsAddedTotal());
+        //return floor(parcelsPerSecond_*time1 - this->parcelsAddedTotal());
     }
     else
     {

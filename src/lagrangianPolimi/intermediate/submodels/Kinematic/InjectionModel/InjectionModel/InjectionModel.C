@@ -56,6 +56,12 @@ bool Foam::InjectionModel<CloudType>::prepareForNextTimeStep
     scalar t0 = timeStep0_ - SOI_;
     scalar t1 = time - SOI_;
 
+    Info << "t0 = " << t0 << ", theta0 = " << this->owner().mesh().time().timeToUserTime(t0) << endl;
+    Info << "t1 = " << t1 << ", theta1 = " << this->owner().mesh().time().timeToUserTime(t1) << endl;
+
+    Info << "timeStep0_ = " << timeStep0_ << endl;
+    Info << "SOI_ = " << SOI_ << endl;
+
     // Number of parcels to inject
     newParcels = this->parcelsToInject(t0, t1);
 
@@ -197,8 +203,11 @@ Foam::scalar Foam::InjectionModel<CloudType>::setNumberOfParticles
         {
             scalar volumep = pi/6.0*pow3(diameter);
             scalar volumeTot = massTotal_/rho;
-
-            nP = volumeFraction*volumeTot/(parcels*volumep);
+            
+            scalar pps = parcels;
+                   
+            //nP = volumeFraction*volumeTot/(parcels*volumep);
+            nP = volumeFraction*volumeTot/(pps*volumep);
             break;
         }
         case pbNumber:
@@ -264,11 +273,11 @@ void Foam::InjectionModel<CloudType>::assignParcelsToInjector
     const label parcelI,
     const label,
     const scalar injectorI,
-    typename CloudType::parcelType& parcel    
+    typename CloudType::parcelType& parcel
 )
 {
-    // Set the particle injector 
-    parcel.injector() = injectorI;    
+    // Set the particle injector
+    parcel.injector() = injectorI;
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -444,9 +453,13 @@ void Foam::InjectionModel<CloudType>::inject
     vector momentumAdded = vector::zero;
     label newParcels = 0;
     scalar newVolumeFraction = 0.0;
+    
 
     if (prepareForNextTimeStep(time, newParcels, newVolumeFraction))
     {
+
+        scalar newMassToAdd = newVolumeFraction*massTotal_;
+    
         const scalar trackTime = this->owner().solution().trackTime();
         const polyMesh& mesh = this->owner().mesh();
 
@@ -456,12 +469,23 @@ void Foam::InjectionModel<CloudType>::inject
 
         // Pad injection time if injection starts during this timestep
         const scalar padTime = max(0.0, SOI_ - time0_);
+        
+        //Pout << "padTime = " << padTime << endl;
 
+        scalar addedMassByParcels = 0;
+        
+        label validParcels = 0;
+
+        //Pout << "newMassToAdd = " << newMassToAdd << ", newMassToAdd/nParcels = " << newMassToAdd/newParcels << endl;
+               
         // Introduce new parcels linearly across carrier phase timestep
         for (label parcelI = 0; parcelI < newParcels; parcelI++)
         {
             if (validInjection(parcelI))
             {
+                
+
+                
                 // Calculate the pseudo time of injection for parcel 'parcelI'
                 scalar timeInj = time0_ + padTime + deltaT*parcelI/newParcels;
 
@@ -486,9 +510,9 @@ void Foam::InjectionModel<CloudType>::inject
 
                 if (celli > -1)
                 {
-                    
+
                     //Pout << "new particle pos = " << pos << endl;
-                    
+
                     // Lagrangian timestep
                     const scalar dt = time - timeInj;
 
@@ -503,7 +527,7 @@ void Foam::InjectionModel<CloudType>::inject
 
                     // Assign new parcel properties in injection model
                     setProperties(parcelI, newParcels, timeInj, *pPtr);
-                    
+
                     // Assign the parcels to the injector index
                     assignParcelsToInjector(parcelI, newParcels, injectorI, *pPtr);
 
@@ -519,6 +543,10 @@ void Foam::InjectionModel<CloudType>::inject
                     );
 
                     // Number of particles per parcel
+
+                    //scalar Vpp = pi/6.0*pow3(pPtr->d());
+
+                    
                     pPtr->nParticle() =
                         setNumberOfParticles
                         (
@@ -527,15 +555,46 @@ void Foam::InjectionModel<CloudType>::inject
                             pPtr->d(),
                             pPtr->rho()
                         );
+                    
+                    /*
+                    scalar nPStar = 
+                        setNumberOfParticles
+                        (
+                            newParcels,
+                            newVolumeFraction,
+                            pPtr->d(),
+                            pPtr->rho()
+                        );
+                    */                          
+                    
+                    //scalar curParcelMass = nPStar * pPtr->mass();
+                    //scalar massCorrRatio = (newMassToAdd/scalar(newParcels))/curParcelMass;
+                    
+                    //Pout << "curParcelMass= " << curParcelMass << endl;
+                    //Pout << "massCorrRatio= " << massCorrRatio << endl;
+                                        
+                    //pPtr->nParticle() = nPStar * massCorrRatio;                        
+                    
+                    //Pout << "nParticles = " << 1.0 / Vpp / newParcels  << ", calc nP = " << pPtr->nParticle() << endl;
+                                        
+                    //Pout << "n particles = " << pPtr->nParticle() << endl;
 
                     parcelsAdded ++;
 
                     massAdded += pPtr->nParticle()*pPtr->mass();
+
+                    //Pout << "curMassToAdd = " << 1.0 / newParcels * newMassToAdd << ", dm = " <<  pPtr->nParticle()*pPtr->mass() <<  endl;                    
+                    
+                    //Pout << "n particles = " << pPtr->nParticle() << ", pPtr->mass() = " << pPtr->mass() << ", pPtr->d() = " << pPtr->d() << ", rho = " << pPtr->d() << endl;
+                    
                     momentumAdded += pPtr->nParticle()*pPtr->mass()*pPtr->U();
+                    
+                    addedMassByParcels +=  pPtr->nParticle()*pPtr->mass();
 
                     if (pPtr->move(cloud, td, dt))
                     {
-                        cloud.addParticle(pPtr);
+                            validParcels++;            
+                            cloud.addParticle(pPtr);
                     }
                     else
                     {
@@ -544,7 +603,12 @@ void Foam::InjectionModel<CloudType>::inject
                 }
             }
         }
+
+        //Pout << "mass in time-step = " << newMassToAdd << ", addedMassByParcels = " << addedMassByParcels << ", new parcels = " << newParcels << ", valid parcels = " << validParcels << endl;
+
+
     }
+
 
     postInjectCheck(parcelsAdded, massAdded, momentumAdded);
 }
@@ -656,7 +720,7 @@ void Foam::InjectionModel<CloudType>::info(Ostream& os)
         << "        number of parcels added     = " << parcelsAddedTotal_ << nl
         << "        mass introduced             = " << massInjected_ << nl
         << "        momentum introduced             = " << momentumInjected_ << nl;
-        
+
     if (this->writeTime())
     {
         this->setModelProperty("massInjected", massInjected_);
