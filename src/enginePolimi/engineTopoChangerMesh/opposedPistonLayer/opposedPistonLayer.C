@@ -207,7 +207,7 @@ void Foam::opposedPistonLayer::setVirtualPistonPosition()
         }
     }
 
-    reduce(virtualPiston2Position(), minOp<scalar>());
+    reduce(virtualPiston2Position(), maxOp<scalar>());
 
 }
 
