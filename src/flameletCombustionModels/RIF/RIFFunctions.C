@@ -116,7 +116,7 @@ void RIF::setInterpolationVectors()
         scalar nIntervals = NPdfInterp_;
 
         if(mag(nInterp_[i+1]-0.9) < SMALL && mag(nInterp_[i]-0.1) < SMALL)
-        {
+        {   
             nIntervals = MPdfInterp_;
         }
 
