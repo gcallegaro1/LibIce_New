@@ -31,7 +31,7 @@ liquids
     //NC12H26
     //NC7H16
     //OME
-    //R5A
+    R5A
     //R5B
     //R5C
     //R5D
@@ -41,7 +41,7 @@ liquids
     //vdiC5H12
     //vdiIC8H18
     //vdiNC11H24
-    vdiNC7H16    
+    //vdiNC7H16    
     {
         defaultCoeffs on;
     }

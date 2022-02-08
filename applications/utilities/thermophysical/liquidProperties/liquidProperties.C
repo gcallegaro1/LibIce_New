@@ -119,7 +119,10 @@ int main(int argc, char *argv[])
         << "\t" << (fuels->hl(1e5,curT,xFuels))/1000.0          //10
         << "\t" << fuels->properties()[0].D(1e5,curT)           //11
         << "\t" << fuels->properties()[0].kappag(1e5,curT)  //12
-        << "\t" << fuels->properties()[0].Cpg(1e5,curT) << endl; //13
+        << "\t" << fuels->properties()[0].Cpg(1e5,curT)  //13
+        << "\t" << fuels->properties()[0].mug(1e5,curT) // 14
+        //<< "\t" << fuels->properties()[0].B(1e5,curT)   // 15
+        << endl;
     }
 
     Info<< nl << "end" << endl;
