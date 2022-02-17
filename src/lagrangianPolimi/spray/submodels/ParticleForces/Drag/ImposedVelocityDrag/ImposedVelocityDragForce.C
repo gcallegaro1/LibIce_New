@@ -157,15 +157,15 @@ Foam::forceSuSp Foam::ImposedVelocityDragForce<CloudType>::calcCoupled
     
     scalar thetaHalf = 0.0;
 
-
+    label injectorI = p.injector();
     //if(holesNumber > 1)
    // {       
 
-        const InjectionModel<CloudType>& refInjectorPlume = cdb.injectors()[0];
+        const InjectionModel<CloudType>& refInjectorPlume = cdb.injectors()[injectorI];
         
         if(isA<ConeInjection<CloudType>>(refInjectorPlume))
         {
-            const ConeInjection<CloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<CloudType>&>(cdb.injectors()[0]);                       
+            const ConeInjection<CloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<CloudType>&>(cdb.injectors()[injectorI]);                       
             dirInj = refConeInjectorPlume.direction().value(0);
             
             InjPos = refConeInjectorPlume.position().value(0);
@@ -254,7 +254,7 @@ Foam::forceSuSp Foam::ImposedVelocityDragForce<CloudType>::calcCoupled
     scalar Mfuel = p.rho() * magSqr(p.U0());
     
     scalar MRatio = Mair / max(Mfuel, rootVSmall);
-    
+    //Pout << "penAxial = " << penAxial<< " dn = " << dn <<endl;
     scalar acct = mass * 2.217 * 1.217 * pow(penAxial, 0.217) * MRatio / max(pow(dn, 1.217), rootVSmall) * magSqr(p.U()) - 2.217 * pow(penAxial, 1.217) * MRatio / max(pow(dn, 1.217), rootVSmall) * 0.5 * mass * mag(p.U()) / age;
     
     rDimless = min(max(rDimless, 0.0), 1.0);
