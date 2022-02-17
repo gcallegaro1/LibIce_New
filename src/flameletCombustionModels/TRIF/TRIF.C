@@ -1783,7 +1783,7 @@ void TRIF::cloneFlamelet(const autoPtr<flameletCombustionModel>& Fm)
         Fm().regionMesh().lookupObject<volScalarField>("normalizedC")
     );
 
- /*   forAll(c_, celli)
+    forAll(c_, celli)
     {
         c_[celli] = cSource[celli];
         c0_[celli] = c0Source[celli];
@@ -1805,7 +1805,7 @@ void TRIF::cloneFlamelet(const autoPtr<flameletCombustionModel>& Fm)
             bcMax[patchi][facei] = cMaxSource.boundaryField()[patchi][facei] ;
             bnormalizedC[patchi][facei] = normalizedCSource.boundaryField()[patchi][facei] ;
         }
-    }*/
+    }
 
     thermo_.correct();
 

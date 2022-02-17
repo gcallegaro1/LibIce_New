@@ -150,20 +150,8 @@
 //              ==
 //                pvSource_
             );
-            
-        
 
 
-      /*      fvScalarMatrix cEqn
-            (
-                fvm::ddt(c_)
-            - fvm::laplacian(0.5 / Scc_ * Chi() * dimensionedScalar("one", dimLength*dimLength, 1.0), c_)
-            + (fvc::grad(c_) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
-    //             + fvm::div(phic , c_) - fvm::Sp(fvc::laplacian(0.5 * Chi() * dimensionedScalar("one", dimLength*dimLength, 1.0) ), c_)
-    //              ==
-    //                pvSource_
-            ); //Qiyan   */
-                
             if(fullyImplicit_)
             {
                 forAll(c_, celli)
@@ -186,8 +174,7 @@
 
                 solverPerformance cSolve = solve(cEqn == pvSource_ ,"YiRIF");
                 //cEqn.solve(primaryMesh().solver("YiRIF"));
-            } 
- 
+            }
 
             cMax_ = fcl_->cMax
             (
