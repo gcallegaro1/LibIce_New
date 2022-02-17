@@ -1,0 +1,3 @@
+generateRIFTable.C
+
+EXE = $(POLIMI_APPBIN)/generateRIFTable
