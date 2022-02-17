@@ -213,6 +213,9 @@ public:
                 //- Return const access to reacting composition model
                 inline const CompositionModel<ReactingCloud<CloudType>>&
                     composition() const;
+                    
+                inline CompositionModel<ReactingCloud<CloudType>>&
+                    composition();    
 
                 //- Return const access to reacting phase change model
                 inline const PhaseChangeModel<ReactingCloud<CloudType>>&

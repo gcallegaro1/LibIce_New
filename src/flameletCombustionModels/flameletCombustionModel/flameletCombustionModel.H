@@ -330,7 +330,7 @@ public:
             //
                 virtual const PtrList<gasHThermoPhysics>& gasProperties() const = 0;
 
-            //
+                
 
                 // new access
 

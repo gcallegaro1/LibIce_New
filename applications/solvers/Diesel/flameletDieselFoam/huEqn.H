@@ -14,7 +14,6 @@
     }
 
     //Info << "cells" << endl;
-
     forAll(rhou, celli)
     {
         gasMixtureProperties mixture = 0.0 * gasProperties[0];
@@ -35,7 +34,7 @@
     }
 
     Info << "boundary" << endl;
-
+    volScalarField::Boundary& rhoub = rhou.boundaryFieldRef();
     forAll(rhou.boundaryField(), patchi)
     {
 
@@ -55,7 +54,7 @@
                 mixture += Yunb[ns] * gasProperties[ns];///gasProperties[ns].W()*gasProperties[ns];
             }
 
-            rhouBoundary[patchi][facei] = mixture.rho(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
+            rhoub[patchi][facei] = mixture.rho(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
 
         }
 
@@ -257,10 +256,10 @@
 //    Tu.correctBoundaryConditions();
 
     Info << "pre Tu boundaryField()" << endl;    
-    
+    volScalarField::Boundary& hub = hu.boundaryFieldRef();
+    volScalarField::Boundary& Tub = Tu.boundaryFieldRef();
     forAll(hu.boundaryField(), patchi)
     {
-        const fvPatchScalarField& phu = hu.boundaryFieldRef()[patchi];
         const fvPatchScalarField& pTu = Tu.boundaryField()[patchi];
         const fvPatchScalarField& pP = p.boundaryField()[patchi];
 
@@ -286,7 +285,7 @@
                     mixture += Yunb[ns] * gasProperties[ns]; /// gasProperties[ns].W() * gasProperties[ns];
                 }
 
-                huBoundary[patchi][facei] = mixture.Ha(pP[facei], pTu[facei]);
+                hub[patchi][facei] = mixture.Ha(pP[facei], pTu[facei]);
 
             }
         }
@@ -312,7 +311,7 @@
                     mixture += Yunb[ns] * gasProperties[ns]; /// gasProperties[ns].W() * gasProperties[ns];
                 }
 
-                TuBoundary[patchi][facei] = mixture.THa(phu[facei], pP[facei], 1000.0);
+                Tub[patchi][facei] = mixture.THa(hub[patchi][facei], pP[facei], 1000.0);
 
             }
         }
@@ -350,7 +349,11 @@
 
     }
 
-
+    volScalarField::Boundary& alphaub = alphau.boundaryFieldRef();
+    volScalarField::Boundary& muub = muu.boundaryFieldRef();
+    volScalarField::Boundary& Cpub = Cpu.boundaryFieldRef();
+    volScalarField::Boundary& Cvub = Cvu.boundaryFieldRef();
+    
     forAll(rhou.boundaryField(), patchi)
     {
 
@@ -371,15 +374,15 @@
                 mixture += Ytracers[ns].boundaryField()[patchi][facei] * gasProperties[ns];///gasProperties[ns].W()*gasProperties[ns];
             }
 
-            rhouBoundary[patchi][facei] = mixture.rho(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
+            rhoub[patchi][facei] = mixture.rho(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
             
-            alphauBoundary[patchi][facei] = mixture.alphah(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
+            alphaub[patchi][facei] = mixture.alphah(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
             
-            muuBoundary[patchi][facei] = mixture.mu(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
+            muub[patchi][facei] = mixture.mu(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
             
-            CpuBoundary[patchi][facei] = mixture.Cp(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
+            Cpub[patchi][facei] = mixture.Cp(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
             
-            CvuBoundary[patchi][facei] = mixture.Cv(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
+            Cvub[patchi][facei] = mixture.Cv(p.boundaryField()[patchi][facei], Tu.boundaryField()[patchi][facei]);
         }
 
     }

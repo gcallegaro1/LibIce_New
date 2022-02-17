@@ -243,7 +243,10 @@ public:
     ) const = 0;
 
     void setIndexes(const PtrList<volScalarField>& Y, const wordList& fuelIndexes);
-
+    labelList fuelIndexes() const
+    {
+        return fuelIndexes_;
+    }
     virtual const wordList& outputSpecies() const = 0;
 
     virtual inline const scalarField& cInterval() const = 0;

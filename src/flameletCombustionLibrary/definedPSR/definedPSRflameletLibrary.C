@@ -940,57 +940,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                     else
                     {
 
-
-/*
-
-                        // TL old implementation interpolating the non-normalized source term
-
-                        cDot = interpolateCDot
-                        (
-                            icPrev,
-                            icNext,
-                            izPrev,
-                            izNext,
-                            ituPrev,
-                            ituNext,
-                            ipPrev,
-                            ipNext,
-                            pi,
-                            Tui,
-                            zi,
-                            cInterval_[icPrev],
-    //                        pv1Normalized,
-                            tableData_[0] // modified
-                        );
-
-
-                        scalar c1 = cInterval_[min(cInterval_.size()-1, icPost)];
-                        scalar c0 = cInterval_[icPrev];
-
-
-                        scalar pv1Star = pv0 + cDot * curDt;
-                        if(pv1Star > c1)
-                        {
-                            scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
-                            curDt = min(timeLeft, max(ATOL_*deltaT, dtStar));
-                        }
-                        //curDt = dtStep;
-
-                    }
-
-                    pv0 = pv1;
-                    pv1 = pv1 + cDot * curDt;
-
-                    pv1Normalized = pv1;
-
-                    timeLeft -= curDt;
-
-                    nSteps++;
-*/
-
-
-                        // TL old implementation interpolating the non-normalized source term
-
+                      
                         cDot = interpolateCDot
                         (
                             icPrev,

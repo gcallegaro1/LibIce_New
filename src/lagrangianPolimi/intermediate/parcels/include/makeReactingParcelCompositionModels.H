@@ -30,6 +30,7 @@ License
 
 #include "NoComposition.H"
 #include "SinglePhaseMixture.H"
+#include "SinglePhaseMultiComponentMixture.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -37,6 +38,7 @@ License
                                                                                \
     makeCompositionModel(CloudType);                                           \
     makeCompositionModelType(NoComposition, CloudType);                        \
+    makeCompositionModelType(SinglePhaseMultiComponentMixture, CloudType);                        \
     makeCompositionModelType(SinglePhaseMixture, CloudType);
 
 

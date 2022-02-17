@@ -74,10 +74,10 @@
 
     }
 
-
+    volScalarField::Boundary& hb = h.boundaryFieldRef();
     forAll(h.boundaryField(), patchi)
     {
-        //fvPatchScalarField& ph = h.boundaryFieldRef()[patchi];
+        fvPatchScalarField& ph = hb[patchi];
         const fvPatchScalarField& pT = T.boundaryField()[patchi];
         const fvPatchScalarField& pP = p.boundaryField()[patchi];
         if (pT.fixesValue())
@@ -86,7 +86,6 @@
             {
 
                 gasMixtureProperties mixture = 0.0 * gasProperties[0];
-
 
                 scalarField Ymix(Y.size(), 0.0);
                 
@@ -104,7 +103,7 @@
                     mixture += Ymix[ns] * gasProperties[ns]; 
                 }
 
-                hBoundary[patchi][facei] = mixture.Ha(pP[facei], pT[facei]);
+                ph[facei] = mixture.Ha(pP[facei], pT[facei]);
 
             }
         }
@@ -123,19 +122,27 @@
     }
 
 
+    volScalarField::Boundary& hsb = hs.boundaryFieldRef();
 
-    volScalarField::Boundary& hsBoundary = hs.boundaryFieldRef();
-    forAll(hsBoundary, patchi)
+    forAll(hsb, patchi)
     {
-        forAll(hsBoundary[patchi], facei)
+        forAll(hs.boundaryField()[patchi], facei)
         {
-            hsBoundary[patchi][facei] = hBoundary[patchi][facei];
+            hsb[patchi][facei] = h.boundaryField()[patchi][facei];
+        }
+    }
+
+    forAll(hsb, patchi)
+    {
+        forAll(hs.boundaryField()[patchi], facei)
+        {
             forAll(Y, ns)
             {
-                hsBoundary[patchi][facei] -= Y[ns].boundaryField()[patchi][facei] * gasProperties[ns].Hf();
+                hsb[patchi][facei] -= Y[ns].boundaryField()[patchi][facei] * gasProperties[ns].Hf();
             }
         }
     }
+
 
     hs.correctBoundaryConditions();
 
@@ -159,15 +166,15 @@
         }
     }
     
-    forAll(hBoundary, patchi)
+    forAll(h.boundaryField(), patchi)
     {
-        forAll(hBoundary[patchi], facei)
+        forAll(h.boundaryField()[patchi], facei)
         {
-            hBoundary[patchi][facei] = hs.boundaryField()[patchi][facei];
+            hb[patchi][facei] = hs.boundaryField()[patchi][facei];
             forAll(Y, ns)
             {
                 scalar Hf =  gasProperties[ns].Hf();
-                hBoundary[patchi][facei] += Y[ns].boundaryField()[patchi][facei] * Hf;
+                hb[patchi][facei] += Y[ns].boundaryField()[patchi][facei] * Hf;
             }
         }
     }
@@ -175,7 +182,7 @@
    
 
 
-    forAll(hBoundary, patchi)
+    forAll(h.boundaryField(), patchi)
     {
         const fvPatchScalarField& pT = T.boundaryField()[patchi];
         //fvPatchScalarField& ph = h.boundaryFieldRef()[patchi];
@@ -192,7 +199,7 @@
                     mixture += Y[ns].boundaryField()[patchi][facei] * gasProperties[ns] ;
                 }
 
-                hBoundary[patchi][facei] = mixture.Ha(pP[facei], pT[facei]);
+                hb[patchi][facei] = mixture.Ha(pP[facei], pT[facei]);
 
             }
         }

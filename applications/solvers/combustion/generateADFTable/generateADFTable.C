@@ -268,7 +268,9 @@ int main(int argc, char *argv[])
                 scalar cIntegralOld = 0;
 
                 bool convergedRun(false);
-
+                
+                scalarField flameletC(flamelets[0]->thermo().he().size(), 0.0);
+                
                 OFstream tolOut(args.path()/"outputData"/
                         "toll.Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(p0/1e5) +
                         "bar.T" + Foam::name(tInterval[it]) + "K.dat");
@@ -366,6 +368,18 @@ int main(int argc, char *argv[])
                             #include "computec0.H"
                         }
 
+                        forAll(flameletC, celli)
+                        {
+                            gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] *  flamelets[0]->gasProperties()[0];
+                            
+                            forAll(flamelets[0]->Y(), ns)
+                            {
+                                flameletMixture += flamelets[0]->Y()[ns][celli] *  flamelets[0]->gasProperties()[ns];
+                            }
+                            
+                            flameletC[celli] = -flameletMixture.Hf();
+                            
+                        }                        
                         convergenceStatus << runTime.value() << token::TAB;
                         forAll(closestZCells, zi)
                         {
@@ -484,8 +498,10 @@ int main(int argc, char *argv[])
                             if(writeOutputData)
                             {
                                 OFstream ZTDiagram(args.path()/"flamelets"/curFlameletName/"ZTt"+Foam::name(runTime.value()*1000.0)+"ms.dat");
+                              //  OFstream CDiagram(args.path()/"flamelets"/curFlameletName/"C"+Foam::name(runTime.value()*1000.0)+"ms.dat");
                                 forAll(TZ, rifCelli)
                                 {
+                                 //   CDiagram << TZ.mesh().C()[rifCelli].x() << "\t" << flamelets[0]->c()[rifCelli] + flamelets[0]->c0()[rifCelli]<< endl;
                                     ZTDiagram << TZ.mesh().C()[rifCelli].x() << "\t" << TZ[rifCelli] << endl;
                                 }
                             }
@@ -598,9 +614,26 @@ int main(int argc, char *argv[])
 
                 OFstream ZTDiagram(args.path()/"flamelets"/curFlameletName/"equilibrium.ZTt"+Foam::name(runTime.value()*1000.0)+"ms.dat");
                 volScalarField& TZ=flamelets[0]().thermo().T();
+                OFstream ZCDiagram(args.path()/"flamelets"/curFlameletName/"equilibrium.ZCt"+Foam::name(runTime.value()*1000.0)+"ms.dat");
+             //   OFstream ZCMaxDiagram(args.path()/"flamelets"/curFlameletName/"equilibrium.ZCMaxt"+Foam::name(runTime.value()*1000.0)+"ms.dat");
+                forAll(flameletC, celli)
+                {
+                    gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] *  flamelets[0]->gasProperties()[0];
+                            
+                    forAll(flamelets[0]->Y(), ns)
+                    {
+                        flameletMixture += flamelets[0]->Y()[ns][celli] *  flamelets[0]->gasProperties()[ns];
+                    }
+                            
+                    flameletC[celli] = -flameletMixture.Hf();
+                            
+                }
+               // scalarField cMaxFlameletTRIF = flamelets[0]->cMax();
                 forAll(TZ, rifCelli)
                 {
                     ZTDiagram << TZ.mesh().C()[rifCelli].x() << "\t" << TZ[rifCelli] << endl;
+                    ZCDiagram << TZ.mesh().C()[rifCelli].x() << "\t" << flameletC[rifCelli] << endl;
+                 //   ZCMaxDiagram << TZ.mesh().C()[rifCelli].x() << "\t" << flamelets[0]->cMax()[rifCelli] << endl;
                 }
 
                 #include "makeADFTable.H"

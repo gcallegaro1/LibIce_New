@@ -15,7 +15,9 @@
                     forAll(z2Values, iz2)
                     {
 
-                        bool homogeneous(ChiInterval[ichi] < SMALL || z2Values[iz2] < SMALL);
+                       // bool homogeneous(ChiInterval[ichi] < SMALL || z2Values[iz2] < SMALL);
+                        
+                        bool homogeneous(ChiInterval[ichi] < SMALL);
 
                         if(tValues[it] < THomogeneous)
                         {

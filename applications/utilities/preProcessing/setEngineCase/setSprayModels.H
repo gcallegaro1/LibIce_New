@@ -266,7 +266,9 @@
             linearInterpolationWeights::typeName,
             injList
         );
-
+        
+       // Info << "injTable = " << injTable << endl;
+     
         /*
         
         OStringStream os;
@@ -277,7 +279,7 @@
         Info << "os 2 = " << os.str() << endl;
         Info << "os 3 = " << os << endl;
         */
-                
+       
         IOdictionary sprayCloudProperties
         (
             IOobject
@@ -290,7 +292,7 @@
                 false
             )
         );
-        
+
         dictionary subModelsDict(sprayCloudProperties.subDict("subModels"));
         dictionary injectionModels(subModelsDict.subDict("injectionModels"));
         
@@ -348,6 +350,7 @@
             injectorTypeProps.add("duration", injDuration);
             
             injectorTypeProps.add("flowRateProfile", injectedMassFlowRates[inji]);
+            
             //injectorTypeProps.add("flowRateProfile", injTable);
 
             injectorTypeProps.add("position", positions[inji]);

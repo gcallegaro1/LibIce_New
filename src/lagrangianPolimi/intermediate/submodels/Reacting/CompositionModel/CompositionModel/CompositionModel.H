@@ -208,6 +208,11 @@ public:
 
                     //- Solid id
                     virtual label idSolid() const = 0;
+                    
+                    virtual void setPhaseId(const label phaseI)
+                    {
+                        // default: do nothing; used in singlePhaseMultiComponentMixture composition model
+                    }
 
 
         // Evaluation

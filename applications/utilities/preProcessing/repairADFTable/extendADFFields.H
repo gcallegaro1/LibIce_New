@@ -36,8 +36,9 @@
                     forAll(z2Values, iz2)
                     {
 
-                        bool homogeneous(ChiInterval[ichi] < SMALL || z2Values[iz2] < SMALL);
-
+                        //bool homogeneous(ChiInterval[ichi] < SMALL || z2Values[iz2] < SMALL);
+                        
+                        bool homogeneous(ChiInterval[ichi] < SMALL);
                         if(tValuesPSR[it] < minTValue)
                         {
                             homogeneous = true;
@@ -84,7 +85,7 @@
                                         repairedADFFields[i][curTableInterval] = ADFFields[i][curADFTableInterval];
                                         updated[curTableInterval] = true;
                                     }
-                                }                                    
+                                }                               
                             }
 
                             curTableInterval++;
