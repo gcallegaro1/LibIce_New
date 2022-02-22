@@ -247,6 +247,7 @@ int main(int argc, char *argv[])
 
         #ifdef _withSpray
         parcels.evolve();
+        cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
         #endif
 
         #include  "solveFlamelets.H"
@@ -302,6 +303,7 @@ int main(int argc, char *argv[])
             while (pimple.correct())
             {
                 #include "pEqn.H"
+                //#include "pEqn.old.H"
             }
 
             if (pimple.turbCorr())

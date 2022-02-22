@@ -103,4 +103,5 @@ OFstream sootMassCFD(path+"/sootMassCFD"+extension);
 
 OFstream isfc(path+"/isfc"+extension);
 
+scalar cumEvapMass = 0;
 

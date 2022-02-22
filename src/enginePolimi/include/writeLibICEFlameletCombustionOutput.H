@@ -113,11 +113,13 @@ if(procToWrite)
 {
     deltaMassBomb << runTime.timeName() << "\t" << totMassCurr - totMass0 << "\t"  << endl;
 
-    totFuelBomb <<  runTime.timeName() << "\t" << totFuelMass
-                            << "\t" << totFuelMass/(max(totMassCurr - totMass0, SMALL))
-                            << "\t" << (curInjectedMass)/(max(totMassCurr - totMass0, SMALL))
-                            << "\t" << (curInjectedMass)/(max(totFuelMass, SMALL))
-                            << endl;
+    totFuelBomb <<  runTime.timeName() 
+                << "\t" << totFuelMass
+                << "\t" << cumEvapMass
+                << "\t" << totFuelMass/(max(totMassCurr - totMass0, SMALL))
+                << "\t" << (curInjectedMass)/(max(totMassCurr - totMass0, SMALL))
+                << "\t" << (curInjectedMass)/(max(totFuelMass, SMALL))
+                << endl;
 
 }
 

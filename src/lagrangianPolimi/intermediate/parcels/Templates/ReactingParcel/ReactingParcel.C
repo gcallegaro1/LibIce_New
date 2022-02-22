@@ -505,11 +505,38 @@ void Foam::ReactingParcel<ParcelType>::calc
     // Remove the particle when mass falls below minimum threshold
     if (np0*mass1 < cloud.constProps().minParcelMass())
     {
+        
+        //Pout << "parcel reached the minimum mass" << endl;
+    
         td.keepParticle = false;
 
         if (cloud.solution().coupled())
         {
-            scalar dm = np0*mass0;
+
+
+            forAll(dMass, i)
+            {
+                scalar dm = np0*dMass[i];
+                label gid = composition.localToCarrierId(0, i);
+                scalar hs = composition.carrier().Hs(gid, td.pc(), T0);
+                scalar ha = composition.carrier().Ha(gid, td.pc(), T0);
+
+                cloud.rhoTrans(gid)[this->cell()] += dm;
+                cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dm;
+                
+                cloud.UTrans()[this->cell()] += dm*U0;
+                cloud.hsTrans()[this->cell()] += dm*hs;
+                cloud.haTrans()[this->cell()] += dm*ha;            
+            }
+
+            // Update momentum transfer
+            cloud.UTrans()[this->cell()] += np0*dUTrans;
+        
+            // start here
+                    
+            scalar dm = np0*mass1;
+            
+            //Pout << "dm = " << dm << ", dM2 = " << np0*(mass1 + sum(dMass)) << endl;
 
             // Absorb parcel into carrier phase
             forAll(Y_, i)
@@ -525,12 +552,42 @@ void Foam::ReactingParcel<ParcelType>::calc
                 cloud.hsTrans()[this->cell()] += dmi*hs;
                 cloud.haTrans()[this->cell()] += dmi*ha;
                 
-                                
-                
             }
+                       
             cloud.UTrans()[this->cell()] += dm*U0;
 
             cloud.phaseChange().addToPhaseChangeMass(np0*mass1);
+
+/*
+            // old
+            scalar dm = np0*mass0;
+            
+            Pout << "dm = " << dm << ", dM2 = " << np0*(mass1 + sum(dMass)) << endl;
+
+            // Absorb parcel into carrier phase
+            forAll(Y_, i)
+            {
+                scalar dmi = dm*Y_[i];
+                label gid = composition.localToCarrierId(0, i);
+                scalar hs = composition.carrier().Hs(gid, td.pc(), T0);
+                scalar ha = composition.carrier().Ha(gid, td.pc(), T0);
+
+                cloud.rhoTrans(gid)[this->cell()] += dmi;
+                cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dmi;
+
+                cloud.hsTrans()[this->cell()] += dmi*hs;
+                cloud.haTrans()[this->cell()] += dmi*ha;
+                
+            }
+                       
+            cloud.UTrans()[this->cell()] += dm*U0;
+
+            cloud.phaseChange().addToPhaseChangeMass(np0*mass1);
+            
+
+*/
+
+            
         }
 
         return;

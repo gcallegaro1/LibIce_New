@@ -3,11 +3,9 @@
 {
 
 
-
+/*
     Chi = Cchi*turbulence->epsilon()/turbulence->k()*Z2;
     Chi.correctBoundaryConditions();
-
-    //ChiFromGradZ = turbulence->muEff() * sqr(mag(fvc::grad(Z)))/rho;
 
     fvScalarMatrix Z2Eqn
     (
@@ -20,6 +18,7 @@
     );
 
     Z2Eqn.solve("Yi");
+*/
 
     fvScalarMatrix ZEqn
     (
@@ -35,10 +34,28 @@
 
     ZEqn.solve("Yi");
 
+    Chi = Cchi*turbulence->epsilon()/turbulence->k()*Z2;
+    Chi.correctBoundaryConditions();
+
+    fvScalarMatrix Z2Eqn
+    (
+        fvm::ddt(rho, Z2)
+      + mvConvection->fvmDiv(phi, Z2)
+      - fvm::laplacian(thermo.mu() + rScZ2 * turbulence->mut(), Z2)
+      ==
+      + 2.0 * turbulence->muEff() * rScZ2 *sqr(mag(fvc::grad(Z)))
+      - fvm::Sp(Cchi*rho*turbulence->epsilon()/turbulence->k(), Z2)
+    );
+
+    Z2Eqn.solve("Yi");
+
 
     forAll(ZFuels, fi)
     {
         label gasId = parcels.composition().localToCarrierId(0,fi);
+        
+        Info << "Y name = " << Y[gasId].name() << endl;
+        
         solve
         (
             fvm::ddt(rho, ZFuels[fi])

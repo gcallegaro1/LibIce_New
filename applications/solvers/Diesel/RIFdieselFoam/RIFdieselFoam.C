@@ -229,6 +229,7 @@ int main(int argc, char *argv[])
         }
 
         parcels.evolve();
+        cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
 
         #include  "solveFlamelets.H"
 

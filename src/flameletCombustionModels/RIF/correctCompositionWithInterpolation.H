@@ -9,7 +9,8 @@
 
                 for(label izi = 1; izi < zArrayInterp_.size() ; izi++)
                 {
-                        scalar pdfPlus =
+                
+                    scalar pdfPlus =
                         useApproximatedPow_?
                         fastPdf(alpha, beta, zArrayInterp_[izi])
                         :
@@ -17,10 +18,6 @@
 
                     if(zArrayInterp_[izi] < zMaxForIntegral && zArrayInterp_[izi]  > zMinForIntegral)
                     {
-
-                        //scalar deltaZ = (zArrayInterp_[izi] - zArrayInterp_[izi-1]);
-                        //scalar pdfPlus = pdf(alpha, beta, zArrayInterp_[izi]);
-
 
                         estZ +=  0.5 *  deltaZArrayInterp_[izi-1] *
                         (
@@ -70,8 +67,6 @@
                           + pdfMinus * virtualH2ZForPDF_[izi-1]
                         );
 
-
-
                         forAll(outputSpeciesIndexes_, ns)
                         {
 
@@ -111,7 +106,8 @@
                         pdfIntegral +=   0.5 *  deltaZArrayInterp_[izi-1] * (pdfPlus  + pdfMinus);
 
                     }
-                        pdfMinus = pdfPlus;
+                    
+                    pdfMinus = pdfPlus;
 
                 }
 

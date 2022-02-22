@@ -209,6 +209,8 @@ int main(int argc, char *argv[])
 
         Info << "Evolving Spray" << endl;
         parcels.evolve();
+        
+        cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
 
         //smsField = dieselSpray.momentumSource();
 

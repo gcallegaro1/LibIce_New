@@ -139,6 +139,17 @@
                         "YiRIF"
                     );
 
+/*
+                    solve
+                    (
+                        fvm::ddt(Yi)
+                      - 0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0) * fvm::laplacian(Yi)
+                        ==
+                        RRi/rho_,
+                        "YiRIF"
+                    );
+
+*/
 
                     Yi.max(0.0);
                     Yi.correctBoundaryConditions();
@@ -215,6 +226,7 @@
                 }
             }
 
+            
             solve
             (
                     fvm::ddt(hs)
@@ -224,6 +236,18 @@
                     Shs/rho_ + dpdt/rho_,
                     "TRIF"
             );
+            
+            
+            /*
+            solve
+            (
+                    fvm::ddt(hs)
+                  - 0.5 * Chi() * dimensionedScalar("one", dimLength*dimLength, 1.0) * fvm::laplacian(hs)
+                    ==
+                    Shs/rho_ + dpdt/rho_,
+                    "TRIF"
+            );
+            */
 
             hs.correctBoundaryConditions();
             thermo_.correct();

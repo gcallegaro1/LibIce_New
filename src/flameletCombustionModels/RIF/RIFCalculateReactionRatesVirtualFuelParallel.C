@@ -319,6 +319,8 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
                 if(meshError > maxMeshError_)
                 {
 
+                    //Pout << "meshError = " << meshError << ", Zi = " << Zi << ", estZ = " << estZ << ", segZ2i = " << segZ2i << endl;    
+
                     scalar meshErrorOld = meshError;
                     scalar estZOld = estZ;
                     scalar pdfIntegralOld = pdfIntegral;
@@ -370,7 +372,17 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
 
                     if(meshError > meshErrorOld)
                     {
-
+                        /*
+                        if(Zi > 0.005)
+                        {    
+                            Pout << "NO: epsMesh > oepsMesh: epsMesh = " << meshError 
+                            << ", oepsMesh = " << meshErrorOld 
+                            << ", Zi = " << Zi 
+                            << ", estZ = " << estZ 
+                            << ", segZ2i = " << segZ2i << ", A = " << alpha << ", B = " << beta << endl;    
+                        } 
+                        */                       
+                                                
                         calcMethod = 1;
 
                         nRestored++;
@@ -391,7 +403,19 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
                     }
                     else
                     {
-
+                        
+                        /*
+                        if(Zi > 0.005)
+                        {    
+                            
+                            Pout << "GOOD: epsMesh > oepsMesh: epsMesh = " << meshError 
+                            << ", oepsMesh = " << meshErrorOld 
+                            << ", Zi = " << Zi 
+                            << ", estZ = " << estZ 
+                            << ", segZ2i = " << segZ2i << ", A = " << alpha << ", B = " << beta << endl;    
+                        }
+                        */
+                        
                         calcMethod = 0;
                     }
 
