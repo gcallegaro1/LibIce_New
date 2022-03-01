@@ -90,7 +90,7 @@ Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPa
 void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
 {
 
-    Pout << "update coeffs" << endl;
+    //Pout << "update coeffs" << endl;
 
     if (updated())
     {
@@ -126,7 +126,7 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
 
 
 
-    Pout << "Tw evaluate" << endl;
+    //Pout << "Tw evaluate" << endl;
 
     const PtrList<volScalarField>& Y = thermo.composition().Y();
 
@@ -146,7 +146,7 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
 
     }
 
-    Pout << "Yunburnt" << endl;
+    //Pout << "Yunburnt" << endl;
 
     PtrList<gasHThermoPhysics> gasProperties(Y.size());
 
@@ -163,7 +163,7 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
         );
     }
 
-    Pout << "htotw" << endl;
+    //Pout << "htotw" << endl;
 
     //scalarField htotw = bthermo.he(pw, Tw, patchi);
     scalarField htotw = bthermo.he(Tw, patchi);
@@ -178,15 +178,15 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
         htotw[facei] = mixture.Hs(pw[facei], Tw[facei]) + mixture.Hf();
     }
 
-    Pout << "pre operator" << endl;
+    //Pout << "pre operator" << endl;
 
     operator==(htotw);
 
-    Pout << "post operator" << endl;
+    //Pout << "post operator" << endl;
 
     fixedValueFvPatchScalarField::updateCoeffs();
 
-    Pout << "return" << endl;
+    //Pout << "return" << endl;
 
 }
 

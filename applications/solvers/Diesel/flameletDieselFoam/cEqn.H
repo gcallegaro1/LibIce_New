@@ -316,24 +316,25 @@
     else if(whatToTabulate=="h298")
     {
         
+        volScalarField muC("muC", turbulence->mut());
+        volScalarField alphaEff = thermophysicalTransport->alphaEff();
+        
+        /*        
+        
         Info << "test2" << endl;
         scalarField sprayEvapOnC = evapSpray[0];
 
-        volScalarField muC("muC", turbulence->mut());
-        volScalarField alphaEff = thermophysicalTransport->alphaEff();
+        Info << "test3" << endl;
 
-       Info << "test3" << endl;
-
-        forAll(muC, celli)
-        {
-            muC[celli] = alphaEff[celli];
             forAll(Y, ns)
             {
                 sprayEvapOnC[celli] += evapSpray[ns][celli] * gasProperties[ns].Hf();
             }
         }
         Info << "test4" << endl;
-
+        
+        */
+        
         forAll(pvS, celli)
         {
             if(Tu[celli] < flamelets->tMinForLibrary())

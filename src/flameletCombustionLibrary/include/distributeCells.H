@@ -184,7 +184,7 @@
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             zOut << ZProc[Pstream::myProcNo()][curProc];
             zOut << Z2Proc[Pstream::myProcNo()][curProc];
             zOut << CProc[Pstream::myProcNo()][curProc];
@@ -212,7 +212,7 @@
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
 
             scalarField zFrom(fromzOut);
             scalarField z2From(fromzOut);

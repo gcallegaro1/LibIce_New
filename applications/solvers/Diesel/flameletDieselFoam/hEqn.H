@@ -29,12 +29,12 @@
      + parcels.STotEnthalpy()
     );
 
-     Pout << "post h: max = " << max(h).value() << ", min = " << min(h).value() << endl;
+    //Pout << "post h: max = " << max(h).value() << ", min = " << min(h).value() << endl;
     
     
-    Pout << "total enthalpy source term: max = " << max(parcels.STotEnthalpy()).value() << ", min = " << min(parcels.STotEnthalpy()).value() << endl;
+    //Pout << "total enthalpy source term: max = " << max(parcels.STotEnthalpy()).value() << ", min = " << min(parcels.STotEnthalpy()).value() << endl;
     
-    Pout << "sensible enthalpy source term: max = " << max(parcels.Sh()).value() << ", min = " << min(parcels.Sh()).value() << endl;
+    //Pout << "sensible enthalpy source term: max = " << max(parcels.Sh()).value() << ", min = " << min(parcels.Sh()).value() << endl;
 
     hEqn.relax();
     hEqn.solve();

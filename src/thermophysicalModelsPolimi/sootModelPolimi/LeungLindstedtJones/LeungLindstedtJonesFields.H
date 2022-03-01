@@ -55,7 +55,7 @@
         Ntot += Ni[i];
     }
 
-    Info << "1" << endl;
+    //Info << "1" << endl;
 
     if(!useOutputSpecies_)
     {
@@ -81,7 +81,7 @@
         }
     }
 
-    Info << "2" << endl;
+    //Info << "2" << endl;
 
     if(!useOutputSpecies_)
     {

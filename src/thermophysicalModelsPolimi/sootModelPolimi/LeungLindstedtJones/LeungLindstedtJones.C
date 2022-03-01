@@ -301,7 +301,7 @@ void LeungLindstedtJones::calculate()
 
 #   include "LeungLindstedtJonesFields.H"
 
-    Info << "pre solve cNp" << endl;
+    //Info << "pre solve cNp" << endl;
 
     solve
     (
@@ -318,7 +318,7 @@ void LeungLindstedtJones::calculate()
 
     cNp_.max(0.0);
 
-    Info << "pre solve rhosFv" << endl;
+    //Info << "pre solve rhosFv" << endl;
 
     //volScalarField sootConv("sootConv",fvm::div(phi_/fvc::interpolate(rho_), rhosFv_) );
     volScalarField sootConvectionTerm = fvc::div(phi_/fvc::interpolate(rho_), rhosFv_);
@@ -394,13 +394,13 @@ void LeungLindstedtJones::calculate()
             "Yi"
         );
 
-        Info << "consO2 Max = " << max(consO2_).value() << endl;
-        Info << "consOH Max = " << max(consOH_) << endl;
-        Info << "consO Max = " << max(consO_) << endl;
+        //Info << "consO2 Max = " << max(consO2_).value() << endl;
+        //Info << "consOH Max = " << max(consOH_) << endl;
+        //Info << "consO Max = " << max(consO_) << endl;
 
-        Info << "consO2 Min = " << min(consO2_).value() << endl;
-        Info << "consOH Min = " << min(consOH_) << endl;
-        Info << "consO Min = " << min(consO_) << endl;
+        //Info << "consO2 Min = " << min(consO2_).value() << endl;
+        //Info << "consOH Min = " << min(consOH_) << endl;
+        //Info << "consO Min = " << min(consO_) << endl;
 
     }
 

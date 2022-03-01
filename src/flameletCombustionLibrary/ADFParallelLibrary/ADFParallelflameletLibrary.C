@@ -30,7 +30,7 @@ License
 #include "timeSelector.H"
 #include "argList.H"
 #include "Random.H"
-#include "cachedRandom.H"
+//#include "cachedRandom.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -158,7 +158,8 @@ Foam::ADFParallelflameletLibrary::ADFParallelflameletLibrary
     //lo aggiungo per evitare di calcolare il cDot con la c troppo piccola
     minCForCDot_(readScalar(libraryDict_.lookup("minCForCDot"))),
 
-    outputSpeciesW_(settingsDict_.lookup("outputSpeciesW"))
+    outputSpeciesW_(settingsDict_.lookup("outputSpeciesW")),
+    ATOL_(settingsDict_.lookupOrDefault("ATOL", 1))
 {
 
     label np = Pstream::myProcNo();
@@ -492,7 +493,7 @@ void Foam::ADFParallelflameletLibrary::updateComposition
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             forAll(Y, ns)
             {
                 zOut << YProc[ns][Pstream::myProcNo()][curProc];
@@ -508,7 +509,7 @@ void Foam::ADFParallelflameletLibrary::updateComposition
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
 
             PtrList<scalarField> YFrom(Y.size());
 
@@ -727,7 +728,7 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
         )
     );
     
-    scalarField& pvDot = tpvDot().internalField();
+    scalarField& pvDot = tpvDot.ref();
     
     PtrList<PtrList<scalarField> > ZProc(Pstream::nProcs());
     PtrList<PtrList<scalarField> > Z2Proc(Pstream::nProcs());
@@ -775,7 +776,7 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             zOut << pvsProc[Pstream::myProcNo()][curProc];
         }
     }
@@ -784,7 +785,7 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
             scalarField pvsFrom(fromzOut);
             pvsProc[Pstream::myProcNo()][curProc] = pvsFrom;
         }
@@ -913,6 +914,7 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
                     tableData_[tableData_.size() - 2]
                 );
 
+                scalar pv1Normalized = pv1;
                 pv0 *= (cMax - cMin);
                 pv0 += cMin;
 
@@ -923,22 +925,21 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
                 pv1 += cMin;
 
                 scalar timeLeft = deltaT;
-                scalar cSize = cInterval_.size();
-                scalar dPv1 = GREAT;
+                //scalar cSize = cInterval_.size();
+               // scalar dPv1 = GREAT;
 
-                scalar dtStep = deltaT/scalar(nSubCycles_);
+                //scalar dtStep = deltaT/scalar(nSubCycles_);
 
-                scalar preC1 = 0;
-                scalar preC0 = 0;
+               // scalar preC1 = 0;
+                //scalar preC0 = 0;
 
                 scalar curDt = deltaT;
                 label nSteps = 0;
 
-                scalar pv1Normalized = pv1;
-
                 while(timeLeft > SMALL)
                 {
 
+                    curDt = min(timeLeft, (ATOL_*deltaT));
                     getClosestIndexes(icPrev, icNext, max((pv1-cMin)/(max(VSMALL, cMax - cMin)), minCForCDot_), cInterval_, 0, 1);
 
                     label icPost = icNext;
@@ -981,8 +982,8 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
                         scalar c1 = cInterval_[min(cInterval_.size()-1, icPost)];
                         scalar c0 = cInterval_[icPrev];
 
-                        preC1 = c1;
-                        preC0 = c0;
+                      //  preC1 = c1;
+                       // preC0 = c0;
 
                         c1 *= (cMax - cMin);
                         c1 += cMin;
@@ -990,11 +991,13 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
                         c0 *= (cMax - cMin);
                         c0 += cMin;
 
+                        cDot *= (cMax - cMin);
+                        
                         scalar pv1Star = pv0 + cDot * curDt;
                         if(pv1Star > c1)
                         {
                             scalar dtStar = (c1-pv0)/max(cDot, SMALL);
-                            curDt = min(timeLeft, max(1e-2*deltaT, dtStar));
+                            curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
                         }
 
                     }
@@ -1003,6 +1006,7 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
                     pv1 = pv1 + cDot * curDt;
 
                     pv1Normalized = (pv1-cMin)/max(VSMALL, cMax - cMin);
+                    pv1Normalized = max(min(pv1Normalized, 1.0), 0.0);
                     timeLeft -= curDt;
 
                     nSteps++;
@@ -1036,7 +1040,7 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             zOut << pvsProc[Pstream::myProcNo()][curProc];
         }
     }
@@ -1045,7 +1049,7 @@ Foam::tmp<volScalarField> Foam::ADFParallelflameletLibrary::pvSource
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
             scalarField pvsFrom = (fromzOut);
 
             pvsProc[Pstream::myProcNo()][curProc] = pvsFrom;
@@ -1177,7 +1181,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::cMax
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             zOut << maxCProc[Pstream::myProcNo()][curProc];
         }
     }
@@ -1186,7 +1190,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::cMax
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
             scalarField maxCFrom(fromzOut);
             maxCProc[Pstream::myProcNo()][curProc] = maxCFrom;
         }
@@ -1234,18 +1238,18 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::cMax
             scalar pv0 = ci;
             scalar pv1 = ci;
 
-            scalar timeLeft = deltaT;
-            scalar cSize = cInterval_.size();
-            scalar dPv1 = GREAT;
+           // scalar timeLeft = deltaT;
+           // scalar cSize = cInterval_.size();
+           // scalar dPv1 = GREAT;
 
             getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
 
-            label icPost = icNext;
+           /* label icPost = icNext;
 
             if(icNext == icPrev)
             {
                 icPost = icPrev+1;
-            }
+            }*/
 
             scalar maxPV = 0;
 
@@ -1292,7 +1296,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::cMax
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             zOut << maxCProc[Pstream::myProcNo()][curProc];
         }
     }
@@ -1301,7 +1305,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::cMax
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
             scalarField maxCFrom = fromzOut;
             maxCProc[Pstream::myProcNo()][curProc] = maxCFrom;
 
@@ -1396,7 +1400,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::c0
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             zOut << initCProc[Pstream::myProcNo()][curProc];
         }
     }
@@ -1405,7 +1409,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::c0
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
             scalarField initCFrom(fromzOut);
             initCProc[Pstream::myProcNo()][curProc] = initCFrom;
         }
@@ -1453,18 +1457,18 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::c0
             scalar pv0 = ci;
             scalar pv1 = ci;
 
-            scalar timeLeft = deltaT;
-            scalar cSize = cInterval_.size();
-            scalar dPv1 = GREAT;
+           // scalar timeLeft = deltaT;
+            //scalar cSize = cInterval_.size();
+            //scalar dPv1 = GREAT;
 
             getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
 
-            label icPost = icNext;
+           /* label icPost = icNext;
 
             if(icNext == icPrev)
             {
                 icPost = icPrev+1;
-            }
+            }*/
 
             scalar minPV = 0;
 
@@ -1511,7 +1515,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::c0
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
             zOut << initCProc[Pstream::myProcNo()][curProc];
         }
     }
@@ -1520,7 +1524,7 @@ Foam::volScalarField Foam::ADFParallelflameletLibrary::c0
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
             scalarField maxCFrom = fromzOut;
             initCProc[Pstream::myProcNo()][curProc] = maxCFrom;
 

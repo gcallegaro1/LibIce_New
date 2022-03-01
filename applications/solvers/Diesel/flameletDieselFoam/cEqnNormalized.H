@@ -60,16 +60,7 @@
 
     Info << "pre sz2" << endl;
 
-
-    Pout << "pre sz2" << endl;
-
-    Info << "sC2" << endl;
-
-    Pout << "pre chic" << endl;
-
     ChiC = Cchi*turbulence->epsilon()/turbulence->k()*c2;
-
-    Pout << "post chic" << endl;
 
 
     fvScalarMatrix c2Eqn

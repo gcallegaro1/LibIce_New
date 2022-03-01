@@ -159,6 +159,8 @@ private:
         scalar minCForCDot_;
 
         scalarField outputSpeciesW_;
+        
+        scalar ATOL_;
 
         //- Construct as copy (not implemented)
         ADFParallelflameletLibrary(const ADFParallelflameletLibrary&);

@@ -244,7 +244,14 @@ void  Foam::scalarDissipationRateModels::Peters::computeChiSt()
     
     forAll(XSt_, celli)
     {
-        if(alpha_[celli] < 499. && beta_[celli] < 499.)
+        if
+        (
+            alpha_[celli] < 499. 
+            && 
+            beta_[celli] < 499.
+            &&
+            Z_[celli] > 1e-3
+        )
         {
             scalar den = denominatorForChiMean(alpha_[celli], beta_[celli]);
             if(den > VSMALL)

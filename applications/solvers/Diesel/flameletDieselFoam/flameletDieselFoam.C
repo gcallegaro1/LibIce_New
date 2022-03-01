@@ -89,6 +89,7 @@ typedef gasHThermoPhysics gasMixtureProperties;
 int main(int argc, char *argv[])
 {
     #define _withSpray
+    #define _tabulatedKinetics
 
     #include "postProcess.H"
 
@@ -235,6 +236,7 @@ int main(int argc, char *argv[])
 
         volScalarField TuForRR("TuForRR", Tu);
 
+/*
         const volScalarField& pvForPVS = const_cast<volScalarField&>
         (mesh.lookupObject<volScalarField>(fieldNameForPvSource));
 
@@ -301,6 +303,7 @@ int main(int argc, char *argv[])
             pvS
         );
 
+
         scalar totFuel = fvc::domainIntegrate(rho*Z).value();
 
         Info << "totFuel = " << totFuel << ", minFuelVap = " << minFuelVap << endl;
@@ -309,26 +312,19 @@ int main(int argc, char *argv[])
         {
             pvS *= 0.0;
         }
+*/
 
         #include "rhoEqn.H"
-        PtrList<volScalarField::Internal> evapSpray(Y.size());
 
-        forAll(evapSpray, ns)
-        {
-            evapSpray.set
-            (
-                ns,
-                new volScalarField::Internal ("evapSpray"+Foam::name(ns), parcels.Srho(ns)())
-            );
-        }
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
         {
+        
             #include "UEqn.H"
             #include "mvConvection.H"
-          //  #include "YEqn.H"
+
             scalar totFuel = fvc::domainIntegrate(rho*Z).value();
-            Pout << "PRE: updating Chi with Zst = " << flamelets->stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;
+            //Pout << "PRE: updating Chi with Zst = " << flamelets->stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;
             if(totFuel > minFuelVap)
             {
 
@@ -342,11 +338,11 @@ int main(int argc, char *argv[])
 
             #include "ZEqn.H"
 
-         //   #include "EEqn.H"
-
             #include "ZTracersEqn.H"
 
-           if(!useNormalizedC)
+            #include "pvSource.H"
+
+            if(!useNormalizedC)
             {
                 #include "cEqn.H"
                 #include "updateComposition.H"

@@ -84,7 +84,7 @@
     {
         if(curProc != Pstream::myProcNo())
         {
-            OPstream zOut(Pstream::blocking, curProc);
+            OPstream zOut(Pstream::commsTypes::blocking, curProc);
 
 /*
             forAll(Y, ns)
@@ -105,7 +105,7 @@
     {
         if(curProc != Pstream::myProcNo())
         {
-            IPstream fromzOut(Pstream::blocking, curProc);
+            IPstream fromzOut(Pstream::commsTypes::blocking, curProc);
 
 /*
             PtrList<scalarField> YFrom(Y.size());

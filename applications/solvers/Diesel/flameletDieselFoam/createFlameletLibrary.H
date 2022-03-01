@@ -430,5 +430,12 @@
         updateCAfterNormalization = Switch(tableGenDict.lookup("updateCAfterNormalization"));
     }
 
+    scalar cZ2ForC = 1;
+    if(tableGenDict.found("cZ2ForC"))
+    {
+        cZ2ForC = readScalar(tableGenDict.lookup("cZ2ForC"));
+    }
+    
+
     scalar dpdtAv = dpdt.weightedAverage(mesh.V()).value();
     scalar pAv = p.weightedAverage(mesh.V()).value();
