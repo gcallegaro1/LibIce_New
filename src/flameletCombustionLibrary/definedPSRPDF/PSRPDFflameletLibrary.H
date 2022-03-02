@@ -372,7 +372,7 @@ public:
 
 // se li ho aggiunti prima, definisco cMax e c0----------------
 
-    virtual volScalarField cMax
+    virtual tmp<volScalarField> cMax
     (
         const scalar& deltaT,
         const volScalarField& Z,
@@ -385,7 +385,7 @@ public:
         volScalarField& Sh
     ) const;
 
-    virtual volScalarField c0
+    virtual tmp<volScalarField> c0
     (
         const scalar& deltaT,
         const volScalarField& Z,

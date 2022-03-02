@@ -231,7 +231,7 @@
         evapForRoHR.ref() = parcels.Sh()();
         
     
-    outRoHR = fvc::ddt(rho, hs) + mvConvection->fvcDiv(phi, hs) - fvc::laplacian(thermophysicalTransport->alphaEff(), hs) - DpDt - evapForRoHR;
+    //outRoHR = fvc::ddt(rho, hs) + mvConvection->fvcDiv(phi, hs) - fvc::laplacian(thermophysicalTransport->alphaEff(), hs) - DpDt - evapForRoHR;
 
 }
 

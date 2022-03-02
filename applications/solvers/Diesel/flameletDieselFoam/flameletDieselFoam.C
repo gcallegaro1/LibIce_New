@@ -137,7 +137,7 @@ int main(int argc, char *argv[])
     turbulence->validate();
 
     scalar deltaP = 0;
-    
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info<< "\nStarting time loop\n" << endl;
@@ -210,31 +210,31 @@ int main(int argc, char *argv[])
 
         Info << "Evolving Spray" << endl;
         parcels.evolve();
-        
+
         cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
 
         //smsField = dieselSpray.momentumSource();
 
-        surfaceScalarField phiNoRho = phi/fvc::interpolate(rho);
-        volScalarField rhoOld = rho;
+        //surfaceScalarField phiNoRho = phi/fvc::interpolate(rho);
+        //volScalarField rhoOld = rho;
 
-        volScalarField ChiStForLib = sdr->ChiSt();
+        //volScalarField ChiStForLib = sdr->ChiSt();
 
-        forAll(ChiStForLib, celli)
-        {
-            ChiStForLib[celli] = max(ChiStForLib[celli], 10.);
-        }
+        //forAll(ChiStForLib, celli)
+        //{
+        //    ChiStForLib[celli] = max(ChiStForLib[celli], 10.);
+        //}
 
-        volScalarField tuCut("TuCut", Tu);
+        //volScalarField tuCut("TuCut", Tu);
 
-        forAll(tuCut, celli)
-        {
-            tuCut[celli] = max(Tu[celli], flamelets->tMinForLibrary());
-        }
+        //forAll(tuCut, celli)
+        //{
+        //    tuCut[celli] = max(Tu[celli], flamelets->tMinForLibrary());
+        //}
 
         //volScalarField invTauRes = 1.0 / (tauRes + dimensionedScalar("SMALL", dimTime, SMALL));
 
-        volScalarField TuForRR("TuForRR", Tu);
+        //volScalarField TuForRR("TuForRR", Tu);
 
 /*
         const volScalarField& pvForPVS = const_cast<volScalarField&>
@@ -319,7 +319,7 @@ int main(int argc, char *argv[])
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
         {
-        
+
             #include "UEqn.H"
             #include "mvConvection.H"
 
@@ -375,7 +375,7 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
-        #include "writeLibICECombustionOutput.H"        
+        #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
 
         #include "spraySummary.H"

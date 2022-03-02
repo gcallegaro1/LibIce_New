@@ -6,15 +6,19 @@
             << ", p = " << p.size() << endl;
 
 
-    volScalarField cCut = c;
+    //volScalarField cCut = c;
 
     forAll(tuCut, celli)
     {
 //        tuCut[celli] = max(Tu[celli], flamelets->tMinForLibrary());
     }
 
-    volScalarField TuMax("TuMax", Tu);
-    volScalarField pCut("pCut", p);
+    tmp<volScalarField> tTuMax(new volScalarField("TuMax", Tu));
+    tmp<volScalarField> tpCut(new volScalarField("pCut", p));
+
+    volScalarField& TuMax = tTuMax.ref();
+    volScalarField& pCut = tpCut.ref();
+
 
     Info << "Computing cMax" << endl;
     cMax = flamelets->cMax
@@ -71,7 +75,7 @@
 
     Info << "Computing normalizedCForRR, boundaryField" << endl;
     volScalarField::Boundary& normalizedCForRRBoundary = normalizedCForRR.boundaryFieldRef();
-    
+
     forAll(cForRR.boundaryField(), patchi)
     {
         forAll(cForRR.boundaryField()[patchi], facei)
@@ -124,8 +128,8 @@
             }
         }
 
-        cForRR.correctBoundaryConditions(); 
-        
+        cForRR.correctBoundaryConditions();
+
     }
 
 
@@ -143,14 +147,14 @@
     {
         if(Z[celli] > zMinForPv)
         {
-            normalizedC[celli] = 
+            normalizedC[celli] =
             max
             (
                 0,
                 (
                     min
                     (
-                        c[celli], 
+                        c[celli],
                         cMax[celli]-c0[celli]
                     )
                 )
@@ -158,7 +162,7 @@
                 (
                     max
                     (
-                        SMALL, 
+                        SMALL,
                         cMax[celli]-c0[celli]
                     )
                 )
@@ -172,9 +176,9 @@
     }
 
     Info << "Computing normalizedC, boundaryField" << endl;
-    
+
     volScalarField::Boundary& normalizedCBoundary = normalizedC.boundaryFieldRef();
-    
+
     forAll(c.boundaryField(), patchi)
     {
         forAll(c.boundaryField()[patchi], facei)
@@ -183,14 +187,14 @@
             if(Z.boundaryField()[patchi][facei] > zMinForPv)
             {
 
-                normalizedCBoundary[patchi][facei] = 
+                normalizedCBoundary[patchi][facei] =
                 max
                 (
                     0,
                     (
                         min
                         (
-                            c.boundaryField()[patchi][facei], 
+                            c.boundaryField()[patchi][facei],
                             cMax.boundaryField()[patchi][facei]-c0.boundaryField()[patchi][facei]
                         )
                     )
@@ -198,7 +202,7 @@
                     (
                         max
                         (
-                            SMALL, 
+                            SMALL,
                             cMax.boundaryField()[patchi][facei]-c0.boundaryField()[patchi][facei]
                         )
                     )
@@ -217,7 +221,7 @@
     normalizedC.correctBoundaryConditions();
 
     Info << "max normalized c = " << max(normalizedC).value() << ", min normalized c = " << min(normalizedC).value() << endl;
-    
+
     volScalarField::Boundary& cBoundary = c.boundaryFieldRef();
     if(updateCAfterNormalization)
     {
@@ -245,7 +249,7 @@
     }
 
     c.correctBoundaryConditions();
-    
+
     Info << "Updating composition" << endl;
 
     flamelets->updateComposition
@@ -269,7 +273,7 @@ Info << "Updating composition end" << endl;
         for (label i = 0; i < Y.size(); i++)
         {
             volScalarField& Yi = Y[i];
-            
+
             /*
             forAll(Yi, celli)
             {
@@ -277,9 +281,9 @@ Info << "Updating composition end" << endl;
                 {
                     Yi[celli] = 0.0;
                 }
-            } 
+            }
             */
-            
+
             Yi.correctBoundaryConditions();
 
             if (Y[i].name() != inertSpecie)
@@ -303,18 +307,23 @@ Info << "Updating composition end" << endl;
     }
 
 
-    volScalarField noC =
+    tmp<volScalarField> tnoC
     (
-        IOobject
+        new volScalarField
         (
-            "zeroPv",
-            runTime.timeName(),
-            mesh,
-            IOobject::NO_READ,
-            IOobject::AUTO_WRITE
-        ),
-        0.0 * c
+            IOobject
+            (
+                "zeroPv",
+                runTime.timeName(),
+                mesh,
+                IOobject::NO_READ,
+                IOobject::AUTO_WRITE
+            ),
+            0.0 * c
+        )
     );
+
+    volScalarField& noC = tnoC.ref();
 
 
     PtrList<volScalarField> Yout(0);
@@ -358,7 +367,7 @@ Info << "Updating composition end" << endl;
         for (label i = 0; i < Y.size(); i++)
         {
             volScalarField& Yi = Ytracers[i];
-            
+
             /*
             forAll(Yi, celli)
             {
@@ -366,9 +375,9 @@ Info << "Updating composition end" << endl;
                 {
                     Yi[celli] = 0.0;
                 }
-            } 
+            }
             */
-            
+
             Yi.correctBoundaryConditions();
             if (Y[i].name() != inertSpecie)
             {

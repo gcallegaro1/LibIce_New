@@ -1086,7 +1086,7 @@ Foam::volScalarField Foam::FGMflameletLibrary5D::dcdp
 
 
 
-Foam::volScalarField Foam::FGMflameletLibrary5D::cMax
+Foam::tmp<volScalarField> Foam::FGMflameletLibrary5D::cMax
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1105,21 +1105,26 @@ Info << "cMax: Max Chi St in the domain "<< max(Chi)<<endl;
     scalarField Zdebug(0);
     scalarField cDebug(0);
 
-    volScalarField maxC
+    tmp<volScalarField> tmaxC
     (
-        IOobject
+        new volScalarField
         (
-            "FGMflameletLibrary5D::cMax",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimless, 0.0),
-        fixedValueFvPatchScalarField::typeName
-//        fixedValueFvPatchScalarField::typeName
+            IOobject
+            (
+                "flameletCombustionLibrary::cMax",
+                Z.time().timeName(),
+                Z.time(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            Z.mesh(),
+            dimensionedScalar("zero", dimless, 0.0),
+            fixedValueFvPatchScalarField::typeName
+    //        fixedValueFvPatchScalarField::typeName
+        )
     );
+    
+    volScalarField& maxC = tmaxC.ref();
 
     volScalarField::Boundary& bmaxC = maxC.boundaryFieldRef();
 
@@ -1299,11 +1304,11 @@ Info << "cMax: Max Chi St in the domain "<< max(Chi)<<endl;
 
     maxC.correctBoundaryConditions();
 
-    return maxC;
+    return tmaxC;
 }
 
 
-Foam::volScalarField Foam::FGMflameletLibrary5D::c0
+Foam::tmp<volScalarField> Foam::FGMflameletLibrary5D::c0
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1317,22 +1322,28 @@ Foam::volScalarField Foam::FGMflameletLibrary5D::c0
 ) const
 {
 
-Info << "c0: Max Chi St in the domain "<< max(Chi)<<endl;
-    volScalarField initC
+    Info << "c0: Max Chi St in the domain "<< max(Chi)<<endl;
+
+    tmp<volScalarField> tinitC
     (
-        IOobject
+        new volScalarField
         (
-            "FGMflameletLibrary5D::initC",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimless, 0.0),
-        fixedValueFvPatchScalarField::typeName
-//        zeroGradientFvPatchScalarField::typeName
+            IOobject
+            (
+                "definedPSRflameletLibrary::initC",
+                Z.time().timeName(),
+                Z.time(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            Z.mesh(),
+            dimensionedScalar("zero", dimless, 0.0),
+            fixedValueFvPatchScalarField::typeName
+    //        zeroGradientFvPatchScalarField::typeName
+        )
     );
+
+    volScalarField& initC = tinitC.ref();
 
     volScalarField::Boundary& binitC = initC.boundaryFieldRef();
 /*
@@ -1506,7 +1517,7 @@ Info << "c0: Max Chi St in the domain "<< max(Chi)<<endl;
         Info << "name = " << initC.mesh().boundary()[patchi].name() << ", value = " << initC.boundaryField()[patchi] << endl;
     }
 */
-    return initC;
+    return tinitC;
 }
 
 

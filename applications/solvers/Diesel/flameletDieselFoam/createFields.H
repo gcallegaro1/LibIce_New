@@ -259,6 +259,7 @@ DimensionedField<scalar, volMesh> chemistrySh
     dimensionedScalar("chemistrySh", dimEnergy/dimTime/dimVolume, 0.0)
 );
 
+/*
 volScalarField outRoHR
 (
     IOobject
@@ -273,7 +274,7 @@ volScalarField outRoHR
     dimensionedScalar("outRoHR", dimEnergy/dimTime/dimVolume, 0.0),
     zeroGradientFvPatchScalarField::typeName
 );
-
+*/
 
 surfaceScalarField meshFlux
 (

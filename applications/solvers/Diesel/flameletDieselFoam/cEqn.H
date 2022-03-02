@@ -1,6 +1,6 @@
 
+    /*
 
-        
         volScalarField tauDelay
         (
             "tauDelay",
@@ -121,6 +121,7 @@
         }
 
     }
+    */
 
     scalar dt = runTime.deltaTValue();
 
@@ -141,7 +142,7 @@
     }
     volScalarField::Boundary& maxC2Boundary = maxC2.boundaryFieldRef();
     volScalarField::Boundary& maxZ2Boundary = maxZ2.boundaryFieldRef();
-    
+
     forAll(maxC2Boundary, patchi)
     {
         forAll(maxC2Boundary[patchi], facei)
@@ -162,8 +163,8 @@
     }
 
     volScalarField::Boundary& segZ2Boundary = segZ2.boundaryFieldRef();
-    volScalarField::Boundary& segC2Boundary = segC2.boundaryFieldRef(); 
-    
+    volScalarField::Boundary& segC2Boundary = segC2.boundaryFieldRef();
+
     forAll(segZ2.boundaryField(), patchi)
     {
         forAll(segZ2.boundaryField()[patchi], facei)
@@ -180,7 +181,7 @@
     }
 
     ChiC = Cchi*turbulence->epsilon()/turbulence->k()*c2;
-//Info << "test1" << endl;
+
     if(solveForC2)
     {
         fvScalarMatrix c2Eqn
@@ -197,6 +198,7 @@
     }
 
     volScalarField ChiStForLib = sdr->ChiSt();
+
 
     forAll(ChiStForLib, celli)
     {
@@ -294,7 +296,7 @@
             pvS
         );
         cEqn.solve("Yi");
-        
+
         fvScalarMatrix cForRREqn
         (
             fvm::ddt(rho, cForRR)
@@ -315,12 +317,15 @@
     }
     else if(whatToTabulate=="h298")
     {
-        
-        volScalarField muC("muC", turbulence->mut());
-        volScalarField alphaEff = thermophysicalTransport->alphaEff();
-        
-        /*        
-        
+
+        tmp<volScalarField> tmuC(new volScalarField("muC", turbulence->mut()));
+
+        volScalarField& muC = tmuC.ref();
+
+        //volScalarField alphaEff = thermophysicalTransport->alphaEff();
+
+        /*
+
         Info << "test2" << endl;
         scalarField sprayEvapOnC = evapSpray[0];
 
@@ -332,9 +337,9 @@
             }
         }
         Info << "test4" << endl;
-        
+
         */
-        
+
         forAll(pvS, celli)
         {
             if(Tu[celli] < flamelets->tMinForLibrary())

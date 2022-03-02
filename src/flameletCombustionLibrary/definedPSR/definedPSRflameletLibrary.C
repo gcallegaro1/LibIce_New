@@ -1285,7 +1285,7 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::dcdp
 
 
 
-Foam::volScalarField Foam::definedPSRflameletLibrary::cMax
+Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::cMax
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1299,22 +1299,25 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::cMax
 ) const
 {
 
-    volScalarField maxC
+    tmp<volScalarField> tmaxC
     (
-        IOobject
+        new volScalarField
         (
-            "definedPSRflameletLibrary::cMax",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimless, 0.0),
-        fixedValueFvPatchScalarField::typeName
-//        fixedValueFvPatchScalarField::typeName
+            IOobject
+            (
+                "flameletCombustionLibrary::cMax",
+                Z.time().timeName(),
+                Z.time(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            Z.mesh(),
+            dimensionedScalar("zero", dimless, 0.0),
+            fixedValueFvPatchScalarField::typeName
+    //        fixedValueFvPatchScalarField::typeName
+        )
     );
-
+    volScalarField& maxC = tmaxC.ref();
     volScalarField::Boundary& bmaxC = maxC.boundaryFieldRef();
     
     //scalar maxPVS = -GREAT;
@@ -1441,11 +1444,12 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::cMax
 
     maxC.correctBoundaryConditions();
 
-    return maxC;
+    return tmaxC;
+
 }
 
 
-Foam::volScalarField Foam::definedPSRflameletLibrary::c0
+Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::c0
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1458,21 +1462,27 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::c0
     volScalarField& Sh
 ) const
 {
-    volScalarField initC
+    tmp<volScalarField> tinitC
     (
-        IOobject
+        new volScalarField
         (
-            "definedPSRflameletLibrary::initC",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimless, 0.0),
-        fixedValueFvPatchScalarField::typeName
-//        zeroGradientFvPatchScalarField::typeName
+            IOobject
+            (
+                "definedPSRflameletLibrary::initC",
+                Z.time().timeName(),
+                Z.time(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            Z.mesh(),
+            dimensionedScalar("zero", dimless, 0.0),
+            fixedValueFvPatchScalarField::typeName
+    //        zeroGradientFvPatchScalarField::typeName
+        )
+        
     );
+
+    volScalarField& initC = tinitC.ref();
     
     volScalarField::Boundary& binitC = initC.boundaryFieldRef();
 
@@ -1606,7 +1616,8 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::c0
         Info << "name = " << initC.mesh().boundary()[patchi].name() << ", value = " << initC.boundaryField()[patchi] << endl;
     }
 */
-    return initC;
+    return tinitC;
+
 }
 
 

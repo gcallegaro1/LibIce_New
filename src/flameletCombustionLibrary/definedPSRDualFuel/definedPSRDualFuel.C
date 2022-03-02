@@ -1336,7 +1336,7 @@ Foam::volScalarField Foam::definedPSRflameletLibraryDualFuel::dcdp
 
 
 
-Foam::volScalarField Foam::definedPSRflameletLibraryDualFuel::cMax
+Foam::tmp<volScalarField> Foam::definedPSRflameletLibraryDualFuel::cMax
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1353,21 +1353,26 @@ Foam::volScalarField Foam::definedPSRflameletLibraryDualFuel::cMax
     const volScalarField& ZFuel1 = Z.mesh().lookupObject<volScalarField>("ZFuel1");
     const volScalarField& ZFuel2 = Z.mesh().lookupObject<volScalarField>("ZFuel2");
 
-    volScalarField maxC
+    tmp<volScalarField> tmaxC
     (
-        IOobject
+        new volScalarField
         (
-            "definedPSRflameletLibraryDualFuel::cMax",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimless, 0.0),
-        fixedValueFvPatchScalarField::typeName
-//        fixedValueFvPatchScalarField::typeName
+            IOobject
+            (
+                "flameletCombustionLibrary::cMax",
+                Z.time().timeName(),
+                Z.time(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            Z.mesh(),
+            dimensionedScalar("zero", dimless, 0.0),
+            fixedValueFvPatchScalarField::typeName
+    //        fixedValueFvPatchScalarField::typeName
+        )
     );
+
+    volScalarField& maxC = tmaxC.ref();
 
     volScalarField::Boundary& bmaxC = maxC.boundaryFieldRef();
     /*
@@ -1543,11 +1548,12 @@ Foam::volScalarField Foam::definedPSRflameletLibraryDualFuel::cMax
 
     maxC.correctBoundaryConditions();
 
-    return maxC;
+    return tmaxC;
+
 }
 
 
-Foam::volScalarField Foam::definedPSRflameletLibraryDualFuel::c0
+Foam::tmp<volScalarField> Foam::definedPSRflameletLibraryDualFuel::c0
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1564,21 +1570,26 @@ Foam::volScalarField Foam::definedPSRflameletLibraryDualFuel::c0
     const volScalarField& ZFuel1 = Z.mesh().lookupObject<volScalarField>("ZFuel1");
     const volScalarField& ZFuel2 = Z.mesh().lookupObject<volScalarField>("ZFuel2");
 
-    volScalarField initC
+    tmp<volScalarField> tinitC
     (
-        IOobject
+        new volScalarField
         (
-            "definedPSRflameletLibraryDualFuel::initC",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimless, 0.0),
-        fixedValueFvPatchScalarField::typeName
-//        zeroGradientFvPatchScalarField::typeName
+            IOobject
+            (
+                "definedPSRflameletLibrary::initC",
+                Z.time().timeName(),
+                Z.time(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            Z.mesh(),
+            dimensionedScalar("zero", dimless, 0.0),
+            fixedValueFvPatchScalarField::typeName
+    //        zeroGradientFvPatchScalarField::typeName
+        )
     );
+
+    volScalarField& initC = tinitC.ref();
 
     volScalarField::Boundary& binitC = initC.boundaryFieldRef();
     /*
@@ -1747,7 +1758,8 @@ Foam::volScalarField Foam::definedPSRflameletLibraryDualFuel::c0
         Info << "name = " << initC.mesh().boundary()[patchi].name() << ", value = " << initC.boundaryField()[patchi] << endl;
     }
 */
-    return initC;
+    return tinitC;
+
 }
 
 

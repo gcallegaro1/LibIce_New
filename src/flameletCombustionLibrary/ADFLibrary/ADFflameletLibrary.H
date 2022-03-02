@@ -391,7 +391,7 @@ public:
         const volScalarField& p
     ) const;
 
-    virtual volScalarField cMax
+    virtual tmp<volScalarField> cMax
     (
         const scalar& deltaT,
         const volScalarField& Z,
@@ -404,7 +404,7 @@ public:
         volScalarField& Sh
     ) const;
 
-    virtual volScalarField c0
+    virtual tmp<volScalarField> c0
     (
         const scalar& deltaT,
         const volScalarField& Z,
