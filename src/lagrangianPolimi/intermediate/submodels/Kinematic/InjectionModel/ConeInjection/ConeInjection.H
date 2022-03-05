@@ -410,6 +410,17 @@ public:
                 return direction_.value(t);
             }
 
+            virtual vector position(scalar t) const
+            {
+                return position_.value(t);
+            }
+
+            virtual vector direction(scalar t) const
+            {
+                return actualDirection(t);
+            }
+
+
             virtual scalar actualThetaOuter(scalar t) const
             {
                 return 2.0*constant::mathematical::pi*(thetaOuter_.value(t))/180.0;

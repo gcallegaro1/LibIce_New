@@ -396,6 +396,16 @@ public:
                 return 0;
             }
 
+            virtual vector position(scalar t) const
+            {
+                return vector::zero;
+            }
+
+            virtual vector direction(scalar t) const
+            {
+                return vector::zero;
+            }
+
         // I-O
 
             //- Write injection info to stream

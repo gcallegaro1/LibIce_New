@@ -264,7 +264,7 @@ Foam::ConeInjection<CloudType>::ConeInjection
 
     setConeAngleMethod();
 
-    Info << "flow rate profile" << flowRateProfile_ << endl;
+    //Info << "flow rate profile" << flowRateProfile_ << endl;
 
     // Set total volume to inject
     this->volumeTotal_ = flowRateProfile_.integrate(0, owner.db().time().timeToUserTime(duration_));
