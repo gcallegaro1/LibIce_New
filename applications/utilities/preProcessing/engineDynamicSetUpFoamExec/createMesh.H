@@ -37,7 +37,6 @@ else
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
 
-    //cmd = "surfaceFeatureExtract -case baseMesh  #"+angle;
     cmd = "surfaceFeatures -case baseMesh  #"+angle;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
@@ -293,26 +292,68 @@ systemc(cmd);
 
 if((currentPhase != COMPRESSION) || ((currentPhase == COMPRESSION) && compressionChangeDict))
 {
+/* //OLD VERSION
     cmd = "changeDictionary -case baseMesh -constant";
     cmd += " -dict system/changeDict/changeDictionaryDict_"
     + word(enginePhaseName[currentPhase])  + " #"+angle;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
+*/    
+//NEW VERSION ------>
+    cmd = "cp baseMesh/system/changeDict/changeDictionaryDict_"
+        + word(enginePhaseName[currentPhase]);
+    cmd += " baseMesh/system/changeDictionaryDict #"+angle;
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+    
+    cmd = "changeDictionary -case baseMesh -constant";
+    cmd += " -dict system/changeDictionaryDict #"+angle;
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+//NEW VERSION <------   
 }
 
+/* //OLD VERSION
 cmd = "topoSet -case baseMesh ";
 cmd += " -dict system/topoDict/topoSetDict_"
     + word(enginePhaseName[currentPhase])  + " #"+angle;
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
-
-cmd = "createPatch -overwrite -case baseMesh";
-cmd += " -dict system/createDict/createPatchDict_"
-    + word(enginePhaseName[currentPhase])  + " #"+angle;
-
+*/
+//NEW VERSION ------>
+cmd = "cp baseMesh/system/topoDict/topoSetDict_"
+    + word(enginePhaseName[currentPhase]);
+cmd += " baseMesh/system/topoSetDict #"+angle;
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
+cmd = "topoSet -case baseMesh ";
+cmd += " -dict system/topoSetDict #"+angle;
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+//NEW VERSION <------  
+
+
+/* //OLD VERSION
+cmd = "createPatch -overwrite -case baseMesh";
+cmd += " -dict system/createDict/createPatchDict_"
+    + word(enginePhaseName[currentPhase])  + " #"+angle;
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+*/
+//NEW VERSION ------>
+cmd = "cp baseMesh/system/createDict/createPatchDict_"
+    + word(enginePhaseName[currentPhase]);
+cmd += " baseMesh/system/createPatchDict #"+angle;
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+
+cmd = "createPatch -overwrite -case baseMesh ";
+cmd += " -dict system/createPatchDict #"+angle;
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+//NEW VERSION <------  
+ 
 
 // monto: do we need baffles?
 // // proper createBafflesDict depends on current enginePhase
@@ -339,6 +380,8 @@ systemc(cmd);
 // }
 
 
+// Copy mesh generation files in the newly created crank angle case
+
 cmd = "cp -r baseMesh/constant/polyMesh ";
 cmd += " case"+angle;
 cmd += "/constant/.";
@@ -355,67 +398,34 @@ if(systemc(cmd) != 0)
     return 1;
 }
 
-// Copy mesh generation files in the newly created crank angle case
-cmd = "cp baseMesh/constant/polyMesh/blockMeshDict ";
-cmd += "case"+angle+"/constant/polyMesh/.";
-Info << "cmd = " << cmd << endl;
-systemc(cmd);
-
-cmd = "cp baseMesh/system/surfaceFeatureExtractDict ";
+cmd = "cp baseMesh/system/blockMeshDict ";              //FOR NOW --> copy only the link, because the blockMeshDict is common for all meshes
 cmd += "case"+angle+"/system/.";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
-cmd = "cp baseMesh/system/snappyHexMeshDict ";
+cmd = "cp baseMesh/system/surfaceFeaturesDict ";        //FOR NOW --> it must be kept in baseMesh/system and only copied
 cmd += "case"+angle+"/system/.";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
-cmd = "cp baseMesh/system/changeDict/changeDictionaryDict_"
-    + word(enginePhaseName[currentPhase]);
-cmd += " case"+angle+"/system/.";
+cmd = "mv baseMesh/system/snappyHexMeshDict ";          //No need of still keeping snappyHexMeshDict inside baseMesh/system folder
+cmd += "case"+angle+"/system/.";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
-cmd = "mv case"+angle+"/system/changeDictionaryDict_"
-    + word(enginePhaseName[currentPhase]);
-cmd += " case"+angle+"/system/changeDictionaryDict";
+cmd = "mv baseMesh/system/changeDictionaryDict ";       //No need of still keeping changeDictionaryDict inside baseMesh/system folder
+cmd += "case"+angle+"/system/.";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
-cmd = "cp baseMesh/system/createDict/createPatchDict_"
-    + word(enginePhaseName[currentPhase]);
-cmd += " case"+angle+"/system/.";
+cmd = "mv baseMesh/system/createPatchDict ";            //No need of still keeping createPatchDict inside baseMesh/system folder
+cmd += "case"+angle+"/system/.";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
-cmd = "mv case"+angle+"/system/createPatchDict_"
-    + word(enginePhaseName[currentPhase]);
-cmd += " case"+angle+"/system/createPatchDict";
-Info << "cmd = " << cmd << endl;
-systemc(cmd);
-
-cmd = "cp baseMesh/system/topoDict/topoSetDict_"
-    + word(enginePhaseName[currentPhase]);
-cmd += " case"+angle+"/system/.";
-Info << "cmd = " << cmd << endl;
-systemc(cmd);
-
-cmd = "mv case"+angle+"/system/topoSetDict_"
-    + word(enginePhaseName[currentPhase]);
-cmd += " case"+angle+"/system/topoSetDict";
+cmd = "mv baseMesh/system/topoSetDict ";                //No need of still keeping topoSetDict inside baseMesh/system folder
+cmd += "case"+angle+"/system/.";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
 //////////////////////////////////////////////////////////////////////
-
-cmd = "cp case"+angle+"/constant/dynamicDict/dynamicMeshDict_uniform_"
-    + word(enginePhaseName[currentPhase]);
-
-cmd += " case"+angle+"/constant/dynamicMeshDict";
-Info << "cmd = " << cmd << endl;
-system(cmd);
-
-cmd = "makeEngineMesh -case case"+angle;
-Info << "cmd = " << cmd << endl;
-systemc(cmd);

@@ -38,6 +38,9 @@ Description
 #include<iomanip>
 #include<math.h>
 
+#include "graph.H" //<------ CHECK!! in options
+#include "interpolateXY.H" //<------ CHECK!! in options
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 enum enginePhase
@@ -130,22 +133,47 @@ int main(int argc, char *argv[])
     bool        noOverPhase(false);
 
     enginePhase currentPhase;
+    
+    scalar  EVO = 0;
+    scalar  EVC = 0;
+    scalar  IVO = 0;
+    scalar  IVC = 0;
 
-    scalar      EVO = readScalar(engineControlDict.lookup("EVO"));
-    scalar      EVC = readScalar(engineControlDict.lookup("EVC"));
-    scalar      IVO = readScalar(engineControlDict.lookup("IVO"));
-    scalar      IVC = readScalar(engineControlDict.lookup("IVC"));
+    Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClose",false)); //REMOVE ASAP!!
+    
+    if(calcValvesOpenClose)
+    {
+        #include "calcValvesOpenClose.H"                //Calculate EVO,EVC,IVO,IVC from valvesLift laws //NEW
+        #include "updateDictsWithCalcValvesOpenClose.H" //Write EVO,EVC,IVO,IVC on engineControlDict //NEW
+    }
+    else
+    {
+        EVO = readScalar(engineControlDict.lookup("EVO"));
+        EVC = readScalar(engineControlDict.lookup("EVC"));
+        IVO = readScalar(engineControlDict.lookup("IVO"));
+        IVC = readScalar(engineControlDict.lookup("IVC"));
+    }
+    
+    #include "rescaleEnginePhases.H" //Rescale engine phases whithin 0-720 interval
+    
+    // * * * * *  2-strokes engine  * * * * * * //
+    
+    Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
+    
+    #include "twoStrokesEnginePhases.H"
 
+    // * * * * * * * * * * * * * * * * * * * * //
+    
     word ofVersionForSnappyHexMesh(engineControlDict.lookup("OFVersionForSnappyHexMesh"));
 
-     Switch hostFile(engineControlDict.lookupOrDefault("useHostFile",false));
- 
-     word hostName("");
- 
-     if(hostFile)
-     {
-         hostName = word(engineControlDict.lookup("hostFileName"));
-     }
+    Switch hostFile(engineControlDict.lookupOrDefault("useHostFile",false));
+
+    word hostName("");
+
+    if(hostFile)
+    {
+        hostName = word(engineControlDict.lookup("hostFileName"));
+    }
      
     Switch compressionChangeDict(engineControlDict.lookupOrDefault("compressionChangeDict",false)); 
 
@@ -196,11 +224,6 @@ int main(int argc, char *argv[])
     Switch meshBlayerInsertion =
         engineControlDict.lookup("meshBlayerInsertion");
 
-    const fileName tempFileUniform("moveOutput.txt");
-    //IFstream tempTimeUniform(tempFileUniform);
-    const fileName tempFileInversePD("moveOutput_inversePD.txt");
-    //IFstream tempTimeInversePD(tempFileInversePD);
-
     word initialCase = engineControlDict.lookup("initialCase");
 
     Switch parallelRun = engineControlDict.lookup("parallelRun");
@@ -214,7 +237,15 @@ int main(int argc, char *argv[])
     Switch createMeshByScript =
         engineControlDict.lookupOrDefault("createMeshByScript", false);
 
-
+    
+    Switch testUniformDiff(engineControlDict.lookupOrDefault("testUniformDiff", true));
+    Switch testInversePDDiff(engineControlDict.lookupOrDefault("testInversePDDiff", true));
+    
+    if(!testUniformDiff && !testInversePDDiff)
+    {
+        FatalErrorIn("At least uniform or inversePD diffusivity must be tested for mesh motion") << abort(FatalError);
+    }
+    
     for (label iCycle = 0; iCycle < engineCycles.nCycles(); iCycle++)
     {
 
@@ -231,7 +262,14 @@ int main(int argc, char *argv[])
             if(caseStartTime >= engineCycles.multiCycleStartTime())
             {
                 // identifies current engine phase
-                #include "getEnginePhase.H"
+                if(twoStrokesEngine)
+                {
+                     #include "getEnginePhaseTwoStrokes.H"
+                }
+                else
+                {
+                    #include "getEnginePhase.H"
+                }
 
                 word angleTime = angle;
 
@@ -248,60 +286,88 @@ int main(int argc, char *argv[])
 
                 // create mesh with snappyHexMesh
                 #include "createMesh.H"
+                scalar uniformDuration = 0;
+                scalar inversePDDuration = 0;
+                
+                if(testUniformDiff)
+                {
+                    // movement is performed first with uniform diffusivity scheme
+                    cmd = "cp case"+angle+"/constant/dynamicDict/dynamicMeshDict_uniform_"
+                        + word(enginePhaseName[currentPhase]);
 
-                // movement is performed first with uniform diffusivity scheme
-                cmd = "cp case"+angle+"/constant/dynamicDict/dynamicMeshDict_uniform_"
-                    + word(enginePhaseName[currentPhase]);
+                    cmd += " case"+angle+"/constant/dynamicMeshDict";
+                    Info << "cmd = " << cmd << endl;
+                    system(cmd);
 
-                cmd += " case"+angle+"/constant/dynamicMeshDict";
-                Info << "cmd = " << cmd << endl;
-                system(cmd);
+                    cmd = "makeEngineMesh -case case"+angle;
+                    Info << "cmd = " << cmd << endl;
+                    systemc(cmd);
 
-                word method = "uniform";
+                    word method = "uniform";
+                    
+                    // move mesh with moveEngineDynamicMesh
+                    if(twoStrokesEngine)
+                    {
+                        #include "moveMeshTwoStrokesEngine.H"
+                    }
+                    else
+                    {
+                        #include "moveMesh.H"
+                    }
 
+                    // read startTimes from the output of moveMesh
+                    IFstream lastValidMeshTime("moveOutput.txt");
+                    scalar lastTimeMesh;
+                    lastValidMeshTime.read(lastTimeMesh);
+                    cmd = "cp moveOutput.txt moveOutput_uniform.txt";
+                    Info << "cmd = " << cmd << endl;
+                    system(cmd);
 
-                // move mesh with moveEngineDynamicMesh
-                #include "moveMesh.H"
+                    //Info << "temp_uniform = " << lastTimeMesh << endl;
+                    uniformDuration = lastTimeMesh;
+                }
+                
+                if(testInversePDDiff)
+                {                
+                    // movement is performed also with inversePD diffusivity scheme
+                    cmd = "cp case"+angle+"/constant/dynamicDict/dynamicMeshDict_inversePD_"
+                        +  word(enginePhaseName[currentPhase]);
 
-                // read startTimes from the output of moveMesh
-                IFstream tempTimeUniform(tempFileUniform);
-                scalar temp_uniform;
-                tempTimeUniform.read(temp_uniform);
-                cmd = "cp moveOutput.txt moveOutput_uniform.txt";
-                Info << "cmd = " << cmd << endl;
-                system(cmd);
+                    cmd += " case"+angle+"/constant/dynamicMeshDict";
+                    Info << "cmd = " << cmd << endl;
+                    system(cmd);
 
-                Info << "temp_uniform = " << temp_uniform<< endl;
+                    cmd = "makeEngineMesh -case case"+angle;
+                    Info << "cmd = " << cmd << endl;
+                    systemc(cmd);
 
-                // movement is performed also with inversePD diffusivity scheme
-                cmd = "cp case"+angle+"/constant/dynamicDict/dynamicMeshDict_inversePD_"
-                    +  word(enginePhaseName[currentPhase]);
+                    word method = "inversePD";
 
-                cmd += " case"+angle+"/constant/dynamicMeshDict";
-                Info << "cmd = " << cmd << endl;
-                system(cmd);
+                    if(twoStrokesEngine)
+                    {
+                        #include "moveMeshTwoStrokesEngine.H"
+                    }
+                    else
+                    {
+                        #include "moveMesh.H"
+                    }
+                    
+                    // read startTimes from the output of moveMesh
+                    IFstream lastValidMeshTime("moveOutput.txt");
+                    scalar lastTimeMesh;
+                    lastValidMeshTime.read(lastTimeMesh);
+                    cmd = "cp moveOutput.txt moveOutput_inversePD.txt";
+                    Info << "cmd = " << cmd << endl;
+                    system(cmd);
 
-                method = "inversePD";
+                    //Info << "temp_inversePD = " << lastTimeMesh << endl;
+                    inversePDDuration = lastTimeMesh;
+                }
 
-                #include "moveMesh.H"
-
-                cmd = "cp moveOutput.txt moveOutput_inversePD.txt";
-                Info << "cmd = " << cmd << endl;
-                system(cmd);
-
-                IFstream tempTimeInversePD(tempFileInversePD);
-                scalar temp_inversePD;
-                tempTimeInversePD.read(temp_inversePD);
-
-                /*//IFstream tempTime(tempFileName);
-                  scalar temp2;
-                  tempTime.read(temp2);
-                  scalar temp_inversePD = temp2;
-                */
-                Info << "temp_uniform = " << temp_uniform << endl;
-                Info << "temp_inversePD = " << temp_inversePD << endl;
-
-                if(temp_uniform >= temp_inversePD)
+                Info << "temp_uniform = " << uniformDuration << endl;
+                Info << "temp_inversePD = " << inversePDDuration << endl;
+                
+                if(uniformDuration >= inversePDDuration)
                 {
                     cmd = "cp case"+angle+"/constant/dynamicDict/dynamicMeshDict_uniform_"
                         +  word(enginePhaseName[currentPhase]);
@@ -314,16 +380,33 @@ int main(int argc, char *argv[])
                     Info << "cmd = " << cmd << endl;
                     system(cmd);
 
-                    iTime = temp_uniform;
+                    iTime = uniformDuration;
                 }
                 else
                 {
-                    iTime = temp_inversePD;
+                    cmd = "cp case"+angle+"/constant/dynamicDict/dynamicMeshDict_inversePD_"
+                        +  word(enginePhaseName[currentPhase]);
+
+                    cmd += " case"+angle+"/constant/dynamicMeshDict";
+                    Info << "cmd = " << cmd << endl;
+                    system(cmd);
+
+                    cmd = "cp moveOutput_inversePD.txt moveOutput.txt";
+                    Info << "cmd = " << cmd << endl;
+                    system(cmd);
+                    
+                    iTime = inversePDDuration;
                 }
 
                 if(iTime == iTime_old)
                 {
-                    iTime = iTime_old + engineCycles.multiCycleDeltaT()[0];
+                    //iTime = iTime_old + engineCycles.multiCycleDeltaT()[0];  //OLD wrong version because forces a time increase despite the mesh movement was failed
+                    FatalErrorIn("engineDynamicSetUpFoamExec.C")
+                        << "FAILURE in the MESH MOVEMENT with both 'uniform' and 'inversePD' approaches." << nl
+                        << "    Mesh generated at Crank Angle = " << iTime_old << nl
+                        << "    is valid only until Crank Angle = " << iTime << nl << nl
+                        << "    --> IMPROVE MESH at Crank Angle = " << iTime_old << nl << nl
+                        << exit(FatalError);
                 }
 
                 word angle = Foam::name(iTime + iCycle*720);

@@ -1,0 +1,3 @@
+createFullCycleDicts.C
+
+EXE = $(POLIMI_APPBIN)/createFullCycleDicts

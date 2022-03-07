@@ -315,12 +315,78 @@ int main(int argc, char *argv[])
     scalar maxCA = readScalar(runTime.engineDict().lookup("maxMeshValidity"));
     maxCA = runTime.theta() + maxCA;
 
+    Switch checkValidityWithPistonAndValveDisplacement(runTime.engineDict().lookupOrDefault("checkValidityWithPistonAndValveDisplacement",false));
+
+    scalar absPistonCoeff = GREAT;
+    scalar absValveCoeff = GREAT;
+    //scalar relPistonCoeff = GREAT;
+    //scalar relValveCoeff = GREAT;
+    //scalar minValidity = maxCA;
+
+    if(checkValidityWithPistonAndValveDisplacement)
+    {
+
+        Info << "Mesh validity will be verified with piston and valve motion" << endl;
+
+        absPistonCoeff = readScalar(runTime.engineDict().lookup("absPistonCoeff"));
+        absValveCoeff = readScalar(runTime.engineDict().lookup("absValveCoeff"));
+        //relPistonCoeff = readScalar(runTime.engineDict().lookup("relPistonCoeff"));
+        //relValveCoeff = readScalar(runTime.engineDict().lookup("relValveCoeff"));
+        //minValidity = readScalar(runTime.engineDict().lookup("minValidity"));
+    }
+
+    scalar pistonPos0 = runTime.pistonPosition(runTime.theta());
+    dimensionedScalar strokeDim = runTime.engineDict().lookup("stroke");
+    scalar stroke = strokeDim.value();
+
+    scalarField curValvesLift0 = mesh.curValvesLift();
+    scalarField maxValvesLift = mesh.maxValvesLift();
+
     for (runTime++; !runTime.end() && runTime.theta()<maxCA; runTime++)
     {
         Info<< "Time = " << runTime.timeName() << endl;
 
+        Info << "Piston position = " << runTime.pistonPosition(runTime.theta()) << ", pistonPosition0 = " << pistonPos0 << endl;
+
         mesh.update();
         runTime.write();
+
+        scalar curPistonPosition = runTime.pistonPosition(runTime.theta());
+        scalar deltaPistonPosition = mag(curPistonPosition-pistonPos0);
+
+        if(deltaPistonPosition > absPistonCoeff*stroke)
+        {
+            Info << "Piston displacement exceeded " << absPistonCoeff << "*" << stroke*1e3 << " mm" << endl;
+            break;
+        }
+        else
+        {
+            Info << "Piston relative displacement : " << deltaPistonPosition*1e3 <<  " mm, max displacement : " << absPistonCoeff*stroke*1e3 << " mm" << endl;
+        }
+
+
+        scalarField curValvesLift = mesh.curValvesLift();
+
+        bool isValveDisplExceeded = false;
+        forAll(curValvesLift, cvi)
+        {
+            Info << "Valve " << cvi << ", lift = " << curValvesLift[cvi] << endl;
+            scalar deltaValve = mag(curValvesLift[cvi] - curValvesLift0[cvi]);
+            if(deltaValve > absValveCoeff*maxValvesLift[cvi])
+            {
+                Info << "Valve " << cvi <<  " displacement exceeded " << absValveCoeff << "*" << maxValvesLift[cvi]*1e3 << " mm" << endl;
+                isValveDisplExceeded = true;
+            }
+            else
+            {
+                Info << "Valve : " << cvi << " relative displacement : " << deltaValve*1e3 <<  " mm, max displacement : " << absValveCoeff*maxValvesLift[cvi]*1e3 << " mm" << endl;
+            }
+        }
+
+        if(isValveDisplExceeded)
+        {
+            break;
+        }
 
         {
             faceSet faces(mesh, "nonOrthoFaces", mesh.nFaces()/100+1);

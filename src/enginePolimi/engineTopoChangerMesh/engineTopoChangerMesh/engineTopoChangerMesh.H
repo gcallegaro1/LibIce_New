@@ -141,6 +141,16 @@ public:
         //- Set Boundary Velocities
         virtual void setBoundaryVelocity(volVectorField& U) = 0;
 
+        virtual scalarField maxValvesLift()
+        {
+            return scalarField(0);
+        }
+
+        virtual scalarField curValvesLift()
+        {
+            return scalarField(0);
+        }
+
 };
 
 

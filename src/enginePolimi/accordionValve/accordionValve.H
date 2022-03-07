@@ -255,6 +255,9 @@ public:
             //- Return current lift
             scalar curLift() const;
 
+            //- Return current lift
+            scalar maxLift() const;
+
             //- Return valve velocity for current time-step
             scalar curVelocity() const;
 

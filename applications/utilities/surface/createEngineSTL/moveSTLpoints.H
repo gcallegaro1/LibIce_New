@@ -211,11 +211,15 @@ forAll(pointFieldPtrList, liftI)
         true
     );
 
-    sLiftS << crankAngles[liftI];
+    word crankAngleName = Foam::name(crankAngles[liftI]);
+    
+    #include "getCrankAngleName.H"
+
+    sLiftS << crankAngleName;
     sLift = sLiftS.str();
     sLiftS.rewind();
 
-    outStlName = runTime.rootPath()/runTime.caseName()/runTime.constant()/"triSurface"/("crankAngle_0"+ sLift +".stl");
+    outStlName = runTime.rootPath()/runTime.caseName()/runTime.constant()/"triSurface"/("crankAngle_"+ sLift +".stl");
 
 
     Info << "Writing STL file: " << outStlName << "... ";

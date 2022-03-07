@@ -196,6 +196,10 @@ Foam::scalar Foam::engineValve::curLift() const
     );
 }
 
+Foam::scalar Foam::engineValve::maxLift() const
+{
+    return max(liftProfile_.y());
+}
 
 Foam::scalar Foam::engineValve::curVelocity() const
 {

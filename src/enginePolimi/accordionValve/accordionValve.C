@@ -185,6 +185,12 @@ bool Foam::accordionValve::isOpen() const
 }
 
 
+Foam::scalar Foam::accordionValve::maxLift() const
+{
+    return max(liftProfile_.y());
+}
+
+
 Foam::scalar Foam::accordionValve::curLift() const
 {
     return max
