@@ -420,7 +420,6 @@ public:
                 return actualDirection(t);
             }
 
-
             virtual scalar actualThetaOuter(scalar t) const
             {
                 return 2.0*constant::mathematical::pi*(thetaOuter_.value(t))/180.0;
