@@ -1,6 +1,5 @@
 if(parallelRun)
 {
-    //cmd = "decomposeParEngine -case case"+angle;
     cmd = "decomposePar -case case"+angle;
     cmd += " -force";
     cmd += " # " + method;
@@ -18,6 +17,14 @@ if(parallelRun)
     cmd += " case"+angle;
 
     scalar endTime = -GREAT;
+    
+    //****
+    
+    scalar fTime = std::fmod(iTime, 720.0);
+    
+    #include "orderEnginePhases.H"
+    
+    //****
 
     switch (currentPhase)
     {
@@ -25,7 +32,15 @@ if(parallelRun)
             endTime = IVC;
             break;
         case EXHAUST:
-            endTime = min(IVO,EVC);
+            if(ordIVO < ordEVC)
+            {
+                endTime = IVO;
+            }
+            else
+            {
+                endTime = EVC;
+            }
+            //endTime = min(IVO,EVC);  //OLD version
             break;
         case OVERLAP:
             endTime = EVC;

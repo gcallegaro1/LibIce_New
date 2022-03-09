@@ -1,0 +1,38 @@
+// ****** READ system/engineControlDict
+
+//- Do you want to calculate EVO,EVC,IVO,IVC from valvesLift laws?
+Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClose",false)); //REMOVE ASAP!!
+
+
+//- OpenFOAM version for running snappyHexMesh
+word ofVersionForSnappyHexMesh(engineControlDict.lookup("OFVersionForSnappyHexMesh"));
+
+
+//- Do you need to use an hostFile?
+Switch hostFile(engineControlDict.lookupOrDefault("useHostFile",false));
+
+word hostName("");
+
+if(hostFile)
+{
+    hostName = word(engineControlDict.lookup("hostFileName"));
+}
+
+
+//- Read if running meshing operations in parallel and the number of processors
+Switch parallelRun = engineControlDict.lookup("parallelRun");
+
+label np = 0;
+
+if(parallelRun)
+{
+    np = readScalar(engineControlDict.lookup("numberOfSubDomains"));
+}
+
+
+//- Are you simulating a two strokes engine?
+Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
+
+
+//- What is the folder name of the initial "default" case?
+word initialCase = engineControlDict.lookup("initialCase");

@@ -8,10 +8,6 @@ IOdictionary createEngineSTLDict
 convertToMeters =
     createEngineSTLDict.lookupOrDefault<scalar>("convertToMeters",1.0);
 
-// unused. What is it intended for?
-// const Switch mergeSTLsurfaces =
-// createEngineSTLDict.lookupOrDefault<Switch>("mergeSTLsurfaces",false);
-
 const word intakeLiftFile =
     createEngineSTLDict.subDict("intakeValves").lookup("intakeLiftFile");
 const word exhaustLiftFile =
