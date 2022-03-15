@@ -193,6 +193,11 @@ void Foam::KinematicCloud<CloudType>::evolveCloud
 
     if (solution_.transient())
     {
+
+        // Assume that motion will update the cellOccupancy as necessary
+        // before it is required.
+        cloud.motion(cloud, td);
+
         label preInjectionSize = this->size();
 
         this->surfaceFilm().inject(cloud);
@@ -206,11 +211,16 @@ void Foam::KinematicCloud<CloudType>::evolveCloud
         }
        
         injectors_.inject(cloud, td);
-        
+
+        /*               
         // Assume that motion will update the cellOccupancy as necessary
         // before it is required.
         cloud.motion(cloud, td);
-
+        */
+        
+        // tommaso added after moving the cloud.motion at the beginning of the time-step
+        updateCellOccupancy();
+        
         stochasticCollision().update(td, solution_.trackTime());
     }
     else

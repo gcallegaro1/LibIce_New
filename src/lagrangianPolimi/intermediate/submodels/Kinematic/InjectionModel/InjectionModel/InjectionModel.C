@@ -598,8 +598,8 @@ void Foam::InjectionModel<CloudType>::inject
 
                     if (pPtr->move(cloud, td, dt))
                     {
-                            validParcels++;            
-                            cloud.addParticle(pPtr);
+                        validParcels++;            
+                        cloud.addParticle(pPtr);
                     }
                     else
                     {

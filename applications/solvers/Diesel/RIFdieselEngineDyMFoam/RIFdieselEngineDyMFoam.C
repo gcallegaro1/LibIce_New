@@ -282,18 +282,21 @@ int main(int argc, char *argv[])
             else
             {
 
-
+                /*
                 forAll(Y, ns)
                 {
                     Info << "PRE: Y name = " << Y[ns].name() << ", max = " << max(Y[ns]).value() << ", min = " << min(Y[ns]).value() << endl;
                 }
-
+                */
+                
                 #include "YEqnVirtualFuel.H"
-
+                
+                /*
                 forAll(Y, ns)
                 {
                     Info << "POST: Y name = " << Y[ns].name() << ", max = " << max(Y[ns]).value() << ", min = " << min(Y[ns]).value() << endl;
                 }
+                */
 
             }
             

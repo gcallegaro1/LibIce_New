@@ -120,6 +120,9 @@
 
                     if(solveUpToMaxZ_)
                     {
+                        
+                        Info << "Reaction rate limited for Z > " << maxZ_ << endl;
+                        
                         forAll(z, celli)
                         {
                             if(z[celli] > maxZ_)
