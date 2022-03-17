@@ -39,12 +39,12 @@ SourceFiles
 #include "scalarIOList.H"
 #include "getVirtualSpeciesComposition.H"
 #include "IFstream.H"
+#include "Time.H"
 #include "flameletCombustionLibraryFunctions.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
-
 
 class ADFPDFflameletLibrary
 :
@@ -53,8 +53,7 @@ class ADFPDFflameletLibrary
 
 private:
 
-        enum tableVariables {segMF, segPV, progressVariable, mixtureFraction, scalarDiss, temperature, pressure, tableEnd_};
-        //enum tableBounds {c0Bound, cMaxBound, tableBoundsEnd_};
+        enum tableVariables {progressVariable, segMF, mixtureFraction, scalarDiss, temperature, pressure, tableEnd_};
 
         static const label nDimensions_;
 
@@ -64,9 +63,9 @@ private:
         word tableName_;
 
         fileName PSRlibraryPath_;
-        fileName ADFPDFTableName_;
+        fileName ADFTableName_;
 
-        Time ADFPDFTime_;
+        Time ADFTime_;
 
         IFstream settingsFile_;
         dictionary settingsDict_;
@@ -95,9 +94,6 @@ private:
         scalar pMin_;
         scalar pMax_;
 
-        scalar ChiMin_;
-        scalar ChiMax_;
-
         scalar cMin_;
         scalar cMax_;
 
@@ -107,23 +103,26 @@ private:
         scalar c2Min_;
         scalar c2Max_;
 
+        scalar ChiMin_;
+        scalar ChiMax_;
+
         label nSubCycles_;
 
         label nZIntervals_;
         label nTIntervals_;
         label nPIntervals_;
-        label nChiIntervals_;
         label nCIntervals_;
         label nZ2Intervals_;
         label nC2Intervals_;
+        label nChiIntervals_;
 
         scalar stoichiometricMixtureFraction_;
         scalar equivMaxForLibrary_;
         scalar equivMinForLibrary_;
 
-
         PtrList<scalarIOList> tableData_;
-      //  PtrList<scalarIOList> tablec0cMaxData_;
+        scalarField maxTableData_;
+        scalarField minTableData_;
 
         PtrList<scalarField> dataIntervals_;
 
@@ -132,15 +131,15 @@ private:
 
         scalar minCForCDot_;
 
-        Switch pvSourceFromTime_;
         scalarField outputSpeciesW_;
 
         scalar ATOL_;
-
+        
         //- Construct as copy (not implemented)
         ADFPDFflameletLibrary(const ADFPDFflameletLibrary&);
 
         void operator=(const ADFPDFflameletLibrary&);
+
 
         scalar multiLinearInterpolation
         (
@@ -152,8 +151,8 @@ private:
             label icNext,
             label izPrev,
             label izNext,
-            label ichiPrev,
-            label ichiNext,
+            label iChiPrev,
+            label iChiNext,
             label ituPrev,
             label ituNext,
             label ipPrev,
@@ -178,8 +177,8 @@ private:
             label icNext,
             label izPrev,
             label izNext,
-            label ichiPrev,
-            label ichiNext,
+            label iChiPrev,
+            label iChiNext,
             label itPrev,
             label itNext,
             label ipPrev,
@@ -204,8 +203,8 @@ private:
             label icNext,
             label izPrev,
             label izNext,
-            label ichiPrev,
-            label ichiNext,
+            label iChiPrev,
+            label iChiNext,
             label ituPrev,
             label ituNext,
             label ipPrev,
@@ -220,9 +219,6 @@ private:
             const scalarIOList& dataField
         ) const;
 
-// Aggiungo interpolated cMax e c0 come nel definedPSR ----------------------------
-
-
         scalar interpolateCMax
         (
             label ic2Prev,
@@ -233,14 +229,15 @@ private:
             label icNext,
             label izPrev,
             label izNext,
-            label ichiPrev,
-            label ichiNext,
+            label iChiPrev,
+            label iChiNext,
             label ituPrev,
             label ituNext,
             label ipPrev,
             label ipNext,
             scalar p,
             scalar T,
+            scalar Chi,
             scalar Z,
             scalar c,
             scalar Z2,
@@ -258,31 +255,31 @@ private:
             label icNext,
             label izPrev,
             label izNext,
-            label ichiPrev,
-            label ichiNext,
+            label iChiPrev,
+            label iChiNext,
             label ituPrev,
             label ituNext,
             label ipPrev,
             label ipNext,
             scalar p,
             scalar T,
+            scalar Chi,
             scalar Z,
             scalar c,
             scalar Z2,
             scalar c2,
             const scalarIOList& dataField
         ) const;
-//----------------------------------------------------------------
-
+        
         label getTableFullIndex
         (
             label ipPrev,
             label itPrev,
             label ichiPrev,
             label izPrev,
-            label icPrev,
             label iz2Prev,
-            label ic2Prev
+            label icPrev
+//            label ic2Prev
         ) const;
 
 public:
@@ -335,6 +332,7 @@ public:
     {
         return true;
     }
+
 
     virtual tmp<volScalarField> pvSource
     (
@@ -393,7 +391,6 @@ public:
         const volScalarField& p
     ) const;
 
-
     virtual tmp<volScalarField> cMax
     (
         const scalar& deltaT,
@@ -419,7 +416,6 @@ public:
         const volScalarField& p,
         volScalarField& Sh
     ) const;
-//-------------------------------------------------
 
     virtual volScalarField ignDly
     (
@@ -483,12 +479,11 @@ public:
     {
         return 0;
     }
-
+    
     virtual scalar stoichiometricMixtureFraction2() const
     {
         return 0;
     }
-
 
 };
 

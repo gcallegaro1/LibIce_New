@@ -27,6 +27,8 @@ License
 #include "addToRunTimeSelectionTable.H"
 #include "zeroGradientFvPatchFields.H"
 #include "IFstream.H"
+#include "timeSelector.H"
+#include "argList.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -44,7 +46,7 @@ namespace Foam
 
 }
 
-const label ADFPDFflameletLibrary::nDimensions_(7);
+const label ADFPDFflameletLibrary::nDimensions_(6);
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -56,16 +58,17 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     flameletCombustionLibrary(dict, T),
     libraryDict_(dict),
     masterDir_(fileName(libraryDict_.lookup("masterDir")).expand()),
-    tableName_(libraryDict_.lookup("tableName")),
+    tableName_(libraryDict_.lookup("ADFTableName")),
+
+
     PSRlibraryPath_(fileName(masterDir_/tableName_)),
+    ADFTableName_(tableName_),
 
-    ADFPDFTableName_(tableName_),
-
-    ADFPDFTime_
+    ADFTime_
     (
         Time::controlDictName,
         masterDir_,
-        ADFPDFTableName_
+        ADFTableName_
     ),
 
     settingsFile_(PSRlibraryPath_/"tableProperties"),
@@ -93,33 +96,34 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     pMin_(min(pInterval_)),
     pMax_(max(pInterval_)),
 
-    ChiMin_(min(ChiInterval_)),
-    ChiMax_(max(ChiInterval_)),
-
     z2Min_(min(z2Interval_)),
     z2Max_(max(z2Interval_)),
 
     c2Min_(min(c2Interval_)),
     c2Max_(max(c2Interval_)),
 
+    ChiMin_(min(ChiInterval_)),
+    ChiMax_(max(ChiInterval_)),
+
     nSubCycles_(libraryDict_.lookupOrDefault("nSubCycles" , 1)),
 
     nZIntervals_(zInterval_.size()),
     nTIntervals_(tInterval_.size()),
     nPIntervals_(pInterval_.size()),
-    nChiIntervals_(ChiInterval_.size()),
     nCIntervals_(cInterval_.size()),
     nZ2Intervals_(z2Interval_.size()),
     nC2Intervals_(c2Interval_.size()),
+    nChiIntervals_(ChiInterval_.size()),
 
     stoichiometricMixtureFraction_(readScalar(settingsDict_.lookup("stoichiometricMixtureFraction"))),
 
     equivMaxForLibrary_(readScalar(libraryDict_.lookup("equivMaxForLibrary"))),
     equivMinForLibrary_(readScalar(libraryDict_.lookup("equivMinForLibrary"))),
 
-    tableData_(2+outputSpecies_.size()+nVirtualSpecies),
+//    tableData_(2+outputSpecies_.size()+nVirtualSpecies),
+    tableData_(0),
 
-    dataIntervals_(7),
+    dataIntervals_(6),
 
     logTemperature_(libraryDict_.lookup("logTemperature")),
     logTime_(libraryDict_.lookup("logTime")),
@@ -127,11 +131,16 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     //lo aggiungo per evitare di calcolare il cDot con la c troppo piccola
     minCForCDot_(readScalar(libraryDict_.lookup("minCForCDot"))),
 
-    pvSourceFromTime_(libraryDict_.lookup("pvSourceFromTime")),
     outputSpeciesW_(settingsDict_.lookup("outputSpeciesW")),
 
     ATOL_(settingsDict_.lookupOrDefault("ATOL", 1))
 {
+
+    Switch useRepairedFields = false;
+    if(libraryDict_.found("useRepairedFields"))
+    {
+        useRepairedFields = Switch(libraryDict_.lookup("useRepairedFields"));
+    }
 
     Info << "stoichiometricMixtureFraction is " << stoichiometricMixtureFraction_ << endl;
 
@@ -157,46 +166,36 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
 
     label nOutputSpecies = outputSpecies_.size();
 
-    label cMinIndex = 0;
-    label cMaxIndex = 0;
-
     label curLabel = 0;
+    word prefix("");
+    if(useRepairedFields)
+    {
+        prefix = "repaired";
+    }
 
-    tableData_.set
-    (
-        curLabel,
-        new scalarIOList
+    {
+
+        Info << "reading ADFcDot" << endl;
+        label curSize = tableData_.size();
+        tableData_.setSize(curSize+1);
+        tableData_.set
         (
-            IOobject
+            curLabel,
+            new scalarIOList
             (
-                "segregatedcDot",
-                ADFPDFTime_.constant(),
-                ADFPDFTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
+                IOobject
+                (
+                    prefix+"segregatedcDot",
+                    ADFTime_.constant(),
+                    ADFTime_,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
             )
-        )
-    );
+        );
+        Info << tableData_[curLabel].name() << endl;
 
-    //Info << "segregatedCdot = " << tableData_[curLabel] << endl;
-
-    curLabel++;
-
-    tableData_.set
-    (
-        curLabel,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "segregatedtableSh",
-                ADFPDFTime_.constant(),
-                ADFPDFTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
+    }
 
     curLabel++;
 
@@ -207,6 +206,11 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     for(label i = curLabel; i < curEnd; i++)
     {
 
+        Info << "reading ADFvirtualSpecies" << Foam::name(localLabel) << endl;
+
+        label curSize = tableData_.size();
+        tableData_.setSize(curSize+1);
+
         tableData_.set
         (
             i,
@@ -214,9 +218,9 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
             (
                 IOobject
                 (
-                    "segregatedvirtualSpecies"+Foam::name(localLabel),
-                    ADFPDFTime_.constant(),
-                    ADFPDFTime_,
+                    prefix+"segregatedvirtualSpecies"+Foam::name(localLabel),
+                    ADFTime_.constant(),
+                    ADFTime_,
                     IOobject::MUST_READ,
                     IOobject::NO_WRITE
                 )
@@ -235,6 +239,10 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     for(label i = curLabel; i < curEnd; i++)
     {
 
+        Info << "reading ADFoutputSpecies" << outputSpecies_[localLabel] << endl;
+
+        label curSize = tableData_.size();
+        tableData_.setSize(curSize+1);
 
         tableData_.set
         (
@@ -243,9 +251,9 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
             (
                 IOobject
                 (
-                    "segregatedoutputSpecies"+outputSpecies_[localLabel],
-                    ADFPDFTime_.constant(),
-                    ADFPDFTime_,
+                    prefix+"segregatedoutputSpecies"+outputSpecies_[localLabel],
+                    ADFTime_.constant(),
+                    ADFTime_,
                     IOobject::MUST_READ,
                     IOobject::NO_WRITE
                 )
@@ -260,83 +268,128 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
 
     tableData_.setSize(curTableSize+1);
 
-    tableData_.set
-    (
-        curTableSize,
-        new scalarIOList
+    Info << "reading ADFcMax" << endl;
+    {
+
+        tableData_.set
         (
-            IOobject
+            curTableSize,
+            new scalarIOList
             (
-                "segregatedpvTime",
-                ADFPDFTime_.constant(),
-                ADFPDFTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
+                IOobject
+                (
+                    prefix+"segregatedcMax",
+                    ADFTime_.constant(),
+                    ADFTime_,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
             )
-        )
-    );
+        );
+
+    }
 
     curTableSize = tableData_.size();
 
     tableData_.setSize(curTableSize+1);
 
-    cMaxIndex = curTableSize;
+    Info << "reading ADFcMin" << endl;
+    {
 
-    tableData_.set
-    (
-        curTableSize,
-        new scalarIOList
+        tableData_.set
         (
-            IOobject
+            curTableSize,
+            new scalarIOList
             (
-                "segregatedcMax",
-                ADFPDFTime_.constant(),
-                ADFPDFTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
+                IOobject
+                (
+                    prefix+"segregatedcMin",
+                    ADFTime_.constant(),
+                    ADFTime_,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
             )
-        )
-    );
+        );
 
+    }
 
-    curTableSize = tableData_.size();
+    //Pout << "curTableSize = " << curTableSize << ", tableData = " << tableData_.size() << endl;
+    //Pout << "setting data intervals sizes" << endl;
 
-    tableData_.setSize(curTableSize+1);
+    dataIntervals_.set(0, cInterval_);
+    dataIntervals_.set(1, z2Interval_);
+    dataIntervals_.set(2, zInterval_);
+    dataIntervals_.set(3, ChiInterval_);
+    dataIntervals_.set(4, tInterval_);
+    dataIntervals_.set(5, pInterval_);
 
-    cMinIndex = curTableSize;
-    tableData_.set
-    (
-        curTableSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "segregatedcMin",
-                ADFPDFTime_.constant(),
-                ADFPDFTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
+    label tableSizeFromInterval = z2Interval_.size() * c2Interval_.size() * cInterval_.size() * zInterval_.size() * tInterval_.size() * pInterval_.size() * ChiInterval_.size();
 
-    dataIntervals_.set(0, z2Interval_);
-    dataIntervals_.set(1, c2Interval_);
-    dataIntervals_.set(2, cInterval_);
-    dataIntervals_.set(3, zInterval_);
-    dataIntervals_.set(4, ChiInterval_);
-    dataIntervals_.set(5, tInterval_);
-    dataIntervals_.set(6, pInterval_);
-
-    label tableSizeFromInterval = z2Interval_.size() * c2Interval_.size() * cInterval_.size() * zInterval_.size() * ChiInterval_.size() * tInterval_.size() * pInterval_.size();
     label tableSizeFromFields = tableData_[0].size();
 
-    Info << "tableSizeFromInterval = " << tableSizeFromInterval << ", tableSizeFromFields = " << tableSizeFromFields << endl;
+/*
+    Pout << "tableSize = " << tableData_.size() << endl;
+    Pout << "tableSizeFromInterval = " << tableSizeFromInterval << ", tableSizeFromFields = " << tableSizeFromFields << endl;
+
+    Pout << "pre max SET" << endl;
+*/
+    maxTableData_.setSize(tableData_.size());
+    minTableData_.setSize(tableData_.size());
+
+    forAll(tableData_, i)
+    {
+        Info << tableData_[i].name() << endl;
+        //maxTableData_[i] = max(tableData_[i]);
+        //minTableData_[i] = min(tableData_[i]);
+    }
+
+//    Pout << "post max SET 2" << endl;
+
     if(tableSizeFromInterval != tableSizeFromFields)
     {
         FatalErrorIn("Size from table arrays: ") << tableSizeFromInterval << "not consistent with data fields: " << tableSizeFromFields << abort(FatalError);
     }
 
+//    Pout << "end all" << endl;
+
+/*
+    if(Pstream::master)
+    {
+        forAll(pInterval_, ip)
+        {
+            forAll(tInterval_, it)
+            {
+                forAll(ChiInterval_, ichi)
+                {
+                    forAll(zInterval_, iz)
+                    {
+                        forAll(z2Interval_, iz2)
+                        {
+                            label curIndex = ip * tInterval_.size() * ChiInterval_.size() * zInterval_.size() * z2Interval_.size() * cInterval_.size()
+                                             + it * ChiInterval_.size() * zInterval_.size() * z2Interval_.size()* cInterval_.size()
+                                             + ichi * zInterval_.size() * z2Interval_.size()* cInterval_.size()
+                                             + iz * z2Interval_.size()* cInterval_.size()
+                                             + iz2* cInterval_.size();
+
+                            Info    << "for p = " << pInterval_[ip]
+                                    << ", T = " << tInterval_[it]
+                                    << ", Chi = " << ChiInterval_[ichi]
+                                    << ", Z = " << zInterval_[iz]
+                                    << ", Z2 = " << z2Interval_[iz2] << endl;
+
+                            forAll(tableData_, tii)
+                            {
+                                Info << tableData_[tii].name() << ":" << tableData_[tii][curIndex]  << ", " << tableData_[tii][curIndex+cInterval_.size()] << endl;
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+    }
+*/
 }
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
@@ -371,7 +424,7 @@ void Foam::ADFPDFflameletLibrary::updateComposition
         scalar z2i = min(max(Z2[celli], z2Min_), z2Max_);
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
 
-        scalar chii = min(max(Chi[celli], ChiMin_), ChiMax_);
+        scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -392,7 +445,7 @@ void Foam::ADFPDFflameletLibrary::updateComposition
         getClosestIndexes(ic2Prev, ic2Next, c2i, c2Interval_, c2Min_, c2Max_);
 
         label iChiPrev, iChiNext;
-        getClosestIndexes(iChiPrev, iChiNext, chii, ChiInterval_, ChiMin_, ChiMax_);
+        getClosestIndexes(iChiPrev, iChiNext, Chii, ChiInterval_, ChiMin_, ChiMax_);
 
         scalarField interpData = multiLinearInterpolation
         (
@@ -412,61 +465,35 @@ void Foam::ADFPDFflameletLibrary::updateComposition
             ipNext,
             pi,
             Tui,
-            chii,
+            Chii,
             zi,
             ci,
             z2i,
             c2i,
             tableData_
         );
-
-/*
-        scalarField interpData = multiLinearInterpolation
-        (
-            ic2Prev,
-            ic2Next,
-            iz2Prev,
-            iz2Next,
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            iChiPrev,
-            iChiNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            pi,
-            Tui,
-            chii,
-            zi,
-            ci,
-            z2i,
-            c2i,
-            tableData_
-        );
-*/
 
         forAll(Y, i)
         {
             Y[i][celli] = 0.0;
         }
 
-        Y[fuelIndexes_[0]][celli] = interpData[2+virtualIndexing::fuel];
-        Y[o2Index_][celli] = interpData[2+virtualIndexing::O2];
-        Y[n2Index_][celli] = interpData[2+virtualIndexing::N2];
-        Y[co2Index_][celli] = interpData[2+virtualIndexing::CO2];
-        Y[h2oIndex_][celli] = interpData[2+virtualIndexing::H2O];
-        Y[h2Index_][celli] = interpData[2+virtualIndexing::H2];
-        Y[coIndex_][celli] = interpData[2+virtualIndexing::CO];
+        Y[fuelIndexes_[0]][celli] = interpData[1+virtualIndexing::fuel];
+        Y[o2Index_][celli] = interpData[1+virtualIndexing::O2];
+        Y[n2Index_][celli] = interpData[1+virtualIndexing::N2];
+        Y[co2Index_][celli] = interpData[1+virtualIndexing::CO2];
+        Y[h2oIndex_][celli] = interpData[1+virtualIndexing::H2O];
+        Y[h2Index_][celli] = interpData[1+virtualIndexing::H2];
+        Y[coIndex_][celli] = interpData[1+virtualIndexing::CO];
 
         forAll(Youtput, i)
         {
-            Youtput[i][celli] = interpData[2+nVirtualSpecies+i];
+            Youtput[i][celli] = interpData[1+nVirtualSpecies+i];
         }
     }
 
+
+   
     List<volScalarField::Boundary*> bY(Y.size());
     forAll(bY, ns)
     {
@@ -477,14 +504,14 @@ void Foam::ADFPDFflameletLibrary::updateComposition
     forAll(bYoutput, ns)
     {
         bYoutput[ns] = &Youtput[ns].boundaryFieldRef();
-    }    
-    
+    }
+
+
+
     forAll(Z.boundaryField(), patchi)
     {
-
         forAll(Z.boundaryField()[patchi], facei)
         {
-
             scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1);
             scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
             scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
@@ -493,8 +520,7 @@ void Foam::ADFPDFflameletLibrary::updateComposition
             scalar z2i = min(max(Z2.boundaryField()[patchi][facei], z2Min_), z2Max_);
             scalar c2i = min(max(C2.boundaryField()[patchi][facei], c2Min_), c2Max_);
 
-            scalar chii = min(max(Chi.boundaryField()[patchi][facei], ChiMin_), ChiMax_);
-
+            scalar Chii = min(max(Chi.boundaryField()[patchi][facei], ChiMin_), ChiMax_);
 
             label ipPrev, ipNext;
             getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -515,7 +541,7 @@ void Foam::ADFPDFflameletLibrary::updateComposition
             getClosestIndexes(ic2Prev, ic2Next, c2i, c2Interval_, c2Min_, c2Max_);
 
             label iChiPrev, iChiNext;
-            getClosestIndexes(iChiPrev, iChiNext, chii, ChiInterval_, ChiMin_, ChiMax_);
+            getClosestIndexes(iChiPrev, iChiNext, Chii, ChiInterval_, ChiMin_, ChiMax_);
 
             scalarField interpData = multiLinearInterpolation
             (
@@ -535,7 +561,7 @@ void Foam::ADFPDFflameletLibrary::updateComposition
                 ipNext,
                 pi,
                 Tui,
-                chii,
+                Chii,
                 zi,
                 ci,
                 z2i,
@@ -543,45 +569,59 @@ void Foam::ADFPDFflameletLibrary::updateComposition
                 tableData_
             );
 
- /*           forAll(Y, i)
+            /*
+            forAll(Y, i)
             {
-                Y[i].boundaryField()[patchi][facei] = 0.0;
+                Y[i].boundaryFieldRef()[patchi][facei] = 0.0;
             }
 
-            Y[fuelIndexes_[0]].boundaryField()[patchi][facei] = interpData[2+virtualIndexing::fuel];
-            Y[o2Index_].boundaryField()[patchi][facei] = interpData[2+virtualIndexing::O2];
-            Y[n2Index_].boundaryField()[patchi][facei] = interpData[2+virtualIndexing::N2];
-            Y[co2Index_].boundaryField()[patchi][facei] = interpData[2+virtualIndexing::CO2];
-            Y[h2oIndex_].boundaryField()[patchi][facei] = interpData[2+virtualIndexing::H2O];
-            Y[h2Index_].boundaryField()[patchi][facei] = interpData[2+virtualIndexing::H2];
-            Y[coIndex_].boundaryField()[patchi][facei] = interpData[2+virtualIndexing::CO];
+            Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[1+virtualIndexing::fuel];
+            Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[1+virtualIndexing::O2];
+            Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[1+virtualIndexing::N2];
+            Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[1+virtualIndexing::CO2];
+            Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[1+virtualIndexing::H2O];
+            Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[1+virtualIndexing::H2];
+            Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[1+virtualIndexing::CO];
 
             forAll(Youtput, i)
             {
-                Youtput[i].boundaryField()[patchi][facei] = interpData[2+nVirtualSpecies+i];
-            }*/
+                Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[1+nVirtualSpecies+i];
+            }
+            */
+
             forAll(Y, i)
             {
                 (*bY[i])[patchi][facei] = 0.0;
             }
 
-            (*bY[fuelIndexes_[0]])[patchi][facei] = interpData[2+virtualIndexing::fuel];
-            (*bY[o2Index_])[patchi][facei] = interpData[2+virtualIndexing::O2];
-            (*bY[n2Index_])[patchi][facei] = interpData[2+virtualIndexing::N2];
-            (*bY[co2Index_])[patchi][facei] = interpData[2+virtualIndexing::CO2];
-            (*bY[h2oIndex_])[patchi][facei] = interpData[2+virtualIndexing::H2O];
-            (*bY[h2Index_])[patchi][facei] = interpData[2+virtualIndexing::H2];
-            (*bY[coIndex_])[patchi][facei] = interpData[2+virtualIndexing::CO];
+            (*bY[fuelIndexes_[0]])[patchi][facei] = interpData[1+virtualIndexing::fuel];
+            (*bY[o2Index_])[patchi][facei] = interpData[1+virtualIndexing::O2];
+            (*bY[n2Index_])[patchi][facei] = interpData[1+virtualIndexing::N2];
+            (*bY[co2Index_])[patchi][facei] = interpData[1+virtualIndexing::CO2];
+            (*bY[h2oIndex_])[patchi][facei] = interpData[1+virtualIndexing::H2O];
+            (*bY[h2Index_])[patchi][facei] = interpData[1+virtualIndexing::H2];
+            (*bY[coIndex_])[patchi][facei] = interpData[1+virtualIndexing::CO];
 
             forAll(Youtput, i)
             {
                 //Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[2+nVirtualSpecies+i];
-                (*bYoutput[i])[patchi][facei] = interpData[2+nVirtualSpecies+i];
-            } 
+                (*bYoutput[i])[patchi][facei] = interpData[1+nVirtualSpecies+i];
+            }
+
         }
     }
-}
+    
+    forAll(Y, i)
+    {
+       // Info << "Updating 10 " << endl;
+        Y[i].correctBoundaryConditions();
+    }
+    forAll(Youtput, i)
+    {
+        Info << "Youtput = " << Youtput[i].name() << ", max = " << max(Youtput[i]) << ", min = " << min(Youtput[i]) << endl;
+    }
 
+}
 
 Foam::volScalarField Foam::ADFPDFflameletLibrary::pv2Source
 (
@@ -650,27 +690,10 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
             zeroGradientFvPatchScalarField::typeName
         )
     );
-    
+
     volScalarField& pvDot = tpvDot.ref();
-
     /*
-    scalarIOList nonNormalizedCdot
-    (
-        IOobject
-        (
-            "tauDly",
-            ADFPDFTime_.constant(),
-            ADFPDFTime_,
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        tableData_[0] * (tableData_[tableData_.size() - 2] - tableData_[tableData_.size() - 1]) // modified
-    );
-    */
-
-    //Info << "nonNormalizedCdot = " << nonNormalizedCdot << endl;
-
-  /*  scalar maxPVS = -GREAT;
+    scalar maxPVS = -GREAT;
     scalar minPVS = GREAT;
     scalar cAtMaxPVS = 0;
     scalar ZATMaxPVS = 0;
@@ -678,8 +701,8 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
 
     scalar cAtMinPVS = 0;
     scalar ZATMinPVS = 0;
-    scalar TATMinPVS = 0;*/
-
+    scalar TATMinPVS = 0;
+    */
     forAll(Z, celli)
     {
 
@@ -689,9 +712,10 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
         scalar pi = min(max(p[celli], pMin_), pMax_);
 
         scalar z2i = min(max(Z2[celli], z2Min_), z2Max_);
+
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
 
-        scalar chii = min(max(Chi[celli], ChiMin_), ChiMax_);
+        scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -711,7 +735,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
         getClosestIndexes(ic2Prev, ic2Next, c2i, c2Interval_, c2Min_, c2Max_);
 
         label iChiPrev, iChiNext;
-        getClosestIndexes(iChiPrev, iChiNext, chii, ChiInterval_, ChiMin_, ChiMax_);
+        getClosestIndexes(iChiPrev, iChiNext, Chii, ChiInterval_, ChiMin_, ChiMax_);
 
         scalar pv0 = ci;
         scalar pv00 = ci;
@@ -727,8 +751,6 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
             inTemperatureRange = true;
         }
 
-        scalar pv1Normalized = pv1;
-        
         if
         (
             zi > ZMinForLibrary_
@@ -738,7 +760,6 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
             inTemperatureRange
         )
         {
-
             getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
 
             scalar cMin = multiLinearInterpolation
@@ -759,9 +780,9 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                 ipNext,
                 pi,
                 Tui,
-                chii,
+                Chii,
                 zi,
-                ci,
+                pv0,
                 z2i,
                 c2i,
                 tableData_[tableData_.size() - 1]
@@ -785,37 +806,42 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                 ipNext,
                 pi,
                 Tui,
-                chii,
+                Chii,
                 zi,
-                ci,
+                pv0,
                 z2i,
                 c2i,
                 tableData_[tableData_.size() - 2]
             );
 
+            scalar pv1Normalized = pv1;
             pv0 *= (cMax - cMin);
+            pv0 += cMin;
+
             pv00 *= (cMax - cMin);
+            pv00 += cMin;
+
             pv1 *= (cMax - cMin);
+            pv1 += cMin;
 
             scalar timeLeft = deltaT;
-         //   scalar cSize = cInterval_.size();
-           // scalar dPv1 = GREAT;
+            //scalar cSize = cInterval_.size();
+            //scalar dPv1 = GREAT;
 
-         //   scalar dtStep = deltaT/scalar(nSubCycles_);
+            //scalar dtStep = deltaT/scalar(nSubCycles_);
 
-         //   scalar preC1 = 0;
-          //  scalar preC0 = 0;
+            //scalar preC1 = 0;
+            //scalar preC0 = 0;
 
             scalar curDt = deltaT;
             label nSteps = 0;
-            
-            
-            scalar pv1Normalized = pv1;
+
+
             while(timeLeft > SMALL)
             {
 
                 curDt = min(timeLeft, (ATOL_*deltaT));
-                    
+                
                 getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
 
                 label icPost = icNext;
@@ -828,8 +854,6 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                 scalar cDot = 0;
 
                 {
-
-                    // TL old implementation interpolating the non-normalized source term
 
                     cDot = interpolateCDot
                     (
@@ -849,7 +873,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                         ipNext,
                         pi,
                         Tui,
-                        chii,
+                        Chii,
                         zi,
                         cInterval_[icPrev],
                         z2i,
@@ -857,48 +881,42 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                         tableData_[0] // modified
                     );
 
-                    //Pout << "cDot = " << cDot << endl;
+                    scalar c1 = cInterval_[min(cInterval_.size()-1, icPost)];
+                    scalar c0 = cInterval_[icPrev];
 
+                    //preC1 = c1;
+                    //preC0 = c0;
 
-                    scalar c1 = cInterval_[min(cInterval_.size()-1, icPost)] * (cMax - cMin);
-                    scalar c0 = cInterval_[icPrev]  * (cMax - cMin);
+                    c1 *= (cMax - cMin);
+                    c1 += cMin;
 
+                    c0 *= (cMax - cMin);
+                    c0 += cMin;
+                    
+                    cDot *= (cMax - cMin);
+                    
                     scalar pv1Star = pv0 + cDot * curDt;
-
-
                     if(pv1Star > c1)
                     {
-                        scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
+                        scalar dtStar = (c1-pv0)/max(cDot, SMALL);
                         curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
                     }
-                    //curDt = dtStep;
 
                 }
 
                 pv0 = pv1;
                 pv1 = pv1 + cDot * curDt;
 
-                pv1Normalized = pv1/max(cMax-cMin, SMALL);
+                pv1Normalized = (pv1-cMin)/max(VSMALL, cMax - cMin);
                 pv1Normalized = max(min(pv1Normalized, 1.0), 0.0);
-
-
                 timeLeft -= curDt;
 
                 nSteps++;
 
             }
 
+           // pvDot[celli] = rho[celli]*(pv1 - pv00)*(cMax - cMin)/deltaT;
             pvDot[celli] = rho[celli]*(pv1 - pv00)/deltaT;
-
-            /*
-            bool outputPvDot = false;
-            if(pvDot[celli] > SMALL)
-            {
-                outputPvDot = true;
-                Pout << "pv1 = " << pv1 << ", pv00 = " << pv00 << ", deltaT = " << deltaT << ", Z = " << zi << ", T = " << Tui << endl;
-            }
-            */
-
             // use non normalized data
 
             if(zi < ZMinForLibrary_)
@@ -917,8 +935,8 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
             {
                 pvDot[celli] = 0.0;
             }
-
-     /*       if(pvDot[celli] < minPVS)
+            /*
+            if(pvDot[celli] < minPVS)
             {
                 minPVS = pvDot[celli];
                 cAtMinPVS = ci;
@@ -932,19 +950,11 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                 cAtMaxPVS = ci;
                 ZATMaxPVS = zi;
                 TATMaxPVS = Tui;
-            }*/
-                
-            /*    
-            if(outputPvDot)
-            {
-                Pout << "pvDot 2 = " << pvDot[celli] << endl;
-            } 
-            */      
-    
+            }
+            */
         }
 
     }
-
 
     return tpvDot;
 }
@@ -978,11 +988,121 @@ Foam::volScalarField Foam::ADFPDFflameletLibrary::dcdp
         dimensionedScalar("zero", dimless/p.dimensions(), 0.0),
         zeroGradientFvPatchScalarField::typeName
     );
+    /*
+    scalar maxPVS = -GREAT;
+    scalar minPVS = GREAT;
+    scalar cAtMaxPVS = 0;
+    scalar ZATMaxPVS = 0;
+    scalar TATMaxPVS = 0;
+
+    scalar cAtMinPVS = 0;
+    scalar ZATMinPVS = 0;
+    scalar TATMinPVS = 0;
+    */
+    forAll(Z, celli)
+    {
+        scalar ci = min(max(C[celli], 0), 1);  // se calcolo cMax e cMin, altrimenti , cMin_), cMax_);
+        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
+        scalar pi = min(max(p[celli], pMin_), pMax_);
+
+        scalar z2i = min(max(Z2[celli], z2Min_), z2Max_);
+        scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
+
+        scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
+
+        label ipPrev, ipNext;
+        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
+
+        label icPrev, icNext;
+
+        label izPrev, izNext;
+        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
+
+        label ituPrev, ituNext;
+        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
+
+        label iz2Prev, iz2Next;
+        getClosestIndexes(iz2Prev, iz2Next, z2i, z2Interval_, z2Min_, z2Max_);
+
+        label ic2Prev, ic2Next;
+        getClosestIndexes(ic2Prev, ic2Next, c2i, c2Interval_, c2Min_, c2Max_);
+
+        label iChiPrev, iChiNext;
+        getClosestIndexes(iChiPrev, iChiNext, Chii, ChiInterval_, ChiMin_, ChiMax_);
+
+        // multi-linear interpolation
+
+        scalar pv0 = ci;
+        //scalar pv00 = ci;
+        //scalar pv1 = ci;
+
+        getClosestIndexes(icPrev, icNext, pv0, cInterval_, 0, 1);
+
+        scalar dp = 1e5;
+        scalar p0 = p[celli] - dp;
+        scalar p1 = p[celli] + dp;
+
+        scalar t0 = interpolateCDot
+        (
+            ic2Prev,
+            ic2Next,
+            iz2Prev,
+            iz2Next,
+            icPrev,
+            icNext,
+            izPrev,
+            izNext,
+            iChiPrev,
+            iChiNext,
+            ituPrev,
+            ituNext,
+            ipPrev,
+            ipNext,
+            p0,
+            Tui,
+            Chii,
+            zi,
+            pv0,
+            z2i,
+            c2i,
+            tableData_[tableData_.size()-3] // modified
+        );
+
+        scalar t1 = interpolateCDot
+        (
+            ic2Prev,
+            ic2Next,
+            iz2Prev,
+            iz2Next,
+            icPrev,
+            icNext,
+            izPrev,
+            izNext,
+            iChiPrev,
+            iChiNext,
+            ituPrev,
+            ituNext,
+            ipPrev,
+            ipNext,
+            p0,
+            Tui,
+            Chii,
+            zi,
+            pv0,
+            z2i,
+            c2i,
+            tableData_[tableData_.size()-3] // modified
+        );
+
+
+        scalar dtdp = (t0 - t1)/(p0 - p1);
+
+        dcdp[celli] = dtdp*pvS[celli];
+    }
 
     return dcdp;
 }
-
-// member functions per il calcolo di cMax e c0 -----------------------
 
 Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
 (
@@ -1019,6 +1139,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
 
     volScalarField& maxC = tmaxC.ref();
 
+    /*
     scalar maxPVS = -GREAT;
     scalar minPVS = GREAT;
     scalar cAtMaxPVS = 0;
@@ -1028,7 +1149,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
     scalar cAtMinPVS = 0;
     scalar ZATMinPVS = 0;
     scalar TATMinPVS = 0;
-
+    */
     forAll(Z, celli)
     {
 
@@ -1040,7 +1161,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
         scalar z2i = min(max(Z2[celli], z2Min_), z2Max_);
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
 
-        scalar chii = min(max(Chi[celli], ChiMin_), ChiMax_);
+        scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1060,26 +1181,25 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
         getClosestIndexes(ic2Prev, ic2Next, c2i, c2Interval_, c2Min_, c2Max_);
 
         label iChiPrev, iChiNext;
-        getClosestIndexes(iChiPrev, iChiNext, chii, ChiInterval_, ChiMin_, ChiMax_);
-
+        getClosestIndexes(iChiPrev, iChiNext, Chii, ChiInterval_, ChiMin_, ChiMax_);
         // multi-linear interpolation
 
         scalar pv0 = ci;
         scalar pv1 = ci;
 
-        scalar timeLeft = deltaT;
-        scalar cSize = cInterval_.size();
-        scalar dPv1 = GREAT;
+        //scalar timeLeft = deltaT;
+        //scalar cSize = cInterval_.size();
+        //scalar dPv1 = GREAT;
 
         getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
+        /*
         label icPost = icNext;
 
         if(icNext == icPrev)
         {
             icPost = icPrev+1;
         }
-
+        */
         scalar maxPV = 0;
 
         maxPV = multiLinearInterpolation
@@ -1100,7 +1220,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
             ipNext,
             pi,
             Tui,
-            chii,
+            Chii,
             zi,
             pv0,
             z2i,
@@ -1110,6 +1230,14 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
 
         maxC[celli] = maxPV;
 
+/*
+        if(maxPV > maxTableData_[tableData_.size() - 2])
+        {
+            Pout << "maxPV = " << maxPV << ", maxTableData[tableData_.size() - 2] = " <<  maxTableData_[tableData_.size() - 2]
+            << "pi = " << pi << ", Tui = " << Tui << ", zi = " << zi << ", pv0 = " << pv0
+            << endl;
+        }
+*/
         if(zi < ZMinForLibrary_)
         {
 //            maxC[celli] = 0.0;
@@ -1159,6 +1287,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
 
     volScalarField& initC = tinitC.ref();
 
+    /*
     scalar maxPVS = -GREAT;
     scalar minPVS = GREAT;
     scalar cAtMaxPVS = 0;
@@ -1168,7 +1297,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
     scalar cAtMinPVS = 0;
     scalar ZATMinPVS = 0;
     scalar TATMinPVS = 0;
-
+    */
     forAll(Z, celli)
     {
 
@@ -1179,8 +1308,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
 
         scalar z2i = min(max(Z2[celli], z2Min_), z2Max_);
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
-
-        scalar chii = min(max(Chi[celli], ChiMin_), ChiMax_);
+        scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1200,26 +1328,26 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
         getClosestIndexes(ic2Prev, ic2Next, c2i, c2Interval_, c2Min_, c2Max_);
 
         label iChiPrev, iChiNext;
-        getClosestIndexes(iChiPrev, iChiNext, chii, ChiInterval_, ChiMin_, ChiMax_);
+        getClosestIndexes(iChiPrev, iChiNext, Chii, ChiInterval_, ChiMin_, ChiMax_);
 
         // multi-linear interpolation
 
         scalar pv0 = ci;
         scalar pv1 = ci;
 
-        scalar timeLeft = deltaT;
-        scalar cSize = cInterval_.size();
-        scalar dPv1 = GREAT;
+        //scalar timeLeft = deltaT;
+        //scalar cSize = cInterval_.size();
+        //scalar dPv1 = GREAT;
 
         getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
+        /*
         label icPost = icNext;
 
         if(icNext == icPrev)
         {
             icPost = icPrev+1;
         }
-
+        */
         scalar minPV = 0;
 
         minPV = multiLinearInterpolation
@@ -1240,7 +1368,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
             ipNext,
             pi,
             Tui,
-            chii,
+            Chii,
             zi,
             pv0,
             z2i,
@@ -1248,6 +1376,14 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
             tableData_[tableData_.size() - 1] // modified
         );
 
+/*
+        if(minPV > maxTableData_[tableData_.size() - 1])
+        {
+            Pout << "minPV = " << minPV << ", maxTableData[tableData_.size() - 1] = " <<  maxTableData_[tableData_.size() - 1]
+            << "pi = " << pi << ", Tui = " << Tui << ", zi = " << zi << ", pv0 = " << pv0
+            << endl;
+        }
+*/
         initC[celli] = minPV;
 
         if(zi < ZMinForLibrary_)
@@ -1262,6 +1398,9 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
     return tinitC;
 
 }
+
+//-----------------------------------------------------------------------------
+
 
 
 Foam::scalar Foam::ADFPDFflameletLibrary::interpolateCDot
@@ -1298,62 +1437,22 @@ Foam::scalar Foam::ADFPDFflameletLibrary::interpolateCDot
     queryPoint[pressure] = p;
     queryPoint[mixtureFraction] = Z;
     queryPoint[temperature] = T;
+    queryPoint[scalarDiss] = Chi;
     queryPoint[progressVariable] = c;
-    queryPoint[segPV] = c2;
+//    queryPoint[segPV] = c2;
     queryPoint[segMF] = Z2;
 
-    #include "getADFPDFIndexes.H"
+    #include "getADFIndexes.H"
 
     if(tableIndexesSize == 1)
     {
         // compute index and return exact point location
-        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, iChiPrev, izPrev, icPrev, ic2Prev, iz2Prev);
+        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, iChiPrev, izPrev, iz2Prev, icPrev);
         return dataField[curIndexInTable];
     }
 
-    #include "calcADFPDFWeights.H"
-    scalarField weights(tableIndexes.size(), 1);
-//    scalarField valueAtDataIndex(tableIndexes.size());
-//    labelList valueIndexes(tableIndexes.size());
-    scalar interpolatedValue = 0;
+    #include "calcADFWeights.H"
 
-    forAll(weights, i)
-    {
-        forAll(activeCoord, j)
-        {
-
-            activeCoord[j]?
-                weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
-                :
-                weights[i] *= 1.0
-            ;
-
-        }
-
-        interpolatedValue +=
-                                weights[i]
-                                *
-                                dataField
-                                [
-                                    getTableFullIndex
-                                    (
-                                        tableIndexes[i][pressure],
-                                        tableIndexes[i][temperature],
-                                        tableIndexes[i][scalarDiss],
-                                        tableIndexes[i][mixtureFraction],
-                                        tableIndexes[i][progressVariable],
-                                        tableIndexes[i][segPV],
-                                        tableIndexes[i][segMF]
-                                    )
-                                ];
-
-
-    }
-
-
-    return interpolatedValue/totalVolume;
-
-/*
     scalarField weights(tableIndexes.size(), 1);
     scalarField valueAtDataIndex(tableIndexes.size()); //,0.0); prima era così
 
@@ -1378,10 +1477,11 @@ Foam::scalar Foam::ADFPDFflameletLibrary::interpolateCDot
         (
             tableIndexes[i][pressure],
             tableIndexes[i][temperature],
+            tableIndexes[i][scalarDiss],
             tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable],
-            tableIndexes[i][segPV],
-            tableIndexes[i][segMF]
+            tableIndexes[i][segMF],
+            tableIndexes[i][progressVariable]
+//            tableIndexes[i][segPV]
         );
 
         if(!logTime_)
@@ -1395,7 +1495,7 @@ Foam::scalar Foam::ADFPDFflameletLibrary::interpolateCDot
 
     }
 
-    scalar interpolatedValue = sum(weights*valueAtDataIndex)/totalVolume;
+    //scalar interpolatedValue = sum(weights*valueAtDataIndex)/totalVolume;
 
  //   Info << "interpolatedValue = " << interpolatedValue << endl;
 
@@ -1407,8 +1507,6 @@ Foam::scalar Foam::ADFPDFflameletLibrary::interpolateCDot
     {
         return exp(sum(weights*valueAtDataIndex)/totalVolume);
     }
-*/
-
 
 }
 
@@ -1446,62 +1544,28 @@ Foam::scalar Foam::ADFPDFflameletLibrary::multiLinearInterpolation
     queryPoint[temperature] = T;
     queryPoint[progressVariable] = c;
     queryPoint[scalarDiss] = Chi;
-    queryPoint[segPV] = c2;
+
     queryPoint[segMF] = Z2;
 
-    #include "getADFPDFIndexesPVSource.H"
+
+    #include "getADFIndexesPVSource.H"
+
 
     if(tableIndexesSize == 1)
     {
         // compute index and return exact point location
-        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, iChiPrev, izPrev, icPrev, ic2Prev, iz2Prev);
+        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, iChiPrev, izPrev, iz2Prev, icPrev);
         return dataField[curIndexInTable];
     }
 
-    #include "calcADFPDFWeightsPVSource.H"
-
-    scalarField weights(tableIndexes.size(), 1);
-
-    scalar interpolatedValue = 0;
-
-    forAll(weights, i)
-    {
-        forAll(activeCoord, j)
-        {
-
-            activeCoord[j]?
-                weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
-                :
-                weights[i] *= 1.0
-            ;
-
-        }
-
-        interpolatedValue +=
-                                weights[i]
-                                *
-                                dataField
-                                [
-                                    getTableFullIndex
-                                    (
-                                        tableIndexes[i][pressure],
-                                        tableIndexes[i][temperature],
-                                        tableIndexes[i][scalarDiss],
-                                        tableIndexes[i][mixtureFraction],
-                                        tableIndexes[i][progressVariable],
-                                        tableIndexes[i][segPV],
-                                        tableIndexes[i][segMF]
-                                    )
-                                ];
-    }
-
-    return interpolatedValue/totalVolume;
-
-/*
-    // original
+    #include "calcADFWeightsPVSource.H"
 
     scalarField weights(tableIndexes.size(), 1);
     scalarField valueAtDataIndex(tableIndexes.size());
+
+    // Pout << "for c:pre weights" << endl;
+
+    label nActiveCoords3 = 0;
 
     forAll(weights, i)
     {
@@ -1517,6 +1581,7 @@ Foam::scalar Foam::ADFPDFflameletLibrary::multiLinearInterpolation
                 {
                     weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]]);
                 }
+                nActiveCoords3++;
             }
         }
 
@@ -1524,19 +1589,20 @@ Foam::scalar Foam::ADFPDFflameletLibrary::multiLinearInterpolation
         (
             tableIndexes[i][pressure],
             tableIndexes[i][temperature],
+            tableIndexes[i][scalarDiss],
             tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable],
-            tableIndexes[i][segPV],
-            tableIndexes[i][segMF]
+            tableIndexes[i][segMF],
+            tableIndexes[i][progressVariable]
+//            tableIndexes[i][segPV]
         );
 
         valueAtDataIndex[i] = dataField[curIndexInTable];
     }
+    // Pout << "for c:post weights" << endl;
 
-    scalar interpolatedValue = sum(weights*valueAtDataIndex)/totalVolume;
+    //scalar interpolatedValue = sum(weights*valueAtDataIndex)/totalVolume;
 
     return sum(weights*valueAtDataIndex)/totalVolume;
-*/
 
 }
 
@@ -1567,25 +1633,22 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
 ) const
 {
 
-//    Info << "multilinear" << endl;
-
     scalarField queryPoint(nDimensions_, 0);
 
     queryPoint[pressure] = p;
     queryPoint[mixtureFraction] = Z;
     queryPoint[temperature] = T;
-    queryPoint[progressVariable] = c;
     queryPoint[scalarDiss] = Chi;
-    queryPoint[segPV] = c2;
+    queryPoint[progressVariable] = c;
     queryPoint[segMF] = Z2;
 
-    #include "getADFPDFIndexes.H"
+    #include "getADFIndexes.H"
 
     if(tableIndexesSize == 1)
     {
         // compute index and return exact point location
-        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, iChiPrev, izPrev, icPrev, ic2Prev, iz2Prev);
 
+        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, iChiPrev, izPrev, iz2Prev, icPrev);
         scalarField interpolatedData(dataFields.size());
         forAll(interpolatedData, kk)
         {
@@ -1595,79 +1658,8 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
         return interpolatedData;
     }
 
-    #include "calcADFPDFWeights.H"
+    #include "calcADFWeights.H"
 
-    scalarField weights(tableIndexes.size(), 1);
-
-
-    //labelList valueIndexes(tableIndexes.size());
-    scalarField interpolatedValues(dataFields.size(), 0.0);
-
-/*
-    PtrList<scalarField> valuesAtDataIndex(dataFields.size());
-
-    forAll(valuesAtDataIndex, kk)
-    {
-        valuesAtDataIndex.set
-        (
-            kk,
-            new scalarField(tableIndexes.size(), 0.0)
-        );
-    }
-*/
-
-    forAll(weights, i)
-    {
-        forAll(activeCoord, j)
-        {
-
-            activeCoord[j]?
-            weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
-            :
-            weights[i] *= 1.0
-            ;
-
-            /*
-            if(activeCoord[j])
-            {
-                if(j == temperature && logTemperature_)
-                {
-                    weights[i] *= mag(log(queryPoint[j]) - log(dataIntervals_[j][oppositeIndexes[i][j]]));
-                }
-                else
-                {
-                    weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]]);
-                }
-            }
-            */
-        }
-
-        label curTableIndex = getTableFullIndex
-                                            (
-                                                tableIndexes[i][pressure],
-                                                tableIndexes[i][temperature],
-                                                tableIndexes[i][scalarDiss],
-                                                tableIndexes[i][mixtureFraction],
-                                                tableIndexes[i][progressVariable],
-                                                tableIndexes[i][segPV],
-                                                tableIndexes[i][segMF]
-                                            );
-
-        forAll(interpolatedValues, ns)
-        {
-            interpolatedValues[ns] +=
-                                        weights[i]
-                                        *
-                                        dataFields
-                                        [ns]
-                                        [curTableIndex];
-        }
-
-    }
-
-    return interpolatedValues/totalVolume;
-
-/*
     scalarField weights(tableIndexes.size(), 1);
 
     PtrList<scalarField> valuesAtDataIndex(dataFields.size());
@@ -1685,6 +1677,7 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
     {
         forAll(activeCoord, j)
         {
+
             if(activeCoord[j])
             {
                 if(j == temperature && logTemperature_)
@@ -1697,16 +1690,15 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
                 }
             }
         }
-
 
         label curIndexInTable = getTableFullIndex
         (
             tableIndexes[i][pressure],
             tableIndexes[i][temperature],
+            tableIndexes[i][scalarDiss],
             tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable],
-            tableIndexes[i][segPV],
-            tableIndexes[i][segMF]
+            tableIndexes[i][segMF],
+            tableIndexes[i][progressVariable]
         );
 
         forAll(valuesAtDataIndex, kk)
@@ -1717,6 +1709,9 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
     }
 
     scalarField interpolatedValues(dataFields.size(), 0.0);
+
+    //scalar invTotalVolume = 1.0 / totalVolume;
+
     forAll(interpolatedValues, i)
     {
         forAll(weights, kk)
@@ -1726,7 +1721,6 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
     }
 
     return interpolatedValues;
-*/
 
 }
 
@@ -1734,21 +1728,30 @@ Foam::label Foam::ADFPDFflameletLibrary::getTableFullIndex
 (
     label pIndex,
     label tIndex,
-    label ChiIndex,
+    label chiIndex,
     label zIndex,
-    label cIndex,
-    label c2Index,
-    label z2Index
+    label z2Index,
+    label cIndex
+//    label c2Index
 ) const
 {
 
-    label fullI =   pIndex * (nTIntervals_) * (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_)+
-                    tIndex * (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_) +
-                    ChiIndex * (nZIntervals_) * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_) +
-                    zIndex * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_) +
-                    cIndex * (nC2Intervals_) * (nZ2Intervals_) +
-                    c2Index * (nZ2Intervals_) +
+    label fullI =   pIndex *   (nTIntervals_) *  (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) *  (nZ2Intervals_)  +
+                    tIndex *   (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) *  (nZ2Intervals_)  +
+                    chiIndex * (nZIntervals_) * (nCIntervals_) *  (nZ2Intervals_)  +
+                    zIndex *   (nCIntervals_) *  (nZ2Intervals_) +
+                    cIndex * (nZ2Intervals_) + 
                     z2Index;
+                    
+
+/*
+    label fullI =   pIndex *   (nTIntervals_) *  (nChiIntervals_) * (nZIntervals_) * (nZ2Intervals_) *  (nCIntervals_)  +
+                    tIndex *   (nChiIntervals_) * (nZIntervals_) * (nZ2Intervals_) *  (nCIntervals_)  +
+                    chiIndex * (nZIntervals_) * (nZ2Intervals_) *  (nCIntervals_)  +
+                    zIndex *   (nCIntervals_) *  (nZ2Intervals_) +
+                    z2Index *  (nCIntervals_) +
+                    cIndex ;
+*/
 
     return fullI;
 

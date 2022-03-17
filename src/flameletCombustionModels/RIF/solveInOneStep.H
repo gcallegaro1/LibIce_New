@@ -165,10 +165,7 @@
                         Yi.name() == "NO"
                     )
                     {
-                        RRNO_ +=
-                        RRi
-                        - rho_ * (fvc::grad(Yi) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
-                        + rho_ * fvc::laplacian(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0), Yi);
+                        RRNO_ += RR_[i];
                     }
 
                     if
@@ -176,10 +173,7 @@
                         Yi.name() == "NO2"
                     )
                     {
-                        RRNO2_ +=
-                        RRi
-                        - rho_ * (fvc::grad(Yi) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
-                        + rho_ * fvc::laplacian(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0), Yi);
+                        RRNO2_ += RR_[i];
                     }
 
                     if
@@ -187,22 +181,18 @@
                         Yi.name() == "N2O"
                     )
                     {
-                        RRN2O_ +=
-                        RRi
-                        - rho_ * (fvc::grad(Yi) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
-                        + rho_ * fvc::laplacian(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0), Yi);
+                        RRN2O_ += RR_[i];
                     }
-
 
                     forAll(RRSpeciesIndexes_, j)
                     {
                         if(i == RRSpeciesIndexes_[j])
                         {
-                            RRSpecies_[j] += RRi[i]
-                            - rho_ * (fvc::grad(Yi) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
-                            + rho_ * fvc::laplacian(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0), Yi);
+                            RRSpecies_[j] += RR_[i];
+                            Info << "Species, " << Y_[i].name() << ", max RR = " << max(RRSpecies_[j]).value() << ", min RR = " << min(RRSpecies_[j]).value() << endl;
                         }
                     }
+
                 }
                 else
                 {
