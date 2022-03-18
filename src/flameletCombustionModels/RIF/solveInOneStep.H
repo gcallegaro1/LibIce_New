@@ -118,10 +118,12 @@
                     scalarField& RRiFf = RRiF;
                     RRiFf = chemistry_.RR(i);
 
-                    if(solveUpToMaxZ_ && i == 0)
+                    if(solveUpToMaxZ_  )
                     {
-                        
-                        Info << "Reaction rate limited for Z > " << maxZ_ << endl;
+                        if(i == 0)
+                        {
+                            Info << "Reaction rate limited for Z > " << maxZ_ << endl;
+                        }
                         
                         forAll(z, celli)
                         {
