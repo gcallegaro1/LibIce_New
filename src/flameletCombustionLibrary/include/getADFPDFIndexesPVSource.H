@@ -4,7 +4,7 @@
     labelList cCoordinate(2);
 
     labelList z2Coordinate(2);
-    labelList c2Coordinate(2);
+    //labelList c2Coordinate(2);
     labelList ChiCoordinate(2);
 
 
@@ -33,9 +33,9 @@
     z2Coordinate[0] = iz2Prev;
     z2Coordinate[1] = iz2Next;
 
-    label nc2Coordinates = 2;
-    c2Coordinate[0] = ic2Prev;
-    c2Coordinate[1] = ic2Next;
+    //label nc2Coordinates = 2;
+    //c2Coordinate[0] = ic2Prev;
+    //c2Coordinate[1] = ic2Next;
 
     label nChiCoordinates = 2;
     ChiCoordinate[0] = iChiPrev;
@@ -68,11 +68,13 @@
         nz2Coordinates = 1;
         activeCoord[segMF] = false;
     }
+    /*
     if(ic2Prev == ic2Next)
     {
         nc2Coordinates = 1;
         activeCoord[segPV] = false;
     }
+    */
     if(iChiPrev == iChiNext)
     {
         nChiCoordinates = 1;
@@ -88,7 +90,7 @@
 //    Info << "3" << endl;
 
 
-    label tableIndexesSize = npCoordinates * nChiCoordinates * ntCoordinates * nzCoordinates * ncCoordinates * nz2Coordinates * nc2Coordinates;
+    label tableIndexesSize = npCoordinates * nChiCoordinates * ntCoordinates * nzCoordinates * ncCoordinates * nz2Coordinates; // * nc2Coordinates;
 //    Info << "table size = " << tableIndexesSize << endl;
 
     PtrList<labelList> tableIndexes(tableIndexesSize);
@@ -100,13 +102,15 @@
         tableIndexes.set
         (
             i,
-            new labelList(7, -1)
+            //new labelList(7, -1)
+            new labelList(6, -1)
         );
 
         oppositeIndexes.set
         (
             i,
-            new labelList(7, -1)
+            //new labelList(7, -1)
+            new labelList(6, -1)
         );
 
     }
@@ -128,14 +132,14 @@
                     {
                         for(label m = 0; m < nz2Coordinates; m++)
                         {
-                            for(label n = 0; n < nc2Coordinates; n++)
+                            //for(label n = 0; n < nc2Coordinates; n++)
                             {
                                 tableIndexes[curTableLabel][pressure] = pCoordinate[i];
                                 tableIndexes[curTableLabel][temperature] = tCoordinate[j];
                                 tableIndexes[curTableLabel][mixtureFraction] = zCoordinate[k];
                                 tableIndexes[curTableLabel][progressVariable] = cCoordinate[l];
                                 tableIndexes[curTableLabel][segMF] = z2Coordinate[m];
-                                tableIndexes[curTableLabel][segPV] = c2Coordinate[n];
+                                //tableIndexes[curTableLabel][segPV] = c2Coordinate[n];
                                 tableIndexes[curTableLabel][scalarDiss] = ChiCoordinate[ok];
 
                                 label oppositep = 0; label oppositet = 0; label oppositez = 0; label oppositec = 0;
@@ -172,12 +176,14 @@
                                     //if(m == 0) oppositez2 = 1;
                                     //if(m == 1) oppositez2 = 0;
                                 }
+                                /*
                                 if(nc2Coordinates > 1)
                                 {
                                     n==0?oppositec2 = 1:oppositec2 = 0;
                                     //if(n == 0) oppositec2 = 1;
                                     //if(n == 1) oppositec2 = 0;
                                 }
+                                */
                                 if(nChiCoordinates > 1)
                                 {
                                     ok==0?oppositeChi = 1:oppositeChi = 0;
@@ -192,7 +198,7 @@
                                 oppositeIndexes[curTableLabel][scalarDiss] = ChiCoordinate[oppositeChi];
 
                                 oppositeIndexes[curTableLabel][segMF] = z2Coordinate[oppositez2];
-                                oppositeIndexes[curTableLabel][segPV] = c2Coordinate[oppositec2];
+                                //oppositeIndexes[curTableLabel][segPV] = c2Coordinate[oppositec2];
 
                                 curTableLabel++;
                             }

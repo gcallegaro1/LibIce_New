@@ -558,5 +558,29 @@ if(mesh.foundObject<volScalarField>("soot"))
 
 isfc << runTime.timeName() << "\t" << totFuelMass/(curWork/nSectors+SMALL) << "\t" << totFuelMass*3.6e6/((curWork/nSectors)+SMALL) << endl;
 
+#ifdef _tabulatedKinetics
+scalar maxCValue = max(normalizedC).value();
+scalar maxYIValue = max(YI).value();
+scalar ZAtMaxC = 0;
+scalar ZAtMaxYI = 0;
+forAll(normalizedC, celli)
+{
+    if(normalizedC[celli] == maxCValue)
+    {
+        ZAtMaxC = Z[celli];
+    }
+    if(YI[celli] == maxYIValue)
+    {
+        ZAtMaxYI = Z[celli];
+    }
 
+}
+reduce(ZAtMaxC, maxOp<scalar>());
+reduce(ZAtMaxYI, maxOp<scalar>());
+
+
+
+maxCOut << runTime.timeName() << token::TAB << max(normalizedC).value() << token::TAB << max(c).value() << token::TAB << ZAtMaxC << endl;
+
+#endif
 

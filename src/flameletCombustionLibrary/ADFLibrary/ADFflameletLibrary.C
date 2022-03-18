@@ -339,7 +339,7 @@ Foam::ADFflameletLibrary::ADFflameletLibrary
 
     forAll(tableData_, i)
     {
-        Info << tableData_[i].name() << endl;
+        Info << tableData_[i].name() << ", size = " <<  tableData_[i].size() << endl;
         //maxTableData_[i] = max(tableData_[i]);
         //minTableData_[i] = min(tableData_[i]);
     }

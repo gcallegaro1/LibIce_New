@@ -136,6 +136,7 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     ATOL_(settingsDict_.lookupOrDefault("ATOL", 1))
 {
 
+
     Switch useRepairedFields = false;
     if(libraryDict_.found("useRepairedFields"))
     {
@@ -185,7 +186,7 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
             (
                 IOobject
                 (
-                    prefix+"segregatedcDot",
+                    "segregatedcDot",
                     ADFTime_.constant(),
                     ADFTime_,
                     IOobject::MUST_READ,
@@ -218,7 +219,7 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
             (
                 IOobject
                 (
-                    prefix+"segregatedvirtualSpecies"+Foam::name(localLabel),
+                    "segregatedvirtualSpecies"+Foam::name(localLabel),
                     ADFTime_.constant(),
                     ADFTime_,
                     IOobject::MUST_READ,
@@ -251,7 +252,7 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
             (
                 IOobject
                 (
-                    prefix+"segregatedoutputSpecies"+outputSpecies_[localLabel],
+                    "segregatedoutputSpecies"+outputSpecies_[localLabel],
                     ADFTime_.constant(),
                     ADFTime_,
                     IOobject::MUST_READ,
@@ -272,13 +273,13 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     {
 
         tableData_.set
-        (
+        ( 
             curTableSize,
             new scalarIOList
             (
                 IOobject
                 (
-                    prefix+"segregatedcMax",
+                    "segregatedcMax",
                     ADFTime_.constant(),
                     ADFTime_,
                     IOobject::MUST_READ,
@@ -293,7 +294,7 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
 
     tableData_.setSize(curTableSize+1);
 
-    Info << "reading ADFcMin" << endl;
+    Info << "reading segregatedcMin" << endl;
     {
 
         tableData_.set
@@ -303,7 +304,7 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
             (
                 IOobject
                 (
-                    prefix+"segregatedcMin",
+                    "segregatedcMin",
                     ADFTime_.constant(),
                     ADFTime_,
                     IOobject::MUST_READ,
@@ -323,6 +324,14 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     dataIntervals_.set(3, ChiInterval_);
     dataIntervals_.set(4, tInterval_);
     dataIntervals_.set(5, pInterval_);
+
+    Pout << "z2Interval_.size = " << z2Interval_.size() << endl;
+    Pout << "c2Interval_.size = " << c2Interval_.size() << endl;
+    Pout << "cInterval_.size = " << cInterval_.size() << endl;
+    Pout << "zInterval_.size = " << zInterval_.size() << endl;
+    Pout << "tInterval_.size = " << tInterval_.size() << endl;
+    Pout << "pInterval_.size = " << pInterval_.size() << endl;
+    Pout << "ChiInterval_.size = " << ChiInterval_.size() << endl;
 
     label tableSizeFromInterval = z2Interval_.size() * c2Interval_.size() * cInterval_.size() * zInterval_.size() * tInterval_.size() * pInterval_.size() * ChiInterval_.size();
 
@@ -893,7 +902,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                     c0 *= (cMax - cMin);
                     c0 += cMin;
                     
-                    cDot *= (cMax - cMin);
+                    //cDot *= (cMax - cMin);
                     
                     scalar pv1Star = pv0 + cDot * curDt;
                     if(pv1Star > c1)
@@ -1442,7 +1451,7 @@ Foam::scalar Foam::ADFPDFflameletLibrary::interpolateCDot
 //    queryPoint[segPV] = c2;
     queryPoint[segMF] = Z2;
 
-    #include "getADFIndexes.H"
+    #include "getADFPDFIndexes.H"
 
     if(tableIndexesSize == 1)
     {
@@ -1451,7 +1460,7 @@ Foam::scalar Foam::ADFPDFflameletLibrary::interpolateCDot
         return dataField[curIndexInTable];
     }
 
-    #include "calcADFWeights.H"
+    #include "calcADFPDFWeights.H"
 
     scalarField weights(tableIndexes.size(), 1);
     scalarField valueAtDataIndex(tableIndexes.size()); //,0.0); prima era così
@@ -1548,7 +1557,7 @@ Foam::scalar Foam::ADFPDFflameletLibrary::multiLinearInterpolation
     queryPoint[segMF] = Z2;
 
 
-    #include "getADFIndexesPVSource.H"
+    #include "getADFPDFIndexesPVSource.H"
 
 
     if(tableIndexesSize == 1)
@@ -1558,7 +1567,7 @@ Foam::scalar Foam::ADFPDFflameletLibrary::multiLinearInterpolation
         return dataField[curIndexInTable];
     }
 
-    #include "calcADFWeightsPVSource.H"
+    #include "calcADFPDFWeightsPVSource.H"
 
     scalarField weights(tableIndexes.size(), 1);
     scalarField valueAtDataIndex(tableIndexes.size());
@@ -1642,7 +1651,7 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
     queryPoint[progressVariable] = c;
     queryPoint[segMF] = Z2;
 
-    #include "getADFIndexes.H"
+    #include "getADFPDFIndexes.H"
 
     if(tableIndexesSize == 1)
     {
@@ -1658,7 +1667,7 @@ Foam::scalarField Foam::ADFPDFflameletLibrary::multiLinearInterpolation
         return interpolatedData;
     }
 
-    #include "calcADFWeights.H"
+    #include "calcADFPDFWeights.H"
 
     scalarField weights(tableIndexes.size(), 1);
 
@@ -1728,21 +1737,13 @@ Foam::label Foam::ADFPDFflameletLibrary::getTableFullIndex
 (
     label pIndex,
     label tIndex,
-    label chiIndex,
+    label ChiIndex,
     label zIndex,
     label z2Index,
     label cIndex
 //    label c2Index
 ) const
 {
-
-    label fullI =   pIndex *   (nTIntervals_) *  (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) *  (nZ2Intervals_)  +
-                    tIndex *   (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) *  (nZ2Intervals_)  +
-                    chiIndex * (nZIntervals_) * (nCIntervals_) *  (nZ2Intervals_)  +
-                    zIndex *   (nCIntervals_) *  (nZ2Intervals_) +
-                    cIndex * (nZ2Intervals_) + 
-                    z2Index;
-                    
 
 /*
     label fullI =   pIndex *   (nTIntervals_) *  (nChiIntervals_) * (nZIntervals_) * (nZ2Intervals_) *  (nCIntervals_)  +
@@ -1752,6 +1753,17 @@ Foam::label Foam::ADFPDFflameletLibrary::getTableFullIndex
                     z2Index *  (nCIntervals_) +
                     cIndex ;
 */
+
+    label c2Index = 0;
+
+    label fullI =   pIndex * (nTIntervals_) * (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_)+
+                    tIndex * (nChiIntervals_) * (nZIntervals_) * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_) +
+                    ChiIndex * (nZIntervals_) * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_) +
+                    zIndex * (nCIntervals_) * (nC2Intervals_) * (nZ2Intervals_) +
+                    cIndex * (nC2Intervals_) * (nZ2Intervals_) +
+                    c2Index * (nZ2Intervals_) +
+                    z2Index;
+
 
     return fullI;
 

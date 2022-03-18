@@ -165,7 +165,13 @@
                         Yi.name() == "NO"
                     )
                     {
+                        /*
                         RRNO_ += RR_[i];
+                        */
+                        forAll(RRNO_, celli)
+                        {
+                            RRNO_[celli] = RRi[celli];
+                        }
                     }
 
                     if
@@ -173,7 +179,12 @@
                         Yi.name() == "NO2"
                     )
                     {
-                        RRNO2_ += RR_[i];
+                        //RRNO2_ += RR_[i];
+                        forAll(RRNO2_, celli)
+                        {
+                            RRNO2_[celli] = RRi[celli];
+                        }
+                        
                     }
 
                     if
@@ -181,7 +192,11 @@
                         Yi.name() == "N2O"
                     )
                     {
-                        RRN2O_ += RR_[i];
+                        //RRN2O_ += RR_[i];
+                        forAll(RRN2O_, celli)
+                        {
+                            RRN2O_[celli] = RRi[celli];
+                        }
                     }
 
                     forAll(RRSpeciesIndexes_, j)

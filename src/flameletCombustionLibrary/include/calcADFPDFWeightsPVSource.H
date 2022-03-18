@@ -1,6 +1,7 @@
 
 
-    PtrList<labelList> fullIndexes(7);
+    //PtrList<labelList> fullIndexes(7);
+    PtrList<labelList> fullIndexes(6);
     forAll(fullIndexes, i)
     {
         fullIndexes.set
@@ -27,8 +28,8 @@
     fullIndexes[segMF][0] = iz2Prev;
     fullIndexes[segMF][1] = iz2Next;
 
-    fullIndexes[segPV][0] = ic2Prev;
-    fullIndexes[segPV][1] = ic2Next;
+    //fullIndexes[segPV][0] = ic2Prev;
+    //fullIndexes[segPV][1] = ic2Next;
 
     fullIndexes[scalarDiss][0] = iChiPrev;
     fullIndexes[scalarDiss][1] = iChiNext;

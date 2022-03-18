@@ -75,6 +75,8 @@ OFstream pollNOCFD(path+"/dryNOCFD"+extension);
 OFstream pollNOCFDRIFSource(path+"/dryNOCFDRIF"+extension);
 #endif
 
+
+
 #endif
 
 scalar pInit0 = p.weightedAverage(mesh.V()).value();
@@ -105,3 +107,6 @@ OFstream isfc(path+"/isfc"+extension);
 
 scalar cumEvapMass = 0;
 
+#ifdef _tabulatedKinetics
+OFstream maxCOut(path/"maxC.Bomb");
+#endif
