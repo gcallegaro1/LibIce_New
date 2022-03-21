@@ -418,9 +418,10 @@ void Foam::PSRPDFflameletLibrary::updateComposition
         }
     }
 
-    List<volScalarField::Boundary*> bY(Y.size());
-    List<volScalarField::Boundary*> bYoutput(Youtput.size());
 
+ /*   List<volScalarField::Boundary*> bY(Y.size());
+    List<volScalarField::Boundary*> bYoutput(Youtput.size());
+    
     forAll(bY, ns)
     {
         bY.append(&Y[ns].boundaryFieldRef());
@@ -429,8 +430,41 @@ void Foam::PSRPDFflameletLibrary::updateComposition
     forAll(bYoutput, ns)
     {
         bYoutput.append(&Youtput[ns].boundaryFieldRef());
+    }*/
+    //PtrList<volScalarField::Boundary> bY(Y.size());
+    List<volScalarField::Boundary*> bY(Y.size());
+    forAll(bY, ns)
+    {
+        bY[ns] = &Y[ns].boundaryFieldRef();
+        //bY.set(ns, &Y[ns].boundaryFieldRef());
     }
 
+    //PtrList<volScalarField::Boundary> bYoutput(Youtput.size());
+    List<volScalarField::Boundary*> bYoutput(Youtput.size());
+    forAll(bYoutput, ns)
+    {
+        bYoutput[ns] = &Youtput[ns].boundaryFieldRef();
+    }
+   /* PtrList<volScalarField::Boundary> bY(Y.size());
+    forAll(bY, ns)
+    {
+        bY.set
+        (
+            ns, 
+            new volScalarField::Boundary(Y[ns].boundaryFieldRef())
+        );
+    }
+
+    PtrList<volScalarField::Boundary> bYoutput(Youtput.size());
+    forAll(bYoutput, ns)
+    {
+        bYoutput.set
+        (
+            ns, 
+            new volScalarField::Boundary(Youtput[ns].boundaryFieldRef())
+        );
+    }
+    */
 
     forAll(Z.boundaryField(), patchi)
     {
@@ -487,45 +521,64 @@ void Foam::PSRPDFflameletLibrary::updateComposition
                 tableData_
             );
 
-            /*
-            forAll(Y, i)
-            {
-                Y[i].boundaryFieldRef()[patchi][facei] = 0.0;
-            }
-
-            Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::fuel];
-            Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::O2];
-            Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::N2];
-            Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO2];
-            Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2O];
-            Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2];
-            Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO];
-
-            forAll(Youtput, i)
-            {
-                Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[2+nVirtualSpecies+i];
-            }
-            */
 
             forAll(Y, i)
             {
-                bY[i][patchi][facei] = 0.0;
+                //Y[i].boundaryFieldRef()[patchi][facei] = 0.0;
+                (*bY[i])[patchi][facei] = 0.0;
+                //bY[i][patchi][facei] = 0.0;
             }
 
-            bY[fuelIndexes_[0]][patchi][facei] = interpData[2+virtualIndexing::fuel];
+            //Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::fuel];
+            //Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::O2];
+            //Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::N2];
+            //Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO2];
+            //Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2O];
+            //Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2];
+            //Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO];
+
+         /*   bY[fuelIndexes_[0]][patchi][facei] = interpData[2+virtualIndexing::fuel];
             bY[o2Index_][patchi][facei] = interpData[2+virtualIndexing::O2];
             bY[n2Index_][patchi][facei] = interpData[2+virtualIndexing::N2];
             bY[co2Index_][patchi][facei] = interpData[2+virtualIndexing::CO2];
             bY[h2oIndex_][patchi][facei] = interpData[2+virtualIndexing::H2O];
             bY[h2Index_][patchi][facei] = interpData[2+virtualIndexing::H2];
-            bY[coIndex_][patchi][facei] = interpData[2+virtualIndexing::CO];
+            bY[coIndex_][patchi][facei] = interpData[2+virtualIndexing::CO];*/
+            
+            (*bY[fuelIndexes_[0]])[patchi][facei] = interpData[2+virtualIndexing::fuel];
+            (*bY[o2Index_])[patchi][facei] = interpData[2+virtualIndexing::O2];
+            (*bY[n2Index_])[patchi][facei] = interpData[2+virtualIndexing::N2];
+            (*bY[co2Index_])[patchi][facei] = interpData[2+virtualIndexing::CO2];
+            (*bY[h2oIndex_])[patchi][facei] = interpData[2+virtualIndexing::H2O];
+            (*bY[h2Index_])[patchi][facei] = interpData[2+virtualIndexing::H2];
+            (*bY[coIndex_])[patchi][facei] = interpData[2+virtualIndexing::CO];            
 
             forAll(Youtput, i)
             {
-                bYoutput[i][patchi][facei] = interpData[2+nVirtualSpecies+i];
+                //Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[2+nVirtualSpecies+i];
+                (*bYoutput[i])[patchi][facei] = interpData[2+nVirtualSpecies+i];
+                
+                //Info << "bYoutput[i][patchi][facei]" << (*bYoutput[i])[patchi][facei] <<endl;
+                
+               // Info << "Youtput[i][patchi][facei]" << Youtput[i].boundaryField()[patchi][facei] <<endl;
             }
 
         }
+    }
+    
+   /* forAll(bY, ns)
+    {
+        Y[ns].boundaryFieldRef() = bY[ns];
+    }
+    
+    forAll(bYoutput, ns)
+    {
+        Youtput[ns].boundaryFieldRef() = bYoutput[ns];
+    }*/
+    
+    forAll(Y, i)
+    {
+        Y[i].correctBoundaryConditions();
     }
 
 
