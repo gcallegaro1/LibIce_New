@@ -191,10 +191,12 @@ if (thermo.dpdt())
     }
        
     DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);    
-
+    
+    /*
     if (mesh.moving())
     {
         DpDt -= fvc::DDt(surfaceScalarField("phiU", fvc::meshPhi(rho, U)), p);    
     }
+    */
     
 }
