@@ -76,7 +76,7 @@ forAll(liftProfileIntake.x(), crankI)
 
 
     //Detect IVO
-    if(currLift < intakeMinLift)
+    if(currLift <= intakeMinLift)
     {        
         if(nextLift > intakeMinLift) //IVO detected!
         {
@@ -87,7 +87,9 @@ forAll(liftProfileIntake.x(), crankI)
             }
         }
     }
-    else //Detect IVC
+    
+    //Detect IVC
+    if(currLift >= intakeMinLift)
     {       
         if(nextLift < intakeMinLift) //IVC detected!
         {
@@ -122,7 +124,7 @@ forAll(liftProfileExhaust.x(), crankI)
 
 
     //Detect EVO
-    if(currLift < exhaustMinLift)
+    if(currLift <= exhaustMinLift)
     {        
         if(nextLift > exhaustMinLift) //EVO detected!
         {
@@ -133,7 +135,9 @@ forAll(liftProfileExhaust.x(), crankI)
             }
         }
     }
-    else //Detect EVC
+    
+    //Detect EVC
+    if(currLift >= exhaustMinLift)
     {       
         if(nextLift < exhaustMinLift) //EVC detected!
         {
