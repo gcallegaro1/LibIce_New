@@ -139,6 +139,8 @@ int main(int argc, char *argv[])
     scalar  IVO = 0;
     scalar  IVC = 0;
 
+    Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
+    
     Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClose",false)); //REMOVE ASAP!!
     
     if(calcValvesOpenClose)
@@ -157,8 +159,6 @@ int main(int argc, char *argv[])
     #include "rescaleEnginePhases.H" //Rescale engine phases whithin 0-720 interval
     
     // * * * * *  2-strokes engine  * * * * * * //
-    
-    Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
     
     #include "twoStrokesEnginePhases.H"
 

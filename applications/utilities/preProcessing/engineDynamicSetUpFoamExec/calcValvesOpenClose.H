@@ -172,6 +172,27 @@ EVC = round(EVC * multiplier) / multiplier;
 IVC = round(IVC * multiplier) / multiplier;
 
 
+
+//- If 2-strokes engine: shift phases with respect to EVO to avoid phases detection over different cycles
+
+if(twoStrokesEngine)
+{
+    if(IVO < EVO)
+    {
+        IVO += 360;
+    }
+    if(EVC < EVO)
+    {
+        EVC += 360;
+    }
+    if(IVC < EVO)
+    {
+        IVC += 360;
+    }
+}
+
+
+
 Info<< "--------------------------------" << endl;
 Info<< "    From valves lift laws and specified minimum lifts: " << endl;
 Info<< nl<< "    EVO: " << EVO << endl;
