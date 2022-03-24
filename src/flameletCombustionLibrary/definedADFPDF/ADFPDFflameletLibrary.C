@@ -85,7 +85,7 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     tInterval_(settingsDict_.lookup("tValues")),
     pInterval_(settingsDict_.lookup("pValues")),
     cInterval_(settingsDict_.lookup("cValues")),
-    z2Interval_(settingsDict_.lookup("z2Values")),
+    z2Interval_(settingsDict_.lookup("z2ValuesForPDF")),
     c2Interval_(settingsDict_.lookup("c2Values")),
     ChiInterval_(settingsDict_.lookup("ChiInterval")),
 

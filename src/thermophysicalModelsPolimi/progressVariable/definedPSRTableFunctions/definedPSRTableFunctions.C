@@ -226,7 +226,35 @@ namespace Foam
         return fullI;
 
     }
-    
+
+    label getADFTableFullIndex
+    (
+        label pIndex,
+        label tIndex,
+        label chiIndex,
+        label zIndex,
+        label z2Index,
+        label cIndex,
+        label nTIntervals,
+        label nChiIntervals,
+        label nZIntervals,
+        label nZ2Intervals,
+        label nCIntervals
+    ) 
+    {
+        
+        label fullI =   pIndex *   (nTIntervals) *  (nChiIntervals) * (nZIntervals) * (nZ2Intervals) *  (nCIntervals)  +
+                        tIndex *   (nChiIntervals) * (nZIntervals) * (nZ2Intervals) *  (nCIntervals)  +
+                        chiIndex * (nZIntervals) * (nZ2Intervals) *  (nCIntervals)  +
+                        zIndex *   (nCIntervals) *  (nZ2Intervals) +
+                        z2Index *  (nCIntervals) +
+                        cIndex ;
+
+        return fullI;
+
+    }
+
+    /*
     label getADFTableFullIndex
     (
         label pIndex,
@@ -252,6 +280,7 @@ namespace Foam
         return fullI;
 
     }
+    */
 
 
 }

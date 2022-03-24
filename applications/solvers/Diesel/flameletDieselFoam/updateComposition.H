@@ -27,7 +27,7 @@
         Z,
         segZ2,
         normalizedC,
-        segC2,
+        cZ2ForC*segC2,
         Chi,
         tuCut,
         pCut,
@@ -39,7 +39,7 @@
     (
         runTime.deltaTValue(),
         Z,
-        segZ2,
+        cZ2ForC*segZ2,
         normalizedC,
         segC2,
         Chi,

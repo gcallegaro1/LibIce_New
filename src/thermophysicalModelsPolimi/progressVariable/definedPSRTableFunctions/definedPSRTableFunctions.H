@@ -70,11 +70,13 @@ namespace Foam
         label tIndex,
         label chiIndex,
         label zIndex,
+        label z2Index,
         label cIndex,
         label nTIntervals,
         label nChiIntervals,
         label nZIntervals,
-        label cSize
+        label nZ2Intervals,
+        label nCIntervals
     );
 
 }
