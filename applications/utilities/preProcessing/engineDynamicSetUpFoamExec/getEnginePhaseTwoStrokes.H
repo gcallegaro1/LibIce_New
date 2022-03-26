@@ -18,79 +18,88 @@ Info<< "    EVC2: " << EVC2 << endl;
 Info<< "    IVC2: " << IVC2 << endl;
 
 Info<< nl << "    Current phase angle: " << fTime << endl;
-Info<< "--------------------------------" << nl << endl;;
+Info<< "--------------------------------" << nl << endl;
 
 #include "orderEnginePhases.H"
 #include "orderEnginePhasesTwoStrokes.H"
 
+scalar tol = 0.001;
+
 if(ordFTime < ordIVC)
 {
-    if(ordFTime >= ordIVO)
+    //if(ordFTime >= ordIVO)
+    if(ordFTime > (ordIVO-tol))
     {
-        if(ordFTime >= ordEVC)
+        //if(ordFTime >= ordEVC)
+        if(ordFTime > (ordEVC-tol))
         {
             inPhase = true;
-            Info << "Intake phase" << endl;
+            Info << "    Intake phase" << endl;
             currentPhase = INTAKE;
         }
         else
         {
             overPhase = true;
-            Info << "Overlap phase" << endl;
+            Info << "    Overlap phase" << endl;
             currentPhase = OVERLAP;
         }
     }
-    else if(ordFTime >= ordEVC)
+    //else if(ordFTime >= ordEVC)
+    else if(ordFTime > (ordEVC-tol))
     {
         noOverPhase = true;
-        Info << "Both valve closed, without overlap phase" << endl;
+        Info << "    Both valve closed, without overlap phase" << endl;
 
         currentPhase = NO_OVERLAP;
     }
     else
     {
         exPhase = true;
-        Info << "Exhaust phase" << endl;
+        Info << "    Exhaust phase" << endl;
         currentPhase = EXHAUST;
     }
 }
 else
 {
-    if(ordFTime >= ordEVO2 && ordFTime < ordIVC2)
+    //if(ordFTime >= ordEVO2 && ordFTime < ordIVC2)
+    if(ordFTime > (ordEVO2-tol) && ordFTime < ordIVC2)
     {
-        if(ordFTime >= ordIVO2)
+        //if(ordFTime >= ordIVO2)
+        if(ordFTime > (ordIVO2-tol))
         {
-            if(ordFTime >= ordEVC2)
+            //if(ordFTime >= ordEVC2)
+            if(ordFTime > (ordEVC2-tol))
             {
                 inPhase = true;
-                Info << "Intake phase" << endl;
+                Info << "    Intake phase" << endl;
                 currentPhase = INTAKE;
             }
             else
             {
                 overPhase = true;
-                Info << "Overlap phase" << endl;
+                Info << "    Overlap phase" << endl;
                 currentPhase = OVERLAP;
             }
         }
-        else if(ordFTime >= ordEVC2)
+        //else if(ordFTime >= ordEVC2)
+        else if(ordFTime > (ordEVC2-tol))
         {
             noOverPhase = true;
-            Info << "Both valve closed, without overlap phase" << endl;
+            Info << "    Both valve closed, without overlap phase" << endl;
 
             currentPhase = NO_OVERLAP;
         }
         else
         {
             exPhase = true;
-            Info << "Exhaust phase" << endl;
+            Info << "    Exhaust phase" << endl;
             currentPhase = EXHAUST;
         }
     }
     else
     {   
         compPhase = true;
-        Info << "Compression phase" << endl;
+        Info << "    Compression phase" << endl;
         currentPhase = COMPRESSION;
     }
 }

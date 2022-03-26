@@ -41,8 +41,26 @@ else
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
 
-    cmd = "cp baseMesh/system/snappyDict/snappyDict_"
-        + word(enginePhaseName[currentPhase]);
+
+    string currPhaseName = word(enginePhaseName[currentPhase]);
+    
+    bool debug = false; //REMOVE when embedded as terminal entry to the utility
+    bool writeOnlyCommands = false; //REMOVE when embedded as terminal entry to the utility  
+    
+    //- Read user-defined "snappyHexMeshDict", if available inside "system/meshControl/snappyHexMeshDict/" folder
+    #include "readUserSnappyDicts.H"
+    
+    if(lastSnappyTime > 0.0)
+    {
+        cmd = "cp system/meshControl/snappyHexMeshDict/"+userDefSnappyDict;
+    
+    }
+    else
+    {
+        cmd = "cp baseMesh/system/snappyDict/"+userDefSnappyDict;
+        
+    }
+
     cmd += " baseMesh/system/snappyHexMeshDict #"+angle;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);

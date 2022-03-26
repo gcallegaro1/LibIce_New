@@ -1,8 +1,7 @@
 // **** Copy files and dicts necessary for the desired mesh test
 
 Info<< "--------------------------------" << endl;
-Info<< "    Copying files and dictionaries for the mesh test" << endl;
-Info<< "--------------------------------" << endl;
+Info<< "    Copying files and dictionaries for the mesh test" << nl << endl;
 
 //- Copy the whole initialCase
 cmd = "cp -r " + initialCase + " "+caseName;               
@@ -100,7 +99,9 @@ systemc(cmd,debug,writeOnlyCommands);
 
 
 //- --> Copy current phase "snappyHexMeshDict" and "surfaceFeaturesDict" for mesh control
-cmd = "cp baseMesh/system/snappyDict/snappyDict_"+currPhaseName+" ";
+#include "readUserSnappyDicts.H"
+
+cmd = "cp system/meshControl/snappyHexMeshDict/"+userDefSnappyDict+" ";
 cmd += caseSystemFolder+"/snappyHexMeshDict";
 systemc(cmd,debug,writeOnlyCommands);
 cmd = "cp baseMesh/system/surfaceFeaturesDict "+caseSystemFolder;
@@ -170,4 +171,5 @@ systemc(cmd,debug,writeOnlyCommands);
 cmd = "rm -rf "+tempCreateEngineSTLFileName;
 systemc(cmd,debug,writeOnlyCommands);
 
+Info<< "--------------------------------" << endl;
 

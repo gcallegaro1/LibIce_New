@@ -3,6 +3,9 @@ scalar      EVC2 = 0;
 scalar      IVO2 = 0;
 scalar      IVC2 = 0;
 
+scalar minCALimitCurrPhase2 = -1.0;
+scalar maxCALimitCurrPhase2 = -1.0;
+
 if(twoStrokesEngine)
 {
     //EVO2

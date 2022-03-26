@@ -45,6 +45,9 @@ Description
 #include<fstream>
 #include<iomanip>
 #include<math.h>
+#include <string>
+#include <vector>
+#include <dirent.h>
 
 #include "graph.H" //<------ CHECK!! in options
 #include "interpolateXY.H" //<------ CHECK!! in options
@@ -325,7 +328,10 @@ int main(int argc, char *argv[])
     scalar  EVO = 0;
     scalar  EVC = 0;
     scalar  IVO = 0;
-    scalar  IVC = 0;    
+    scalar  IVC = 0;
+    
+    scalar minCALimitCurrPhase = -1.0;
+    scalar maxCALimitCurrPhase = -1.0;    
     
     if(calcValvesOpenClose)//REMOVE ASAP!!
     {
@@ -388,7 +394,7 @@ int main(int argc, char *argv[])
             
             //- Get case name and create the folder from "init"
             
-            word angle = Foam::name(iTime); 
+            word angle = Foam::name(iTime);
             scalar caseStartTime = iTime;
 
             #include "getCaseName.H"
@@ -406,7 +412,7 @@ int main(int argc, char *argv[])
 
             if(!caseDirExits)
             {
-                Info << nl << "--------------------------------" << endl;
+                Info << "--------------------------------" << endl;
                 Info << "    Directory " << caseName << " NOT existing! " << endl;
                 Info<< "--------------------------------" << endl;
                 Info << "    Creating case " << caseName << endl;
@@ -481,6 +487,27 @@ int main(int argc, char *argv[])
                         << exit(FatalError);
             }
             
+            
+            //- Detect the max/min crank angles of current engine phase
+            if(twoStrokesEngine)
+            {
+                scalar fTime = iTime; //Dummy init because there is no time
+                
+                #include "infoEnginePhases.H"
+                #include "orderEnginePhases.H"
+                #include "orderEnginePhasesTwoStrokes.H"
+                #include "detectEnginePhaseRangesTwoStrokes.H"
+            }
+            else
+            {
+                scalar fTime = iTime; //Dummy init because there is no time
+                
+                #include "infoEnginePhases.H"
+                #include "orderEnginePhases.H"
+                #include "detectEnginePhaseRanges.H"
+            }
+            
+            
             //- Define case name
             
             caseName = "meshTestCase_"+enginePhSTL;
@@ -493,7 +520,7 @@ int main(int argc, char *argv[])
 
             if(!caseDirExits)
             {
-                Info << nl << "--------------------------------" << endl;
+                Info << "--------------------------------" << endl;
                 Info << "    Directory " << caseName << " NOT existing! " << endl;
                 Info<< "--------------------------------" << endl;
                 Info << "    Creating case " << caseName << endl;

@@ -13,45 +13,50 @@ Info<< "    EVC: " << EVC << endl;
 Info<< "    IVC: " << IVC << endl;
 
 Info<< nl << "    Current phase angle: " << fTime << endl;
-Info<< "--------------------------------" << nl << endl;;
+Info<< "--------------------------------" << nl << endl;
 
 #include "orderEnginePhases.H"
 
+scalar tol = 0.001;
+
 if(ordFTime < ordIVC)
 {
-    if(ordFTime >= ordIVO)
+    //if(ordFTime >= ordIVO)
+    if(ordFTime > (ordIVO-tol))
     {
-        if(ordFTime >= ordEVC)
+        //if(ordFTime >= ordEVC)
+        if(ordFTime > (ordEVC-tol))
         {
             inPhase = true;
-            Info << "Intake phase" << endl;
+            Info << "    Intake phase" << endl;
             currentPhase = INTAKE;
         }
         else
         {
             overPhase = true;
-            Info << "Overlap phase" << endl;
+            Info << "    Overlap phase" << endl;
             currentPhase = OVERLAP;
         }
     }
-    else if(ordFTime >= ordEVC)
+    //else if(ordFTime >= ordEVC)
+    else if(ordFTime > (ordEVC-tol))
     {
         noOverPhase = true;
-        Info << "Both valve closed, without overlap phase" << endl;
+        Info << "    Both valve closed, without overlap phase" << endl;
 
         currentPhase = NO_OVERLAP;
     }
     else
     {
         exPhase = true;
-        Info << "Exhaust phase" << endl;
+        Info << "    Exhaust phase" << endl;
         currentPhase = EXHAUST;
     }
 }
 else
 {
     compPhase = true;
-    Info << "Compression phase" << endl;
+    Info << "    Compression phase" << endl;
     currentPhase = COMPRESSION;
 }
 

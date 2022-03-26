@@ -37,6 +37,9 @@ Description
 #include<fstream>
 #include<iomanip>
 #include<math.h>
+#include <string>
+#include <vector>
+#include <dirent.h>
 
 #include "graph.H" //<------ CHECK!! in options
 #include "interpolateXY.H" //<------ CHECK!! in options
@@ -70,9 +73,17 @@ const char* Foam::NamedEnum<
 };
 
 
-int systemc(const std::string& command)
+int systemc(const std::string& command, bool funcDebug=false, bool writeOnly = false)
 {
-    Info << "cmd = " << command;
+    if(funcDebug)
+    {
+        Info << "cmd = " << command;
+    }
+    
+    if(writeOnly)
+    {
+        return 1;
+    }
 
     int res = -1;
 
@@ -121,6 +132,26 @@ int systemc(const std::string& command)
     return res;
 }
 
+
+scalar roundScalar(scalar x, label placesAfterComma, bool funcDebug=false)
+{
+    scalar multiplier = ::pow(10.0, placesAfterComma);
+
+    scalar y = round(x * multiplier) / multiplier;
+
+    if(funcDebug)
+    {
+        Info<< "--------------------------------" << endl;
+        Info<< "    Scalar: " << x << endl;
+        Info<< "    Rounded to " << placesAfterComma << " places after comma to" << endl;
+        Info<< "    Scalar: " << y << endl;
+        Info<< "--------------------------------" << endl;
+    }
+            
+    return y;
+}
+
+
 int main(int argc, char *argv[])
 {
     #include "setRootCase.H"
@@ -138,6 +169,9 @@ int main(int argc, char *argv[])
     scalar  EVC = 0;
     scalar  IVO = 0;
     scalar  IVC = 0;
+    
+    scalar minCALimitCurrPhase = -1.0;
+    scalar maxCALimitCurrPhase = -1.0;
 
     Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
     
@@ -264,11 +298,17 @@ int main(int argc, char *argv[])
                 // identifies current engine phase
                 if(twoStrokesEngine)
                 {
-                     #include "getEnginePhaseTwoStrokes.H"
+                    #include "getEnginePhaseTwoStrokes.H"
+                     
+                    //- Detect the max/min crank angles of current engine phase
+                    #include "detectEnginePhaseRangesTwoStrokes.H"
                 }
                 else
                 {
                     #include "getEnginePhase.H"
+                    
+                    //- Detect the max/min crank angles of current engine phase
+                    #include "detectEnginePhaseRanges.H"
                 }
 
                 word angleTime = angle;
