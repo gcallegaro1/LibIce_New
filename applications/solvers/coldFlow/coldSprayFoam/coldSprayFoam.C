@@ -37,6 +37,7 @@ Description
 #include "psiReactionThermophysicalTransportModel.H"
 #include "basicSprayCloud.H"
 #include "psiReactionThermo.H"
+#include "radiationModel.H"
 #include "SLGThermo.H"
 #include "pimpleControl.H"
 #include "CorrectPhi.H"
@@ -153,8 +154,8 @@ int main(int argc, char *argv[])
         {
             #include "UEqn.H"
             #include "YEqn.H"
+                        
             #include "ZEqn.H"
-
             #include "EEqn.H"
 
             // --- Pressure corrector loop

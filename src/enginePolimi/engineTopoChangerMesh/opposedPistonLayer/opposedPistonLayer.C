@@ -237,10 +237,17 @@ Foam::opposedPistonLayer::opposedPistonLayer
     fixCyclicPoints_(false),
     expansionAngle_(-GREAT),
     fixSymmetryPoints_(false),
-    symmetryRadius_(0)
+    symmetryRadius_(0),
+    simplePistonMeshMovement_(false),
+    pistoPositionThres_(0),
+    radius_(GREAT),
+    xCylCentreCoord_(0),
+    yCylCentreCoord_(0),
+    frozenTopThres_(0),
+    frozenBottomThres_(0),
+    deltaPos_(0)
 
 {
-
 
     if(engTime().engineDict().found("movePointsBelowPiston"))
     {
@@ -274,6 +281,38 @@ Foam::opposedPistonLayer::opposedPistonLayer
         addMeshZones();
     }
     
+    if(engTime().engineDict().found("simplePistonMeshMovement"))
+    {
+        simplePistonMeshMovement_ = Switch(engTime().engineDict().lookup("simplePistonMeshMovement"));
+        pistoPositionThres_ = readScalar(engTime().engineDict().lookup("pistoPositionThreshold"));
+        radius_ = readScalar(engTime().engineDict().lookup("cylinderRadius"));
+    }
+    
+    if(engTime().engineDict().found("xCylCentreCoordinate"))
+    {
+        xCylCentreCoord_ = readScalar(engTime().engineDict().lookup("xCylCentreCoordinate"));    
+    }
+    
+    if(engTime().engineDict().found("yCylCentreCoordinate"))
+    {
+        yCylCentreCoord_ = readScalar(engTime().engineDict().lookup("yCylCentreCoordinate"));    
+    }
+    
+    if(engTime().engineDict().found("frozenTopOffset"))
+    {
+        frozenTopThres_ = readScalar(engTime().engineDict().lookup("frozenTopOffset"));    
+    }
+    
+    if(engTime().engineDict().found("frozenBottomOffset"))
+    {
+        frozenBottomThres_ = readScalar(engTime().engineDict().lookup("frozenBottomOffset"));    
+    }
+    
+    if(engTime().engineDict().found("deltaPistonPosition"))
+    {
+        deltaPos_ = readScalar(engTime().engineDict().lookup("deltaPistonPosition"));    
+    }
+    
     setVirtualPistonPosition();
 
 }
@@ -305,15 +344,15 @@ bool Foam::opposedPistonLayer::update()
         }
     }
 
-
     label oldCellSize = cells().size();
 
     scalar deltaZ1 = engTime().piston1Displacement().value();
-    Info<< "deltaZ piston 1 = " << deltaZ1 << ", Piston 1 at: " << piston1Position()
+    
+    Info<< "deltaZ piston 1 [m] = " << deltaZ1 << ", Piston 1 at [m]: " << piston1Position()
         << endl;
         
     scalar deltaZ2 = engTime().piston2Displacement().value();
-    Info<< "deltaZ piston 2 = " << deltaZ2 << ", Piston 2 at: " << piston2Position()
+    Info<< "deltaZ piston 2 [m] = " << deltaZ2 << ", Piston 2 at [m]: " << piston2Position()
         << endl;    
         
     virtualPiston1Position() += deltaZ1;
@@ -337,17 +376,63 @@ bool Foam::opposedPistonLayer::update()
         );    
 
     bool realDeformation = deformation(); 
-
+        
+    bool simplePistonEngineMesh = false;
+    scalar maxPistonPos = max(mag(piston1Position()), mag(piston2Position()));
+    
+    bool frozenTopMovement = false;
+    bool frozenBottomMovement = false;
+    bool frozenFullMovement = false;
+        
     pointField oldPoints = points();
-
-    if (realDeformation)
+          
+    if (simplePistonMeshMovement_ && (maxPistonPos > pistoPositionThres_))
+    {
+        simplePistonEngineMesh = true;
+        
+        if (simplePistonEngineMesh && (frozenTopThres_ != 0) && (frozenBottomThres_ == 0)) 
+        {
+            // SimplePistonEngineMesh approach with frozen top
+            Info << "simplePistonEngineMesh mode with frozen top" << endl;
+            frozenTopMovement = true;
+        }
+        else if (simplePistonEngineMesh && (frozenTopThres_ == 0) && (frozenBottomThres_ != 0)) 
+        {
+            // SimplePistonEngineMesh approach with frozen bottom
+            Info << "simplePistonEngineMesh mode with frozen bottom" << endl;
+            frozenBottomMovement = true;
+        }
+        else if (simplePistonEngineMesh && (frozenTopThres_ != 0) && (frozenBottomThres_ != 0)) 
+        {
+            // SimplePistonEngineMesh approach with frozen top and bottom
+            Info << "simplePistonEngineMesh mode with frozen top and bottom" << endl;
+            frozenFullMovement = true;
+        }
+        else if (simplePistonEngineMesh && (frozenTopThres_ == 0) && (frozenBottomThres_ == 0)) 
+        {
+            // SimplePistonEngineMesh approach
+            Info << "simplePistonEngineMesh mode" << endl;
+        }
+                
+        topoChanger_[piston1LayerID].disable();
+        topoChanger_[piston2LayerID].disable();
+    }
+    else if (simplePistonMeshMovement_ && (maxPistonPos <= pistoPositionThres_) && (deltaPos_ != 0.0) && (deltaZ1 > 0.0) && (deltaZ2 < 0.0) && (maxPistonPos > (pistoPositionThres_ - deltaPos_)))
+    {
+        // SimplePistonEngineMesh approach with delta for compression deformation
+        Info << "simplePistonEngineMesh mode with delta for compression deformation" << endl;
+        simplePistonEngineMesh = true;
+        topoChanger_[piston1LayerID].disable();
+        topoChanger_[piston2LayerID].disable();
+    }
+    else if (realDeformation)
     {
         // Disable layer addition
         Info << "Mesh deformation mode" << endl;
         topoChanger_[piston1LayerID].disable();
         topoChanger_[piston2LayerID].disable();
     }
-    else
+    else 
     {
         // Enable layer addition
         Info << "Piston layering mode" << endl;
@@ -366,29 +451,30 @@ bool Foam::opposedPistonLayer::update()
 
     reduce(localMorphing, orOp<bool>());
 
-
     if (localMorphing)
     {
         if (topoChangeMap().hasMotionPoints())
         {
-            movePoints(topoChangeMap().preMotionPoints());
+            movePoints(topoChangeMap().preMotionPoints());            
             newPoints = topoChangeMap().preMotionPoints();
         }
-//        setV0();
-//        resetMotion();
+        
+        //setV0();
+        //resetMotion();
     }
 
     label newCellSize = cells().size();
 
-    bool refined = false;
+    /*bool refined = false;
+    
     if(newCellSize > oldCellSize)
     {
         refined = true;
-    }
+    }*/
 
-    Info << "virtualPiston1Position = " << virtualPiston1Position() << endl;
-    Info << "virtualPiston2Position = " << virtualPiston2Position() << endl;
-    Info << "deckHeight = " << deckHeight_ << endl;
+    Info << "virtualPiston1Position [m] = " << virtualPiston1Position() << endl;
+    Info << "virtualPiston2Position [m] = " << virtualPiston2Position() << endl;
+    Info << "deckHeight [m] = " << deckHeight_ << endl;
 
     // Mesh in three parts:
     // - pistonPoints - move with deltaZ
@@ -459,7 +545,117 @@ bool Foam::opposedPistonLayer::update()
         }
     }
 
-    if (realDeformation && scalePoints_)
+    if (simplePistonEngineMesh)
+    {
+        forAll (newPoints, pointi)
+	{
+	    point& p = newPoints[pointi];
+	    scalar xDist = mag(p.x() - xCylCentreCoord_);
+	    scalar yDist = mag(p.y() - yCylCentreCoord_);
+	    scalar rCalc = sqrt(sqr(xDist) + sqr(yDist));
+	    	  
+	    if (rCalc <= radius_)	  
+	    {
+	        //- SimplePistonEngineMesh, work only on cylinder points    
+	        if (!frozenTopMovement && !frozenBottomMovement && !frozenFullMovement)
+	        {
+	            if (p.z() < piston1Position())          // In piston1 bowl
+	            {
+	                p.z() += deltaZ1;
+	            }
+	            else if (p.z() < deckHeight_)           // In liner1 region
+	            {
+	                p.z() += 
+		             deltaZ1
+                           * (deckHeight_ - p.z())/(deckHeight_ - piston1Position());
+	            }
+	            else if (p.z() < piston2Position())     // In liner2 region
+	            {
+	                p.z() += 
+		             deltaZ2
+                           * (p.z() - deckHeight_)/(piston2Position() - deckHeight_);
+	            }
+	            else                                    // In piston2 bowl
+	            {
+	                p.z() += deltaZ2;
+	            }
+	        }    
+	        //- FrozenTopMovement, work only on cylinder points    
+	        else if (frozenTopMovement && !frozenBottomMovement && !frozenFullMovement)
+	        {
+	            if (p.z() < piston1Position())          // In piston1 bowl
+	            {
+	                p.z() += deltaZ1;
+	            }
+	            else if (p.z() < deckHeight_)           // In liner1 region
+	            {
+	                p.z() += 
+		             deltaZ1
+                           * (deckHeight_ - p.z())/(deckHeight_ - piston1Position());
+	            }
+	            else if (p.z() < (piston2Position() - frozenTopThres_))       // In liner2 region
+	            {
+	                p.z() += 
+		             deltaZ2
+                           * (p.z() - deckHeight_)/((piston2Position() - frozenTopThres_) - deckHeight_);
+	            }
+	            else                                    // In piston2 bowl
+	            {
+	                p.z() += deltaZ2;
+	            }
+	        }  
+	        //- FrozenBottomMovement, work only on cylinder points  
+	        else if (!frozenTopMovement && frozenBottomMovement && !frozenFullMovement)
+	        {
+	            if (p.z() < (piston1Position() + frozenBottomThres_))          // In piston1 bowl
+	            {
+	                p.z() += deltaZ1;
+	            }
+	            else if (p.z() < deckHeight_)            // In liner1 region
+	            {
+	                p.z() += 
+		             deltaZ1
+                           * (deckHeight_ - p.z())/(deckHeight_ - (piston1Position() + frozenBottomThres_));
+	            }
+	            else if (p.z() < piston2Position())      // In liner2 region
+	            {
+	                p.z() += 
+		             deltaZ2
+                           * (p.z() - deckHeight_)/(piston2Position() - deckHeight_);
+	            }
+	            else                                     // In piston2 bowl
+	            {
+	                p.z() += deltaZ2;
+	            }
+	        }    
+	        //- FrozenFullMovement, work only on cylinder points
+	        else if (frozenFullMovement)
+	        {
+	            if (p.z() < (piston1Position() + frozenBottomThres_))          // In piston1 bowl
+	            {
+	                p.z() += deltaZ1;
+	            }
+	            else if (p.z() < deckHeight_)            // In liner1 region
+	            {
+	                p.z() += 
+		             deltaZ1
+                           * (deckHeight_ - p.z())/(deckHeight_ - (piston1Position() + frozenBottomThres_));
+	            }
+	            else if (p.z() < (piston2Position() - frozenTopThres_))       // In liner2 region
+	            {
+	                p.z() += 
+		             deltaZ2
+                           * (p.z() - deckHeight_)/((piston2Position() - frozenTopThres_) - deckHeight_);
+	            }
+	            else                                    // In piston2 bowl
+	            {
+	                p.z() += deltaZ2;
+	            }
+	        }    
+	    }               
+        }
+    }    
+    else if (realDeformation && scalePoints_)
     {
         forAll(scaleDisp, pointI)
         {
@@ -576,17 +772,14 @@ bool Foam::opposedPistonLayer::update()
         }
     }
 
-
-    if(localMorphing)
+    if(localMorphing) 
     {
-
         const labelList& faceMap = topoChangeMap().faceMap();
         const labelList& reversePointMap = topoChangeMap().reversePointMap();
         const labelList& reverseFaceMap = topoChangeMap().reverseFaceMap();
 
-        if(this->foundObject<surfaceScalarField>("phi"))
+        /*if(this->foundObject<surfaceScalarField>("phi"))
         {
-
             surfaceScalarField& phi = const_cast<surfaceScalarField&>
             (
                 this->lookupObject<surfaceScalarField>("phi")
@@ -609,7 +802,7 @@ bool Foam::opposedPistonLayer::update()
 
             surfaceScalarField::Boundary& phib = phi.boundaryFieldRef();
             
-            if(refined)
+            if(refined) 
             {
     
                 label nMasterFaces = 0;
@@ -765,11 +958,8 @@ bool Foam::opposedPistonLayer::update()
                             }
                     }
                 }
-
             }
-
-        }
-
+        }*/
 
         if (engTime().foundObject<surfaceScalarField>("phi"))
         {
@@ -793,34 +983,67 @@ bool Foam::opposedPistonLayer::update()
         {
             movePoints(newPoints);
         }
-
-
     }
     else
     {
-        if (engTime().foundObject<surfaceScalarField>("phi"))
+        if (!simplePistonEngineMesh)
         {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            movePoints(newPoints);
-
-            if(moving())
+            if (engTime().foundObject<surfaceScalarField>("phi"))
             {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+                surfaceScalarField& phi =
+                    engTime().lookupObjectRef<surfaceScalarField>("phi");
+
+                const volScalarField& rho =
+                    engTime().lookupObject<volScalarField>("rho");
+
+                const volVectorField& U =
+                    engTime().lookupObject<volVectorField>("U");
+
+                movePoints(newPoints);
+
+                if (moving())
+                {
+                    phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+                }
+            }    
+            else
+            {
+                movePoints(newPoints);
             }
         }
         else
         {
-            movePoints(newPoints);
-        }
+            if (engTime().foundObject<surfaceScalarField>("phi"))
+            {
+                surfaceScalarField& phi =
+                engTime().lookupObjectRef<surfaceScalarField>("phi");
 
+                const volScalarField& rho =
+                engTime().lookupObject<volScalarField>("rho");
+
+                const volVectorField& U =
+                engTime().lookupObject<volVectorField>("U");
+
+                bool absolutePhi = false;
+                
+                if (moving())
+                {
+                    phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+                    absolutePhi = true;
+                }
+
+                movePoints(newPoints);
+
+                if (absolutePhi)
+                {
+                    phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+                }
+            }
+            else
+            {
+                movePoints(newPoints);
+            }
+        }      
     }
 
 /*
@@ -912,7 +1135,6 @@ bool Foam::opposedPistonLayer::update()
         
     }
 */
-
 
     piston1Position() += deltaZ1;
     scalar piston1Speed = deltaZ1/engTime().deltaT().value();

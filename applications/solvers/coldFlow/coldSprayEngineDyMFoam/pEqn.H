@@ -84,8 +84,7 @@ if (pimple.transonic())
                 }
             }
         }
-    }
-    
+    }  
 }
 else
 {
@@ -158,7 +157,6 @@ if(fixLinerVelocity)
     }
 }
 
-
 #include "rhoEqn.H"
 #include "compressibleContinuityErrs.H"
 
@@ -170,6 +168,7 @@ rho = thermo.rho();
 rho = max(rho, rhoMin);
 rho = min(rho, rhoMax);
 rho.relax();
+
 Info<< "rho max/min : " << max(rho).value()
     << " " << min(rho).value() << endl;
 
@@ -184,19 +183,11 @@ fvc::correctRhoUf(rhoUf, rho, U, phi);
 if (thermo.dpdt())
 {
     dpdt = fvc::ddt(p);
-
+    
+    DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
+    
     if (mesh.moving())
     {
         dpdt -= fvc::div(fvc::meshPhi(rho, U), p);
     }
-       
-    DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);    
-    
-    /*
-    if (mesh.moving())
-    {
-        DpDt -= fvc::DDt(surfaceScalarField("phiU", fvc::meshPhi(rho, U)), p);    
-    }
-    */
-    
 }

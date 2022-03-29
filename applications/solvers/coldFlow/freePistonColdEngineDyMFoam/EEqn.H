@@ -23,7 +23,7 @@
     #ifdef _withSpray        
       + parcels.Sh(he)
     #endif      
-      + radiation->Sh(thermo, he)
+      //+ radiation->Sh(thermo, he)
       + gasExchange->sH()
       + heatReleaseComb->qComb()
       + fvOptions(rho, he)
@@ -38,7 +38,7 @@
     fvOptions.correct(he);
 
     thermo.correct();
-    radiation->correct();
+    //radiation->correct();
 
     Info<< "T gas min/max   " << min(T).value() << ", "
         << max(T).value() << endl;

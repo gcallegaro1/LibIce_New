@@ -133,9 +133,16 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
 
     outputSpeciesW_(settingsDict_.lookup("outputSpeciesW")),
 
-    ATOL_(settingsDict_.lookupOrDefault("ATOL", 1))
+    ATOL_(settingsDict_.lookupOrDefault("ATOL", 1)),
+    
+    minChiForTable_(min(ChiInterval_))
 {
-
+    
+    if(libraryDict_.found("minChiForTable"))
+    {
+        minChiForTable_ = readScalar(libraryDict_.lookup("minChiForTable"));  
+    }
+    
 
     Switch useRepairedFields = false;
     if(libraryDict_.found("useRepairedFields"))
@@ -435,6 +442,8 @@ void Foam::ADFPDFflameletLibrary::updateComposition
 
         scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
 
+        Chii = max(Chii, minChiForTable_);
+
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
 
@@ -530,6 +539,7 @@ void Foam::ADFPDFflameletLibrary::updateComposition
             scalar c2i = min(max(C2.boundaryField()[patchi][facei], c2Min_), c2Max_);
 
             scalar Chii = min(max(Chi.boundaryField()[patchi][facei], ChiMin_), ChiMax_);
+            Chii = max(Chii, minChiForTable_);
 
             label ipPrev, ipNext;
             getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -725,7 +735,8 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
 
         scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
-
+        Chii = max(Chii, minChiForTable_);
+        
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
 
@@ -1019,7 +1030,8 @@ Foam::volScalarField Foam::ADFPDFflameletLibrary::dcdp
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
 
         scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
-
+        Chii = max(Chii, minChiForTable_);
+        
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
 
@@ -1171,7 +1183,8 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::cMax
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
 
         scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
-
+        Chii = max(Chii, minChiForTable_);
+        
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
 
@@ -1318,7 +1331,8 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::c0
         scalar z2i = min(max(Z2[celli], z2Min_), z2Max_);
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
         scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
-
+        Chii = max(Chii, minChiForTable_);
+        
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
 
