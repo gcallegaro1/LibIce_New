@@ -13,7 +13,8 @@
                 p,
                 "div(phiv,p)"
             )
-          : -dpdt
+          //: -dpdt
+          : -DpDt
         )
       + thermophysicalTransport->divq(he)
      ==

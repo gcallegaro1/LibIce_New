@@ -69,10 +69,10 @@
     //Info << "dpdt source min = " << max(rho/rhou*DpDt).value() << ", dpdt source max = " << min(rho/rhou*DpDt).value() << endl;
 
 //    Pout << "Pre hu Eqn = " << max(Tu.internalField()) << ", min Tu = " << min(Tu.internalField()) << endl;
+//
+    alphaTu = (alphau + turbulence->muEff()/Prtu); 
 
-//    alphaTu = (alphau + turbulence->muEff()/Prtu); 
-
- //   alphaTu.correctBoundaryConditions();
+    alphaTu.correctBoundaryConditions();
     
 
     if(!flamelets->assumeMixingLine())
@@ -104,14 +104,14 @@
         {
             evapForHu[celli] = rho[celli]/rhou[celli] * parcels.STotEnthalpy()()[celli] + (rho[celli]/rhou[celli] * DpDt[celli]);
         }
-        /*
-        forAll(alphaTu, celli)
+        
+     /*   forAll(alphaTu, celli)
         {
             alphaTu[celli] = alphaEffTurb[celli];
         }
-        */
         
-        //alphaTu == alphaEffTurb;
+        */
+        alphaTu == alphaEffTurb;
 
 
 /*        
@@ -129,19 +129,20 @@
         Pout << "max alphaTu = " << max(alphaTu.internalField()) << endl;        
 */
         
-        /*                
+                        
         forAll(alphaTu, celli)
         {
             alphaTu[celli] *=   CpByCvu[celli];      
-        }        
-        forAll(alphaTu.boundaryField(), patchi)
+        }   
+        volScalarField::Boundary& alphaTub = alphaTu.boundaryFieldRef();
+        forAll(alphaTub, patchi)
         {
-            forAll(alphaTu.boundaryField()[patchi], facei)
+            forAll(alphaTub[patchi], facei)
             {
-                alphaTu.boundaryField()[patchi][facei] *= CpByCvu.boundaryField()[patchi][facei];
+                alphaTub[patchi][facei] *= CpByCvu.boundaryField()[patchi][facei];
             }
         }
-        */
+        
                         
         fvScalarMatrix huEqn
         (
