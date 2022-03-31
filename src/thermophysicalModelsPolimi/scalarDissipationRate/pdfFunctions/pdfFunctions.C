@@ -210,7 +210,8 @@ scalar pdf
 
 
     //return pow(max(z,SMALL), alpha - 1.0) * pow(max((1.0 - z),SMALL), beta - 1.0);
-
+    
+    //Info << "z = " << z << ", alphaCalc = " << alphaCalc << ", betaCalc = " << betaCalc << endl;
 
     if(z > SMALL && z < 1-SMALL && alphaCalc > 0 && betaCalc > 0)
     {

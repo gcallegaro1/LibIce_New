@@ -176,6 +176,8 @@ forAll(pInterval, ip)
 
 #                   include "computeAlphaBetaC.H"
 
+                    scalar pvDotZ20 = 0.0;
+
                     forAll(z2Interval, iz2i)
                     {
 
@@ -210,8 +212,6 @@ forAll(pInterval, ip)
 
                         register scalarField pdfValuesZ(0);
                         register scalarField pdfValuesC(0);
-
-
 
                         if
                         (
@@ -285,7 +285,9 @@ forAll(pInterval, ip)
                             //scalar fMax = 1.0 / (1.0 + (betaZ - 1.0)/(alphaZ - 1.0));
                             //alphaZ = 500;
                             //betaZ = ((alphaZ - 1.0) - fMax * (alphaZ - 2.0))/fMax;
+                            Info << "Setting Z2 to zero: " << z2Interval[iz2i] << ", Z = " << zInterval[izi] << endl;
                             curZ2 = 0.0;
+
                         }
                         if(alphaC > 500.0 || betaC > 500.0)
                         {
@@ -312,7 +314,7 @@ forAll(pInterval, ip)
                                     scalar cMin0 = tableData[cMinIndex][indexInTable];
                                     scalar cMax0 = tableData[cMaxIndex][indexInTable];
                                     segregatedTableData[si][curSegregatedLabel] = (cMax0 - cMin0) * tableData[si][indexInTable];
-
+                                    pvDotZ20 = (cMax0 - cMin0) * tableData[si][indexInTable];
                                 }
                                 else
                                 {
@@ -604,6 +606,14 @@ forAll(pInterval, ip)
                             forAll(segregatedTableData, si)
                             {
                                 segregatedTableData[si][curSegregatedLabel] = sumPDFData[si]*invSumPDF;
+
+                                if(si == segregatedcDotIndex)
+                                {
+                                    Info << "curZ = " << curZ << ", curZ2 = " << z2Interval[iz2i] << ", pvZero = " << pvDotZ20 << ", curPv = " << segregatedTableData[si][curSegregatedLabel] << endl;
+
+                                    //Info << "pvSource0 = " << pvDotZ20 << "
+                                }
+
                                 //segregatedTableData[si][curSegregatedLabel] = sumPDFData[si]/(sumPDF+VSMALL);
 
                                 /*
