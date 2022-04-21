@@ -44,6 +44,7 @@ int main(int argc, char *argv[])
 
     #include "readChemistryProperties.H" 
 
+    Info << "nInterpolationLevels = " << nInterpolationLevels << ", NPdfInterp = " << NPdfInterp << ", MPdfInterp = " << MPdfInterp << endl;
     forAll(zValues, iz)
     {
                     
@@ -51,26 +52,19 @@ int main(int argc, char *argv[])
         {
             scalar zi = zValues[iz];
             scalar z2i = zi * (1.0 - zi) * segZ2Values[iz2i];
-            
-            //Info << "zi = " << zi << ", z2i = " << z2i << endl;            
-                        
+
             scalar alpha = Beta1(zi, z2i);
             
-            //Info << "alpha = " << alpha << endl;
-            
             scalar beta = Beta2(zi, z2i);
-
-            //Info << "beta = " << beta << endl;
-
+            
+//             Info << "alpha = " << alpha << ", beta = " << beta << endl;
             
             scalar zTest = 0.0;        
             scalar pdfIntegral = 0.0;
             forAll(mesh.C(), celli)
             {
-                scalar curZ = mesh.C()[celli].x();
-                //Info << "curZ = " << curZ << endl; 
+                scalar curZ = mesh.C()[celli].x(); 
                 scalar curPdf = pdf(alpha, beta, curZ);
-                //Info << "curPdf = " << curPdf << endl; 
                 zTest += curZ * curPdf * mesh.V()[celli];
 
                 
@@ -79,15 +73,12 @@ int main(int argc, char *argv[])
             
             zTest /= pdfIntegral;
             
-            Info << "curz = " << zi << ", segZ = " << segZ2Values[iz2i] << ", zTest = " << zTest << ", zErr = " << mag(zi-zTest)/zi * 100 << " %" << endl;
+            //Info << "curz = " << zi << ", segZ = " << segZ2Values[iz2i] << ", zTest = " << zTest << ", zErr = " << mag(zi-zTest)/zi * 100 << " %" << endl;
             
             // integrating the beta-pdf using trapezoid rule
             
-            scalar nInterpolationLevels = 10;
             scalar epsilonPdfInterp = ::pow(10.0, -nInterpolationLevels);
-            scalar NPdfInterp = 20;
-            scalar MPdfInterp = 50;
-            scalar maxMeshError = 1e-3; 
+            scalar maxMeshError = 1e-3; //unused
 
 
             scalarField nInterp(2*nInterpolationLevels);
@@ -129,7 +120,6 @@ int main(int argc, char *argv[])
             {
 
                 scalar curDelta = deltaInterp[i];
-                //Info << "curDelta = " << curDelta << ", deltaInterp = " << deltaInterp[i] << endl;
                 label nIntervals = NPdfInterp;
 
                 if
@@ -159,7 +149,7 @@ int main(int argc, char *argv[])
                 deltaZArrayInterp[i] = zArrayInterp[i+1] - zArrayInterp[i];
             }
             
-            //ssInfo << "zArrayInterp = " << zArrayInterp << endl;
+//             Info << "zArrayInterp = " << zArrayInterp << endl;
                         
             scalar zTestInterp = 0.0;
             scalar sumPDFInterp = 0.0;
@@ -176,7 +166,14 @@ int main(int argc, char *argv[])
             
             zTestInterp /= sumPDFInterp;
             
-            Info << "curz = " << zi << ", segZ = " << segZ2Values[iz2i] << ", zTestInterpzTestInterp = " << zTestInterp << ", zErr = " << mag(zi-zTestInterp)/zi * 100 << " %" << endl;
+            word win = "I";
+            
+            if(mag(zTestInterp - zi) > mag(zTest - zi))
+            {
+                win = "M"; 
+            }
+            
+            Info << "curz = " << zi << ", segZ = " << segZ2Values[iz2i] << ", zTest = " << zTest << ", zTestInterpzTestInterp = " << zTestInterp << ", zErrMesh = " << mag(zi-zTest)/zi * 100 << " %, zErrInterp = " << mag(zi-zTestInterp)/zi * 100 << " %, " << win << endl;
 
         }
     }
