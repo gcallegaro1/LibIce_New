@@ -353,12 +353,21 @@
             string createStartTimeDirectoryCmd = "mkdir " + meshMotionCase + "/" + Foam::name(startTDC);
             
             label iRun20 = runCommand(createStartTimeDirectoryCmd, test);
+
+            string copyMeshConstantToTDC = "cp -r " + meshMotionCase + "/constant/polyMesh " + meshMotionCase + "/" + Foam::name(startTDC);
+            
+            label iRun21 = runCommand(copyMeshConstantToTDC, test);
            
         
             string decomposeCylinderMeshCmd = "decomposeCylinderMesh -case " + meshMotionCase + " > " + meshMotionCase+".decomposeCylinderMesh.log";
             logFileNames.append(meshMotionCase+".decomposeCylinderMesh.log");
 
             label iRun2 = runCommand(decomposeCylinderMeshCmd, test);
+            
+            string copyEngineCylinderDecomposition = "cp " + meshMotionCase + "/constant/engineCylinderDecomposition " + meshMotionCase + "/" + Foam::name(startTDC);
+
+            label iRun22 = runCommand(copyEngineCylinderDecomposition, test);
+
         }
 
         string removeModifiers = "rm " + meshMotionCase + "/constant/polyMesh/meshModifiers";

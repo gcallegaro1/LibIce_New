@@ -63,11 +63,11 @@ int main(int argc, char *argv[])
     #include "createEngineTime.H"
 
     // Get times list
-    //instantList Times = runTime.times();
-    //#include "checkTimeOptions.H"
-    //runTime.setTime(Times[startTime], startTime);
+    instantList Times = runTime.times();
 
-    //instantList timeDirs = timeSelector::select0(runTime, args);
+    #include "checkTimeOptions.H"
+
+    runTime.setTime(Times[startTime], startTime);
 
     #include "createEngineDynamicMesh.H"
 
