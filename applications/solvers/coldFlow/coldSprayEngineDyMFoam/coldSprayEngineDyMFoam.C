@@ -93,10 +93,15 @@ int main(int argc, char *argv[])
 
     #define _isEngineSolver
 
+    #include "check2DSprayCase.H"
+
+
     #include "createBasicLibICEOutput.H"
+    #include "setInitialFlameletDomainAverageData.H"
     #include "createBasicLibICEOutputSets.H"
     #include "createChargeMotionsLibICEOutput.H"
-
+    #include "createLibICEFuelCheckOutput.H" 
+    
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicLibICEOutputSets.H"
     #include "writeChargeMotionsLibICEOutput.H"
@@ -142,6 +147,7 @@ int main(int argc, char *argv[])
 
         #ifdef _withSpray
         parcels.evolve();
+        cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
         #endif
 
         #include "rhoEqn.H"
@@ -174,6 +180,7 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicLibICEOutputSets.H"
         #include "writeChargeMotionsLibICEOutput.H"
+        #include "writeLibICEFuelCheckOutput.H" 
     
         rho = thermo.rho();
     

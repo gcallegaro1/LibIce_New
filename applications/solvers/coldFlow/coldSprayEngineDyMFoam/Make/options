@@ -1,5 +1,6 @@
 EXE_INC = \
     -I$(POLIMI_SOL)/include \
+    -I$(POLIMI_SOL)/Diesel/include \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/dynamicMesh/lnInclude \
     -I$(LIB_SRC)/dynamicFvMesh/lnInclude \

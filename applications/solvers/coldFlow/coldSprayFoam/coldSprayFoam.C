@@ -71,10 +71,11 @@ int main(int argc, char *argv[])
     #include "createGasProperties.H"
 
     #include "createZZ2.H"
-
+    #include "check2DSprayCase.H"
     #include "createBasicLibICEOutput.H"
+    #include "setInitialFlameletDomainAverageData.H"
     #include "createBasicSprayOutput.H"
-
+    #include "createLibICEFuelCheckOutput.H" 
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     
@@ -173,7 +174,7 @@ int main(int argc, char *argv[])
 
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
-
+        #include "writeLibICEFuelCheckOutput.H" 
        #include "writeDropletDistributionOutput.H"
        #include "writeDropletCollisionOutput.H"
 

@@ -94,6 +94,8 @@ Description
 #include "thermo.H"
 #include "janafThermo.H"
 #include "absoluteEnthalpy.H"
+#include "regIOobject.H"
+
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -104,6 +106,7 @@ int main(int argc, char *argv[])
     #define _isEngineSolver
     #define _withSpray
     #define _tabulatedKinetics
+    //#define _debugMemory
 
     #include "postProcess.H"
 
@@ -206,8 +209,9 @@ int main(int argc, char *argv[])
         #include "updateFlameletAverageData.H"
         
         Info<< "Crank angle = " << runTime.theta() << runTime.unit() << endl;
-        
-        // Store momentum to set rhoUf for introduced faces.
+
+        //#ifndef _debugMemory        
+
         autoPtr<volVectorField> rhoU;
         if (rhoUf.valid())
         {
@@ -233,10 +237,10 @@ int main(int argc, char *argv[])
 
         Info << "Evolving Spray" << endl;
         
+        //#ifndef _debugMemory
         parcels.evolve();
-
-        //smsField = dieselSpray.momentumSource();
-
+        //#endif 
+        
         surfaceScalarField phiNoRho = phi/fvc::interpolate(rho);
         volScalarField rhoOld = rho;
 
@@ -247,98 +251,11 @@ int main(int argc, char *argv[])
             ChiStForLib[celli] = max(ChiStForLib[celli], 10.);
         }
 
-        volScalarField tuCut("TuCut", Tu);
 
-        forAll(tuCut, celli)
-        {
-            tuCut[celli] = max(Tu[celli], flamelets->tMinForLibrary());
-        }
-
-        //volScalarField invTauRes = 1.0 / (tauRes + dimensionedScalar("SMALL", dimTime, SMALL));
-
-        volScalarField TuForRR("TuForRR", Tu);
-
-       // const volScalarField& pvForPVS = const_cast<volScalarField&>
-        //(mesh.lookupObject<volScalarField>(fieldNameForPvSource));
-
-        //const volScalarField& TuForPVS = const_cast<volScalarField&>
-        //(mesh.lookupObject<volScalarField>(TempNameForPvSource));
-        
-      /*  if(flamelets->getNextChemistryTable(pAvOld))
-        {
-            Pout << "chemistry table needs to be updated" <<endl;
-        }
-        */
-       // Pout << "pvs pre, max Z = " << max(Z.internalField()) << ", min Z = " << min(Z.internalField()) << endl;
-
-   /*     volScalarField pvS
-        (
-            computePVS?
-            flamelets->pvSource
-            (
-                runTime.deltaTValue(),
-                Z,
-                segZ2,
-                pvForPVS,
-                segC2,
-                ChiSt,
-                TuForPVS,
-//                Tu,
-                p,
-                rho,
-                Y,
-                h,
-                ShSource
-            )()
-            :
-            volScalarField
-            (
-                IOobject
-                (
-                    "pvNone",
-                    runTime.timeName(),
-                    mesh,
-                    IOobject::NO_READ,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar("zero",dimDensity/dimTime, 0.0),
-                zeroGradientFvPatchScalarField::typeName
-            )
-        );
-
-
-        Pout << "pvs post, max Z = " << max(Z.internalField()) << ", min Z = " << min(Z.internalField()) << endl;
-
-        Info << "Max PVS = " << max(pvS).value() << endl;
-        Info << "Min PVS = " << min(pvS).value() << endl;*/
-
-   /*     volScalarField pv2S =
-        rho * flamelets->pv2Source
-        (
-            runTime.deltaTValue(),
-            Z,
-            segZ2,
-            normalizedC,
-//            normalizedCForRR,
-            segC2,
-            ChiSt,
-            tuCut,
-            p,
-            ShSource,
-            pvS
-        );
-*/
         scalar totFuel = fvc::domainIntegrate(rho*Z).value();
 
         Info << "totFuel = " << totFuel << ", minFuelVap = " << minFuelVap << endl;
 
-     //   if(totFuel < minFuelVap)
-       // {
-         //   pvS *= 0.0;
-        //}
-
-      //  #include "rhoEqn.H"
         PtrList<volScalarField::Internal> evapSpray(Y.size());
 
         forAll(evapSpray, ns)
@@ -349,16 +266,19 @@ int main(int argc, char *argv[])
                 new volScalarField::Internal ("evapSpray"+Foam::name(ns), parcels.Srho(ns)())
             );
         }
+
+
+        #include "rhoEqn.H"
+
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
         {
-            #include "rhoEqn.H"
-            Info << "rho max = " << max(rho).value() << ", rho min = " << min(rho).value() << endl;
+
             #include "UEqn.H"
             #include "mvConvection.H"
-          //  #include "YEqn.H"
+
             scalar totFuel = fvc::domainIntegrate(rho*Z).value();
-           // Pout << "PRE: updating Chi with Zst = " << flamelets->stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;
+            //Pout << "PRE: updating Chi with Zst = " << flamelets->stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;
             if(totFuel > minFuelVap)
             {
 
@@ -372,11 +292,12 @@ int main(int argc, char *argv[])
 
             #include "ZEqn.H"
 
-         //   #include "EEqn.H"
-
             #include "ZTracersEqn.H"
+
+            //#ifndef _debugMemory
             #include "pvSource.H"
-           if(!useNormalizedC)
+        
+            if(!useNormalizedC)
             {
                 #include "cEqn.H"
                 #include "updateComposition.H"
@@ -387,6 +308,7 @@ int main(int argc, char *argv[])
                 #include "updateCompositionNormalized.H"
             }
 
+            
             #include "huEqn.H"
             #include "hEqn.H"
 
@@ -431,6 +353,8 @@ int main(int argc, char *argv[])
             }
         }
 
+        //Info << "objects are : " << mesh.names() << endl;
+
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
@@ -438,6 +362,8 @@ int main(int argc, char *argv[])
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
         #include "spraySummary.H"
+        
+        //#endif
         
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"

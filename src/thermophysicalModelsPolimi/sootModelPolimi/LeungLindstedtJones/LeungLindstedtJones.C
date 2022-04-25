@@ -345,6 +345,7 @@ void LeungLindstedtJones::calculate()
 
     soot_ = rhosFv_ /(rho_)  ;
 
+/*
     solve
     (
         fvm::ddt(cNp_)
@@ -357,6 +358,7 @@ void LeungLindstedtJones::calculate()
    //  - coagulation,
         "Yi"
     );
+*/
 
     if(consumeOxidizer_)
     {

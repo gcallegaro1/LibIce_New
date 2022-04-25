@@ -1,5 +1,6 @@
 EXE_INC = \
     -I$(POLIMI_SOL)/include \
+    -I$(POLIMI_SOL)/Diesel/include \
     -I$(POLIMI_SOL)/coldFlow/coldSprayEngineDyMFoam \
     -I$(POLIMI_SRC)/enginePolimi/include \
     -I$(FOAM_SOLVERS)/compressible/rhoPimpleFoam \

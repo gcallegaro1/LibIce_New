@@ -385,7 +385,9 @@ int main(int argc, char *argv[])
         pAv = p.weightedAverage(mesh.V()).value();
         dpdt = fvc::ddt(p);
         dpdtAv = dpdt.weightedAverage(mesh.V()).value();
+        
 
+    
 
         runTime.write();
 
