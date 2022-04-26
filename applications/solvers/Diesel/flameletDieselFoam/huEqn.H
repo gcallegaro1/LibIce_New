@@ -78,16 +78,13 @@
     if(!flamelets->assumeMixingLine())
     {
            
-        Info << "pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;                
+        Info << "pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
+        
+        //volScalarField alphaTuCheck = alphaTu * Cpu / Cvu; 
         volScalarField alphaTuCheck = alphaTu; 
-        Info << "CpCv" << endl;                
         volScalarField CpByCvu = Cpu/Cvu; 
 
-        Info << "alphaEffTurb" << endl;                
         volScalarField alphaEffTurb =  thermophysicalTransport->alphaEff();
-
-
-        Info << "evapForHu" << endl;                
         volScalarField evapForHu
         (
             IOobject
@@ -102,14 +99,18 @@
             dimensionedScalar("zero", dimDensity*dimEnergy/dimMass/dimTime, 0.0),
             zeroGradientFvPatchScalarField::typeName
         );
-
-        Info << "evapForHu IF" << endl;                        
+        
         forAll(evapForHu, celli)
         {
             evapForHu[celli] = rho[celli]/rhou[celli] * parcels.STotEnthalpy()()[celli] + (rho[celli]/rhou[celli] * DpDt[celli]);
         }
-                
-        Info << "alphaTu == alphaEffTurb" << endl;                        
+        
+     /*   forAll(alphaTu, celli)
+        {
+            alphaTu[celli] = alphaEffTurb[celli];
+        }
+        
+        */
         alphaTu == alphaEffTurb;
 
 
@@ -128,15 +129,11 @@
         Pout << "max alphaTu = " << max(alphaTu.internalField()) << endl;        
 */
         
-
-        Info << "forAll(alphaTu, celli)" << endl;                        
                         
         forAll(alphaTu, celli)
         {
             alphaTu[celli] *=   CpByCvu[celli];      
         }   
-        
-        Info << "volScalarField::Boundary& alphaTub" << endl;                                
         volScalarField::Boundary& alphaTub = alphaTu.boundaryFieldRef();
         forAll(alphaTub, patchi)
         {
@@ -146,7 +143,7 @@
             }
         }
         
-        Info << "pre huEqn" << endl;                                                        
+                        
         fvScalarMatrix huEqn
         (
             fvm::ddt(rho, hu)

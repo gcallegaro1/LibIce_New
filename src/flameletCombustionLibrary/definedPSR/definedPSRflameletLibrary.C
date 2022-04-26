@@ -213,8 +213,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
+                IOobject::NO_WRITE
             )
         )
     );
@@ -235,8 +234,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
+                IOobject::NO_WRITE
             )
         )
     );
@@ -264,8 +262,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                     PSRTime_.constant(),
                     PSRTime_,
                     IOobject::MUST_READ,
-                    IOobject::NO_WRITE,
-                    false
+                    IOobject::NO_WRITE
                 )
             )
         );
@@ -296,8 +293,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                     PSRTime_.constant(),
                     PSRTime_,
                     IOobject::MUST_READ,
-                    IOobject::NO_WRITE,
-                    false
+                    IOobject::NO_WRITE
                 )
             )
         );
@@ -321,8 +317,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
+                IOobject::NO_WRITE
             )
         )
     );
@@ -342,8 +337,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
+                IOobject::NO_WRITE
             )
         )
     );
@@ -365,8 +359,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
+                IOobject::NO_WRITE
             )
         )
     );
@@ -388,8 +381,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
+                IOobject::NO_WRITE
             )
         )
     );
@@ -409,8 +401,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
-                IOobject::NO_WRITE,
-                false
+                IOobject::NO_WRITE
             )
         )
     );
@@ -1347,6 +1338,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::cMax
     );
     volScalarField& maxC = tmaxC.ref();
     volScalarField::Boundary& bmaxC = maxC.boundaryFieldRef();
+
+    Info << "Foam::definedPSRflameletLibrary::cMax, maxC size = " << maxC.size() << ", Tu size = " << Tu.size() << endl;
 
     //scalar maxPVS = -GREAT;
     //scalar minPVS = GREAT;

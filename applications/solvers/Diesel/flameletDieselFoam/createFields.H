@@ -302,10 +302,9 @@ surfaceScalarField meshFlux
 
 dimensionedScalar rhoMax
 (
-    dimensionedScalar::lookupOrDefault
+    dimensionedScalar
     (
         "rhoMax",
-        pimple.dict(),
         dimDensity,
         great
     )
@@ -313,10 +312,9 @@ dimensionedScalar rhoMax
 
 dimensionedScalar rhoMin
 (
-    dimensionedScalar::lookupOrDefault
+    dimensionedScalar
     (
         "rhoMin",
-        pimple.dict(),
         dimDensity,
         0
     )

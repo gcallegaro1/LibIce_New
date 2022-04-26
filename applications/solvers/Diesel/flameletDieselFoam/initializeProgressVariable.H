@@ -84,7 +84,7 @@
 
     Info << "PRE, max T = " << max(thermo.T()).value() << ", min T = " << min(thermo.T()).value() << endl;
 
-    volScalarField tuCut(Tu);
+    volScalarField tuCut("TuCut", Tu);
 #   include "updateComposition.H"
     thermo.correct();
 
