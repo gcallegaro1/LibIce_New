@@ -1343,7 +1343,6 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::cMax
             Z.mesh(),
             dimensionedScalar("zero", dimless, 0.0),
             fixedValueFvPatchScalarField::typeName
-    //        fixedValueFvPatchScalarField::typeName
         )
     );
     volScalarField& maxC = tmaxC.ref();
@@ -1551,12 +1550,12 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::c0
 
         getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
 
-        //label icPost = icNext;
+        label icPost = icNext;
 
-        //if(icNext == icPrev)
-        //{
-        //    icPost = icPrev+1;
-        //}
+        if(icNext == icPrev)
+        {
+            icPost = icPrev+1;
+        }
 
         //scalar minPV = 0;
 
@@ -1610,12 +1609,12 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::c0
 
             getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
 
-            //label icPost = icNext;
+            label icPost = icNext;
 
-            //if(icNext == icPrev)
-            //{
-            //    icPost = icPrev+1;
-            //}
+            if(icNext == icPrev)
+            {
+                icPost = icPrev+1;
+            }
 
             binitC[patchi][facei] = multiLinearInterpolation
             (
