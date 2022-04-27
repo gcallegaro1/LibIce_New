@@ -22,10 +22,26 @@
         zeroGradientFvPatchScalarField::typeName
     );
 
-    const volScalarField* oxidizerPtr;
-    const volScalarField* precursorPtr;
-    volScalarField* XcPtr;
+    //const volScalarField* oxidizerPtr;
+    //const volScalarField* precursorPtr;
+    //volScalarField* XcPtr;
 
+    volScalarField Xc
+    (
+        IOobject
+        (
+            "Xc",
+            psiReactionThermo_.T().time().timeName(),
+            psiReactionThermo_.T().db(),
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        psiReactionThermo_.T().mesh(),
+        dimensionedScalar("molFrac", dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    );    
+    
+    
     forAll(Ni, i)
     {
 
@@ -85,7 +101,7 @@
 
     if(!useOutputSpecies_)
     {
-        XcPtr = new volScalarField(Ni[precursorIndex]/Ntot);
+        Xc = Ni[precursorIndex]/Ntot;
     }
     else
     {
@@ -99,7 +115,7 @@
 
             volScalarField nPrecursor = (YoutputPrecursor-consPrec_)/wPrecursor_;
 
-            XcPtr = new volScalarField(nPrecursor/Ntot);
+            Xc = nPrecursor/Ntot;
         }
         else
         {
@@ -111,13 +127,13 @@
 
             volScalarField nPrecursor = (YoutputPrecursor-consPrec_)/wPrecursor_;
 
-            XcPtr = new volScalarField(nPrecursor/Ntot);
+            Xc = nPrecursor/Ntot;
         }
     }
 
     //Pout << "3" << endl;
 
-    volScalarField& Xc = *XcPtr;
+   // volScalarField& Xc = *XcPtr;
 
     forAll(Xc, celli)
     {
