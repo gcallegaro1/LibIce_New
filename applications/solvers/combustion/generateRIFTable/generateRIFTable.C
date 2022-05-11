@@ -189,15 +189,9 @@ int main(int argc, char *argv[])
 
             bool ignitedFlamelet = false;
             
-           // runTime.setTime(0, 0);
-          //  runTime.setEndTime(endTimeForIgnition);
-         //  #include "createFields.H"
             #include "setInitialConditions.H"
-         //   #include "readCombustionProperties.H"
             #include "readTimeControls.H"
-          //  #include "createZZ2Chi.H"
             #include "createFlamelets.H"
-            //pAv = p0;
             #include "readVirtualFuelProperties.H"
 
             if(!virtualFuel)
@@ -214,17 +208,6 @@ int main(int argc, char *argv[])
             );
             scalar ZMinForConverge =  equivMinForConverge/(equivMinForConverge - 1.0 + 1.0/stoichMixtureFraction);
             scalar ZMaxForConverge =  equivMaxForConverge/(equivMaxForConverge - 1.0 + 1.0/stoichMixtureFraction);
-
-          //  scalarField hFlamelet0 = flamelets[0]->thermo().he();
-           // scalarField hFlameletBurn = flamelets[0]->thermo().he();
-           // scalarField adiabaticFlameTemperatureIgnited(flamelets[0]->thermo().he().size(), 0);
-           // volScalarField TFlamelet0 = flamelets[0]->thermo().T();
-
-           /* if(!ignitedFlamelet)
-            {
-                ignitedFlamelet = true;
-                #include "igniteFlamelet.H"
-            }*/
 
             scalar curChi = 0;
 
@@ -260,61 +243,7 @@ int main(int argc, char *argv[])
             Info << "Maximum c0 from species - Maximum c0 directly from table: "<< max(flameletC0) - max(c0Flamelet).value() << endl;
             Info << "Minimum c0 from species - Minimum c0 directly from table: "<< min(flameletC0) - min(c0Flamelet).value() << endl;
             
-         /*   if(!ignitedFlamelet)
-            {
-                ignitedFlamelet = true;
-                #include "igniteFlamelet.H"
-                Info << "Flamelet ignited" << endl;
-            }
-            
-            {
 
-                forAll(cellIndexAtZ, ii)
-                {
-                    label curCell = cellIndexAtZ[ii];
-                    if(curCell  > -1)
-                    {
-
-                        Info << "After ignition, Z = " << flamelets[0]->regionMesh().C()[curCell].x() << ", T = " << flamelets[0]->thermo().T()[curCell]
-                                    << nl << " CO = " << flamelets[0]->thermo().composition().Y("CO")[curCell] << "\n"
-                                    << " CO2 = " << flamelets[0]->thermo().composition().Y("CO2")[curCell] << "\n"
-                                    << " H2O = " << flamelets[0]->thermo().composition().Y("H2O")[curCell] << "\n"
-                                    << " O2 = " << flamelets[0]->thermo().composition().Y("O2")[curCell] << "\n"
-                                    << " N2 = " << flamelets[0]->thermo().composition().Y("N2")[curCell] << "\n"
-                                    << " fuel = " << flamelets[0]->thermo().composition().Y(fuelName)[curCell] << endl;
-
-                    }
-                }
-                
-                forAll(flameletIgnitedC, celli)
-                {
-
-                    gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] *  flamelets[0]->gasProperties()[0];
-                            
-                    forAll(flamelets[0]->Y(), ns)
-                    {
-                        flameletMixture += flamelets[0]->Y()[ns][celli] *  flamelets[0]->gasProperties()[ns];
-                    }
-                            
-                    flameletIgnitedC[celli] = -flameletMixture.Hf();
-                }
-                Info << "Maximum cMax from species - Maximum cMax directly from table: "<< max(flameletIgnitedC) - max(cMaxFlamelet).value() << endl;
-                Info << "Minimum cMax from species - Minimum cMax directly from table: "<< min(flameletIgnitedC) - min(cMaxFlamelet).value() << endl;
-                mkDir(args.path()/"flamelets");
-                OFstream CMaxDiagram(args.path()/"flamelets"/"CMax.dat");
-                OFstream CMaxYDiagram(args.path()/"flamelets"/"CMaxY.dat");//!!!
-                OFstream CMinDiagram(args.path()/"flamelets"/"CMin.dat");
-                forAll(flamelets[0]->thermo().T(), rifCelli)
-                {
-                    CMaxDiagram << flamelets[0]->regionMesh().C()[rifCelli].x() << "\t" << cMaxFlamelet[rifCelli] << endl;
-                    CMinDiagram << flamelets[0]->regionMesh().C()[rifCelli].x() << "\t" << c0Flamelet[rifCelli] << endl;
-                    CMaxYDiagram << flamelets[0]->regionMesh().C()[rifCelli].x() << "\t" << flameletIgnitedC[rifCelli] << endl;
-                }
-
-                #include "computeEquilibriumC.H"
-
-            }*/
-            //bool noCombustionPreChist = false;
             forAll(ChiInterval, ic)
             {
 
@@ -563,8 +492,6 @@ int main(int argc, char *argv[])
                         }
                     }
                     
-
-
                     runTime.write();
                     
 
@@ -573,8 +500,6 @@ int main(int argc, char *argv[])
                         << nl << endl;
                 }
                 
-              //  #include "addEquilibriumValues.H"
-
                 #include "makeRIFTable.H"
 
             }
