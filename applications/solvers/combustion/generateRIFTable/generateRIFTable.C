@@ -247,21 +247,13 @@ int main(int argc, char *argv[])
             forAll(ChiInterval, ic)
             {
 
-                Info << "createOutputFiles" << endl;
-
                 #include "createOutputFiles.H"
-
-                Info << "initializeFlamelet" << endl;
                 #include "resetInitialConditions.H"
 
                 #include "initializeFlamelet.H"
 
-                Info << "createFlameletFields" << endl;
-
                 #include "createFlameletFields.H"
                 #include "createFlameletFieldsForLibrary.H"
-
-                Info << "createOutputVectors" << endl;
 
                 #include "createOutputVectors.H"
 
@@ -291,7 +283,7 @@ int main(int argc, char *argv[])
                 scalar timeIndex = 0;
                 scalar findConvergedTime = 0.0;
                 OFstream convergedTime(args.path()/"convergedTime.dat");
-             //   #include "updateOutputVectors.H"
+                #include "updateOutputVectors.H"
 
                 scalar curChi = ChiInterval[ic];
 
