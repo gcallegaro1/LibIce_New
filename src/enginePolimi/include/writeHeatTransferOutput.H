@@ -56,6 +56,10 @@ if
             forAll(surfHeat, kk)
             {
                 heatOut << surfHeat[kk] * nSectors / (runTime.rpm().value()*6.0)  << "\t" ;
+                
+                #ifdef _splitHeatTransfer
+                    *splitHeatOut[kk] << runTime.timeName() << "\t" << surfHeat[kk] * nSectors / (runTime.rpm().value()*6.0) << endl;
+                #endif
             }
 
             heatOut << endl;
@@ -69,6 +73,10 @@ if
             forAll(surfHeat, kk)
             {
                 heatOut << surfHeat[kk] * nSectors  << "\t" ;
+                
+                #ifdef _splitHeatTransfer
+                    *splitHeatOut[kk] << runTime.timeName() << "\t" << surfHeat[kk] * nSectors << endl;
+                #endif
             }
 
             heatOut << endl;

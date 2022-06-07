@@ -142,6 +142,8 @@ int main(int argc, char *argv[])
 
 
     #include "setInitialFlameletDomainAverageData.H"
+    
+    bool firstTimeStep = true;
 
     #include "createFlamelets.H"
     #include "createSootModel.H"
@@ -165,11 +167,6 @@ int main(int argc, char *argv[])
 
     turbulence->validate();
 
-    label curTimeLabel = -1;
-
-    label curTimeLabelOld = curTimeLabel;
-    bool changedTimeStep = false;
-
     //Info << "write 1" << endl;
     #include "writeBasicLibICEOutput.H"
     //Info << "write 2" << endl;
@@ -186,14 +183,18 @@ int main(int argc, char *argv[])
     //Info << "write 7" << endl;
 
     #include "readTimeStepOptions.H"
+    #include "createVariableTimeStep.H"    
+    
     if(multipleTimeSteps)
     {
         #include "setVariableTimeStep.H"
     }
+    
+    #include "setOutputControls.H"
+    
+    scalar deltaP = 0;
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-    scalar deltaP = 0;
 
     Info<< "\nStarting time loop\n" << endl;
 

@@ -11,35 +11,45 @@ bool procToWrite
 
 scalar curInjectedMass = 0; //dieselSpray.injectedMass(runTime.value());
 
-forAll(parcels.injectors(), inji)
-{
-    curInjectedMass += parcels.injectors()[inji].massInjected();
-}
-
-scalar pAvg = p.weightedAverage(mesh.V()).value();
-scalar totCylinderMass = fvc::domainIntegrate(rho).value();
-
-scalar tAverage = 0;
-
-{
-    scalar totEnthalpy = fvc::domainIntegrate(rho*h).value();
-    scalarField massY(Y.size(), 0);
-    forAll(massY, i)
+#ifdef _withSpray
+    forAll(parcels.injectors(), inji)
     {
-        massY[i] = fvc::domainIntegrate(rho*Y[i]).value();
+        curInjectedMass += parcels.injectors()[inji].massInjected();
     }
-    massY /= totCylinderMass;
+#endif
 
-    gasHThermoPhysics mixture = 0.0 * gasProperties[0];
-    forAll(massY, i)
+
+
+#ifndef _sparkIgnitionModel
+
+    scalar pAvg = p.weightedAverage(mesh.V()).value();
+    scalar totCylinderMass = fvc::domainIntegrate(rho).value();
+
+    scalar tAverage = 0;
+
     {
-        //mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
-        mixture += massY[i] * gasProperties[i];
+        scalar totEnthalpy = fvc::domainIntegrate(rho*h).value();
+        scalarField massY(Y.size(), 0);
+        forAll(massY, i)
+        {
+            massY[i] = fvc::domainIntegrate(rho*Y[i]).value();
+        }
+        massY /= totCylinderMass;
+
+        gasHThermoPhysics mixture = 0.0 * gasProperties[0];
+        forAll(massY, i)
+        {
+            //mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
+            mixture += massY[i] * gasProperties[i];
+        }
+
+        tAverage = mixture.THa(totEnthalpy/totCylinderMass, pAvg, 1000.0);
+
     }
+    
+#endif
 
-    tAverage = mixture.THa(totEnthalpy/totCylinderMass, pAvg, 1000.0);
 
-}
 
 Info << "Max T = " << max(T) << " K" << endl;
 Info << "Min T = " << min(T) << " K" << endl;
@@ -51,35 +61,58 @@ scalar totDomainVolume = gSum(mesh.V());
 scalar maxT = max(T.internalField()).value();
 reduce(maxT, maxOp<scalar>());
 
-maxTfile << runTime.timeName() << "\t" << maxT  << endl;
-
-scalarField mass1(Y.size(), 0.0);
-
-forAll(mass1, ns)
+if(procToWrite)
 {
-    mass1[ns] =
-                    fvc::domainIntegrate(rho*Y[ns]).value()
-                    -
-                    fvc::domainIntegrate
-                    (
-                        parcels.Srho(ns)
-                    ).value()*runTime.deltaTValue();
+    maxTfile << runTime.timeName() << "\t" << maxT  << endl;
 }
 
-scalar rohrRif = 0.0;
 
-forAll(mass0, ns)
-{
-    rohrRif +=  (mass0[ns] - mass1[ns])*gasProperties[ns].Hf()/runTime.deltaTValue();
-}
 
-rohrRif *= nSectors;
+#ifndef _sparkIgnitionModel
+
+    scalarField mass1(Y.size(), 0.0);
+
+    forAll(mass1, ns)
+    {
+        mass1[ns] =
+                        fvc::domainIntegrate(rho*Y[ns]).value()
+                        #ifdef _withSpray
+                        -
+                        fvc::domainIntegrate
+                        (
+                            parcels.Srho(ns)
+                        ).value()*runTime.deltaTValue()
+                        #endif
+                        ;
+    }
+
+    scalar rohrRif = 0.0;
+
+    forAll(mass0, ns)
+    {
+        rohrRif +=  (mass0[ns] - mass1[ns])*gasProperties[ns].Hf()/runTime.deltaTValue();
+    }
+
+    rohrRif *= nSectors;
+    
+#endif
+
 
 globRoHR += rohrRif  * runTime.deltaTValue();
 
-cumRoHROut << runTime.timeName() << "\t" << globRoHR
-                            << "\t" << globRoHR/(curInjectedMass*nSectors + SMALL)
-                            << "\t" << globRoHR/(fvc::domainIntegrate(rho*Z).value()*nSectors  + SMALL) << endl;
+scalar gRoHROverInjMass = globRoHR/(curInjectedMass*nSectors + SMALL);
+scalar gRoHROverTotFuel = globRoHR/(fvc::domainIntegrate(rho*Z).value()*nSectors  + SMALL);
+
+if(procToWrite)
+{
+    cumRoHROut << runTime.timeName() << "\t" << globRoHR
+                                << "\t" << gRoHROverInjMass
+                                << "\t" << gRoHROverTotFuel
+                                #ifdef _sparkIgnitionModel
+                                << "\t" << tAfterSpark
+                                #endif
+                                << endl;
+}
 
 #ifdef _isEngineSolver
 
@@ -89,7 +122,11 @@ cumRoHROut << runTime.timeName() << "\t" << globRoHR
 
 if(procToWrite)
 {
-    RoHR << runTime.timeName() << "\t" << rohrRif  << endl;
+    RoHR << runTime.timeName() << "\t" << rohrRif 
+                                #ifdef _sparkIgnitionModel
+                                << "\t" << tAfterSpark
+                                #endif
+                                << endl;
 }
 
 
@@ -100,6 +137,8 @@ if(procToWrite)
     maxZBomb << runTime.timeName() << "\t" << maxZDomain  << endl;
 }
 
+
+
 scalar totMassCurr = fvc::domainIntegrate(rho).value();
 
 scalar massRho1 = fvc::domainIntegrate(rho).value();
@@ -107,11 +146,9 @@ scalar massRhoZ1 = fvc::domainIntegrate(rho*Z).value();
 
 scalar totFuelMass = fvc::domainIntegrate(rho*Z).value();
 
-
-
 if(procToWrite)
 {
-    deltaMassBomb << runTime.timeName() << "\t" << totMassCurr - totMass0 << "\t"  << endl;
+    deltaMassBomb << runTime.timeName() << "\t" << totMassCurr - totMass0 << endl;
 
     totFuelBomb <<  runTime.timeName() 
                 << "\t" << totFuelMass
@@ -123,85 +160,10 @@ if(procToWrite)
 
 }
 
-/*
-if(!firstTimeStep)
-{
 
-    scalar cylMass = fvc::domainIntegrate(rho).value();
-
-    scalar totUKin = fvc::domainIntegrate(rho*magSqr(U)).value()/2.0;
-
-    scalar zTreshold = 1e-3;
-
-    scalar airInzThreshold = 0;
-    scalar fuelInzThreshold = 0;
-
-    forAll(rho, celli)
-    {
-        if(Z[celli] > zTreshold)
-        {
-            airInzThreshold += rho[celli]*mesh.V()[celli]*(1-Z[celli]);
-            fuelInzThreshold += rho[celli]*mesh.V()[celli]*Z[celli];
-        }
-    }
-
-    reduce(airInzThreshold, sumOp<scalar>());
-    reduce(fuelInzThreshold, sumOp<scalar>());
-
-    scalar totFuel = fvc::domainIntegrate(rho*Z).value();
-    scalar totAir = fvc::domainIntegrate(rho*(1.0-Z)).value();
-    scalar Uinj = parcels.injectors()[0].velocity(runTime.value()) ; //it.velocity(runTime.value());
-
-    scalar afGlobal = 0;
-    if(totFuel > SMALL)
-    {
-        afGlobal = totAir/totFuel;
-    }
-    scalar afEntrained = 0;
-    if(fuelInzThreshold > SMALL)
-    {
-        afEntrained = airInzThreshold/fuelInzThreshold;
-    }
-
-
-    scalar meanYFuel = totFuel / cylMass;
-    scalar avgAfRatio = totAir / (totFuel + SMALL);
-
-    scalar YfuelVar = 0.0;
-
-    forAll(rho, celli)
-    {
-        YfuelVar += ::sqr(meanYFuel - Z[celli]);
-    }
-
-    reduce(YfuelVar, sumOp<scalar>());
-
-    scalar rhoSize = rho.size();
-    reduce(rhoSize, sumOp<scalar>());
-
-    scalar tkeAvg = fvc::domainIntegrate(rho*turbulence->k()).value();
-
-    if(procToWrite)
-    {
-        mixingSummary   << runTime.value() << "\t"                                                                      // 1
-                        << Uinj << "\t"                                                                                 // 2
-                        << ::sqrt(2.0/3.0*tkeAvg)/cylMass << "\t"            // 3
-                        << totUKin/cylMass << "\t"                                                                      // 4
-                        << tkeAvg/cylMass << "\t"                            // 5
-                        << airInzThreshold << "\t"                                                                      // 6
-                        << fuelInzThreshold << "\t"                                                                     // 7
-                        << totFuel << "\t"                                                                              // 8
-                        << totAir << "\t"                                                                               // 9
-                        << afGlobal << "\t"                                                                             // 10
-                        << afEntrained << endl;                                                                          // 11
-    }
-}
-*/
 
 if(!firstTimeStep)
 {
-
-
     scalar gamma0 = 0;
     scalar gamma1 = 0;
     scalar totMass0 = sum(mass0);
@@ -212,9 +174,6 @@ if(!firstTimeStep)
 
     forAll(mass0, kk)
     {
-        //mixture0 += mass0[kk]/totMass0 / gasProperties[kk].W() * gasProperties[kk];
-        //mixture1 += mass1[kk]/totMass1 / gasProperties[kk].W() * gasProperties[kk];
-
         mixture0 += mass0[kk]/totMass0 * gasProperties[kk];
         mixture1 += mass1[kk]/totMass1 * gasProperties[kk];
     }
@@ -254,7 +213,6 @@ if(!firstTimeStep)
 
         forAll(Y, kk)
         {
-            //mixture += Y[kk][celli] / gasProperties[kk].W() * gasProperties[kk];
             mixture += Y[kk][celli] * gasProperties[kk];
         }
         eTot1 += rho[celli]*mesh.V()[celli]*mixture.Es(p[celli], T[celli]);
@@ -263,7 +221,11 @@ if(!firstTimeStep)
 
 
     scalar ahrr3 = (eTot1 - eTot0)/runTime.deltaTValue()  * nSectors + pAverage * dVdTheta  * nSectors;
-    scalar ahrr4 = ahrr3 - fvc::domainIntegrate(parcels.STotEnthalpy()).value() * nSectors ;
+    //scalar ahrr4 = ahrr3 - fvc::domainIntegrate(parcels.STotEnthalpy()).value() * nSectors ;
+    scalar ahrr4 = ahrr3;
+    #ifdef _withSpray
+        ahrr4 -= fvc::domainIntegrate(parcels.STotEnthalpy()).value() * nSectors;
+    #endif
 
     if(procToWrite)
     {
@@ -273,109 +235,178 @@ if(!firstTimeStep)
 
 #ifdef _flameletCombustionModel
 
-PtrList<scalarField> mass1InFlamelets(nFlamelets);
-forAll(mass1InFlamelets, mi)
-{
-    mass1InFlamelets.set
-    (
-        mi,
-        new scalarField(Y.size(), 0.0)
-    );
-}
-
-if(!firstTimeStep)
-{
+    PtrList<scalarField> mass1InFlamelets(nFlamelets);
     forAll(mass1InFlamelets, mi)
     {
-        forAll(mass1InFlamelets[mi], ns)
+        mass1InFlamelets.set
+        (
+            mi,
+            new scalarField(Y.size(), 0.0)
+        );
+    }
+
+    if(!firstTimeStep)
+    {
+        forAll(mass1InFlamelets, mi)
         {
-            mass1InFlamelets[mi][ns] = (fvc::domainIntegrate(rho*Y[ns]*If[mi])).value() - fvc::domainIntegrate(parcels.Srho(ns)*If[mi]).value
-()*runTime.deltaTValue();
+            forAll(mass1InFlamelets[mi], ns)
+            {
+                mass1InFlamelets[mi][ns] = (fvc::domainIntegrate(rho*Y[ns]*If[mi])).value() - fvc::domainIntegrate(parcels.Srho(ns)*If[mi]).value
+    ()*runTime.deltaTValue();
+            }
         }
     }
-}
 
 
-scalarField rohrInFlamelet(nFlamelets, 0);
+    scalarField rohrInFlamelet(nFlamelets, 0);
 
-forAll(mass1InFlamelets, nf)
-{
-    forAll(mass1InFlamelets[nf], ns)
+    forAll(mass1InFlamelets, nf)
     {
-        rohrInFlamelet[nf] +=  (mass0InFlamelets[nf][ns] - mass1InFlamelets[nf][ns])*gasProperties[ns].Hf()/runTime.deltaTValue();
+        forAll(mass1InFlamelets[nf], ns)
+        {
+            rohrInFlamelet[nf] +=  (mass0InFlamelets[nf][ns] - mass1InFlamelets[nf][ns])*gasProperties[ns].Hf()/runTime.deltaTValue();
+        }
     }
-}
 
 #endif
 
 
-#ifdef _flameletCombustionModel
+
+label outputSpeciesSize = 0;
+
+#if defined(_flameletCombustionModel)
+    outputSpeciesSize = fLibrary->outputSpecies().size();
+#elif defined(_sparkIgnitionModel)
+    outputSpeciesSize = 1; //dummy value
+#endif
+
+
+#if defined(_flameletCombustionModel) || defined(_sparkIgnitionModel)
 
 if(!virtualFuel)
 {
+    #ifdef _flameletCombustionModel
+        scalar totMol = 0.0;
 
-    scalar totMol = 0.0;
-
-    forAll(Y, kk)
-    {
-        totMol += fvc::domainIntegrate(rho*Y[kk]).value()/gasProperties[kk].W();
-    }
-
-    scalar totMolDry = 0.0;
-
-    forAll(Y, kk)
-    {
-        if(Y[kk].name() != "H2O")
+        forAll(Y, kk)
         {
-            totMolDry += fvc::domainIntegrate(rho*Y[kk]).value()/gasProperties[kk].W();
+            totMol += fvc::domainIntegrate(rho*Y[kk]).value()/gasProperties[kk].W();
         }
-    }
 
+        scalar totMolDry = 0.0;
 
-    scalar cylMass = fvc::domainIntegrate(rho).value();
-
-    forAll(speciesMass, kk)
-    {
-        if(thermo.composition().contains(outputSpecies[kk]))
+        forAll(Y, kk)
         {
-            *speciesMass[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Y[outputSpeciesIndex[kk]]).value()/cylMass
-                << "\t" << (max(fvc::domainIntegrate(rho*Y[outputSpeciesIndex[kk]]).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-                << "\t" << (max(fvc::domainIntegrate(rho*Y[outputSpeciesIndex[kk]]).value(), VSMALL))/(totFuelMass+SMALL)
-                << endl;
-
-            *speciesMol[kk] << runTime.timeName() << "\t"
-                            <<  fvc::domainIntegrate(rho*Y[outputSpeciesIndex[kk]]).value()/gasProperties[outputSpeciesIndex[kk]].W()/totMol << endl;
-            *speciesMolDry[kk] << runTime.timeName() << "\t"
-                            <<  fvc::domainIntegrate(rho*Y[outputSpeciesIndex[kk]]).value()/gasProperties[outputSpeciesIndex[kk]].W()/totMolDry << endl;
+            if(Y[kk].name() != "H2O")
+            {
+                totMolDry += fvc::domainIntegrate(rho*Y[kk]).value()/gasProperties[kk].W();
+            }
         }
-    }
-
-    #ifdef _isEngineSolver
-        pollNO <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNOPollutant).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutant).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutant).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
-
-        pollNO2 <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNO2Pollutant).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNO2Pollutant).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNO2Pollutant).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
-
-        pollN2O <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YN2OPollutant).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YN2OPollutant).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YN2OPollutant).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
 
 
-        pollNOCFD <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNOPollutantCFD).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutantCFD).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutantCFD).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
+        scalar cylMass = fvc::domainIntegrate(rho).value();
 
-        pollNOCFDRIFSource <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNOCFDRifSource).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOCFDRifSource).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOCFDRifSource).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
+        forAll(speciesMass, kk)
+        {
+            if(thermo.composition().contains(outputSpecies[kk]))
+            {
+                scalar specMass = fvc::domainIntegrate(rho*Y[outputSpeciesIndex[kk]]).value();
+                scalar specMassFrac = specMass/cylMass;
+                scalar specMassFracWork = (max(specMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                scalar specMassFracFuel = (max(specMass, VSMALL))/(totFuelMass+SMALL);
+                
+                scalar specMol = specMass/gasProperties[outputSpeciesIndex[kk]].W();
+                scalar specMolFrac = specMol/totMol;                
+                scalar specMolFracDry = specMol/totMolDry;
+                               
+                if(procToWrite)
+                {
+                    *speciesMass[kk] << runTime.timeName() << "\t" << specMassFrac
+                                                            << "\t" << specMassFracWork
+                                                            << "\t" << specMassFracFuel
+                                                            << endl;
+
+                    *speciesMol[kk] << runTime.timeName() << "\t" <<  specMolFrac << endl;
+                    *speciesMolDry[kk] << runTime.timeName() << "\t" <<  specMolFracDry << endl;
+                }
+            }
+        }
+
+        #ifdef _isEngineSolver
+            //- pollNO
+            scalar totNO = fvc::domainIntegrate(rho*YNOPollutant).value();
+            scalar totMolNO = totNO/NOPoll.W();
+            scalar ppmNO = totMolNO/(totMolDry+SMALL)*1e6;
+            
+            scalar pollNOFracWork = (max(totNO, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOFracFuel = (max(totNO, VSMALL))/(totFuelMass+SMALL);
+            
+            
+            //- pollNO2
+            scalar totNO2 = fvc::domainIntegrate(rho*YNO2Pollutant).value();
+            scalar totMolNO2 = totNO2/NO2Poll.W();
+            scalar ppmNO2 = totMolNO2/(totMolDry+SMALL)*1e6;
+            
+            scalar pollNO2FracWork = (max(totNO2, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNO2FracFuel = (max(totNO2, VSMALL))/(totFuelMass+SMALL);
+            
+            
+            //- pollN2O
+            scalar totN2O = fvc::domainIntegrate(rho*YN2OPollutant).value();
+            scalar totMolN2O = totN2O/N2OPoll.W();
+            scalar ppmN2O = totMolN2O/(totMolDry+SMALL)*1e6;
+            
+            scalar pollN2OFracWork = (max(totN2O, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollN2OFracFuel = (max(totN2O, VSMALL))/(totFuelMass+SMALL);
+            
+            
+            //- pollNOCFD
+            scalar totNOCFD = fvc::domainIntegrate(rho*YNOPollutantCFD).value();
+            scalar totMolNOCFD = totNOCFD/NOPoll.W();
+            scalar ppmNOCFD = totMolNOCFD/(totMolDry+SMALL)*1e6;
+            
+            scalar pollNOCFDFracWork = (max(totNOCFD, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDFracFuel = (max(totNOCFD, VSMALL))/(totFuelMass+SMALL);
+            
+            
+            //- pollNOCFDRIFSource
+            scalar totNOCFDRifS = fvc::domainIntegrate(rho*YNOCFDRifSource).value();
+            scalar totMolNOCFDRifS = totNOCFDRifS/NOPoll.W();
+            scalar ppmNOCFDRifS = totMolNOCFDRifS/(totMolDry+SMALL)*1e6;
+            
+            scalar pollNOCFDRifSFracWork = (max(totNOCFDRifS, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDRifSFracFuel = (max(totNOCFDRifS, VSMALL))/(totFuelMass+SMALL);
+            
+            
+            
+            if(procToWrite)
+            {
+                pollNO <<  runTime.timeName() << "\t" <<  ppmNO
+                                                << "\t" << pollNOFracWork
+                                                << "\t" << pollNOFracFuel
+                                                << endl;
+                                                
+                pollNO2 <<  runTime.timeName() << "\t" <<  ppmNO2
+                                                << "\t" << pollNO2FracWork
+                                                << "\t" << pollNO2FracFuel
+                                                << endl;
+                                                
+                pollN2O <<  runTime.timeName() << "\t" <<  ppmN2O
+                                                << "\t" << pollN2OFracWork
+                                                << "\t" << pollN2OFracFuel
+                                                << endl;
+                                                
+                pollNOCFD <<  runTime.timeName() << "\t" <<  ppmNOCFD
+                                                << "\t" << pollNOCFDFracWork
+                                                << "\t" << pollNOCFDFracFuel
+                                                << endl;
+                                                
+                pollNOCFDRIFSource <<  runTime.timeName() << "\t" <<  ppmNOCFDRifS
+                                                            << "\t" << pollNOCFDRifSFracWork
+                                                            << "\t" << pollNOCFDRifSFracFuel
+                                                            << endl;
+            }
+        #endif
     #endif
 }
 else
@@ -383,12 +414,14 @@ else
 
     scalar totMol = 0.0;
 
-    if(fLibrary->outputSpecies().size() == 0)
+    if(outputSpeciesSize == 0)
     {
-        forAll(Youtput, kk)
-        {
-            totMol += fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
-        }
+        #ifdef _flameletCombustionModel
+            forAll(Youtput, kk)
+            {
+                totMol += fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
+            }
+        #endif
     }
     else
     {
@@ -400,15 +433,17 @@ else
 
     scalar totMolDry = 0.0;
 
-    if(fLibrary->outputSpecies().size() == 0)
+    if(outputSpeciesSize == 0)
     {
-        forAll(Youtput, kk)
-        {
-            if(outputSpecies[kk] != "H2O")
+        #ifdef _flameletCombustionModel
+            forAll(Youtput, kk)
             {
-                totMolDry += fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
+                if(outputSpecies[kk] != "H2O")
+                {
+                    totMolDry += fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
+                }
             }
-        }
+        #endif
     }
     else
     {
@@ -429,52 +464,71 @@ else
 
     scalar cylMass = fvc::domainIntegrate(rho*Ytot).value();
 
-    if(fLibrary->outputSpecies().size() == 0)
+    if(outputSpeciesSize == 0)
     {
-        forAll(speciesMass, kk)
-        {
-
+        #ifdef _flameletCombustionModel
+            forAll(speciesMass, kk)
             {
-                *speciesMass[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(cylMass+SMALL)
-                    << "\t" << (max(fvc::domainIntegrate(rho*Youtput[kk]).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-                    << "\t" << (max(fvc::domainIntegrate(rho*Youtput[kk]).value(), VSMALL))/(totFuelMass+SMALL)
-                    << endl;
 
-                *speciesMol[kk] << runTime.timeName() << "\t"
-                                <<  fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W()/(totMol+SMALL) << endl;
-                *speciesMolDry[kk] << runTime.timeName() << "\t"
-                                <<  fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W()/(totMolDry+SMALL) << endl;
+                {
+                    scalar specMass = fvc::domainIntegrate(rho*Youtput[kk]).value();
+                    scalar specMassFrac = specMass/(cylMass+SMALL);
+                    scalar specMassFracWork = (max(specMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                    scalar specMassFracFuel = (max(specMass, VSMALL))/(totFuelMass+SMALL);
+                    
+                    scalar specMol = specMass/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
+                    scalar specMolFrac = specMol/(totMol+SMALL);                    
+                    scalar specMolFracDry = specMol/(totMolDry+SMALL);
+                                   
+                    if(procToWrite)
+                    {
+                        *speciesMass[kk] << runTime.timeName() << "\t" << specMassFrac
+                                                                << "\t" << specMassFracWork
+                                                                << "\t" << specMassFracFuel
+                                                                << endl;
 
-
-                Info << "Species = " << Youtput[kk].name() << ", tot = " << fvc::domainIntegrate(rho*Youtput[kk]).value()
-                        << ", totMol = " << fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W()
-                        << ", ppm = " << fvc::domainIntegrate(rho*Youtput[kk]).value()/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W()*1e6/(totMolDry+SMALL) << endl;
-
+                        *speciesMol[kk] << runTime.timeName() << "\t" <<  specMolFrac << endl;
+                        *speciesMolDry[kk] << runTime.timeName() << "\t" <<  specMolFracDry << endl;
+                        
+                        Info << "Species = " << Youtput[kk].name() 
+                            << ", tot = " << specMass
+                            << ", totMol = " << specMol
+                            << ", ppm = " << specMolFracDry*1e6 << endl;
+                    }
+                }
             }
-        }
 
-        forAll(pollSpeciesMass, kk)
-        {
-
+            forAll(pollSpeciesMass, kk)
             {
-                *pollSpeciesMass[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*YPollutants[kk]).value()/(cylMass+SMALL)
-                    << "\t" << (max(fvc::domainIntegrate(rho*YPollutants[kk]).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-                    << "\t" << (max(fvc::domainIntegrate(rho*YPollutants[kk]).value(), VSMALL))/(totFuelMass+SMALL)
-                    << endl;
 
-                *pollSpeciesMol[kk] << runTime.timeName() << "\t"
-                                <<  fvc::domainIntegrate(rho*YPollutants[kk]).value()/flamelets[0]().gasProperties()[RRSpeciesIndex[kk]].W()/(totMol+SMALL) << endl;
-                *pollSpeciesMolDry[kk] << runTime.timeName() << "\t"
-                                <<  fvc::domainIntegrate(rho*YPollutants[kk]).value()/flamelets[0]().gasProperties()[RRSpeciesIndex[kk]].W()/(totMolDry+SMALL) << endl;
+                {
+                    scalar pollSpecMass = fvc::domainIntegrate(rho*YPollutants[kk]).value();
+                    scalar pollSpecMassFrac = pollSpecMass/(cylMass+SMALL);
+                    scalar pollSpecMassFracWork = (max(pollSpecMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                    scalar pollSpecMassFracFuel = (max(pollSpecMass, VSMALL))/(totFuelMass+SMALL);
+                    
+                    scalar pollSpecMol = pollSpecMass/flamelets[0]().gasProperties()[RRSpeciesIndex[kk]].W();
+                    scalar pollSpecMolFrac = pollSpecMol/(totMol+SMALL);                    
+                    scalar pollSpecMolFracDry = pollSpecMol/(totMolDry+SMALL);
+                                   
+                    if(procToWrite)
+                    {
+                        *pollSpeciesMass[kk] << runTime.timeName() << "\t" << pollSpecMassFrac
+                                                                << "\t" << pollSpecMassFracWork
+                                                                << "\t" << pollSpecMassFracFuel
+                                                                << endl;
 
-
-                Info << "Species = " << YPollutants[kk].name() << ", tot = " << fvc::domainIntegrate(rho*Youtput[kk]).value()
-                        << ", totMol = " << fvc::domainIntegrate(rho*YPollutants[kk]).value()/flamelets[0]().gasProperties()[RRSpeciesIndex[kk]].W()
-                        << ", ppm = " << fvc::domainIntegrate(rho*YPollutants[kk]).value()/flamelets[0]().gasProperties()[RRSpeciesIndex[kk]].W()*1e6/(totMolDry+SMALL) << endl;
-
+                        *pollSpeciesMol[kk] << runTime.timeName() << "\t" <<  pollSpecMolFrac << endl;
+                        *pollSpeciesMolDry[kk] << runTime.timeName() << "\t" <<  pollSpecMolFracDry << endl;
+                        
+                        Info << "Species = " << YPollutants[kk].name()
+                            << ", tot = " << pollSpecMass
+                            << ", totMol = " << pollSpecMol
+                            << ", ppm = " << pollSpecMolFracDry*1e6 << endl;
+                    }
+                }
             }
-        }
-
+        #endif
     }
     else
     {
@@ -482,63 +536,184 @@ else
         {
 
             {
-                *speciesMass[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(cylMass+SMALL)
-                    << "\t" << (max(fvc::domainIntegrate(rho*Youtput[kk]).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-                    << "\t" << (max(fvc::domainIntegrate(rho*Youtput[kk]).value(), VSMALL))/(totFuelMass+SMALL) << endl;
+                scalar outputSpecieW = SMALL;
 
-                Info << "Species = " << Youtput[kk].name() << ", tot = " << fvc::domainIntegrate(rho*Youtput[kk]).value() << endl;
+                #if defined(_flameletCombustionModel)
+                    outputSpecieW = flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
+                #elif defined(_sparkIgnitionModel)
+                    outputSpecieW = flamelets->outputSpeciesW()[kk];
+                #endif
 
+
+                scalar specMass = fvc::domainIntegrate(rho*Youtput[kk]).value();
+                scalar specMassFrac = specMass/(cylMass+SMALL);
+                scalar specMassFracWork = (max(specMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                scalar specMassFracFuel = (max(specMass, VSMALL))/(totFuelMass+SMALL);
+                
+                scalar specMol = specMass/outputSpecieW;
+                scalar specMolFrac = specMol/(totMol+SMALL);                    
+                scalar specMolFracDry = specMol/(totMolDry+SMALL);
+                               
+                if(procToWrite)
+                {
+                    *speciesMass[kk] << runTime.timeName() << "\t" << specMassFrac
+                                                            << "\t" << specMassFracWork
+                                                            << "\t" << specMassFracFuel
+                                                            << endl;
+
+                    *speciesMol[kk] << runTime.timeName() << "\t" <<  specMolFrac << endl;
+                    *speciesMolDry[kk] << runTime.timeName() << "\t" <<  specMolFracDry << endl;
+                    
+                    Info << "Species = " << Youtput[kk].name() 
+                        << ", tot = " << specMass
+                        << ", totMol = " << specMol
+                        << ", ppm = " << specMolFracDry*1e6 << endl;
+                }
             }
         }
     }
 
+    
     #ifdef _isEngineSolver
+    
+        //Dry NO PPM
+        scalar totNO = fvc::domainIntegrate(rho*YNOPollutant).value();
+        scalar totMolNO = totNO/NOPoll.W();
+        scalar ppmNO = totMolNO/(totMolDry+SMALL)*1e6;
+        scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
+        
+        scalar pollNOFracWork = (max(totNO, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+        scalar pollNOFracFuel = (max(totNO, VSMALL))/(totFuelMass+SMALL);
+        
+        if(procToWrite)
+        {
+            pollNO <<  runTime.timeName() << "\t" <<  ppmNO
+                                            << "\t" << pollNOFracWork
+                                            << "\t" << pollNOFracFuel
+                                            << endl;
+        }
 
-        pollNO <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNOPollutant).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutant).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutant).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
+        #ifdef _flameletCombustionModel
+        
+            //Dry NO2 PPM
+            scalar totNO2 = fvc::domainIntegrate(rho*YNO2Pollutant).value();
+            scalar totMolNO2 = totNO2/NO2Poll.W();
+            scalar ppmNO2 = totMolNO2/(totMolDry+SMALL)*1e6;
+            
+            scalar pollNO2FracWork = (max(totNO2, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNO2FracFuel = (max(totNO2, VSMALL))/(totFuelMass+SMALL);
+            
+            
+            //Dry N2O PPM
+            scalar totN2O = fvc::domainIntegrate(rho*YN2OPollutant).value();
+            scalar totMolN2O = totN2O/N2OPoll.W();
+            scalar ppmN2O = totMolN2O/(totMolDry+SMALL)*1e6;
+            
+            scalar pollN2OFracWork = (max(totN2O, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollN2OFracFuel = (max(totN2O, VSMALL))/(totFuelMass+SMALL);
+            
+            //Dry NOCFD PPM
+            scalar totNOCFD = fvc::domainIntegrate(rho*YNOPollutantCFD).value();
+            scalar totMolNOCFD = totNOCFD/NOPoll.W();
+            scalar ppmNOCFD = totMolNOCFD/(totMolDry+SMALL)*1e6;
+            
+            scalar pollNOCFDFracWork = (max(totNOCFD, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDFracFuel = (max(totNOCFD, VSMALL))/(totFuelMass+SMALL);
+            
+            //Dry NOCFDRIFSource PPM
+            scalar totNOCFDRifS = fvc::domainIntegrate(rho*YNOCFDRifSource).value();
+            scalar totMolNOCFDRifS = totNOCFDRifS/NOPoll.W();
+            scalar ppmNOCFDRifS = totMolNOCFDRifS/(totMolDry+SMALL)*1e6;
+            
+            scalar pollNOCFDRifSFracWork = (max(totNOCFDRifS, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDRifSFracFuel = (max(totNOCFDRifS, VSMALL))/(totFuelMass+SMALL);
+            
+            
+            if(procToWrite)
+            {
+                pollNO2 <<  runTime.timeName() << "\t" <<  ppmNO2
+                                                << "\t" << pollNO2FracWork
+                                                << "\t" << pollNO2FracFuel
+                                                << endl;
+                                                
+                pollN2O <<  runTime.timeName() << "\t" <<  ppmN2O
+                                                << "\t" << pollN2OFracWork
+                                                << "\t" << pollN2OFracFuel
+                                                << endl;
+                                                
+                pollNOCFD <<  runTime.timeName() << "\t" <<  ppmNOCFD
+                                                << "\t" << pollNOCFDFracWork
+                                                << "\t" << pollNOCFDFracFuel
+                                                << endl;
+                                                
+                pollNOCFDRIFSource <<  runTime.timeName() << "\t" <<  ppmNOCFDRifS
+                                                            << "\t" << pollNOCFDRifSFracWork
+                                                            << "\t" << pollNOCFDRifSFracFuel
+                                                            << endl;
+                                                            
+                Info << "pollNO , tot = " << totNO
+                        << ", totMol = " << totMolNO
+                        << ", ppm = " << ppmNO 
+                        << ", ppm by mass = " << ppmNOMass << endl;
+            }
+
+        #endif
+        
+        #ifdef _sparkIgnitionModel
+            
+            //Dry NOLib PPM
+            scalar totNOLib = fvc::domainIntegrate(rho*NOx).value();
+            scalar totMolNOLib = totNOLib/NOPoll.W();
+            scalar ppmNOLib = totMolNOLib/(totMolDry+SMALL)*1e6;
+            
+            //Dry NOMix PPM
+            scalar totNOMix = fvc::domainIntegrate(rho*NOxMix).value();
+            scalar totMolNOMix = totNOMix/NOPoll.W();
+            scalar ppmNOMix = totMolNOMix/(totMolDry+SMALL)*1e6;
+            
+            
+            //Wet NO, NOLib and NOMix PPM           
+            scalar ppmNOWet = totMolNO/(totMol+SMALL)*1e6;           
+            scalar ppmNOLibWet = totMolNOLib/(totMol+SMALL)*1e6;
+            scalar ppmNOMixWet = totMolNOMix/(totMol+SMALL)*1e6;
 
 
-        pollNO2 <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNO2Pollutant).value()/(14.0+32.0)/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNO2Pollutant).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNO2Pollutant).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
-
-        pollN2O <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YN2OPollutant).value()/(28.0+16.0)/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YN2OPollutant).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YN2OPollutant).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
-
-        pollNOCFD <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNOPollutantCFD).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutantCFD).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOPollutantCFD).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
-
-        pollNOCFDRIFSource <<  runTime.timeName() << "\t" <<  fvc::domainIntegrate(rho*YNOCFDRifSource).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOCFDRifSource).value(), VSMALL))*3.6e6/((curWork/nSectors)+SMALL)
-            << "\t" << (max(fvc::domainIntegrate(rho*YNOCFDRifSource).value(), VSMALL))/(totFuelMass+SMALL)
-            << endl;
-
-        Info << "pollNO, tot = " << fvc::domainIntegrate(rho*YNOPollutant).value() << ", totMol = " << fvc::domainIntegrate(rho*YNOPollutant).value()/NOPoll.W()
-                << ", ppm = " << fvc::domainIntegrate(rho*YNOPollutant).value()/NOPoll.W()/(totMolDry+SMALL)*1e6
-                << ", ppm by mass = " <<  fvc::domainIntegrate(rho*YNOPollutant).value()/fvc::domainIntegrate(rho).value()*1e6 << endl;
-
-        Info << "PollNO file = " << fvc::domainIntegrate(rho*YNOPollutant).value()/NOPoll.W()/(totMolDry+SMALL)*1e6 << endl;
-
+            if(procToWrite)
+            {
+                pollNOLib << runTime.theta() << "\t" << ppmNOLib << endl;
+                pollNOMix << runTime.theta() << "\t" << ppmNOMix << endl;
+                                
+                pollNOWet << runTime.theta() << "\t" << ppmNOWet << endl;
+                pollNOWetLib << runTime.theta() << "\t" << ppmNOLibWet << endl;          
+                pollNOWetMix << runTime.theta() << "\t" << ppmNOMixWet << endl;
+            }
+        
+        #endif
     #endif
 
 }
 
 #endif
 
+
 curPFromRif += dpdtAv*runTime.deltaTValue();
 
-rifPav << runTime.timeName() << "   " << curPFromRif << endl;
+if(procToWrite)
+{
+    rifPav << runTime.timeName() << "\t" << curPFromRif << endl;
+}
+
 
 #ifdef _flameletCombustionModel
-sootMass << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*sootCFD).value() * nSectors << endl;
+    scalar totSootMass = fvc::domainIntegrate(rho*sootCFD).value();
+    
+    if(procToWrite)
+    {
+        sootMass << runTime.timeName() << "\t" << totSootMass * nSectors << endl;
+    }
 #endif
+
+
 if(mesh.foundObject<volScalarField>("soot"))
 {
     const volScalarField& soot =
@@ -547,40 +722,57 @@ if(mesh.foundObject<volScalarField>("soot"))
         mesh.lookupObject<volScalarField>("soot")
     );
 
-    sootMassCFD << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*soot).value() * nSectors << endl;
+    scalar totSootMassCFD = fvc::domainIntegrate(rho*soot).value();
+    scalar avSootDensity = totSootMassCFD/gSum(mesh.V());
+    scalar totSootMassCFDFracWork = totSootMassCFD*3.6e6/((curWork/nSectors)+SMALL);
+    scalar totSootMassCFDFracFuel = totSootMassCFD/(totFuelMass+SMALL);
+    
+    if(procToWrite)
+    {
+        sootMassCFD << runTime.timeName() << "\t" << totSootMassCFD * nSectors << endl;
 
-    sootCFDAv << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*soot).value()/gSum(mesh.V())
-                << "\t" <<  fvc::domainIntegrate(rho*soot).value()*3.6e6/((curWork/nSectors)+SMALL)
-                << "\t" <<  fvc::domainIntegrate(rho*soot).value()/(totFuelMass+SMALL)
-                << endl;
-
+        sootCFDAv << runTime.timeName() << "\t" << avSootDensity
+                                        << "\t" <<  totSootMassCFDFracWork
+                                        << "\t" <<  totSootMassCFDFracFuel
+                                        << endl;
+    }
 }
 
-isfc << runTime.timeName() << "\t" << totFuelMass/(curWork/nSectors+SMALL) << "\t" << totFuelMass*3.6e6/((curWork/nSectors)+SMALL) << endl;
+
+scalar totFuelToWork = totFuelMass/((curWork/nSectors)+SMALL);
+scalar totFuelToWork2 = totFuelMass*3.6e6/((curWork/nSectors)+SMALL);
+
+if(procToWrite)
+{
+    isfc << runTime.timeName() << "\t" << totFuelToWork << "\t" << totFuelToWork2 << endl;
+}
+
 
 #ifdef _tabulatedKinetics
-scalar maxCValue = max(normalizedC).value();
-scalar maxYIValue = max(YI).value();
-scalar ZAtMaxC = 0;
-scalar ZAtMaxYI = 0;
-forAll(normalizedC, celli)
-{
-    if(normalizedC[celli] == maxCValue)
+    scalar maxCValue = max(normalizedC).value();
+    scalar maxYIValue = max(YI).value();
+    scalar ZAtMaxC = 0;
+    scalar ZAtMaxYI = 0;
+    forAll(normalizedC, celli)
     {
-        ZAtMaxC = Z[celli];
+        if(normalizedC[celli] == maxCValue)
+        {
+            ZAtMaxC = Z[celli];
+        }
+        if(YI[celli] == maxYIValue)
+        {
+            ZAtMaxYI = Z[celli];
+        }
+
     }
-    if(YI[celli] == maxYIValue)
+    reduce(ZAtMaxC, maxOp<scalar>());
+    reduce(ZAtMaxYI, maxOp<scalar>());
+
+    scalar maxNotNormCValue = max(c).value();
+    
+    if(procToWrite)
     {
-        ZAtMaxYI = Z[celli];
+        maxCOut << runTime.timeName() << token::TAB << maxCValue << token::TAB << maxNotNormCValue << token::TAB << ZAtMaxC << endl;
     }
-
-}
-reduce(ZAtMaxC, maxOp<scalar>());
-reduce(ZAtMaxYI, maxOp<scalar>());
-
-
-
-maxCOut << runTime.timeName() << token::TAB << max(normalizedC).value() << token::TAB << max(c).value() << token::TAB << ZAtMaxC << endl;
-
 #endif
 

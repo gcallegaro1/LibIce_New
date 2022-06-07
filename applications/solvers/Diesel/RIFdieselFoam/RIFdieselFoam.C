@@ -122,6 +122,8 @@ int main(int argc, char *argv[])
 
 
     #include "setInitialFlameletDomainAverageData.H"
+    
+    bool firstTimeStep = true;
 
     #include "createFlamelets.H"
     #include "createSootModel.H"
@@ -154,10 +156,11 @@ int main(int argc, char *argv[])
     #include "writeLibICEMixingOutput.H"    
     #include "writeRIFOutput.H"
 
-
-    // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
+    #include "setOutputControls.H"
+    
     scalar deltaP = 0;
+    
+    // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //    
     
     Info<< "\nStarting time loop\n" << endl;
 

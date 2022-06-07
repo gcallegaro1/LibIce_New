@@ -104,10 +104,8 @@ int main(int argc, char *argv[])
     }  
 
 #   include "readTimeStepOptions.H"
-    label curTimeLabel = -1;
+#   include "createVariableTimeStep.H"
 
-    label curTimeLabelOld = curTimeLabel;
-    bool changedTimeStep = false;
     bool firstTimeStep = true;
 
     if(multipleTimeSteps)
@@ -247,6 +245,8 @@ int main(int argc, char *argv[])
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"
             << nl << endl;
+            
+        firstTimeStep = false;
     }
 
     Info<< "End\n" << endl;

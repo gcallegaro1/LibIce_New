@@ -3,7 +3,10 @@
     PtrList<volScalarField> basicFieldsToAverage(scalarFieldsToAverage.size());
     forAll(basicFieldsToAverage, filei)
     {
-        Info << "searching for " << scalarFieldsToAverage[filei] << " in basic output for average" << endl;
+        if(firstWriteBasicLibICEOutput)
+        {
+            Info << "Searching for " << scalarFieldsToAverage[filei] << " in basic output for average" << endl;
+        }
 
         volScalarField& f = const_cast<volScalarField&>
         (mesh.lookupObject<volScalarField>(scalarFieldsToAverage[filei]));
@@ -14,7 +17,10 @@
     PtrList<volScalarField> basicFieldsToIntegrate(scalarFieldsToIntegrate.size());
     forAll(basicFieldsToIntegrate, filei)
     {
-        Info << "searching for " << scalarFieldsToIntegrate[filei] << " in basic output for integration" << endl;
+        if(firstWriteBasicLibICEOutput)
+        {
+            Info << "Searching for " << scalarFieldsToIntegrate[filei] << " in basic output for integration" << endl;
+        }
 
         volScalarField& f = const_cast<volScalarField&>
         (mesh.lookupObject<volScalarField>(scalarFieldsToIntegrate[filei]));
@@ -33,7 +39,14 @@
 
         const volScalarField& f = basicFieldsToAverage[fieldi];
 
-        if(f.name() == "p")
+        if
+        (
+            (f.name() == "p")
+            ||
+            (f.name() == "k")
+            ||
+            (f.name() == "epsilon")
+        )
         {
             avgData[fieldi] = f.weightedAverage(mesh.V()).value();
         }
@@ -86,7 +99,7 @@
     {
         forAll(scalarFieldsToAverage, fieldi)
         {
-            Info << "Field name = " << scalarFieldsToAverage[fieldi] << ", avgData = " <<  avgData[fieldi] << endl;
+            //Info << "Field name = " << scalarFieldsToAverage[fieldi] << ", avgData = " <<  avgData[fieldi] << endl;
 
             scalar curField = avgData[fieldi];
             averageScalarFiles[fieldi] << runTime.timeName();
@@ -102,15 +115,15 @@
     if(Pstream::master())
     {
         massBalOut << runTime.timeName();
-        massBalOut << tab << cylMass;
+        massBalOut << tab << cylMass*nSectors;
         massBalOut << endl;
 
         fuelMassOut << runTime.timeName();
-        fuelMassOut << tab << totFuel;
+        fuelMassOut << tab << totFuel*nSectors;
         fuelMassOut << endl;
 
         cylVolOut << runTime.timeName();
-        cylVolOut << tab << totVol;
+        cylVolOut << tab << totVol*nSectors;
         cylVolOut << endl;
 
         CoNumOut << runTime.timeName();
@@ -129,11 +142,12 @@
         forAll(scalarFieldsToIntegrate, fieldi)
         {
             integratedScalarFiles[fieldi] << runTime.timeName();
-            integratedScalarFiles[fieldi] << tab << integralData[fieldi];
+            integratedScalarFiles[fieldi] << tab << integralData[fieldi]*nSectors;
             integratedScalarFiles[fieldi] << endl;
         }
     }
 
+    firstWriteBasicLibICEOutput = false;
 }
 
 

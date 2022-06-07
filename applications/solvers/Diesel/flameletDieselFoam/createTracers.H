@@ -35,7 +35,7 @@ forAll(Ytracers, kk)
             )
         );
 
-        Info << "READ Yt " << Y[kk].name() << ", max = " << max(Ytracers[kk]).value() << ", min = " << min(Ytracers[kk]).value() << endl;
+        Info << "READ " << Y[kk].name() << "unburnt, max = " << max(Ytracers[kk]).value() << ", min = " << min(Ytracers[kk]).value() << endl;
 
     }
     else
@@ -58,7 +58,7 @@ forAll(Ytracers, kk)
             )
         );
 
-        Info << "NO READ Yt " << Y[kk].name() << ", max = " << max(Ytracers[kk]).value() << ", min = " << min(Ytracers[kk]).value() << endl;
+        Info << "NO READ " << Y[kk].name() << "unburnt, max = " << max(Ytracers[kk]).value() << ", min = " << min(Ytracers[kk]).value() << endl;
         
 
     }

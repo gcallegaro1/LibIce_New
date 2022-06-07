@@ -1,5 +1,72 @@
 #ifdef _isEngineSolver
 
+    #ifdef _sparkIgnitionModel
+    
+        //- Define and update pAvg and totCylinderMass
+        
+        scalar pAvg = p.weightedAverage(mesh.V()).value();
+        scalar totCylinderMass = fvc::domainIntegrate(rho).value();
+        
+        
+        //- Define and update tAverage
+        
+        scalar tAverage = 0;
+
+        {
+            scalar totEnthalpy = fvc::domainIntegrate(rho*h).value();
+            scalarField massY(Y.size(), 0);
+            forAll(massY, i)
+            {
+                massY[i] = fvc::domainIntegrate(rho*Y[i]).value();
+            }
+            massY /= totCylinderMass;
+
+            gasHThermoPhysics mixture = 0.0 * gasProperties[0];
+            forAll(massY, i)
+            {
+                //mixture += massY[i] / gasProperties[i].W() * gasProperties[i];
+                mixture += massY[i] * gasProperties[i];
+            }
+
+            tAverage = mixture.THa(totEnthalpy/totCylinderMass, pAvg, 1000.0);
+
+        }
+        
+        
+        
+        //- Define and update mass1
+        
+        scalarField mass1(Y.size(), 0.0);
+
+        forAll(mass1, ns)
+        {
+            mass1[ns] =
+                            fvc::domainIntegrate(rho*Y[ns]).value()
+                            #ifdef _withSpray
+                            -
+                            fvc::domainIntegrate
+                            (
+                                parcels.Srho(ns)
+                            ).value()*runTime.deltaTValue()
+                            #endif
+                            ;
+        }
+        
+        
+        
+        //- Define and update rohrRif
+        
+        scalar rohrRif = 0.0;
+
+        forAll(mass0, ns)
+        {
+            rohrRif +=  (mass0[ns] - mass1[ns])*gasProperties[ns].Hf()/runTime.deltaTValue();
+        }
+
+        rohrRif *= nSectors;
+        
+    #endif
+
 if(!firstTimeStep)
 {
     scalar gamma0 = 0;
@@ -27,8 +94,6 @@ if(!firstTimeStep)
 
     scalar kMean = cpMean/cvMean;
 
-    gammaCyl << runTime.timeName() << "\t" << kMean << endl;
-
     scalar dpdTheta = (pAvg-pAvOld)/runTime.deltaTheta();
     scalar dVdTheta = (gSum(mesh.V()) - gSum(mesh.V0()))/runTime.deltaTheta();
 
@@ -54,13 +119,24 @@ if(!firstTimeStep)
     reduce(eTot1, sumOp<scalar>());
 
     scalar ahrr3 = (eTot1 - eTot0)/runTime.deltaTheta()  * nSectors + pAverage * dVdTheta  * nSectors;
-    scalar ahrr4 = ahrr3 - fvc::domainIntegrate(parcels.STotEnthalpy()).value() * nSectors / (runTime.rpm().value()*6.0);
+    //scalar ahrr4 = ahrr3 - fvc::domainIntegrate(parcels.STotEnthalpy()).value() * nSectors / (runTime.rpm().value()*6.0);
+    scalar ahrr4 = ahrr3;
+    #ifdef _withSpray
+        ahrr4 -= fvc::domainIntegrate(parcels.STotEnthalpy()).value() * nSectors / (runTime.rpm().value()*6.0);
+    #endif
 
-    cylAhrr << runTime.timeName() << "\t" << ahrr1 << "\t" << ahrr2 << "\t" << ahrr3 << "\t" << ahrr4 << endl;
+    if(Pstream::master() || !Pstream::parRun())
+    {
+        gammaCyl << runTime.timeName() << "\t" << kMean << endl;
+        cylAhrr << runTime.timeName() << "\t" << ahrr1 << "\t" << ahrr2 << "\t" << ahrr3 << "\t" << ahrr4 << endl;
+    }
 
 }
 
 #endif
+
+p1Work = p.weightedAverage(mesh.V()).value();
+v1Work = gSum(mesh.V())*nSectors;
 
 {
 
@@ -74,10 +150,13 @@ if(!firstTimeStep)
     curAhrrWork=(gammaAhrr*pdV+Vdp)/(gammaAhrr-1.0)/runTime.deltaTValue();
     cumAhrrWork += curAhrrWork*runTime.deltaTValue();
 
-    #ifdef _isEngineSolver
-        cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  curAhrrWork/(runTime.rpm().value()*6.0) << "\t" << cumAhrrWork << endl;
-    #else
-        cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  0 << "\t" << cumAhrrWork << endl;
-    #endif
+    if(Pstream::master() || !Pstream::parRun())
+    {
+        #ifdef _isEngineSolver
+            cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  curAhrrWork/(runTime.rpm().value()*6.0) << "\t" << cumAhrrWork << endl;
+        #else
+            cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  0 << "\t" << cumAhrrWork << endl;
+        #endif
+    }
 }
 

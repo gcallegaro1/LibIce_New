@@ -3,7 +3,7 @@ OFstream maxTfile(path/"maxT"+extension);
 
 
 OFstream RoHR(path+"/RoHR"+extension);
-OFstream QradOut(path+"/QRad"+extension);
+OFstream QradOut(path+"/QRad"+extension); //<--- IS IT USEFUL??
 
 OFstream ahrrOut(path+"/ahrr"+extension);
 
@@ -22,60 +22,85 @@ if(thermo.found("vForAhrr"))
 
 mkDir(path/"species");
 
-#ifdef _flameletCombustionModel
 
-List<OFstream*> speciesMass(outputSpecies.size());
-List<OFstream*> speciesMol(outputSpecies.size());
-List<OFstream*> speciesMolDry(outputSpecies.size());
-
-
-if(!virtualFuel)
-{
-    forAll(speciesMass, kk)
-    {
-        if(thermo.composition().contains(outputSpecies[kk]))
-        {
-            speciesMass[kk] = new OFstream(path+"/species/"+Y[outputSpeciesIndex[kk]].name()+".mass");
-            speciesMol[kk] = new OFstream(path+"/species/"+Y[outputSpeciesIndex[kk]].name()+".mol");
-            speciesMolDry[kk] = new OFstream(path+"/species/"+Y[outputSpeciesIndex[kk]].name()+".molDry");
-        }
-    }
-}
-else
-{
-    forAll(speciesMass, kk)
-    {
-        speciesMass[kk] = new OFstream(path+"/species/"+outputSpecies[kk]+".mass");
-        speciesMol[kk] = new OFstream(path+"/species/"+outputSpecies[kk]+".mol");
-        speciesMolDry[kk] = new OFstream(path+"/species/"+outputSpecies[kk]+".molDry");
-    }
-}
-
-
-List<OFstream*> pollSpeciesMass(pollutantSpecies.size());
-List<OFstream*> pollSpeciesMol(pollutantSpecies.size());
-List<OFstream*> pollSpeciesMolDry(pollutantSpecies.size());
-
-mkDir(path/"species");
-
-{
-    forAll(pollSpeciesMass, kk)
-    {
-        pollSpeciesMass[kk] = new OFstream(path+"/species/poll"+pollutantSpecies[kk]+".mass");
-        pollSpeciesMol[kk] = new OFstream(path+"/species/poll"+pollutantSpecies[kk]+".mol");
-        pollSpeciesMolDry[kk] = new OFstream(path+"/species/poll"+pollutantSpecies[kk]+".molDry");
-    }
-}
-
-#ifdef _isEngineSolver
-OFstream pollNO(path+"/dryNO"+extension);
-OFstream pollNO2(path+"/dryNO2"+extension);
-OFstream pollN2O(path+"/dryN2O"+extension);
-OFstream pollNOCFD(path+"/dryNOCFD"+extension);
-OFstream pollNOCFDRIFSource(path+"/dryNOCFDRIF"+extension);
+#ifdef _sparkIgnitionModel
+    
+    wordList outputSpecies = flamelets().outputSpecies();        
+    Switch virtualFuel = true;   
+    
 #endif
 
 
+#if defined(_flameletCombustionModel) || defined(_sparkIgnitionModel)
+
+    List<OFstream*> speciesMass(outputSpecies.size());
+    List<OFstream*> speciesMol(outputSpecies.size());
+    List<OFstream*> speciesMolDry(outputSpecies.size());
+
+    if(!virtualFuel)
+    {
+        #ifdef _flameletCombustionModel
+            forAll(speciesMass, kk)
+            {
+                if(thermo.composition().contains(outputSpecies[kk]))
+                {
+                    speciesMass[kk] = new OFstream(path+"/species/"+Y[outputSpeciesIndex[kk]].name()+".mass");
+                    speciesMol[kk] = new OFstream(path+"/species/"+Y[outputSpeciesIndex[kk]].name()+".mol");
+                    speciesMolDry[kk] = new OFstream(path+"/species/"+Y[outputSpeciesIndex[kk]].name()+".molDry");
+                }
+            }
+        #endif
+    }
+    else
+    {
+        forAll(speciesMass, kk)
+        {
+            speciesMass[kk] = new OFstream(path+"/species/"+outputSpecies[kk]+".mass");
+            speciesMol[kk] = new OFstream(path+"/species/"+outputSpecies[kk]+".mol");
+            speciesMolDry[kk] = new OFstream(path+"/species/"+outputSpecies[kk]+".molDry");
+        }
+    }
+
+    #ifdef _flameletCombustionModel
+        List<OFstream*> pollSpeciesMass(pollutantSpecies.size());
+        List<OFstream*> pollSpeciesMol(pollutantSpecies.size());
+        List<OFstream*> pollSpeciesMolDry(pollutantSpecies.size());
+
+
+        {
+            forAll(pollSpeciesMass, kk)
+            {
+                pollSpeciesMass[kk] = new OFstream(path+"/species/poll"+pollutantSpecies[kk]+".mass");
+                pollSpeciesMol[kk] = new OFstream(path+"/species/poll"+pollutantSpecies[kk]+".mol");
+                pollSpeciesMolDry[kk] = new OFstream(path+"/species/poll"+pollutantSpecies[kk]+".molDry");
+            }
+        }
+        
+
+        #ifdef _isEngineSolver
+            OFstream pollNO2(path+"/dryNO2"+extension);
+            OFstream pollN2O(path+"/dryN2O"+extension);
+            OFstream pollNOCFD(path+"/dryNOCFD"+extension);
+            OFstream pollNOCFDRIFSource(path+"/dryNOCFDRIF"+extension);
+        #endif
+        
+    #endif
+    
+    
+    #ifdef _isEngineSolver
+        OFstream pollNO(path+"/dryNO"+extension);
+    #endif
+
+
+    #ifdef _sparkIgnitionModel
+        #ifdef _isEngineSolver
+            OFstream pollNOLib(path+"/dryNOLib"+extension);
+            OFstream pollNOMix(path+"/dryNOMix"+extension);
+            OFstream pollNOWet(path+"/wetNO"+extension);
+            OFstream pollNOWetLib(path+"/wetNOLib"+extension);
+            OFstream pollNOWetMix(path+"/wetNOMix"+extension);  
+        #endif 
+    #endif
 
 #endif
 
@@ -108,5 +133,5 @@ OFstream isfc(path+"/isfc"+extension);
 scalar cumEvapMass = 0;
 
 #ifdef _tabulatedKinetics
-OFstream maxCOut(path/"maxC.Bomb");
+OFstream maxCOut(path/"maxC"+extension);
 #endif

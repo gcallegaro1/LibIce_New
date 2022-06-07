@@ -1,0 +1,7 @@
+flameKernelModel/flameKernelModel.C
+flameKernelModel/flameKernelModelNew.C
+
+HerwegMaly/HerwegMaly.C
+noFlameKernel/noFlameKernel.C
+
+LIB = $(POLIMI_LIBBIN)/libflameKernelModels

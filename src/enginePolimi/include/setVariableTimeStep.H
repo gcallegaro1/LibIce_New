@@ -57,12 +57,10 @@ else
 
 if(firstTimeStep)
 {
-    firstTimeStep = false;
     runTime.setWriteInterval(runTime.userTimeToTime(writeIntervals[curTimeLabel]), 0);
 }
 else
-{  
-    firstTimeStep = false;
+{
     if(changedTimeStep)
     {
         runTime.setWriteInterval(runTime.userTimeToTime(writeIntervals[curTimeLabel]), 0);

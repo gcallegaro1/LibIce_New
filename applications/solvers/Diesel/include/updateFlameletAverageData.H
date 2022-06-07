@@ -1,31 +1,36 @@
-        scalarField mass0(Y.size(), 0.0);
-
         forAll(mass0, ns)
         {
             mass0[ns] = (fvc::domainIntegrate(rho*Y[ns])).value();
         }
+        
+        massRho0 = fvc::domainIntegrate(rho).value();
+        massRhoZ0 = fvc::domainIntegrate(rho*Z).value();
+        
+        eTot0 = 0.0;
+
+        forAll(rho, celli)
+        {
+            gasHThermoPhysics mixture = 0.0 * gasProperties[0];
+
+            forAll(Y, kk)
+            {
+                mixture += Y[kk][celli] * gasProperties[kk];
+            }
+            eTot0 += rho[celli]*mesh.V()[celli]*mixture.Es(p[celli], T[celli]);
+        }
+        reduce(eTot0, sumOp<scalar>());
 
         #ifdef _flameletCombustionModel
 
-        PtrList<scalarField> mass0InFlamelets(nFlamelets);
-        forAll(mass0InFlamelets, mi)
-        {
-            mass0InFlamelets.set
-            (
-                mi,
-                new scalarField(Y.size(), 0.0)
-            );
-        }
-
-        if(!firstTimeStep)
-        {
-            forAll(mass0InFlamelets, mi)
+            if(!firstTimeStep)
             {
-                forAll(mass0InFlamelets[mi], ns)
+                forAll(mass0InFlamelets, mi)
                 {
-                    mass0InFlamelets[mi][ns] = (fvc::domainIntegrate(rho*Y[ns]*If[mi])).value();
+                    forAll(mass0InFlamelets[mi], ns)
+                    {
+                        mass0InFlamelets[mi][ns] = (fvc::domainIntegrate(rho*Y[ns]*If[mi])).value();
+                    }
                 }
             }
-        }
         
         #endif

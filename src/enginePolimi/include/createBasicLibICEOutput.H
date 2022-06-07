@@ -20,7 +20,7 @@ dictionary LibICEOutput
     )
 );
 
-wordList scalarFieldsToAverage
+wordList scalarFieldsToAverageFromUser
 (
     LibICEOutput.lookup
     (
@@ -36,6 +36,43 @@ wordList scalarFieldsToIntegrate
     )
 );
 
+
+//- Avoid averaging of fields handeled by default by spark-ignition solvers
+DynamicList<word> scalarFieldsToAverage;
+label nScalarFieldsToAverage = 0;
+
+forAll(scalarFieldsToAverageFromUser, curFile)
+{
+    if
+    (
+        scalarFieldsToAverageFromUser[curFile] == "p"
+        ||
+        scalarFieldsToAverageFromUser[curFile] == "k"
+        ||
+        scalarFieldsToAverageFromUser[curFile] == "epsilon"
+        ||
+        scalarFieldsToAverageFromUser[curFile] == "T"       
+        ||
+        scalarFieldsToAverageFromUser[curFile] == "Tu"
+    )
+    {
+        #ifndef _sparkIgnitionModel
+            scalarFieldsToAverage.append(scalarFieldsToAverageFromUser[curFile]);
+            nScalarFieldsToAverage++;        
+        #endif
+    }
+    else
+    {
+        scalarFieldsToAverage.append(scalarFieldsToAverageFromUser[curFile]);
+        nScalarFieldsToAverage++;
+    }
+}
+
+scalarFieldsToAverage.setSize(nScalarFieldsToAverage);
+    
+// *  *  *  *  *  //
+
+    
 PtrList<OFstream> averageScalarFiles(scalarFieldsToAverage.size());
 
 forAll(scalarFieldsToAverage, curFile)
@@ -78,6 +115,7 @@ OFstream CoNumOut(path/"CoNum"+extension);
 OFstream fuelMassOut(path/"fuel"+extension);
 
 Info << "averageScalarFiles SIZE = " << averageScalarFiles.size() << endl;
+Info << "integratedScalarFiles SIZE = " << integratedScalarFiles.size() << endl;
 
 scalar angleOfSector = 0;
 scalar nSectors = 1;
@@ -161,3 +199,6 @@ Switch writeFullCylinderData(true);
     }
 
 #endif
+
+bool firstWriteBasicLibICEOutput = true;
+

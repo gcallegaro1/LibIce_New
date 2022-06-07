@@ -430,6 +430,12 @@
         updateCAfterNormalization = Switch(tableGenDict.lookup("updateCAfterNormalization"));
     }
 
+    Switch updateAlphaBetaPDF(true);
+    if(combustionProperties.found("updateAlphaBetaPDF"))
+    {
+        updateAlphaBetaPDF = Switch(combustionProperties.lookup("updateAlphaBetaPDF"));
+    }
+
     scalar cZ2ForC = 1;
     if(tableGenDict.found("cZ2ForC"))
     {

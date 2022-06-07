@@ -39,17 +39,36 @@
         alphatuBoundaryTypes
     );
 
-    word RASModelName = turbulence->lookup("RASModel");
-
     scalar Prtu = 1.0;
 
-    if(turbulence->found(RASModelName+"Coeffs"))
-    {
-        dictionary turbulenceModelSubDict(turbulence->subDict(RASModelName+"Coeffs"));
+    if(turbulence->found("RASModel"))
+    {    
+        word RASModelName = turbulence->lookup("RASModel");
 
-        if(turbulenceModelSubDict.found("Prt"))
+        if(turbulence->found(RASModelName+"Coeffs"))
         {
-            Prtu = readScalar(turbulenceModelSubDict.lookup("Prt"));
+            dictionary turbulenceModelSubDict(turbulence->subDict(RASModelName+"Coeffs"));
+
+            if(turbulenceModelSubDict.found("Prt"))
+            {
+                Prtu = readScalar(turbulenceModelSubDict.lookup("Prt"));
+            }
+        }
+    }
+    else
+    {
+        dictionary RASSubDict(turbulence->subDict("RAS"));
+        
+        word turbulenceModelName = RASSubDict.lookup("model");
+    
+        if(RASSubDict.found(turbulenceModelName+"Coeffs"))
+        {
+            dictionary turbulenceModelSubDict(RASSubDict.subDict(turbulenceModelName+"Coeffs"));
+
+            if(turbulenceModelSubDict.found("Prt"))
+            {
+                Prtu = readScalar(turbulenceModelSubDict.lookup("Prt"));
+            }
         }
     }
 

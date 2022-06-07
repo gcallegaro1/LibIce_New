@@ -44,7 +44,10 @@ wmake libso liquidsPolimi
 #END TBD
 
 # Lorenzo START
-#cd sparkIgnition
+cd sparkIgnition
+wmake libso flameKernelModels
+
+#TBD
 #wmake libso activationTemperature
 #wmake libso eulerianIgnitionModels
 #wmake libso flameSurfaceDensityModels

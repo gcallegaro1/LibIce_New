@@ -132,6 +132,8 @@ gasHThermoPhysics NPoll("NPoll", gasHThermoPhysics(NOdata.subDict("N")));
 gasHThermoPhysics OHPoll("OHPoll", gasHThermoPhysics(NOdata.subDict("OH")));
 gasHThermoPhysics HPoll("HPoll", gasHThermoPhysics(NOdata.subDict("H")));
 gasHThermoPhysics NOPoll("NOPoll", gasHThermoPhysics(NOdata.subDict("NO")));
+gasHThermoPhysics NO2Poll("NO2Poll", gasHThermoPhysics(NOdata.subDict("NO2")));
+gasHThermoPhysics N2OPoll("N2OPoll", gasHThermoPhysics(NOdata.subDict("N2O")));
 
 scalar preExpR1(0.3);
 if(NOdata.found("preExpR1"))

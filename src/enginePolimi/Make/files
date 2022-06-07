@@ -81,4 +81,6 @@ linearGeneratorModel/constant/constantLinearGeneratorModel.C
 linearGeneratorModel/LEMGeneratorModel/LEMGeneratorModel.C
 linearGeneratorModel/uniform/uniformLinearGeneratorModel.C
 
+prechamberFunctions/prechamberFunctions.C
+
 LIB = $(POLIMI_LIBBIN)/libenginePolimi

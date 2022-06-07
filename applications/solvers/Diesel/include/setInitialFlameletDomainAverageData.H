@@ -1,19 +1,23 @@
-    scalar gasMass0 = fvc::domainIntegrate(rho).value();
+    #ifdef _withSpray
+    
+        scalar gasMass0 = fvc::domainIntegrate(rho).value();
 
-    if (twoDSpray)
-    {
-        gasMass0 *= constant::mathematical::twoPi/angleOfWedge;
-    }
+        if (twoDSpray)
+        {
+            gasMass0 *= constant::mathematical::twoPi/angleOfWedge;
+        }
 
-    scalar totMassInjected = 0;
+        scalar totMassInjected = 0;
 
-    forAll(parcels.injectors(), inji)
-    {
-        totMassInjected += parcels.injectors()[inji].massInjected();
-    }
+        forAll(parcels.injectors(), inji)
+        {
+            totMassInjected += parcels.injectors()[inji].massInjected();
+        }
 
-    gasMass0 -=
-        totMassInjected - parcels.massInSystem();
+        gasMass0 -=
+            totMassInjected - parcels.massInSystem();
+        
+    #endif
 
     scalar totMass0 = fvc::domainIntegrate(rho).value();
 
@@ -42,9 +46,7 @@
         eTot0 += rho[celli]*mesh.V()[celli]*mixture.Es(p[celli], T[celli]);
     }
     reduce(eTot0, sumOp<scalar>());
-
-
-    bool firstTimeStep = true;
+ 
 
     #ifdef _flameletCombustionModel
 
@@ -56,17 +58,6 @@
                 mi,
                 new scalarField(Y.size(), 0.0)
             );  
-        }
-
-        if(!firstTimeStep)
-        {
-            forAll(mass0InFlamelets, mi)
-            {
-                forAll(mass0InFlamelets[mi], ns)
-                {
-                    mass0InFlamelets[mi][ns] = (fvc::domainIntegrate(rho*Y[ns]*If[mi])).value();
-                }
-            }
         }
     
     #endif
