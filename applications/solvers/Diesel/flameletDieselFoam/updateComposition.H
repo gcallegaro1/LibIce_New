@@ -2,6 +2,7 @@
     Info << "Y = " << Y[0].size() << ", Youtput = " << Youtput[0].size()
             << ", Z = " << Z.size() << ", segZ2 = " << segZ2.size()
             << ", c = " << c.size() << ", segC2 = " << segC2.size()
+            << ", cMax = " << cMax.size() << ", c0 = " << c0.size()
             << ", Chi = " << Chi.size() << ", Tu = " << Tu.size()
             << ", p = " << p.size() << endl;
 
@@ -264,7 +265,9 @@
         tuCut,
         p
     );
-Info << "Updating composition end" << endl;
+    
+    Info << "Updating composition end" << endl;
+    
     {
 
         label inertIndex = -1;

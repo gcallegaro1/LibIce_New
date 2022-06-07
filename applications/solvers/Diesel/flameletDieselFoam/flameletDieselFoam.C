@@ -128,11 +128,15 @@ int main(int argc, char *argv[])
 
     #include "check2DSprayCase.H"
     #include "setInitialFlameletDomainAverageData.H"
+    
+    bool firstTimeStep = true;
 
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"
+    
+    #include "setOutputControls.H"
 
     turbulence->validate();
 
@@ -392,6 +396,8 @@ int main(int argc, char *argv[])
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"
             << nl << endl;
+            
+        firstTimeStep = false;
     }
 
     Info<< "End\n" << endl;

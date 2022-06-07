@@ -349,16 +349,20 @@
         //if(parallelRun)
         if(nCores > 1)
         {
-
-            string createStartTimeDirectoryCmd = "mkdir " + meshMotionCase + "/" + Foam::name(startTDC);
-            
-            label iRun20 = runCommand(createStartTimeDirectoryCmd, test);
-           
-        
             string decomposeCylinderMeshCmd = "decomposeCylinderMesh -case " + meshMotionCase + " > " + meshMotionCase+".decomposeCylinderMesh.log";
             logFileNames.append(meshMotionCase+".decomposeCylinderMesh.log");
 
             label iRun2 = runCommand(decomposeCylinderMeshCmd, test);
+            
+            
+            string createStartTimeDirectoryCmd = "mkdir " + meshMotionCase + "/" + Foam::name(startTDC);
+            
+            label iRun20 = runCommand(createStartTimeDirectoryCmd, test);
+            
+            
+            string moveProcessorIndexingCmd = "mv " + meshMotionCase + "/constant/processorIndexing " + meshMotionCase + "/" + Foam::name(startTDC);
+            
+            label iRun21 = runCommand(moveProcessorIndexingCmd, test);
         }
 
         string removeModifiers = "rm " + meshMotionCase + "/constant/polyMesh/meshModifiers";

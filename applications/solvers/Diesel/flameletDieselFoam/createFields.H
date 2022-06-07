@@ -291,6 +291,14 @@ surfaceScalarField meshFlux
     dimensionedScalar("phi", phi.dimensions(), 0)
 );
 
+
+Switch solveStagnationEnthalpy(false);
+if(thermo.found("solveStagnationEnthalpy"))
+{
+    solveStagnationEnthalpy = Switch(thermo.lookup("solveStagnationEnthalpy"));
+}
+
+
 #include "createMRF.H"
 
 #ifdef _withSpray
@@ -299,4 +307,25 @@ surfaceScalarField meshFlux
     
 //#include "createRadiationModel.H"
 #include "createFvOptions.H"
+
+dimensionedScalar rhoMax
+(
+    dimensionedScalar
+    (
+        "rhoMax",
+        dimDensity,
+        great
+    )
+);
+
+dimensionedScalar rhoMin
+(
+    dimensionedScalar
+    (
+        "rhoMin",
+        dimDensity,
+        0
+    )
+);
+
 

@@ -1,3 +1,12 @@
+    Switch setInjectionData(false);
+    
+    if(engineSetup.found("setInjectionData"))
+    {
+        setInjectionData = Switch(engineSetup.lookup("setInjectionData"));
+    }
+   
+
+    if(setInjectionData)
     {
         dictionary injectionDataDict(engineSetup.subDict("injectionData"));       
         Switch setLiquidProperties(false);
@@ -153,12 +162,6 @@
     
     typedef VectorSpace<Vector<scalar>, scalar, 2> pair;    
 
-    Switch setInjectionData(false);
-
-    if(engineSetup.found("setInjectionData"))
-    {
-        setInjectionData = Switch(engineSetup.lookup("setInjectionData"));
-    }
     
     if(setInjectionData)
     {
