@@ -152,15 +152,12 @@ int main(int argc, char *argv[])
     #include "createLibICECombustionOutput.H"
     #include "createLibICEMixingOutput.H"
 
-    turbulence->validate();
-    
-    label curTimeLabel = -1;
-
-    label curTimeLabelOld = curTimeLabel;
-    bool changedTimeStep = false;        
+    turbulence->validate();       
     
     #include "check2DSprayCase.H"
     #include "setInitialFlameletDomainAverageData.H"
+    
+    bool firstTimeStep = true;
 
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
@@ -169,6 +166,7 @@ int main(int argc, char *argv[])
     #include "writeLibICEMixingOutput.H"
 
     #include "readTimeStepOptions.H"
+    #include "createVariableTimeStep.H"
     
     if(multipleTimeSteps)
     {
@@ -368,6 +366,8 @@ int main(int argc, char *argv[])
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"
             << nl << endl;
+            
+        firstTimeStep = false;
     }
 
     Info<< "End\n" << endl;
