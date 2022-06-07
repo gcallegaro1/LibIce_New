@@ -37,6 +37,7 @@ Description
 #include "psiReactionThermophysicalTransportModel.H"
 #include "basicSprayCloud.H"
 #include "psiReactionThermo.H"
+#include "radiationModel.H"
 #include "SLGThermo.H"
 #include "pimpleControl.H"
 #include "CorrectPhi.H"
@@ -70,10 +71,11 @@ int main(int argc, char *argv[])
     #include "createGasProperties.H"
 
     #include "createZZ2.H"
-
+    #include "check2DSprayCase.H"
     #include "createBasicLibICEOutput.H"
+    #include "setInitialFlameletDomainAverageData.H"
     #include "createBasicSprayOutput.H"
-
+    #include "createLibICEFuelCheckOutput.H" 
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     
@@ -153,8 +155,8 @@ int main(int argc, char *argv[])
         {
             #include "UEqn.H"
             #include "YEqn.H"
+                        
             #include "ZEqn.H"
-
             #include "EEqn.H"
 
             // --- Pressure corrector loop
@@ -172,7 +174,7 @@ int main(int argc, char *argv[])
 
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
-
+        #include "writeLibICEFuelCheckOutput.H" 
        #include "writeDropletDistributionOutput.H"
        #include "writeDropletCollisionOutput.H"
 

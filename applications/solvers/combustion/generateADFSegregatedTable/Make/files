@@ -1,0 +1,3 @@
+generateADFSegregatedTable.C
+
+EXE = $(POLIMI_APPBIN)/generateADFSegregatedTable

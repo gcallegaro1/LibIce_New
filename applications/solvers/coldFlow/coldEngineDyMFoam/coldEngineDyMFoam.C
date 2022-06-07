@@ -48,6 +48,7 @@ Description
 
 #include "crankConRod.H"
 #include "freePiston.H"
+#include "opposedFreePiston.H"
 
 #include "wedgeFvPatch.H"
 #include "cyclicFvPatch.H"
@@ -144,9 +145,9 @@ int main(int argc, char *argv[])
         
             #include "UEqn.H"
             #include "YEqn.H"
-            #include "EEqn.H"
-
+                        
             #include "ZEqn.H"
+            #include "EEqn.H"
 
             // --- Pressure corrector loop
             while (pimple.correct())

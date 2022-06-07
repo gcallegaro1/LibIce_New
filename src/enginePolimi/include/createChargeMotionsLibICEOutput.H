@@ -9,8 +9,21 @@ else
 {
     rpm.value() = 1.0/6.0;
 }
+
 OFstream chargeMotionsZone(path/"chargeMotions"+extensionSets);
 Switch writeChargeMotionsData(LibICEOutputSets.lookup("writeChargeMotionsData"));
 
 word linerNameForChargeMotions(runTime.engineDict().lookup("linerName"));
 
+Switch opposedPiston = false;
+scalar noConRodRPM = 0.0;
+
+if(LibICEOutputSets.found("opposedPiston"))
+{
+    opposedPiston = Switch(LibICEOutputSets.lookup("opposedPiston"));    
+}
+
+if(!isA<crankConRod>(runTime))
+{
+    noConRodRPM = readScalar(LibICEOutputSets.lookup("noConRodRPM"));
+}

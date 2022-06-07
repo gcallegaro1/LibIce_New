@@ -4,7 +4,7 @@
     fvScalarMatrix EEqn
     (
         fvm::ddt(rho, he) + mvConvection->fvmDiv(phi, he)
-      //+ fvc::ddt(rho, K) + fvc::div(phi, K)
+      + fvc::ddt(rho, K) + fvc::div(phi, K)
       + (
             he.name() == "e"
           ? fvc::div

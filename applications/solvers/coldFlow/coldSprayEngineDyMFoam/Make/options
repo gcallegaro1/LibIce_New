@@ -1,5 +1,6 @@
 EXE_INC = \
     -I$(POLIMI_SOL)/include \
+    -I$(POLIMI_SOL)/Diesel/include \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/dynamicMesh/lnInclude \
     -I$(LIB_SRC)/dynamicFvMesh/lnInclude \
@@ -26,6 +27,7 @@ EXE_INC = \
     -I$(POLIMI_SRC)/liquidsPolimi/lnInclude \
     -I$(POLIMI_SRC)/postProcessingPolimi/patchHeatTransfer \ 
     -I$(POLIMI_SRC)/postProcessingPolimi/heatTransferInclude \
+    -I$(POLIMI_SRC)/postProcessingPolimi/momentumTransportModelsPolimi \
     -I$(POLIMI_SRC)/lagrangianPolimi/distributionModels/lnInclude \    
     -I$(POLIMI_SRC)/lagrangianPolimi/intermediate/lnInclude \
     -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \
@@ -55,6 +57,7 @@ EXE_LIBS = \
     $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
     $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
     $(POLIMI_LIBBIN)/libenginePolimi.so \
+    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \

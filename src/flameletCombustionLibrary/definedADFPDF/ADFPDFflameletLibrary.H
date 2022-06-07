@@ -135,6 +135,8 @@ private:
 
         scalar ATOL_;
         
+        scalar minChiForTable_;
+        
         //- Construct as copy (not implemented)
         ADFPDFflameletLibrary(const ADFPDFflameletLibrary&);
 

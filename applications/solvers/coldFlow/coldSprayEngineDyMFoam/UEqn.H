@@ -1,4 +1,4 @@
-
+// Solve the Momentum equation
 
 //MRF.correctBoundaryVelocity(U);
 
@@ -20,7 +20,6 @@ UEqn.relax();
 
 fvOptions.constrain(UEqn);
 
-
 if (pimple.momentumPredictor())
 {
     solve(UEqn == -fvc::grad(p));
@@ -28,5 +27,3 @@ if (pimple.momentumPredictor())
     fvOptions.correct(U);
     K = 0.5*magSqr(U);
 }
-
-

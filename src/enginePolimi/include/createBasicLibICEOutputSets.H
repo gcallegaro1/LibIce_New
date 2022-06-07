@@ -23,6 +23,24 @@ word zoneName = LibICEOutputSets.lookup("outputZoneName");
 
 label outputZoneIndex = mesh.cellZones().findZoneID(zoneName);
 
+//- Outputs for simulations with layering -//
+
+Switch layering = false;
+
+if(LibICEOutputSets.found("layering"))
+{
+    layering = Switch(LibICEOutputSets.lookup("layering"));
+}
+
+scalar refRadius = 0.0;
+
+if(LibICEOutputSets.found("refRadius"))
+{
+    refRadius = readScalar(LibICEOutputSets.lookup("refRadius"));    
+}
+
+////////////////////////////////////////////
+
 wordList scalarFieldsToAverageInSets
 (
     LibICEOutputSets.lookup

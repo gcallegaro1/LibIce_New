@@ -114,6 +114,16 @@ class opposedPistonLayer
         Switch fixSymmetryPoints_;
         scalar symmetryRadius_;
         
+        //- Activation of simplePistonEngineMesh mode
+        Switch simplePistonMeshMovement_;
+        scalar pistoPositionThres_;
+        scalar radius_;
+        scalar xCylCentreCoord_;
+        scalar yCylCentreCoord_;
+        scalar frozenTopThres_;
+        scalar frozenBottomThres_;
+        scalar deltaPos_;
+        
     // Private Member Functions
 
         //- Disallow default bitwise copy construct
@@ -245,7 +255,6 @@ public:
             }
             
         }
-
 
         //- Move and morph
         virtual bool update();

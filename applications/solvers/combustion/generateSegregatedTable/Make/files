@@ -1,0 +1,3 @@
+generateSegregatedTable.C
+
+EXE = $(POLIMI_APPBIN)/generateSegregatedTable
