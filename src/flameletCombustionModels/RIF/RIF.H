@@ -215,6 +215,8 @@ private:
 
         Switch verbose_;
         Switch useApproximatedPow_;
+        Switch debugEqns_;
+        Switch includeDpDt_;
 
         Switch deltaPDF_;
 

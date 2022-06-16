@@ -11,7 +11,7 @@ forAll(outputData, odi)
         new PtrList<PtrList<scalarField> >(zInterval.size())
     );
 
-    Info << "outputData " << odi <<  endl;
+  //  Info << "outputData " << odi <<  endl;
 
     forAll(outputData[odi], zi)
     {
@@ -22,7 +22,7 @@ forAll(outputData, odi)
             new PtrList<scalarField>(z2Interval.size())
         );
 
-        Info << "outputData, z = " << zInterval[zi] << ", size = " << outputData[odi][zi].size() << endl;
+     //   Info << "outputData, z = " << zInterval[zi] << ", size = " << outputData[odi][zi].size() << endl;
 
         forAll(outputData[odi][zi], z2i)
         {
@@ -32,7 +32,7 @@ forAll(outputData, odi)
                 new scalarField(0)
             );
 
-            Info << "outputData, z2 = " << z2Interval[z2i] << ", size = " << outputData[odi][zi][z2i].size() << endl;
+          //  Info << "outputData, z2 = " << z2Interval[z2i] << ", size = " << outputData[odi][zi][z2i].size() << endl;
 
         }
     }

@@ -9,6 +9,7 @@ gasExchange/gasExchangeSystem/newGasExchangeSystem.C
 gasExchange/intakeExhaustTransfer/intakeExhaustTransfer.C
 gasExchange/intakeExhaust/intakeExhaust.C
 gasExchange/intakeExhaustSteady/intakeExhaustSteady.C
+gasExchange/intakeExhaustUnsteady/intakeExhaustUnsteady.C
 
 heatRelease/heatRelease/heatRelease.C
 heatRelease/heatRelease/newHeatRelease.C

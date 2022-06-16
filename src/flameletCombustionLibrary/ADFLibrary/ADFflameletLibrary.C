@@ -287,6 +287,8 @@ Foam::ADFflameletLibrary::ADFflameletLibrary
             )
         );
 
+        Info << "Table data is : " << tableData_[curTableSize].name() << ", min = " << min(tableData_[curTableSize]) << ", max = " << max(tableData_[curTableSize]) << endl;
+
     }
 
     curTableSize = tableData_.size();

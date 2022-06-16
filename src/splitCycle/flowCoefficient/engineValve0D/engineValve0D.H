@@ -40,6 +40,8 @@ SourceFiles
 #include "mathematicalConstants.H"
 #include "Function1.H"
 #include "engineTime.H"
+#include "OFstream.H"
+#include "fileName.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -61,10 +63,24 @@ class engineValve0D
         //- Description of data_
         autoPtr<Function1<scalar>> valveLift_;
         autoPtr<Function1<scalar>> valveCd_;
+
         scalar dv_;
         scalar nv_;
 
         scalar valveVel_;
+
+        scalar CdMultiplier_;
+
+        scalar openingCA_;
+
+        scalar CdRevMultiplier_;
+
+        word valveName_;
+
+        fileName casePath_;
+
+        OFstream valveLiftFile_;
+
 
     // Private Member Functions
 

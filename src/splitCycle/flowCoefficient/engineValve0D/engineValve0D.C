@@ -34,11 +34,52 @@ Foam::engineValve0D::engineValve0D(const engineTime& engineDB, const dictionary&
     valveLift_(Function1<scalar>::New("valveLift", dict)),
     valveCd_(Function1<scalar>::New("valveCd", dict)),
     dv_(readScalar(dict.lookup("dv"))),
-    nv_(readScalar(dict.lookup("nv")))
-
+    nv_(readScalar(dict.lookup("nv"))),
+    CdMultiplier_(dict.lookupOrDefault("CdMul", 1.0)),
+    openingCA_(readScalar(dict.lookup("openingCA"))),
+    CdRevMultiplier_(dict.lookupOrDefault("CdRevMul", 1.0)),
+    valveName_(dict.lookup("name")),
+    casePath_(engineTime_.path()),
+    valveLiftFile_(casePath_/valveName_+".lift")
 {
     //Info << "Valve lift is : " << valveLift_ << endl;
     //Info << "Valve Cd is : " << valveCd_ << endl;
+    Info << "Valve Opening Time is " << openingCA_ << " CAD" << endl;
+    if(CdMultiplier_ > 0)
+    {
+        Info << "Flow coefficient will be scaled by " << CdMultiplier_ << endl;
+    }
+
+    OFstream valveSummary(casePath_/valveName_+".phase");
+    valveSummary << openingCA_ << endl;
+
+    scalar closingCA = 0;
+    bool foundClosingCA = false;
+
+    for(label i=0; i<721; i++)
+    {
+        scalar theta = scalar(i);
+        scalar curLift = valveLift_->value(theta);
+        if(theta > 0 && curLift < SMALL && !foundClosingCA)
+        {
+            closingCA = theta + openingCA_;
+            foundClosingCA = true;
+        }
+    }
+
+    valveSummary << closingCA << endl;
+    valveSummary << closingCA - openingCA_ << endl;
+
+    OFstream valveCd(casePath_/valveName_+".Cd");
+    
+    for(label i = 0; i < 400; i++)
+    {
+        scalar hdv = 0.01 * i;
+        scalar h = dv_*hdv;
+        scalar curCd = valveCd_->value(hdv);
+        valveCd << hdv << token::TAB << h << token::TAB << curCd << token::TAB << curCd*CdMultiplier_ << endl;
+    }
+
 }
 
 
@@ -77,11 +118,11 @@ Foam::scalar Foam::engineValve0D::flowRate
 {
 
 
-    scalar curLift = valveLift_->value(adjustCrankAngle(theta));
+    scalar curLift = valveLift_->value(adjustCrankAngle(theta)-openingCA_);
 
-    scalar curCd = valveCd_->value(curLift);
+    scalar curCd = CdMultiplier_ * valveCd_->value(curLift/dv_);
 
-    Info << "name: " << name << ", thetaAct = " <<  adjustCrankAngle(theta) << ", theta = " << theta << ", curLift = " << curLift << ", curCd = " << curCd << endl;
+    Info << "name: " << name << ", thetaAct = " <<  adjustCrankAngle(theta)-openingCA_ << ", theta = " << theta << ", curLift = " << curLift << ", curCd = " << curCd << endl;
 
     scalar flowArea = curCd * constant::mathematical::pi * nv_ * sqr(dv_) / 4.0 ;
 
@@ -96,10 +137,18 @@ Foam::scalar Foam::engineValve0D::flowRate
         Info << "Valve: pPipe > pCyl" << endl;
         scalar beta = pCyl/pPipe;
         scalar t1 = 2.0 /(kPipe - 1.0);
+
+        scalar betaCr = pow(2.0 / (kPipe + 1.0), kPipe / (kPipe-1.0));
+        Info << "betaCr = " << betaCr << ", kPipe = " << kPipe << endl;
+
+        beta = max(beta, betaCr);
+        Info << "beta = " << beta << endl;
+
         scalar t2 = pow(beta, 2.0/kPipe);
         scalar t3 = pow(beta, (kPipe+1)/kPipe);
 
         Info << "kPipe = " << kPipe << ", tPipe = " << tPipe << ", RPipe = " << RPipe << endl;
+
 
         a01 = ::sqrt(kPipe * tPipe * RPipe);
         phif = ::sqrt(t1 * (t2 - t3));
@@ -108,10 +157,17 @@ Foam::scalar Foam::engineValve0D::flowRate
     }
     else
     {
-
+        flowArea *= CdRevMultiplier_;
         Info << "Valve: pPipe < pCyl" << endl;
 
+
         scalar beta = pPipe/pCyl;
+
+        scalar betaCr = pow(2.0 / (kCyl + 1.0), kCyl / (kCyl-1.0));
+        Info << "betaCr = " << betaCr << ", kCyl = " << kCyl << endl;
+        beta = max(beta, betaCr);
+        Info << "beta = " << beta << endl;
+
         scalar t1 = 2.0 /(kCyl - 1.0);
         scalar t2 = pow(beta, 2.0/kCyl);
         scalar t3 = pow(beta, (kCyl+1)/kCyl);
@@ -127,8 +183,10 @@ Foam::scalar Foam::engineValve0D::flowRate
 
     valveVel_ = mfr / (flowArea+SMALL) / rho01;
 
+    valveLiftFile_ << theta << token::TAB << curLift << token::TAB << curCd << endl;
 
     return mfr;
+
 }
 
 

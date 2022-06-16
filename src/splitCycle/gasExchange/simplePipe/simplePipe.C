@@ -82,7 +82,7 @@ Foam::simplePipe::simplePipe
     gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
     forAll(Y_, i)
     {
-        mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+        mixture += Y_[i]  * gasProperties_[i];
     }
 
     h_ = mixture.Hs(p_, T_);
@@ -223,7 +223,7 @@ void Foam::simplePipe::update(gasExchangeSystem& gExh)
         gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
         forAll(yi, i)
         {
-            mixture += yi[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += yi[i]  * gasProperties_[i];
         }
 
         scalar kCyl = mixture.Cp(pCyl, tCyl)/mixture.Cv(pCyl, tCyl);
@@ -234,7 +234,7 @@ void Foam::simplePipe::update(gasExchangeSystem& gExh)
 
         forAll(yi, i)
         {
-            mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += Y_[i] * gasProperties_[i];
         }
 
         scalar kPipe = mixture.Cp(p_,T_)/mixture.Cv(p_,T_);
@@ -349,7 +349,7 @@ void Foam::simplePipe::update(gasExchangeSystem& gExh)
 
         forAll(yi, i)
         {
-            mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += Y_[i]  * gasProperties_[i];
         }
 
 

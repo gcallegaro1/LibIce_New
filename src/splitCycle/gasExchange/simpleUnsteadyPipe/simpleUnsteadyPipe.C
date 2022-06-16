@@ -82,7 +82,7 @@ Foam::simpleUnsteadyPipe::simpleUnsteadyPipe
     gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
     forAll(Y_, i)
     {
-        mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+        mixture += Y_[i] * gasProperties_[i];
     }
 
     h_ = mixture.Hs(p_, T_);
@@ -145,6 +145,7 @@ Foam::simpleUnsteadyPipe::simpleUnsteadyPipe
 
     Info << "Mesh represents 1/" << nSectors_ << " of the combustion chamber" << endl;
 
+    /*
     // writing output data
     pipeSummary_ << engineTime_.theta() << "\t"     // 1
                     << 0.0 << "\t"               // 2
@@ -152,8 +153,10 @@ Foam::simpleUnsteadyPipe::simpleUnsteadyPipe
                     << p_ << "\t"                   // 4
                     << T_ << "\t"                   // 5
                     << mass_ << endl;               // 6
+    */
 
-    Info << "name: " << name_ << ", R = " << mixture.R() << ", h = " << h_ << ", T = " << T_ << endl;
+
+    Info << "name: " << name_ << ", R = " << mixture.R() << ", h = " << h_ << ", T = " << T_  << ", m = " << mass_ << endl;
 
 }
 
@@ -223,7 +226,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
         gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
         forAll(yi, i)
         {
-            mixture += yi[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += yi[i] * gasProperties_[i];
         }
 
         scalar kCyl = mixture.Cp(pCyl, tCyl)/mixture.Cv(pCyl, tCyl);
@@ -234,7 +237,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
 
         forAll(yi, i)
         {
-            mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += Y_[i] * gasProperties_[i];
         }
 
         scalar kPipe = mixture.Cp(p_,T_)/mixture.Cv(p_,T_);
@@ -260,7 +263,10 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
                 << ", tCyl = " << tCyl
                 << ", p_ = " << p_
                 << ", T = " << T_
-                << ", pInf = " << inletOutlet_.pInf(engineTime_.theta()) << endl;
+                << ", pInf = " << inletOutlet_.pInf(engineTime_.theta())
+                << ", T = " << T_
+                << ", mass = " << mass_
+                << endl;
 
         scalar mfrPipe = inletOutlet_.flowRate
         (
@@ -298,11 +304,13 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
 
         if(mfrCyl < 0)
         {
-            hCyl = h_ - ::pow(cylFlow_.valveVel(),2.0)/2.0;
+            //hCyl = h_ - ::pow(cylFlow_.valveVel(),2.0)/2.0;
+            hCyl = h_ ;
         }
         else
         {
-            hCyl = hsCyl - ::pow(cylFlow_.valveVel(),2.0)/2.0;
+            //hCyl = hsCyl - ::pow(cylFlow_.valveVel(),2.0)/2.0;
+            hCyl = hsCyl ;
         }
 
         if(mfrPipe < 0)
@@ -353,7 +361,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
 
         forAll(yi, i)
         {
-            mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += Y_[i] * gasProperties_[i];
         }
 
 
@@ -415,12 +423,12 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
                         << p_ << "\t"                   // 4
                         << inletOutlet_.pInf(engineTime_.theta()) << "\t"                   // 5
                         << T_ << "\t"                   // 6
-                        << inletOutlet_.tInf(engineTime_.theta()) << "\t"                   // 5
-                        << mass_ << "\t"               // 7
-                        << mfrCyl << "\t"               // 8 
-                        << mfrPipe << "\t"              // 9
-                        << endl;                        
-                        
+                        << inletOutlet_.tInf(engineTime_.theta()) << "\t"                   // 7
+                        << mass_ << "\t"               // 8
+                        << mfrCyl << "\t"               // 9
+                        << mfrPipe << "\t"              // 10
+                        << endl;
+
     }
     else
     {

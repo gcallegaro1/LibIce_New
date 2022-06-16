@@ -82,6 +82,7 @@ int main(int argc, char *argv[])
 
     bool debugRIF = false;
 
+
     #include "postProcess.H"
 
     #include "setRootCaseLists.H"
@@ -90,7 +91,6 @@ int main(int argc, char *argv[])
     scalar finalEndTime = runTime.endTime().value();
     #include "createTimeControls.H"
     #include "createMesh.H"
-
 
     IOdictionary tableGenDict
     (
@@ -170,6 +170,7 @@ int main(int argc, char *argv[])
     label GlobalIndex = 0;
 
     scalar ADFTableSize = pInterval.size() * tInterval.size() * ChiInterval.size();
+    label computedConditions = 0;
 
     #include "createFields.H"
     #include "readCombustionProperties.H"
@@ -188,10 +189,13 @@ int main(int argc, char *argv[])
             scalar T0 = tInterval[it];
 
             bool ignitedFlamelet = false;
-            
+
             #include "setInitialConditions.H"
+
             #include "readTimeControls.H"
+            runTime.setTime(0, 0);
             #include "createFlamelets.H"
+
             #include "readVirtualFuelProperties.H"
 
             if(!virtualFuel)
@@ -209,6 +213,17 @@ int main(int argc, char *argv[])
             scalar ZMinForConverge =  equivMinForConverge/(equivMinForConverge - 1.0 + 1.0/stoichMixtureFraction);
             scalar ZMaxForConverge =  equivMaxForConverge/(equivMaxForConverge - 1.0 + 1.0/stoichMixtureFraction);
 
+          //  scalarField hFlamelet0 = flamelets[0]->thermo().he();
+           // scalarField hFlameletBurn = flamelets[0]->thermo().he();
+           // scalarField adiabaticFlameTemperatureIgnited(flamelets[0]->thermo().he().size(), 0);
+           // volScalarField TFlamelet0 = flamelets[0]->thermo().T();
+
+           /* if(!ignitedFlamelet)
+            {
+                ignitedFlamelet = true;
+                #include "igniteFlamelet.H"
+            }*/
+
             scalar curChi = 0;
 
             #include "createFlameletFields.H"
@@ -224,36 +239,98 @@ int main(int argc, char *argv[])
                 vector toFind(zInterval[kk], 0, 0);
                 cellIndexAtZ[kk] = flamelets[0]->regionMesh().findCell(toFind);
             }
-            scalarField flameletC0(flamelets[0]->thermo().he().size(), 0.0);
-            scalarField flameletIgnitedC(flamelets[0]->thermo().he().size(), 0.0);
+           // scalarField flameletC0(flamelets[0]->thermo().he().size(), 0.0);
+          //  scalarField flameletIgnitedC(flamelets[0]->thermo().he().size(), 0.0);
             scalarField flameletC(flamelets[0]->thermo().he().size(), 0.0);
-            forAll(flameletC0, celli)
+          /*  forAll(flameletC0, celli)
             {
  
-                gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] *  flamelets[0]->gasProperties()[0];
+                gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] / flamelets[0]->gasProperties()[0].W() *  flamelets[0]->gasProperties()[0];
                             
                 forAll(flamelets[0]->Y(), ns)
                 {
-                    flameletMixture += flamelets[0]->Y()[ns][celli] *  flamelets[0]->gasProperties()[ns];
+                    flameletMixture += flamelets[0]->Y()[ns][celli] / flamelets[0]->gasProperties()[ns].W() *  flamelets[0]->gasProperties()[ns];
                 }
                             
-                flameletC0[celli] = -flameletMixture.Hf();
+                flameletC0[celli] = -flameletMixture.Hc();
                 
-            }
-            Info << "Maximum c0 from species - Maximum c0 directly from table: "<< max(flameletC0) - max(c0Flamelet).value() << endl;
-            Info << "Minimum c0 from species - Minimum c0 directly from table: "<< min(flameletC0) - min(c0Flamelet).value() << endl;
+            }*/
+            //Info << "Maximum c0 from species - Maximum c0 directly from table: "<< max(flameletC0) - max(c0Flamelet).value() << endl;
+            //Info << "Minimum c0 from species - Minimum c0 directly from table: "<< min(flameletC0) - min(c0Flamelet).value() << endl;//20 / 1e6
             
-
-            forAll(ChiInterval, ic)
+            if(!ignitedFlamelet)
+            {
+                ignitedFlamelet = true;
+                #include "igniteFlamelet.H"
+                Info << "Flamelet ignited" << endl;
+            }
+            
             {
 
+                forAll(cellIndexAtZ, ii)
+                {
+                    label curCell = cellIndexAtZ[ii];
+                    if(curCell  > -1)
+                    {
+
+                        Info << "After ignition, Z = " << flamelets[0]->regionMesh().C()[curCell].x() << ", T = " << flamelets[0]->thermo().T()[curCell]
+                                    << nl << " CO = " << flamelets[0]->thermo().composition().Y("CO")[curCell] << "\n"
+                                    << " CO2 = " << flamelets[0]->thermo().composition().Y("CO2")[curCell] << "\n"
+                                    << " H2O = " << flamelets[0]->thermo().composition().Y("H2O")[curCell] << "\n"
+                                    << " O2 = " << flamelets[0]->thermo().composition().Y("O2")[curCell] << "\n"
+                                    << " N2 = " << flamelets[0]->thermo().composition().Y("N2")[curCell] << "\n"
+                                    << " fuel = " << flamelets[0]->thermo().composition().Y(fuelName)[curCell] << endl;
+
+                    }
+                }
+                
+           /*     forAll(flameletIgnitedC, celli)
+                {
+
+                    gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] / flamelets[0]->gasProperties()[0].W() *  flamelets[0]->gasProperties()[0];
+                            
+                    forAll(flamelets[0]->Y(), ns)
+                    {
+                        flameletMixture += flamelets[0]->Y()[ns][celli] / flamelets[0]->gasProperties()[ns].W() *  flamelets[0]->gasProperties()[ns];
+                    }
+                            
+                    flameletIgnitedC[celli] = -flameletMixture.Hc();
+                }
+                Info << "Maximum cMax from species - Maximum cMax directly from table: "<< max(flameletIgnitedC) - max(cMaxFlamelet).value() << endl;
+                Info << "Minimum cMax from species - Minimum cMax directly from table: "<< min(flameletIgnitedC) - min(cMaxFlamelet).value() << endl;*/
+                mkDir(args.path()/"flamelets");
+                OFstream CMaxDiagram(args.path()/"flamelets"/"CMax.dat");
+              //  OFstream CMaxYDiagram(args.path()/"flamelets"/"CMaxY.dat");//!!!
+                OFstream CMinDiagram(args.path()/"flamelets"/"CMin.dat");
+                forAll(flamelets[0]->thermo().T(), rifCelli)
+                {
+                    CMaxDiagram << flamelets[0]->regionMesh().C()[rifCelli].x() << "\t" << cMaxFlamelet[rifCelli] << endl;
+                    CMinDiagram << flamelets[0]->regionMesh().C()[rifCelli].x() << "\t" << c0Flamelet[rifCelli] << endl;
+                  //  CMaxYDiagram << flamelets[0]->regionMesh().C()[rifCelli].x() << "\t" << flameletIgnitedC[rifCelli] << endl;
+                }
+
+                #include "computeEquilibriumC.H"
+
+            }
+            //bool noCombustionPreChist = false;
+            forAll(ChiInterval, ic)
+            {
+                
+                Info << "createOutputFiles" << endl;
+
                 #include "createOutputFiles.H"
+
+                Info << "initializeFlamelet" << endl;
                 #include "resetInitialConditions.H"
 
                 #include "initializeFlamelet.H"
 
+                Info << "createFlameletFields" << endl;
+
                 #include "createFlameletFields.H"
                 #include "createFlameletFieldsForLibrary.H"
+
+                Info << "createOutputVectors" << endl;
 
                 #include "createOutputVectors.H"
 
@@ -287,6 +364,8 @@ int main(int argc, char *argv[])
 
                 scalar curChi = ChiInterval[ic];
 
+                Info << "Calculating flamelet " << computedConditions+1 << "/" << ADFTableSize << ": p = " << p0/1e5 << " bar; T = " << T0 << " K, Chi = " << curChi << " 1/s" << endl;
+
                 while (runTime.run())
                 {
                     runTime++;
@@ -303,6 +382,31 @@ int main(int argc, char *argv[])
                     {
                         #include "solveFlameletsTRIF.H"
                     }
+                    /* if(!useAutomaticExtinction)
+                    {
+                        if (curChi > 0)
+                        {
+                            #include "solveFlamelets.H"
+                        }
+                        else
+                        {
+                            #include "solveFlameletsTRIF.H"
+                        }
+                    }
+                    else
+                    {
+                        if(!noCombustionPreChist)
+                        {
+                            if (curChi > 0)
+                            {
+                                #include "solveFlamelets.H"
+                            }
+                            else
+                            {
+                                #include "solveFlameletsTRIF.H"
+                            }
+                        }
+                    }*/
                     
                     if(abs(flamelets[0]->thermo().p()[0] - p0) > SMALL)
                     {
@@ -311,7 +415,7 @@ int main(int argc, char *argv[])
 
                     forAll(flameletC, celli)
                     {
-                        gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] *  flamelets[0]->gasProperties()[0];
+                        gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0]  *  flamelets[0]->gasProperties()[0];
                             
                         forAll(flamelets[0]->Y(), ns)
                         {
@@ -324,6 +428,12 @@ int main(int argc, char *argv[])
                     
                     if(!convergedRun)
                     {
+                      /*  if
+                        (
+                            flamelets[0]->regionMesh().C()[celli].x() >= 0.2 * stoichMixtureFraction
+                            &&
+                            flamelets[0]->regionMesh().C()[celli].x() <= 5 * stoichMixtureFraction
+                        )*/
                         {
                             forAll(flameletC, celli)
                             {
@@ -418,6 +528,10 @@ int main(int argc, char *argv[])
                             }
                         }
                         
+                      /*  if((runTime.endTime() - runTime.value() < SMALL)  && noCombustion)
+                        {
+                            noCombustionPreChist = true;
+                        }*/
                             
                     }
                         
@@ -458,6 +572,9 @@ int main(int argc, char *argv[])
 
                     if
                     (
+//                            curIterOutput == nIterForOutput-1
+//                            ||
+//                            adjustTimeStep
                         convergedRun
                         ||
                         timeToNextOutputFiles < SMALL
@@ -491,7 +608,9 @@ int main(int argc, char *argv[])
                         << "  ClockTime = " << runTime.elapsedClockTime() << " s"
                         << nl << endl;
                 }
-                
+
+                #include "addEquilibriumValues.H"
+
                 #include "makeRIFTable.H"
 
             }

@@ -235,7 +235,13 @@
                     }
                 }
             }
-
+            
+            scalar dpdtCoef = 1.0;
+            
+            if(!includeDpDt_)
+            {
+                dpdtCoef = 0;
+            }
             
             solve
             (
@@ -243,7 +249,7 @@
                   - fvm::laplacian(0.5 * Chi() * dimensionedScalar("one", dimLength*dimLength, 1.0) ,hs)
                   + (fvc::grad(hs) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
                     ==
-                    Shs/rho_ + dpdt/rho_,
+                    Shs/rho_ + dpdtCoef * dpdt/rho_,
                     "TRIF"
             );
             

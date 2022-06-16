@@ -115,6 +115,15 @@ protected:
             //- Mass transfer fields - one per each injector
             PtrList<PtrList<volScalarField::Internal> > rhoTransInjector_;
 
+            //- Mixture fraction variance evaporation - one per carrier phase specie
+            PtrList<volScalarField::Internal> sCsiSTrans_;
+
+            //- Mixture fraction variance evaporation - one per carrier phase specie
+            PtrList<volScalarField::Internal> sCsi2STrans_;
+
+            //- Mass transfer fields - one per carrier phase specie
+            PtrList<volScalarField::Internal> rhoTransSat_;
+
 
     // Protected Member Functions
 
@@ -213,9 +222,9 @@ public:
                 //- Return const access to reacting composition model
                 inline const CompositionModel<ReactingCloud<CloudType>>&
                     composition() const;
-                    
+
                 inline CompositionModel<ReactingCloud<CloudType>>&
-                    composition();    
+                    composition();
 
                 //- Return const access to reacting phase change model
                 inline const PhaseChangeModel<ReactingCloud<CloudType>>&
@@ -247,8 +256,44 @@ public:
                     inline const PtrList<PtrList<volScalarField::Internal> >& rhoTransInjector() const;
 
                     //- Return reference to mass source fields for different injectors
-                    inline PtrList<PtrList<volScalarField::Internal> >& rhoTransInjector(); 
+                    inline PtrList<PtrList<volScalarField::Internal> >& rhoTransInjector();
 
+
+                    //- Return reference to z2 variance source field i
+                    inline volScalarField::Internal&
+                        sCsiSTrans(const label i);
+
+                    //- Return const access to z2 variance source fields
+                    inline const PtrList<volScalarField::Internal>&
+                        sCsiSTrans() const;
+
+                    //- Return reference to z2 variance source fields
+                    inline PtrList<volScalarField::Internal>&
+                        sCsiSTrans();
+
+                    //- Return reference to z2 variance source field i
+                    inline volScalarField::Internal&
+                        sCsi2STrans(const label i);
+
+                    //- Return const access to z2 variance source fields
+                    inline const PtrList<volScalarField::Internal>&
+                        sCsi2STrans() const;
+
+                    //- Return reference to z2 variance source fields
+                    inline PtrList<volScalarField::Internal>&
+                        sCsi2STrans();
+
+                    //- Return reference to mass source for field i
+                    inline volScalarField::Internal&
+                        rhoTransSat(const label i);
+
+                    //- Return const access to mass source fields
+                    inline const PtrList<volScalarField::Internal>&
+                        rhoTransSat() const;
+
+                    //- Return reference to mass source fields
+                    inline PtrList<volScalarField::Internal>&
+                        rhoTransSat();
 
                     //- Return mass source term for specie i - specie eqn
                     inline tmp<fvScalarMatrix> SYi
@@ -268,7 +313,7 @@ public:
                     //- Return total mass source term [kg/m^3/s]
                     inline tmp<fvScalarMatrix> Srho(volScalarField& rho) const;
 
-                    //- Return mass source term for each injector [kg/m^3/s]                    
+                    //- Return mass source term for each injector [kg/m^3/s]
                     inline tmp<volScalarField::Internal> SrhoPerInjector(const label i) const;
 
 

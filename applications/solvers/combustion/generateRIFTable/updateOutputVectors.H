@@ -228,7 +228,21 @@ forAll(zInterval, zi)
                     << ", eqc = " << equilibriumC[zi][z2i]
                     << ", T = " << Tfl[closestZCells[zi]] << endl;
 
-            rifDataFiles[curFileIndex] << runTime.value() << token::TAB                                 //1
+
+
+
+            
+
+            forAll(Youtput, kk)
+            {
+                outputData[PSRtableTimeOrder::END_ + kk][zi][z2i][timeIndex] = Youtput[kk][0];
+
+            }
+
+            outputData[outputData.size()-1][zi][z2i][timeIndex] = 0;
+            
+            rifDataFiles[curFileIndex] << runTime.value() << token::TAB                                                //12  
+                            <<  outputData[PSRtableTimeOrder::END_ + 1][zi][z2i][timeIndex]/16 - outputData[PSRtableTimeOrder::END_ + 1][zi][z2i][0]/16 << token::TAB                                 //1
                             << outputData[PSRtableTimeOrder::c][zi][z2i][timeIndex] << token::TAB       //2    
                             << outputData[PSRtableTimeOrder::fuel][zi][z2i][timeIndex] << token::TAB    //3
                             << outputData[PSRtableTimeOrder::CO2][zi][z2i][timeIndex] << token::TAB     //4
@@ -241,16 +255,20 @@ forAll(zInterval, zi)
                             << c[0] << token::TAB                                                       //11
                             << c0[zi][z2i] << token::TAB                                                //12  
                             << equilibriumC[zi][z2i] << token::TAB                                      //13
-                            << Tfl[closestZCells[zi]] << endl;                                          //14
-
-            curFileIndex++;
-
-            forAll(Youtput, kk)
-            {
-                outputData[PSRtableTimeOrder::END_ + kk][zi][z2i][timeIndex] = Youtput[kk][0];
-            }
-
-            outputData[outputData.size()-1][zi][z2i][timeIndex] = 0;
+                            << Tfl[closestZCells[zi]] << token::TAB                                           //14 
+                             << outputData[PSRtableTimeOrder::END_ + 0][zi][z2i][timeIndex] << token::TAB       //2    
+                            << outputData[PSRtableTimeOrder::END_ + 1][zi][z2i][timeIndex] << token::TAB    //3
+                            << outputData[PSRtableTimeOrder::END_ + 2][zi][z2i][timeIndex] << token::TAB     //4
+                            << outputData[PSRtableTimeOrder::END_ + 3][zi][z2i][timeIndex] << token::TAB     //5
+                            << outputData[PSRtableTimeOrder::END_ + 4][zi][z2i][timeIndex] << token::TAB      //6
+                            << outputData[PSRtableTimeOrder::END_ + 5][zi][z2i][timeIndex] << token::TAB      //7
+                            << outputData[PSRtableTimeOrder::END_ + 6][zi][z2i][timeIndex] << token::TAB      //8
+                            << outputData[PSRtableTimeOrder::END_ + 7][zi][z2i][timeIndex] << token::TAB      //9
+                            << outputData[PSRtableTimeOrder::END_ + 8][zi][z2i][timeIndex] << token::TAB                                         //10
+                            << outputData[PSRtableTimeOrder::END_ + 9][zi][z2i][timeIndex] << token::TAB                                                       //11
+                            << outputData[PSRtableTimeOrder::END_ + 10][zi][z2i][timeIndex] <<  endl;                             
+                            
+            curFileIndex++;                            
         }
     }
 }

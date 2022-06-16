@@ -137,6 +137,8 @@ private:
         
         scalar minChiForTable_;
         
+        scalar chiMaxForRR_;
+        
         //- Construct as copy (not implemented)
         ADFPDFflameletLibrary(const ADFPDFflameletLibrary&);
 

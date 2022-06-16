@@ -132,7 +132,7 @@
         normalizedC,
         segC2,
         Chi,
-        Tu,
+        TuForNOx,
         p,
         ShSource
     );

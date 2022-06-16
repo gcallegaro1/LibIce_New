@@ -7,7 +7,7 @@
         forAll(z2Interval, z2i)
         {
 
-            Info << "Updating table for Z = " << zInterval[zi] << ", z2Interval = " << z2Interval[z2i] << endl;
+           // Info << "Updating table for Z = " << zInterval[zi] << ", z2Interval = " << z2Interval[z2i] << endl;
 
             PtrList<scalarField> interpolatedVectors(7+nVirtualSpecies+nOutputSpecies);
             forAll(interpolatedVectors, ivi)
@@ -25,9 +25,10 @@
                 }
 
             }
-
-
-
+ 
+ 
+            scalarField CAbs = interpolatedVectors[PSRtableTimeOrder::c];
+            
             forAll(interpolatedVectors[PSRtableTimeOrder::c], kk)
             {
 //                if(maxC0[zi][z2i] > 5e-2)
@@ -44,9 +45,9 @@
             }
 
             Info << "to interpolate: c" << endl;
-            Info << interpolatedVectors[PSRtableTimeOrder::c] << endl;
+           // Info << interpolatedVectors[PSRtableTimeOrder::c] << endl;
             Info << "to interpolate: time" << endl;
-            Info << interpolatedVectors[PSRtableTimeOrder::time] << endl;
+          //  Info << interpolatedVectors[PSRtableTimeOrder::time] << endl;
 
 
             scalarField interpolatedCdot(interpolatedC.size(),0);
@@ -83,25 +84,32 @@
             scalarField timeAtCValues(interpolatedC.size(), 0);
 
             scalarField interpolatedT(interpolatedC.size(), 0);
+            scalarField interpolatedCAbs(interpolatedC.size(), 0);
+            scalarField interpolatedCdotAbs(interpolatedC.size(), 0);
 
             timeAtCValues = interpolateXY(interpolatedC, interpolatedVectors[PSRtableTimeOrder::c], interpolatedVectors[PSRtableTimeOrder::time]);
-
+            
+            interpolatedCAbs = interpolateXY(interpolatedC, interpolatedVectors[PSRtableTimeOrder::c], CAbs);
+            
             for(label kk = 1; kk < interpolatedCdot.size(); kk++)
             {
                 if(timeAtCValues[kk]-timeAtCValues[kk-1] > 0.0)
                 {
                     interpolatedCdot[kk-1] = (interpolatedC[kk]-interpolatedC[kk-1])/(timeAtCValues[kk]-timeAtCValues[kk-1]);
+                    
+                    interpolatedCdotAbs[kk-1] = (interpolatedCAbs[kk]-interpolatedCAbs[kk-1])/(timeAtCValues[kk]-timeAtCValues[kk-1]);
                 }
                 else
                 {
                     interpolatedCdot[kk-1] = 0.0;
+                    interpolatedCdotAbs[kk-1] = 0.0;
                 }
             }
 
             Info << "Interpolated: c" << endl;
-            Info << interpolatedC << endl;
+         //   Info << interpolatedC << endl;
             Info << "Interpolated: time" << endl;
-            Info << timeAtCValues << endl;
+           // Info << timeAtCValues << endl;
 
 
             interpolatedVirtualY[virtualIndexing::O2] = interpolateXY(interpolatedC, interpolatedVectors[PSRtableTimeOrder::c], interpolatedVectors[PSRtableTimeOrder::O2]);
@@ -179,7 +187,7 @@
             forAll(interpolatedCdot, i)
             {
 
-                tableData[0][fieldIndexInTable] = interpolatedCdot[i];
+                tableData[0][fieldIndexInTable] = interpolatedCdotAbs[i];//interpolatedCdot[i];
                 tableData[1][fieldIndexInTable] = maxC0[zi][z2i];
                 tableData[2][fieldIndexInTable] = c0[zi][z2i];
                 {

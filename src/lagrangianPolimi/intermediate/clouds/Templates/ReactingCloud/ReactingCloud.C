@@ -103,7 +103,11 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
     compositionModel_(nullptr),
     phaseChangeModel_(nullptr),
     rhoTrans_(thermo.carrier().species().size()),
-    rhoTransInjector_(this->subModelProperties().subDict("injectionModels").toc().size())
+    rhoTransInjector_(this->subModelProperties().subDict("injectionModels").toc().size()),
+    sCsiSTrans_(thermo.carrier().species().size()),
+    sCsi2STrans_(thermo.carrier().species().size()),
+    rhoTransSat_(thermo.carrier().species().size())
+
 {
     if (this->solution().active())
     {
@@ -150,7 +154,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                 thermo.carrier().species().size()
             )
         );
-        
+
         forAll(rhoTransInjector_[i], j)
         {
             const word& specieName = thermo.carrier().species()[j];
@@ -172,8 +176,77 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                 )
             );
         }
-    } 
-    
+    }
+
+    // Set storage for mass source fields and initialise to zero
+    forAll(sCsiSTrans_, i)
+    {
+        const word& specieName = thermo.carrier().species()[i];
+        sCsiSTrans_.set
+        (
+            i,
+            new volScalarField::Internal
+            (
+                IOobject
+                (
+                    this->name() + ":sCsiSTrans_" + specieName,
+                    this->db().time().timeName(),
+                    this->db(),
+                    IOobject::READ_IF_PRESENT,
+                    IOobject::AUTO_WRITE
+                ),
+                this->mesh(),
+                dimensionedScalar(dimMass, 0)
+            )
+        );
+    }
+
+    // Set storage for mass source fields and initialise to zero
+    forAll(sCsi2STrans_, i)
+    {
+        const word& specieName = thermo.carrier().species()[i];
+        sCsi2STrans_.set
+        (
+            i,
+            new volScalarField::Internal
+            (
+                IOobject
+                (
+                    this->name() + ":sCsi2STrans_" + specieName,
+                    this->db().time().timeName(),
+                    this->db(),
+                    IOobject::READ_IF_PRESENT,
+                    IOobject::AUTO_WRITE
+                ),
+                this->mesh(),
+                dimensionedScalar(dimMass, 0)
+            )
+        );
+    }
+
+    // Set storage for mass source fields and initialise to zero
+    forAll(rhoTransSat_, i)
+    {
+        const word& specieName = thermo.carrier().species()[i];
+        rhoTransSat_.set
+        (
+            i,
+            new volScalarField::Internal
+            (
+                IOobject
+                (
+                    this->name() + ":rhoTransSat_" + specieName,
+                    this->db().time().timeName(),
+                    this->db(),
+                    IOobject::READ_IF_PRESENT,
+                    IOobject::AUTO_WRITE
+                ),
+                this->mesh(),
+                dimensionedScalar(dimMass, 0)
+            )
+        );
+    }
+
     if (this->solution().resetSourcesOnStartup())
     {
         resetSourceTerms();
@@ -195,7 +268,10 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
     compositionModel_(c.compositionModel_->clone()),
     phaseChangeModel_(c.phaseChangeModel_->clone()),
     rhoTrans_(c.rhoTrans_.size()),
-    rhoTransInjector_(c.rhoTransInjector_.size())
+    rhoTransInjector_(c.rhoTransInjector_.size()),
+    sCsiSTrans_(c.sCsiSTrans_.size()),
+    sCsi2STrans_(c.sCsi2STrans_.size()),
+    rhoTransSat_(c.rhoTransSat_.size())
 {
     forAll(c.rhoTrans_, i)
     {
@@ -219,7 +295,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
         );
     }
 
-    forAll(rhoTransInjector_, i)
+    forAll(c.rhoTransInjector_, i)
     {
         rhoTransInjector_.set
         (
@@ -229,7 +305,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                 this->thermo().carrier().species().size()
             )
         );
-        
+
         forAll(rhoTransInjector_[i], j)
         {
             const word& specieName = this->thermo().carrier().species()[j];
@@ -246,12 +322,78 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                         IOobject::READ_IF_PRESENT,
                         IOobject::AUTO_WRITE
                     ),
-                    this->mesh(),
-                    dimensionedScalar(dimMass, 0)
+                    c.rhoTransInjector_[i][j]
                 )
             );
         }
-    }        
+    }
+
+    // Set storage for mass source fields and initialise to zero
+    forAll(c.sCsiSTrans_, i)
+    {
+        const word& specieName = this->thermo().carrier().species()[i];
+        sCsiSTrans_.set
+        (
+            i,
+            new volScalarField::Internal
+            (
+                IOobject
+                (
+                    this->name() + ":sCsiSTrans_" + specieName,
+                    this->db().time().timeName(),
+                    this->db(),
+                    IOobject::READ_IF_PRESENT,
+                    IOobject::AUTO_WRITE
+                ),
+                c.sCsiSTrans_[i]
+            )
+        );
+    }
+
+    // Set storage for mass source fields and initialise to zero
+    forAll(c.sCsi2STrans_, i)
+    {
+        const word& specieName = this->thermo().carrier().species()[i];
+        sCsi2STrans_.set
+        (
+            i,
+            new volScalarField::Internal
+            (
+                IOobject
+                (
+                    this->name() + ":sCsi2STrans_" + specieName,
+                    this->db().time().timeName(),
+                    this->db(),
+                    IOobject::READ_IF_PRESENT,
+                    IOobject::AUTO_WRITE
+                ),
+                c.sCsi2STrans_[i]
+            )
+        );
+    }
+
+    // Set storage for mass source fields and initialise to zero
+    forAll(c.rhoTransSat_, i)
+    {
+        const word& specieName = this->thermo().carrier().species()[i];
+        rhoTransSat_.set
+        (
+            i,
+            new volScalarField::Internal
+            (
+                IOobject
+                (
+                    this->name() + ":rhoTransSat_" + specieName,
+                    this->db().time().timeName(),
+                    this->db(),
+                    IOobject::READ_IF_PRESENT,
+                    IOobject::AUTO_WRITE
+                ),
+                c.rhoTransSat_[i]
+            )
+        );
+    }
+
 }
 
 
@@ -357,7 +499,20 @@ void Foam::ReactingCloud<CloudType>::resetSourceTerms()
             rhoTransInjector_[i][j].field() = 0.0;
         }
     }
-    
+    forAll(sCsiSTrans_, i)
+    {
+        sCsiSTrans_[i].field() = 0.0;
+    }
+    forAll(sCsi2STrans_, i)
+    {
+        sCsi2STrans_[i].field() = 0.0;
+    }
+    forAll(rhoTransSat_, i)
+    {
+        rhoTransSat_[i].field() = 0.0;
+    }
+
+
 }
 
 
@@ -377,6 +532,28 @@ void Foam::ReactingCloud<CloudType>::relaxSources
         const dsfType& rhoT0 = cloudOldTime.rhoTrans()[fieldi];
         this->relax(rhoT, rhoT0, "rho");
     }
+
+    forAll(sCsiSTrans_, fieldi)
+    {
+        dsfType& rhoT = sCsiSTrans_[fieldi];
+        const dsfType& rhoT0 = cloudOldTime.sCsiSTrans()[fieldi];
+        this->relax(rhoT, rhoT0, "rho");
+    }
+
+    forAll(sCsi2STrans_, fieldi)
+    {
+        dsfType& rhoT = sCsi2STrans_[fieldi];
+        const dsfType& rhoT0 = cloudOldTime.sCsi2STrans()[fieldi];
+        this->relax(rhoT, rhoT0, "rho");
+    }
+
+    forAll(rhoTransSat_, fieldi)
+    {
+        dsfType& rhoT = rhoTransSat_[fieldi];
+        const dsfType& rhoT0 = cloudOldTime.rhoTransSat()[fieldi];
+        this->relax(rhoT, rhoT0, "rho");
+    }
+
 }
 
 
@@ -392,6 +569,25 @@ void Foam::ReactingCloud<CloudType>::scaleSources()
         dsfType& rhoT = rhoTrans_[fieldi];
         this->scale(rhoT, "rho");
     }
+
+    forAll(sCsiSTrans_, fieldi)
+    {
+        dsfType& rhoT = sCsiSTrans_[fieldi];
+        this->scale(rhoT, "rho");
+    }
+
+    forAll(sCsi2STrans_, fieldi)
+    {
+        dsfType& rhoT = sCsi2STrans_[fieldi];
+        this->scale(rhoT, "rho");
+    }
+
+    forAll(rhoTransSat_, fieldi)
+    {
+        dsfType& rhoT = rhoTransSat_[fieldi];
+        this->scale(rhoT, "rho");
+    }
+
 }
 
 

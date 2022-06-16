@@ -197,6 +197,7 @@
         c2Eqn.solve("Yi");
     }
 
+/*
     volScalarField ChiStForLib = sdr->ChiSt();
 
 
@@ -204,6 +205,7 @@
     {
         ChiStForLib[celli] = max(ChiStForLib[celli], 10.);
     }
+*/
 
 
     if(whatToTabulate=="species")

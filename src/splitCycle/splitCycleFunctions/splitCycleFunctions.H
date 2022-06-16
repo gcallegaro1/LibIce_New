@@ -43,6 +43,45 @@ namespace Foam
 
     scalar adjustCrankAngle(const scalar&);
 
+
+    scalar chamberScVolumeAverage
+    (
+        const volScalarField& f,
+        const fvMesh& mesh,
+        const word& cellZoneName
+    );
+
+    scalar chamberScMassAverage
+    (
+        const volScalarField& rho,
+        const volScalarField& f,
+        const fvMesh& mesh,
+        const word& cellZoneName
+    );
+
+    scalar chamberScMassIntegral
+    (
+        const volScalarField& rho,
+        const volScalarField& f,
+        const fvMesh& mesh,
+        const word& cellZoneName
+    );
+
+    scalar chamberScMax
+    (
+        const volScalarField& f,
+        const fvMesh& mesh,
+        const word& cellZoneName
+    );
+
+    scalar chamberScMin
+    (
+        const volScalarField& f,
+        const fvMesh& mesh,
+        const word& cellZoneName
+    );
+
+
 }
 
 #endif

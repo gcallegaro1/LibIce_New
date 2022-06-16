@@ -117,6 +117,92 @@ Foam::ReactingCloud<CloudType>::rhoTransInjector()
     return rhoTransInjector_;
 }
 
+/****/
+/* saturation mixture fraction functions */
+
+template<class CloudType>
+inline Foam::DimensionedField<Foam::scalar, Foam::volMesh>&
+Foam::ReactingCloud<CloudType>::rhoTransSat(const label i)
+{
+    return rhoTransSat_[i];
+}
+
+
+template<class CloudType>
+inline
+const Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>&
+Foam::ReactingCloud<CloudType>::rhoTransSat() const
+{
+    return rhoTransSat_;
+}
+
+
+template<class CloudType>
+inline Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>&
+Foam::ReactingCloud<CloudType>::rhoTransSat()
+{
+    return rhoTransSat_;
+}
+
+//
+
+template<class CloudType>
+inline Foam::DimensionedField<Foam::scalar, Foam::volMesh>&
+Foam::ReactingCloud<CloudType>::sCsiSTrans(const label i)
+{
+    return sCsiSTrans_[i];
+}
+
+
+template<class CloudType>
+inline
+const Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>&
+Foam::ReactingCloud<CloudType>::sCsiSTrans() const
+{
+    return sCsiSTrans_;
+}
+
+
+template<class CloudType>
+inline Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>&
+Foam::ReactingCloud<CloudType>::sCsiSTrans()
+{
+    return sCsiSTrans_;
+}
+
+//
+
+template<class CloudType>
+inline Foam::DimensionedField<Foam::scalar, Foam::volMesh>&
+Foam::ReactingCloud<CloudType>::sCsi2STrans(const label i)
+{
+    return sCsi2STrans_[i];
+}
+
+
+template<class CloudType>
+inline
+const Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>&
+Foam::ReactingCloud<CloudType>::sCsi2STrans() const
+{
+    return sCsi2STrans_;
+}
+
+
+template<class CloudType>
+inline Foam::PtrList<Foam::DimensionedField<Foam::scalar, Foam::volMesh>>&
+Foam::ReactingCloud<CloudType>::sCsi2STrans()
+{
+    return sCsi2STrans_;
+}
+
+
+/* end saturation mixture fraction functions */
+
+
+/***/
+
+
 
 template<class CloudType>
 inline Foam::tmp<Foam::fvScalarMatrix> Foam::ReactingCloud<CloudType>::SYi

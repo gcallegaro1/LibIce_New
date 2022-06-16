@@ -8,8 +8,9 @@ if(!chemistryProperties.found("flameletCombustionLibraryType"))
 }
 */
 
+ Info << "test" << endl;
 
-
+/*
 IOdictionary tableGenDict
 (
     IOobject
@@ -21,7 +22,7 @@ IOdictionary tableGenDict
         IOobject::NO_WRITE
     )
 );
-
+ Info << "test1" << endl;
 autoPtr<flameletCombustionLibrary> fLibrary
 (
     flameletCombustionLibrary::New
@@ -30,7 +31,7 @@ autoPtr<flameletCombustionLibrary> fLibrary
         runTime
     )
 );
-
+*/
 
 /*if(chemistry.found("fuelComposition"))
 {
@@ -46,13 +47,13 @@ typedef regionModels::flameletCombustionModels::flameletCombustionModel flamelet
 PtrList<autoPtr<flameletCombustionModelType> > flamelets(nFlamelets);
 
 scalar pAv = p.weightedAverage(mesh.V()).value();
-//volScalarField dpdt = fvc::ddt(p);
-//scalar dpdtAv = dpdt.weightedAverage(mesh.V()).value();
+
 scalar dpdtAv = 0.0;
-//Info << "pAv" << pAv << " dpdtAv" << dpdtAv << endl;
+
+Info << "creating flamelets" << endl;
+
 forAll(flamelets, i)
 {
-
     flamelets.set
     (
         i,
@@ -60,7 +61,6 @@ forAll(flamelets, i)
         (
             flameletCombustionModelType::New
             (
-//                "flameletRegion"+Foam::name(i),
                 mesh,
                 pAv,
                 dpdtAv,
@@ -72,10 +72,12 @@ forAll(flamelets, i)
     );
 }
 
+/*
 autoPtr<flameletInteractionModel> interaction
 (
     flameletInteractionModel::New(chemistryProperties, flamelets, Fi, rho, Z, Z2, stoichiometricMixtureFraction)
 );
+*/
 
 scalarField ChiStOutput(nFlamelets, 0); 
 boolList activeFlamelets(nFlamelets, false);

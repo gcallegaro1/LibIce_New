@@ -92,7 +92,7 @@
                 "evapForHu",
                 runTime.timeName(),
                 mesh,
-                IOobject::READ_IF_PRESENT,
+                IOobject::NO_READ,
                 IOobject::AUTO_WRITE
             ),
             mesh,
@@ -111,6 +111,7 @@
         }
         
         */
+        
         alphaTu == alphaEffTurb;
 
 
@@ -132,8 +133,9 @@
                         
         forAll(alphaTu, celli)
         {
-            alphaTu[celli] *=   CpByCvu[celli];      
+            alphaTu[celli] *= CpByCvu[celli];      
         }   
+        
         volScalarField::Boundary& alphaTub = alphaTu.boundaryFieldRef();
         forAll(alphaTub, patchi)
         {
@@ -148,13 +150,11 @@
         (
             fvm::ddt(rho, hu)
           + mvConvection->fvmDiv(phi, hu)
-//          - fvm::laplacian(turbulence->alphaEff(), hu)
-//          - fvm::laplacian( Cpu/Cvu *alphaTu, hu)
           - fvm::laplacian(alphaTu, hu)
          ==
-          evapForHu//  rho/rhou * parcels.STotEnthalpy() +
-          // (rho/rhou * DpDt)
+          evapForHu
         );
+
         huEqn.solve();
         Info << "post hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
 
@@ -162,16 +162,10 @@
     else
     {
 
-
-
-        //Info << "pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
-
         solve
         (
             fvm::ddt(rho, hu)
           + mvConvection->fvmDiv(phi, hu)
-//          - fvm::laplacian(turbulence->alphaEff(), hu)
-//          - fvm::laplacian(Cpu/Cvu*alphaTu, hu)
           - fvm::laplacian(alphaTu, hu)
           ==
             fvm::Sp(parcels.Srho(), hu)
@@ -205,8 +199,6 @@
             hu[celli] = max(hu[celli], mixture.Ha(p[celli], tMinForHu));
 
         }
-
-        //Info << "post hu corr: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
 
     }
 

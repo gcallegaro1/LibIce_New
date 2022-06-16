@@ -37,6 +37,7 @@ VDIfunctions/VDIfunc9/VDIfunc9.C
 VDIfunctions/VDIfunc10/VDIfunc10.C
 VDIfunctions/VDIfunc11/VDIfunc11.C
 VDIfunctions/VDIfunc12/VDIfunc12.C
+VDIfunctions/VDIfunc13/VDIfunc13.C
 
 Yawsfunctions/Yawsfunc1/Yawsfunc1.C
 Yawsfunctions/Yawsfunc2/Yawsfunc2.C
@@ -54,6 +55,10 @@ vdiNC7H16/vdiNC7H16.C
 vdiIC8H18/vdiIC8H18.C
 vdiC5H12/vdiC5H12.C
 vdiNC11H24/vdiNC11H24.C
+vdiC6H12/vdiC6H12.C
+vdi124C9H12/vdi124C9H12.C
+vdiC5H10/vdiC5H10.C
+tabC10H12/tabC10H12.C
 
 OME/OME.C
 

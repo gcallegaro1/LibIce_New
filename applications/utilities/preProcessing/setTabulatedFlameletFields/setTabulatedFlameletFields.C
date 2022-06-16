@@ -364,6 +364,9 @@ int main(int argc, char *argv[])
     }
     
     
+    c.write();
+    c0.write();
+    cMax.write();
 
     Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"

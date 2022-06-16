@@ -4,6 +4,8 @@ engineTime/crankConRod/crankConRod.C
 engineTime/freePiston/freePiston.C
 engineTime/freePistonLinearGenerator/freePistonLinearGenerator.C
 engineTime/opposedFreePiston/opposedFreePiston.C
+engineTime/rotaryWankel/rotaryWankel.C
+engineTime/splitCycle/splitCycle.C
 
 multiCycleEngineTime/multiCycleEngineTime.C
 
@@ -17,6 +19,7 @@ accordionValve/accordionValve.C
 
 simpleEnginePiston/simpleEnginePiston.C
 enginePiston/enginePiston.C
+wankelRotor/wankelRotor.C
 
 engineTopoChangerMesh/constrainedLaplacianFvMotionSolver/constrainedLaplacianFvMotionSolver.C
 engineTopoChangerMesh/basicMotionSolver/basicMotionSolver.C
@@ -54,6 +57,8 @@ engineTopoChangerMesh/deformingCylinderEngineMesh/deformingCylinderEngineMeshIni
 engineTopoChangerMesh/deformingCylinderEngineMesh/deformingCylinderEngineMeshMove.C
 
 engineTopoChangerMesh/simplePistonEngineMesh/simplePistonEngineMesh.C
+engineTopoChangerMesh/rotaryWankelEngineMesh/rotaryWankelEngineMesh.C
+engineTopoChangerMesh/rotaryWankelEngineMesh/rotaryWankelEngineMeshInit.C
 
 engineTopoChangerMesh/flatLayerAR/flatLayerAR.C
 engineTopoChangerMesh/flatLayerAR/addFlatLayerARMeshModifiers.C
@@ -82,5 +87,14 @@ linearGeneratorModel/LEMGeneratorModel/LEMGeneratorModel.C
 linearGeneratorModel/uniform/uniformLinearGeneratorModel.C
 
 prechamberFunctions/prechamberFunctions.C
+
+splitCycleEngineTopoChangerMesh/splitCycleEngineTopoChangerMesh/splitCycleEngineTopoChangerMesh.C
+splitCycleEngineTopoChangerMesh/splitCycleEngineTopoChangerMesh/splitCycleEngineTopoChangerMeshNew.C
+
+splitCycleEngineTopoChangerMesh/simpleExpanderSplitCycleEngineMesh/addSimpleExpanderSplitCycleEngineMeshZones.C
+splitCycleEngineTopoChangerMesh/simpleExpanderSplitCycleEngineMesh/simpleExpanderSplitCycleEngineMesh.C
+
+splitCycleEngineTopoChangerMesh/simpleSplitCycleEngineMesh/addSimpleSplitCycleEngineMeshZones.C
+splitCycleEngineTopoChangerMesh/simpleSplitCycleEngineMesh/simpleSplitCycleEngineMesh.C
 
 LIB = $(POLIMI_LIBBIN)/libenginePolimi

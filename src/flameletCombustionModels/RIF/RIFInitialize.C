@@ -45,7 +45,7 @@ void RIF::initialize
     const scalar& fuelHl
 )
 {
-
+    /*
     IOdictionary chemistryProperties
     (
         IOobject
@@ -61,7 +61,8 @@ void RIF::initialize
     chemistryProperties.remove("fuelHl");
     chemistryProperties.add("fuelHl", fuelHl);
     chemistryProperties.regIOobject::write();
-
+    */
+    
     Info << "******* SETTING NEW FLAMELET *********" << endl;
 
     Info << "initialize, fuel index = " << fuelIndex  << endl;

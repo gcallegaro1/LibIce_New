@@ -135,7 +135,9 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
 
     ATOL_(settingsDict_.lookupOrDefault("ATOL", 1)),
     
-    minChiForTable_(min(ChiInterval_))
+    minChiForTable_(min(ChiInterval_)),
+    
+    chiMaxForRR_(libraryDict_.lookupOrDefault("chiMaxForRR",0.0))
 {
     
     if(libraryDict_.found("minChiForTable"))
@@ -733,7 +735,13 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
         scalar z2i = min(max(Z2[celli], z2Min_), z2Max_);
 
         scalar c2i = min(max(C2[celli], c2Min_), c2Max_);
-
+        
+        bool extinguished = false;
+        if(Chi[celli] > chiMaxForRR_)
+        {
+            extinguished = true;
+        }
+        
         scalar Chii = min(max(Chi[celli], ChiMin_), ChiMax_);
         Chii = max(Chii, minChiForTable_);
         
@@ -778,6 +786,8 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
             zi < ZMaxForLibrary_
             &&
             inTemperatureRange
+            &&
+            !extinguished            
         )
         {
             getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
