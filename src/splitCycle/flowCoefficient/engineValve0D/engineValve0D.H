@@ -80,6 +80,9 @@ class engineValve0D
         fileName casePath_;
 
         OFstream valveLiftFile_;
+        
+        scalarField thetaLift_;
+        scalarField actLift_;
 
 
     // Private Member Functions

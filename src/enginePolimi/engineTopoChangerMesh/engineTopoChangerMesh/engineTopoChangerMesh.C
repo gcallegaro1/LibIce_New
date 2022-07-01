@@ -26,7 +26,7 @@ License
 
 #include "engineTopoChangerMesh.H"
 #include "engineTime.H"
-
+#include "volFields.H"
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
@@ -48,6 +48,16 @@ Foam::engineTopoChangerMesh::engineTopoChangerMesh
     engineTime_(refCast<const engineTime>(time()))
 {}
 
+Foam::engineTopoChangerMesh::velocityMotionCorrection::velocityMotionCorrection
+(
+    const engineTopoChangerMesh& mesh,
+    const dictionary& dict
+)
+:
+    mesh_(mesh),
+    velocityFields_(dict.lookupOrDefault("velocityFields", wordList()))
+{}
+
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
@@ -55,3 +65,19 @@ Foam::engineTopoChangerMesh::~engineTopoChangerMesh()
 {}
 
 // ************************************************************************* //
+
+
+void Foam::engineTopoChangerMesh::velocityMotionCorrection::update() const
+{
+    forAll(velocityFields_, i)
+    {
+        if (mesh_.foundObject<volVectorField>(velocityFields_[i]))
+        {
+            mesh_.lookupObjectRef<volVectorField>
+            (
+                velocityFields_[i]
+            ).correctBoundaryConditions();
+        }
+    }
+}
+

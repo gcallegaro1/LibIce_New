@@ -94,6 +94,31 @@ public:
             (io, addZonesAndModifiers)
         );
 
+        //- Helper class to update the velocity boundary conditions
+        //  following mesh motion
+        class velocityMotionCorrection
+        {
+            // Private Data
+
+                const engineTopoChangerMesh& mesh_;
+
+                wordList velocityFields_;
+
+        public:
+
+            // Constructors
+
+                velocityMotionCorrection
+                (
+                    const engineTopoChangerMesh& mesh,
+                    const dictionary& dict
+                );
+
+
+            // Member Functions
+
+                void update() const;
+        };
 
     // Constructors
 
