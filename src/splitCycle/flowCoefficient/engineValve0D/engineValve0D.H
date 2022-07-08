@@ -83,6 +83,8 @@ class engineValve0D
         
         scalarField thetaLift_;
         scalarField actLift_;
+        
+        scalar clearance_;
 
 
     // Private Member Functions

@@ -12,6 +12,8 @@ autoPtr<heatRelease> heatReleaseComb
     heatRelease::New
     (
         thermo,
-        runTime
+        runTime,
+        stoichMixtureFraction
     )
 );
+

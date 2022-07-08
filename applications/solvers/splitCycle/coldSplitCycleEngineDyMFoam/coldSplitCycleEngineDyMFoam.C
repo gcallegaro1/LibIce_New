@@ -68,12 +68,12 @@ int main(int argc, char *argv[])
     #include "postProcess.H"
 
     #include "addTimeStepControlOptions.H"
-    
+
     #include "setRootCaseLists.H"
     #include "createEngineTime.H"
 
     #include "setLibICEStartEndTimes.H"
-    
+
     #include "createEngineSplitCycleMesh.H"
     #include "createControl.H"
     #include "readEngineTimeControls.H"
@@ -81,15 +81,17 @@ int main(int argc, char *argv[])
     #include "createFieldRefs.H"
     #include "compressibleCourantNo.H"
     #include "setInitialDeltaT.H"
+    #include "createTracers.H"
 
     #include "setLibICEDeltaTOptions.H"
-    
+
     #include "initContinuityErrs.H"
     #include "createRhoUfIfPresent.H"
     #include "startSummary.H"
-    
+
     #include "readBasicCombustionProperties.H"
-    
+    #include "readCombustionProperties.H"
+
     #include "createGasProperties.H"
 
     #include "createZZ2.H"
@@ -118,10 +120,10 @@ int main(int argc, char *argv[])
 
     #include "createSplitCycleDataOutput.H"
 
-    #include "splitCycleFunctions.H"    
+    #include "splitCycleFunctions.H"
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-    
+
     Info<< "\nStarting time loop\n" << endl;
 
     while (runTime.run())
@@ -133,7 +135,7 @@ int main(int argc, char *argv[])
         runTime++;
 
         Info<< "Crank angle = " << runTime.theta() << runTime.unit() << endl;
-        
+
         bool meshChanged = mesh.update();
 
         if(meshChanged)
@@ -149,17 +151,30 @@ int main(int argc, char *argv[])
         phi -= meshFlux;
 
         gasExchange->update();
-        heatReleaseComb->update();
+
+        if(heatReleaseComb->ignitionTime())
+        {
+            Info << "Setting ignition, theta = " << runTime.theta() << endl;
+            heatReleaseComb->setIgnitionTime(runTime.value());
+            ignitionSet = true;
+            //trapAirMass = fvc::domainIntegrate(rho*composition.Y("air")).value();
+            //trapFuelMass = fvc::domainIntegrate(rho*composition.Y("fuel")).value();
+        }
+
+
+        heatReleaseComb->update(gasProperties);
 
         #include "rhoEqn.H"
 
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
         {
-        
+
             #include "UEqn.H"
             #include "YEqn.H"
-                        
+
+            #include "YtEqn.H"
+
             #include "ZEqn.H"
             #include "EEqn.H"
 
@@ -178,13 +193,19 @@ int main(int argc, char *argv[])
 
         //#include "logSummary.H"
 
+        Info << "write 1" << endl;
         #include "writeBasicLibICEOutput.H"
+        Info << "write 2" << endl;
         #include "writeBasicLibICEOutputSets.H"
+        Info << "write 3" << endl;
         #include "writeChargeMotionsLibICEOutput.H"
-    
+
         rho = thermo.rho();
-    
+
+        Info << "check 4" << endl;
+
         #include "checkTimeStepList.H"
+        Info << "end check" << endl;
 
         phi += meshFlux;
 

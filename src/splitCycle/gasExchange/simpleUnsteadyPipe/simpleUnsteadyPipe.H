@@ -110,6 +110,14 @@ class simpleUnsteadyPipe
         //- composition at pipe section
         scalarField Y0_;
 
+        //- tracers composition
+        scalarField Yt_;
+
+        //- tracers composition at pipe section
+        scalarField Yt0_;
+
+        //PtrList<volScalarField> Ytracers_;        
+        
         //- mass
         scalar mass_;
 
@@ -124,6 +132,9 @@ class simpleUnsteadyPipe
 
         //- nSectors
         scalar nSectors_;
+
+        //- number of subcycles for integration
+        label nSubCycles_;
 
     // Private Member Functions
 

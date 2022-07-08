@@ -60,6 +60,7 @@ protected:
         volScalarField sMass_;
         volScalarField sH_;
         PtrList<volScalarField> sYi_;
+        PtrList<volScalarField> sYti_;
 
 
 public:
@@ -146,6 +147,16 @@ public:
         inline PtrList<volScalarField>& sYi()
         {
             return sYi_;
+        }
+
+        inline const PtrList<volScalarField>& sYti() const
+        {
+            return sYti_;
+        }
+
+        inline PtrList<volScalarField>& sYti()
+        {
+            return sYti_;
         }
 
 };

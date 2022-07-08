@@ -41,7 +41,8 @@ Foam::engineValve0D::engineValve0D(const engineTime& engineDB, const dictionary&
     CdRevMultiplier_(dict.lookupOrDefault("CdRevMul", 1.0)),
     valveName_(dict.lookup("name")),
     casePath_(engineTime_.path()),
-    valveLiftFile_(casePath_/valveName_+".lift")
+    valveLiftFile_(casePath_/valveName_+".lift"),
+    clearance_(dict.lookupOrDefault("clearance", 0.0))
 {
     
     Info << "Valve name is : " << valveName_ << endl;
@@ -52,6 +53,10 @@ Foam::engineValve0D::engineValve0D(const engineTime& engineDB, const dictionary&
     if(CdMultiplier_ > 0)
     {
         Info << "Flow coefficient will be scaled by " << CdMultiplier_ << endl;
+    }
+    if(clearance_ > 0)
+    {
+        Info << "Clearance is set to " << clearance_ << endl;
     }
 
     OFstream valveSummary(casePath_/valveName_+".phase");
@@ -101,17 +106,18 @@ Foam::engineValve0D::engineValve0D(const engineTime& engineDB, const dictionary&
     for(label thetaIndex = 0 ; thetaIndex < nSteps+1; thetaIndex++)
     {
         scalar curTheta = thetaLift_[thetaIndex];
+        //Info << "name = " << valveName_ << ", theta = " << curTheta << ", deltaCAD = " << closingCA - openingCA_ << endl;
         scalar thetaRel = adjustCrankAngle(curTheta);
         if(thetaRel >= openingCA_)
         {
-            scalar valveTheta = 0;
+            scalar valveTheta = max(0, thetaRel-openingCA_);
             while(valveTheta <  (closingCA - openingCA_))
             {
 
                 actLift_[thetaIndex] = valveLift_->value(valveTheta);
                 valveTheta += engineTime_.timeToUserTime(engineTime_.deltaTValue());
                 thetaIndex++;
-                Info << "lift = " << valveLift_->value(valveTheta) << ", closing CA = " <<  closingCA << endl;
+                //Info << "lift = " << valveLift_->value(valveTheta) << ", closing CA = " <<  closingCA << ", theta = " << thetaLift_[thetaIndex] << endl;
             }
         }
         else
@@ -121,11 +127,12 @@ Foam::engineValve0D::engineValve0D(const engineTime& engineDB, const dictionary&
         
     } 
 
+    /*
     forAll(thetaLift_, thetai)
     {
         Info << valveName_ << ", theta = " << thetaLift_[thetai] << ", lift = "  << actLift_[thetai] << endl;
     } 
-    
+    */
 
 }
 
@@ -167,7 +174,8 @@ Foam::scalar Foam::engineValve0D::flowRate
 
     //scalar curLift = valveLift_->value(adjustCrankAngle(theta)-openingCA_);
     
-    scalar curLift = interpolateXY(theta, thetaLift_, actLift_);
+    scalar curLift = interpolateXY(theta, thetaLift_, actLift_) - clearance_;
+    curLift = max(0.0, curLift);
 
     scalar curCd = CdMultiplier_ * valveCd_->value(curLift/dv_);
 

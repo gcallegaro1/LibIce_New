@@ -35,6 +35,7 @@
 
             Info << "Compression ratio = " << vCylMax/vCylMin <<  endl;
             Info << "Gas Spring Compression ratio = " << vGSMax/vGSMin <<  endl;
+
             
             cycleOut << curCycle << "\t"                    // 1    Cycle Number
             << cycleTime << "\t"                            // 2    Cycle Duration
@@ -45,8 +46,8 @@
             <<  cycleWork/volFrac << "\t"                   // 7    Engine Work
             <<  cycleWork/volFrac/cycleTime << "\t"         // 8    Engine Power
             <<  cycleRoHR/volFrac << "\t"                   // 9    Heat released by combustion (cycle by cycle)
-            <<  cycleWork/cycleRoHR << "\t"                 // 10   Efficiency
-            << cycleRoHR/trapFuelMass << "\t"               // 11    ?
+            <<  cycleWork/(cycleRoHR+SMALL) << "\t"                 // 10   Efficiency
+            << cycleRoHR/(trapFuelMass+SMALL) << "\t"               // 11    ?
             << ignitionH << "\t"                            // 12    Ignition Position (from PistonHead)
             << cycleDTComb << "\t"                          // 13    Combustion Duration (cycle by cycle)
             << cycleRoHR/volFrac/cycleTime                  // 14    Power released by combustion (cycle by cycle)

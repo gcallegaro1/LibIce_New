@@ -17,6 +17,38 @@ tmp<fv::convectionScheme<scalar>> mvConvection
     {
         if (i != inertIndex && composition.active(i))
         {
+
+            volScalarField RR
+            (
+                IOobject
+                (
+                    "RR",
+                    runTime.timeName(),
+                    mesh,
+                    IOobject::NO_READ,
+                    IOobject::AUTO_WRITE
+                ),
+                mesh,
+                dimensionedScalar("zero", dimDensity/dimTime, 0.0),
+                zeroGradientFvPatchScalarField::typeName
+            );
+            
+            if(Y[i].name() == "fuel")
+            {
+                RR = heatReleaseComb->rrFuel();
+            }
+
+            if(Y[i].name() == "air")
+            {
+                RR = heatReleaseComb->rrAir();
+                               
+            }
+        
+            if(Y[i].name() == "burntProducts")
+            {
+                RR = heatReleaseComb->rrProducts();
+            }
+
             volScalarField& Yi = Y[i];
 
             fvScalarMatrix YEqn
@@ -30,6 +62,7 @@ tmp<fv::convectionScheme<scalar>> mvConvection
                 #ifdef _withSpray
               +  parcels.SYi(i, Yi)
                 #endif
+              + RR
             );
 
             YEqn.relax();

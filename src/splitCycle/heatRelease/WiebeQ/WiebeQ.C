@@ -37,10 +37,11 @@ WiebeQ::WiebeQ
 (
     const dictionary& dict,
     const psiReactionThermo& ct,
-    const engineTime& engineDB
+    const engineTime& engineDB,
+    const scalar& stoichiometricMixtureFraction
 )
 :
-    heatRelease(dict, ct, engineDB),
+    heatRelease(dict, ct, engineDB, stoichiometricMixtureFraction),
     coeffsDict_(dict.subDict("splitCycle").subDict(typeName + "Data")),
     cellZoneName_(coeffsDict_.lookup("cellZoneName")),
     thetaStart_(readScalar(coeffsDict_.lookup("thetaStart"))),
@@ -49,7 +50,9 @@ WiebeQ::WiebeQ
     m_(readScalar(coeffsDict_.lookup("m"))),
     AFRatio_(readScalar(coeffsDict_.lookup("AFRatio"))),
     fuelHi_(readScalar(coeffsDict_.lookup("fuelHi"))),
-    combEff_(readScalar(coeffsDict_.lookup("combEff")))
+    combEff_(readScalar(coeffsDict_.lookup("combEff"))),
+    pathFileName_(engineDB.path()),
+    WiebeSummary_(pathFileName_/"Wiebe.sum")
 
 {
     Info << "constructing WiebeQ" << endl;
@@ -63,14 +66,13 @@ WiebeQ::~WiebeQ()
 // * * * * * * * * * * * * *  Member Functions  * * * * * * * * * * * //
 
 
-void WiebeQ::update()
+void WiebeQ::update(const PtrList<gasHThermoPhysics>& thermoData)
 {
 
     forAll(qComb_, celli)
     {
         qComb_[celli] = 0.0;
     }
-
 
     const scalar t = mesh_.time().userTimeToTime(adjustCrankAngle(engineTime_.theta()));
 
@@ -127,7 +129,28 @@ void WiebeQ::update()
 
     }
 
+}
 
+bool WiebeQ::ignitionTime() const
+{
+    scalar curTheta = engineTime_.theta();
+    const scalar t = (adjustCrankAngle(curTheta));
+    const scalar dt = mesh_.time().timeToUserTime((engineTime_.deltaTValue()));
+    
+    if
+    (
+        thetaStart_ >= t
+        &&
+        thetaStart_ <= t+dt
+    )
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+    
 }
 
 

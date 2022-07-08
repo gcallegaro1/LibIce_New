@@ -125,51 +125,48 @@ void Foam::freePistonLinearGenerator::setGasSpringVolume()
         const fvMesh& mesh = this->lookupObject<fvMesh>("region0");  
         scalar vol = gSum(mesh.V());
 
+        scalar angleOfSector = 0;
+        scalar nSectors = 1;
 
+        bool foundCyclics = false;
 
-            scalar angleOfSector = 0;
-            scalar nSectors = 1;
-
-            bool foundCyclics = false;
-
-            forAll(mesh.boundary(), patchi)
+        forAll(mesh.boundary(), patchi)
+        {
+            if(!foundCyclics && isA<cyclicFvPatch>(mesh.boundary()[patchi]) && (mesh.boundary()[patchi].size() > 0) )
             {
-                if(!foundCyclics && isA<cyclicFvPatch>(mesh.boundary()[patchi]) && (mesh.boundary()[patchi].size() > 0) )
+                foundCyclics = true;
+                if(mesh.boundary()[patchi].size() > 0)
                 {
-                    foundCyclics = true;
-                    if(mesh.boundary()[patchi].size() > 0)
-                    {
-                        vector n = mesh.boundary()[patchi].Sf()[0];
-                        n /= mag(n);
-                        angleOfSector = 2.0 * ::acos(mag(n.y()));
-                    }
+                    vector n = mesh.boundary()[patchi].Sf()[0];
+                    n /= mag(n);
+                    angleOfSector = 2.0 * ::acos(mag(n.y()));
                 }
             }
+        }
 
-            forAll(mesh.boundary(), patchi)
+        forAll(mesh.boundary(), patchi)
+        {
+            if(!foundCyclics && isA<wedgeFvPatch>(mesh.boundary()[patchi]))
             {
-                if(!foundCyclics && isA<wedgeFvPatch>(mesh.boundary()[patchi]))
+                foundCyclics = true;
+                if(mesh.boundary()[patchi].size() > 0)
                 {
-                    foundCyclics = true;
-                    if(mesh.boundary()[patchi].size() > 0)
-                    {
-                        vector n = mesh.boundary()[patchi].Sf()[0];
-                        n /= mag(n);
-                        angleOfSector = 2.0 * ::acos(mag(n.y()));
-                    }
+                    vector n = mesh.boundary()[patchi].Sf()[0];
+                    n /= mag(n);
+                    angleOfSector = 2.0 * ::acos(mag(n.y()));
                 }
             }
+        }
 
 
+        reduce(foundCyclics, orOp<bool>());
 
-            reduce(foundCyclics, orOp<bool>());
-
-            if(!foundCyclics)
-            {
-                angleOfSector = 2.0*constant::mathematical::pi;
-            }
+        if(!foundCyclics)
+        {
+            angleOfSector = 2.0*constant::mathematical::pi;
+        }
             
-            scalar volFrac = angleOfSector /  (2.0*constant::mathematical::pi);
+        scalar volFrac = angleOfSector /  (2.0*constant::mathematical::pi);
 
 
         V0GasSpring_ = cVolGasSpring_ * vol / volFrac;
@@ -285,21 +282,16 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) 
             scalar timeVal_ = this->value() ;
             Fel_ = linearGenerator_->FGen(pistonVel_, timeVal_); 
 
-	    e1_ = linearGenerator_->E1(actualPistonPosition_, pistonVel_);
-	    
-	    e2_ = linearGenerator_->E2(actualPistonPosition_, pistonVel_);
-	    
-	    e3_ = linearGenerator_->E3(actualPistonPosition_, pistonVel_);
+	        e1_ = linearGenerator_->E1(actualPistonPosition_, pistonVel_);
+	        
+	        e2_ = linearGenerator_->E2(actualPistonPosition_, pistonVel_);
+	        
+	        e3_ = linearGenerator_->E3(actualPistonPosition_, pistonVel_);
 
-	    i_ = linearGenerator_->C(actualPistonPosition_, pistonVel_, timeVal_);
-	    
-	    p_= linearGenerator_->Power(actualPistonPosition_, pistonVel_, timeVal_);
-
-	    //if ( timeVal_ < 0.07 && actualPistonPosition_ < 0.08)
-	    //{
-		//Fel_ = 2853;
-	    //} 
-          
+	        i_ = linearGenerator_->C(actualPistonPosition_, pistonVel_, timeVal_);
+	        
+	        p_= linearGenerator_->Power(actualPistonPosition_, pistonVel_, timeVal_);
+         
             scalar Ftot = -(gasSpringForce - pistonForce - Ffric - Fel_);
 
             Info << "Total force = " << Ftot << endl;

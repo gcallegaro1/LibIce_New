@@ -37,6 +37,7 @@ NOTES
 
 #include "simplePipe.H"
 #include "transferPipe.H"
+#include "OFstream.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -75,6 +76,12 @@ private:
     //-
     scalar combEff_;
 
+    //-
+    fileName pathFileName_;
+
+    //-
+    OFstream WiebeSummary_;
+
 
 public:
 
@@ -88,7 +95,8 @@ public:
         (
             const dictionary& dict,
             const psiReactionThermo& ct,
-            const engineTime& engineDB
+            const engineTime& engineDB,
+            const scalar& stoichiometricMixtureFraction
         );
 
     // Destructor
@@ -97,8 +105,25 @@ public:
 
     // Member Functions
 
+        virtual void setIgnitionTime(const scalar ts)
+        {
+            //tStart_ = ts;
+        }
+
+        virtual void unsetIgnition()
+        {
+            //tStart_ = GREAT;
+        }
+
+        scalar combustionDuration() const
+        {
+            return 0;
+        }
+        
     //- calculate the soot distribution
-        void update();
+        void update(const PtrList<gasHThermoPhysics>& thermoData);
+        
+        bool ignitionTime() const;
 
 };
 

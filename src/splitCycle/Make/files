@@ -10,11 +10,17 @@ gasExchange/intakeExhaustTransfer/intakeExhaustTransfer.C
 gasExchange/intakeExhaust/intakeExhaust.C
 gasExchange/intakeExhaustSteady/intakeExhaustSteady.C
 gasExchange/intakeExhaustUnsteady/intakeExhaustUnsteady.C
+gasExchange/intakeExhaustInjectorUnsteady/intakeExhaustInjectorUnsteady.C
+
+
+gasExchange/fuelInjector/fuelInjector.C
 
 heatRelease/heatRelease/heatRelease.C
 heatRelease/heatRelease/newHeatRelease.C
 
 heatRelease/WiebeQ/WiebeQ.C
+heatRelease/WiebeY/WiebeY.C
+
 
 splitCycleFunctions/splitCycleFunctions.C
 

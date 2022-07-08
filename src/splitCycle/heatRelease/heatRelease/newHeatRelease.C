@@ -39,7 +39,8 @@ namespace Foam
 autoPtr<heatRelease> heatRelease::New
 (
     const psiReactionThermo& ct,
-    const engineTime& engineDB
+    const engineTime& engineDB,
+    const scalar& stoichiometricMixtureFraction    
 )
 {
     word heatReleaseTypeName;
@@ -78,7 +79,7 @@ autoPtr<heatRelease> heatRelease::New
         Info<< dictionaryConstructorTablePtr_->toc() << abort(FatalError);
     }
 
-    return autoPtr<heatRelease>(cstrIter()(engineGeometry, ct, engineDB));
+    return autoPtr<heatRelease>(cstrIter()(engineGeometry, ct, engineDB, stoichiometricMixtureFraction));
 }
 
 

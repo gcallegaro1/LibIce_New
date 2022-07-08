@@ -46,7 +46,8 @@ heatRelease::heatRelease
 (
     const dictionary& dict,
     const psiReactionThermo& ct,
-    const engineTime& engineDB
+    const engineTime& engineDB,
+    const scalar& stoichiometricMixtureFraction
 )
 :
     psiReactionThermo_(ct),
@@ -57,16 +58,62 @@ heatRelease::heatRelease
     (
         IOobject
         (
-            "qComb",
+            "qCombHR",
             engineDB.timeName(),
             ct.p().mesh(),
-            IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
         ),
         mesh_,
         dimensionedScalar("zero", dimDensity*dimEnergy/dimMass/dimTime, 0.0),
         zeroGradientFvPatchScalarField::typeName
-    )
+    ),
+
+    rrFuel_
+    (
+        IOobject
+        (
+            "rrFuelHR",
+            engineDB.timeName(),
+            ct.p().mesh(),
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh_,
+        dimensionedScalar("zero", dimDensity/dimTime, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    ),
+
+    rrAir_
+    (
+        IOobject
+        (
+            "rrAirHR",
+            ct.p().mesh(),
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh_,
+        dimensionedScalar("zero", dimDensity/dimTime, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    ),
+
+    rrProducts_
+    (
+        IOobject
+        (
+            "rrProductsHR",
+            engineDB.timeName(),
+            ct.p().mesh(),
+            IOobject::NO_READ,
+            IOobject::AUTO_WRITE
+        ),
+        mesh_,
+        dimensionedScalar("zero", dimDensity/dimTime, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    ),
+    
+    stoichiometricMixtureFraction_(stoichiometricMixtureFraction)
 
 {}
 
@@ -80,7 +127,7 @@ heatRelease::~heatRelease()
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 
-Foam::scalar Foam::heatRelease::adjustCrankAngle(const scalar& theta)
+Foam::scalar Foam::heatRelease::adjustCrankAngle(const scalar& theta)  const
 {
 
     label curCycle = theta/360.0;

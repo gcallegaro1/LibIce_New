@@ -37,6 +37,7 @@ Description
 #include "runTimeSelectionTables.H"
 #include "psiReactionThermo.H"
 #include "engineTime.H"
+#include "thermoPhysicsTypes.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -58,6 +59,12 @@ protected:
         const fvMesh& mesh_;
 
         volScalarField qComb_;
+        volScalarField rrFuel_;
+        volScalarField rrAir_;
+        volScalarField rrProducts_;
+        
+        
+        scalar stoichiometricMixtureFraction_;
 
 public:
 
@@ -73,9 +80,10 @@ public:
             (
                 const dictionary& dict,
                 const psiReactionThermo& ct,
-                const engineTime& engineDB
+                const engineTime& engineDB,
+                const scalar& stoichiometricMixtureFraction
             ),
-            (dict, ct, engineDB)
+            (dict, ct, engineDB, stoichiometricMixtureFraction)
         );
 
     // Constructors
@@ -85,7 +93,8 @@ public:
         (
             const dictionary& dict,
             const psiReactionThermo& ct,
-            const engineTime& engineDB
+            const engineTime& engineDB,
+            const scalar& stoichiometricMixtureFraction
         );
 
     // Selector
@@ -93,7 +102,8 @@ public:
         static autoPtr<heatRelease> New
         (
             const psiReactionThermo& ct,
-            const engineTime& engineDB
+            const engineTime& engineDB,
+            const scalar& stoichiometricMixtureFraction
         );
 
     // Destructor
@@ -102,16 +112,37 @@ public:
 
     // Member Functions
 
-        scalar adjustCrankAngle(const scalar&);
+        scalar adjustCrankAngle(const scalar&) const;
 
         //- calculate the soot
-        virtual void update() = 0;
+        virtual void update(const PtrList<gasHThermoPhysics>& thermoData) = 0;
 
         inline volScalarField& qComb()
         {
             return qComb_;
         }
 
+        inline volScalarField& rrFuel()
+        {
+            return rrFuel_;
+        }
+
+        inline volScalarField& rrAir()
+        {
+            return rrAir_;
+        }
+
+        inline volScalarField& rrProducts()
+        {
+            return rrProducts_;
+        }
+        
+        virtual void setIgnitionTime(const scalar) = 0;
+        virtual void unsetIgnition() = 0;
+        
+        virtual scalar combustionDuration() const = 0;
+        
+        virtual bool ignitionTime() const = 0;
 };
 
 
@@ -124,4 +155,3 @@ public:
 #endif
 
 // ************************************************************************* //
-
