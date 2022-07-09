@@ -86,7 +86,7 @@ Foam::transferPipe::transferPipe
     gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
     forAll(Y_, i)
     {
-        mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+        mixture += Y_[i] * gasProperties_[i];
     }
 
     h_ = mixture.Hs(p_, T_);
@@ -219,7 +219,7 @@ void Foam::transferPipe::update(gasExchangeSystem& gExh)
         gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
         forAll(yiC, i)
         {
-            mixture += yiC[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += yiC[i] * gasProperties_[i];
         }
 
         scalar kCylC = mixture.Cp(pCylC, tCylC)/mixture.Cv(pCylC, tCylC);
@@ -270,7 +270,7 @@ void Foam::transferPipe::update(gasExchangeSystem& gExh)
         mixture = 0.0 * gasProperties_[0];
         forAll(yiE, i)
         {
-            mixture += yiE[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += yiE[i] * gasProperties_[i];
         }
 
         scalar kCylE = mixture.Cp(pCylE, tCylE)/mixture.Cv(pCylE, tCylE);
@@ -283,7 +283,7 @@ void Foam::transferPipe::update(gasExchangeSystem& gExh)
 
         forAll(yiC, i)
         {
-            mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += Y_[i] * gasProperties_[i];
         }
 
         scalar kPipe = mixture.Cp(p_,T_)/mixture.Cv(p_,T_);
@@ -396,7 +396,7 @@ void Foam::transferPipe::update(gasExchangeSystem& gExh)
 
         forAll(yiC, i)
         {
-            mixture += Y_[i] / gasProperties_[i].W() * gasProperties_[i];
+            mixture += Y_[i] * gasProperties_[i];
         }
 
         T_ = mixture.THs(h_, p_, 1000.0);
