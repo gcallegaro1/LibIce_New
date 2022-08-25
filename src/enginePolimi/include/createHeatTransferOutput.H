@@ -1,6 +1,20 @@
 OFstream totHeatOut(path/"totHeat"+extension);
 OFstream heatOut(path/"heat"+extension);
 
+volScalarField wallHeatFlux
+(
+    IOobject
+    (
+        "wallHeatFlux",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimEnergy/dimTime/dimLength/dimLength, 0.0)
+);
+
 #ifdef _splitHeatTransfer
     wordList patchesForHeatTransfer(0);
   

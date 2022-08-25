@@ -34,6 +34,13 @@ scalarField surfHeat(nWalls);
                 curPatch++;
             }
         }
+        
+        volScalarField::Boundary& wallHeatFluxBoundary = wallHeatFlux.boundaryFieldRef();
+        
+        forAll(wallHeatFluxBoundary, patchi)
+        {
+            wallHeatFluxBoundary[patchi] = patchHeatFlux[patchi];
+        }
 
 }
 
