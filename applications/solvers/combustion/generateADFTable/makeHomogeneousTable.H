@@ -188,7 +188,7 @@
                     {
                         interpolatedOutputY[ns][ci] = homYoutput[ns][0];
                     }
-
+Info << "pre cMax" << endl;
                     volScalarField maxProgVar = fLibrary->cMax
                     (
                         runTime.deltaTValue(),
@@ -201,7 +201,7 @@
                         homP,
                         homSh
                     );                                           
-
+Info << "pre c0" << endl;
                     volScalarField minProgVar = fLibrary->c0
                     (
                         runTime.deltaTValue(),
@@ -214,9 +214,12 @@
                         homP,
                         homSh
                     );         
-                    
-                    minPV = minProgVar[0];                                  
-                    maxPV = maxProgVar[0];                                  
+  Info << "pre minPV" << endl;                  
+                    minPV = minProgVar[0];
+                    Info << "pre maxPV" << endl; 
+                    maxPV = maxProgVar[0];   
+                    Info << "pre interpolate" << endl; 
                     interpolatedCdot[ci] = pvSource[0]/max(SMALL,(maxPV - minPV));
+                    Info << "post interpolate" << endl; 
                                                       
                 }

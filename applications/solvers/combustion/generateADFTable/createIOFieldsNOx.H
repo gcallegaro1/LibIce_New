@@ -9,11 +9,12 @@ if(tableGenDict.found("computeNOx"))
 {
     computeNOx = Switch(tableGenDict.lookup("computeNOx"));
 }
-
+Info << "computeNOx: " << computeNOx << endl;
 if(computeNOx)
 {
 
     tableGenDict.lookup("NOxValues") >> NOxValues;
+//     Info << "NOxValues: " << NOxValues << endl; 
 
     forAll(NOxValues, jj)
     {

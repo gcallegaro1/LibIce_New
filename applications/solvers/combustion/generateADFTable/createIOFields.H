@@ -1,4 +1,4 @@
-dictionary postProcessingDict(tableGenDict.subDict("postProcessing"));
+// dictionary postProcessingDict(tableGenDict.subDict("postProcessing"));
 
 wordList outputSpeciesNames
 (
@@ -22,7 +22,7 @@ if(ADFTableName == PSRTableName)
 
 fileName tablePath(args.path());
 
-PtrList<scalarIOList> tableData(7+nVirtualSpecies+nOutputSpecies);
+PtrList<scalarIOList> tableData(6+nVirtualSpecies+nOutputSpecies+1);
 
 {
 

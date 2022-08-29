@@ -9,3 +9,4 @@ forAll(YInit0, kk)
         new volScalarField("YInit"+Y[kk].name(), Y[kk])
     );
 }
+Info << "YInit0.size(): " << YInit0.size() << endl;

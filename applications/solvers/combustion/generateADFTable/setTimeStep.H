@@ -125,7 +125,7 @@ forAll(zInterval, zi)
 {
     homZ[0] = zInterval[zi];
     
-
+//     Info << "before cMax" << endl;
     volScalarField maxProgVar = fLibrary->cMax
     (
         1e-6,
@@ -138,7 +138,7 @@ forAll(zInterval, zi)
         homP,
         homSh
     );
-
+//     Info << "before c0" << endl;
     volScalarField minProgVar = fLibrary->c0
     (
         1e-6,
@@ -193,10 +193,10 @@ forAll(zInterval, zi)
             tauIdZ[zi] += (interpolatedC[ic]-interpolatedC[ic-1])/(pvSource[0]/(maxProgVar[0] - minProgVar[0]));
 
         }
-    }
+    }*/
     
-    */
-
+    
+Info << "before ignDly" << endl;
         volScalarField tauDly = fLibrary->ignDly
         (
             1e-8,

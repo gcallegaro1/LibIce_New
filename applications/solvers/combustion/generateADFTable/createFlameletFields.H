@@ -24,4 +24,6 @@ forAll(maxC0, kk)
     );
 }
 
+Info << "zInterval.size(): " << zInterval.size() << " z2Interval.size(): " << z2Interval.size() << " maxC0.size(): " << maxC0.size() << endl;
+
 

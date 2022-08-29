@@ -43,7 +43,12 @@ liquids
     //vdiC5H12
     //vdiIC8H18
     //vdiNC11H24
-    vdiNC7H16    
+    //vdiNC7H16   
+    //C10H22
+    //tabC10H12
+    //KIVAGasoline
+    //vdiC5H12
+    gasoline     
     {
         defaultCoeffs on;
     }

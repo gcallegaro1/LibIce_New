@@ -10,7 +10,7 @@
         }
     }
 }
-
+/*
 {
     forAll(outputNOxData, odi)
     {
@@ -22,7 +22,7 @@
             }
         }
     }
-}
+}*/
 
 curFileIndex = 0;
 
@@ -253,12 +253,12 @@ forAll(zInterval, zi)
 
             outputData[outputData.size()-1][zi][z2i][timeIndex] = 0;
 
-            if(computeNOx)
-            {
-                outputNOxData[NOxOrder::noxTime][zi][z2i][timeIndex] =  outputNOxData[NOxOrder::noxTime][zi][z2i][timeIndex-1];
-                outputNOxData[NOxOrder::maxNOx][zi][z2i][timeIndex] = outputNOxData[NOxOrder::maxNOx][zi][z2i][timeIndex-1];
-                outputNOxData[NOxOrder::pvNOx][zi][z2i][timeIndex] = outputNOxData[NOxOrder::pvNOx][zi][z2i][timeIndex-1];
-            }
+//             if(computeNOx)
+//             {
+//                 outputNOxData[NOxOrder::noxTime][zi][z2i][timeIndex] =  outputNOxData[NOxOrder::noxTime][zi][z2i][timeIndex-1];
+//                 outputNOxData[NOxOrder::maxNOx][zi][z2i][timeIndex] = outputNOxData[NOxOrder::maxNOx][zi][z2i][timeIndex-1];
+//                 outputNOxData[NOxOrder::pvNOx][zi][z2i][timeIndex] = outputNOxData[NOxOrder::pvNOx][zi][z2i][timeIndex-1];
+//             }
 
             curFileIndex++;
 

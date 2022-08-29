@@ -48,6 +48,8 @@
 
             if (ignSite.igniting())
             {
+                
+                Info << "Site " << i << " is igniting; igniting " << ignSite.cells().size() << " cells" << endl;                
 
                 if(!afterIgnition)
                 {

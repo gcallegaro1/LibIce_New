@@ -153,6 +153,7 @@ if(procToWrite)
     totFuelBomb <<  runTime.timeName() 
                 << "\t" << totFuelMass
                 << "\t" << cumEvapMass
+                << "\t" << curInjectedMass
                 << "\t" << totFuelMass/(max(totMassCurr - totMass0, SMALL))
                 << "\t" << (curInjectedMass)/(max(totMassCurr - totMass0, SMALL))
                 << "\t" << (curInjectedMass)/(max(totFuelMass, SMALL))

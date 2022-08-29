@@ -11,6 +11,7 @@
         speciesInAir[3] = "H2O";
 
         const PtrList<volScalarField>& YRIF(flamelets[nf]().Y());
+        
 
         scalarField compositionInAir(flamelets[nf]().Y().size(), 0);
 
@@ -32,9 +33,12 @@
 
         forAll(speciesInAir, i)
         {
-
+    
             forAll(YRIF, j)
             {
+                if(YRIF[j].name() != Y[j].name())
+                    Info << "YRIF["<< j << "].name(): " << YRIF[j].name()<<
+                " Y["<< j << "].name(): " << Y[j].name()  << endl;
 
                 if(speciesInAir[i] == YRIF[j].name())
                 {
@@ -172,6 +176,10 @@
             );
         }
            
+        Info << "Stoichiometric mixture fraction is " << stoichMixtureFraction << endl;
+
+        combustionProperties.remove("stoichiometricMixtureFraction");
+        combustionProperties.add("stoichiometricMixtureFraction", stoichMixtureFraction);
 
     }
 

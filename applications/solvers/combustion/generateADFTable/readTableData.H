@@ -47,6 +47,7 @@ scalar TMinForChemistry = min(tInterval);
 if(tableGenDict.found("TMinForChemistry"))
 {
     TMinForChemistry = readScalar(tableGenDict.lookup("TMinForChemistry"));
+    Info << "TMinForChemistry " << TMinForChemistry << endl;
 }
 
 scalarField pInterval(fLibrary->pInterval());
@@ -73,7 +74,7 @@ if(tableGenDict.found("nPValues"))
 
 
 scalarField ChiInterval(tableGenDict.lookup("ChiValues"));
-scalarField cInterval(0);
+// scalarField cInterval(0);
 
 Switch freezeFuelTemperature(false);
 

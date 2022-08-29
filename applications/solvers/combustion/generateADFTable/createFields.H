@@ -1,5 +1,3 @@
-
-
 Info<< nl << "Reading thermophysicalProperties" << endl;
 
 /*autoPtr<psiChemistryModel> pChemistry
@@ -113,7 +111,7 @@ volScalarField fvCFD
     dimensionedScalar("zero", dimless, 0.0),
     zeroGradientFvPatchScalarField::typeName
 );
-
+/*
 volScalarField NOx
 (
     IOobject
@@ -127,4 +125,4 @@ volScalarField NOx
     mesh,
     dimensionedScalar("zero", dimless, 0.0),
     zeroGradientFvPatchScalarField::typeName
-);
+);*/

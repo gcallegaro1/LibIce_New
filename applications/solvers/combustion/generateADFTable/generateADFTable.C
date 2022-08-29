@@ -73,7 +73,7 @@ Description
 #include "scalarIOList.H"
 #include "getVirtualSpeciesComposition.H"
 #include "flameletCombustionLibrary.H"
-#include "NOxLibrary.H"
+// #include "NOxLibrary.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -90,6 +90,22 @@ int main(int argc, char *argv[])
     scalar finalEndTime = runTime.endTime().value();
     #include "createTimeControls.H"
     #include "createMesh.H"
+
+//     Foam::fvMesh backupMesh
+//     (
+//         Foam::IOobject
+//         (
+//             Foam::fvMesh::defaultRegion,
+//             runTime.timeName(),
+//             runTime,
+//             Foam::IOobject::MUST_READ
+//         )
+//     );
+    
+    forAll(mesh.C(), celli)
+    {
+        Info << "mesh.C()["<<celli<<"].x() " << mesh.C()[celli].x() << endl;
+    }
 
     IOdictionary tableGenDict
     (
@@ -117,19 +133,19 @@ int main(int argc, char *argv[])
 
     #include "createIOFields.H"
 
-    #include "createIOFieldsNOx.H"
+//     #include "createIOFieldsNOx.H"
 
    // Switch adjustTimeStep(runTime.controlDict().lookup("adjustTimeStep"));
 
     label PSRTableSize = interpolatedC.size() * zInterval.size() * tInterval.size() * pInterval.size();
 
     Info << "Table will include " << PSRTableSize << " elements, "
-            << ", pressure : " << pInterval.size()
+            << " pressure : " << pInterval.size()
             << ", temperature : " << tInterval.size()
             << ", mixture fraction : " << zInterval.size()
             << ", progress variable : " << interpolatedC.size() << endl;
 
-    label tableFileSize = zInterval.size() * z2Interval.size() * ChiInterval.size() * tInterval.size() * pInterval.size();
+//     label tableFileSize = zInterval.size() * z2Interval.size() * ChiInterval.size() * tInterval.size() * pInterval.size();
 
     {
 
@@ -179,6 +195,10 @@ int main(int argc, char *argv[])
     #include "createZZ2Chi.H"
 
     scalar writeInterval = readScalar(runTime.controlDict().lookup("writeInterval"));
+    
+    Info << "pInterval: " << pInterval << endl;
+    Info << "tInterval: " << tInterval << endl;
+    Info << "ChiInterval: " << ChiInterval << endl;
 
     forAll(pInterval, ip)
     {
@@ -188,38 +208,45 @@ int main(int argc, char *argv[])
         forAll(tInterval, it)
         {
 
+            Info << "nP: " << ip << " nT: " << it << endl;
             scalar T0 = tInterval[it];
-
+            Info << "P: " << p0 << " T: " << T0 << endl;
             bool ignitedFlamelet = false;
+            Info << "before setInitialConditions" << endl;
 
             #include "setInitialConditions.H"
 
             #include "readTimeControls.H"
-
+//             runTime.setTime(0, 0);
+            
             #include "saveInitialConditions.H"
 
-            scalar curChi = 0;
-
+//             scalar curChi = 0;
+            
             #include "createFlameletFields.H"
 
-            #include "setTimeStep.H"
+//             #include "setTimeStep.H"
 
             forAll(ChiInterval, ic)
             {
 
                 scalar curChi = ChiInterval[ic];
+                
+                Info << "THomogeneous: " << THomogeneous << endl;
 
                 if(tInterval[it] < THomogeneous)
                 {
-                    curChi = 0.0;
+                    curChi = 0.0; 
                 }
 
                 runTime.setTime(0, 0);
                 runTime.setEndTime(finalEndTime);
-
+//WARNING
+                /*
                 {
                     #include "createFlamelets.H"
                     pAv = pInterval[ip];
+//                     Info << "test" << endl;
 
                     #include "readVirtualFuelProperties.H"
 
@@ -228,11 +255,11 @@ int main(int argc, char *argv[])
                     #include "resetInitialConditions.H"
 
                     #include "initializeFlamelet.H"
-                }
+                }*/
 
 
                 #include "createFlamelets.H"
-                pAv = pInterval[ip];
+//                 pAv = pInterval[ip];
 
                 #include "readVirtualFuelProperties.H"
 
@@ -245,7 +272,7 @@ int main(int argc, char *argv[])
                 #include "createFlameletFields.H"
 
                 #include "createOutputVectors.H"
-                #include "createOutputVectorsNOx.H"
+//                 #include "createOutputVectorsNOx.H"
 
                 Info<< "\nStarting time loop\n" << endl;
 
@@ -276,13 +303,13 @@ int main(int argc, char *argv[])
                         "bar.T" + Foam::name(tInterval[it]) + "K.dat");
 
                 mkDir(args.path()/"flamelets");
-                word curFlameletName("Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(p0/1e5) + "bar.T" + Foam::name(tInterval[it]) + "K.dat");
+                word curFlameletName("Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(pInterval[ip]/1e5) + "bar.T" + Foam::name(tInterval[it]) + "K.dat");
                 mkDir(args.path()/"flamelets"/curFlameletName);
 
                 mkDir(args.path()/"convergenceCheck");
 
                 OFstream convCheckOut(args.path()/"convergenceCheck"/
-                        "convCheck.Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(p0/1e5) +
+                        "convCheck.Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(pInterval[ip]/1e5) +
                         "bar.T" + Foam::name(tInterval[it]) + "K.dat");
 
                 label nIterForOutput = writeInterval/runTime.deltaTValue();
@@ -313,14 +340,15 @@ int main(int argc, char *argv[])
 
                 if(tInterval[it] < TMinForChemistry)
                 {
+//                     Info << "in if statement" << endl;
                     #include "computec0.H"
                     #include "updateOutputVectors.H"
                     runTime++;
-                    #include "updateOutputVectors.H"
+//                     #include "updateOutputVectors.H"
                 }
                 else
                 {
-
+//                     Info << "in else statement" << endl;
                     bool firstChi = true;
 
                     // fields for convergence
@@ -340,10 +368,10 @@ int main(int argc, char *argv[])
 
                     scalar timeToNextOutputVectors = deltaTForOutputVectors;
                     scalar timeToNextOutputFiles = writeInterval;
-
+//                     Info << "before while run" << endl;
                     while (runTime.run())
                     {
-                        //Info << "Time = " << runTime.value() << endl;
+//                         Info << "Time = " << runTime.value() << endl;
                         runTime.setDeltaT(min(maxDeltaT, dtSet));
 
                         scalar maxC = 0;
@@ -354,22 +382,26 @@ int main(int argc, char *argv[])
 
                         timeToNextOutputVectors -= runTime.deltaTValue();
                         timeToNextOutputFiles -= runTime.deltaTValue();
-
+//                         Info << "pre time status" << endl;
                         timeStatus << runTime.value() << "; p = " << pInterval[ip] << "; T = " << tInterval[it] << "\t" << ", deltaT = " << runTime.deltaTValue() << endl;
 
                         if(tInterval[it] >= TMinForChemistry)
                         {
+//                             Info << "TMinForChemistry <= "<< tInterval[it] << endl;
                             #include "solveFlamelets.H"
                         }
 
                         if(firstTimeStep)
                         {
+//                             Info << "first timestep" << endl;
                             firstTimeStep = false;
                             #include "computec0.H"
                         }
-
+                        
+                        // WARNING
                         forAll(flameletC, celli)
                         {
+//                             Info << "in flameletC" << endl;
                             gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] *  flamelets[0]->gasProperties()[0];
                             
                             forAll(flamelets[0]->Y(), ns)
@@ -379,7 +411,8 @@ int main(int argc, char *argv[])
                             
                             flameletC[celli] = -flameletMixture.Hf();
                             
-                        }                        
+                        } 
+                        // END WARNING
                         convergenceStatus << runTime.value() << token::TAB;
                         forAll(closestZCells, zi)
                         {
@@ -432,7 +465,7 @@ int main(int argc, char *argv[])
                             updateOuput = false;
                             timeToNextOutputVectors = deltaTForOutputVectors;
                             #include "updateOutputVectors.H"
-                            //Info << "updated outputVectors at t = " << runTime.value() << " s, dt = " << runTime.deltaTValue() << endl;
+                            Info << "updated outputVectors at t = " << runTime.value() << " s, dt = " << runTime.deltaTValue() << endl;
 
                             const volScalarField& hsFlamelet(flamelets[0]->regionMesh().lookupObject<volScalarField>("h"));
                             const volScalarField& TFlamelet(flamelets[0]->regionMesh().lookupObject<volScalarField>("T"));
@@ -445,27 +478,45 @@ int main(int argc, char *argv[])
 
                             const fvMesh& regionMesh = hsFlamelet.mesh();
 
-                            forAll(cMaxFlamelet, celli)
-                            {
-                                if
-                                (
-                                    mesh.C()[celli].x() > 0.4 * stoichiometricMixtureFraction
-                                    &&
-                                    mesh.C()[celli].x() < 3.0 * stoichiometricMixtureFraction
-                                )
-                                {
-                                    totCInRange += regionMesh.V()[celli] * cFlamelet[celli];
-                                    totCMaxInRange += regionMesh.V()[celli] * (cMaxFlamelet[celli]-c0Flamelet[celli]);
-                                }
-                            }
+//                             Info << "mesh.C(): " << mesh.C() << endl;
+//                             forAll(mesh.C(), celli)
+//                             {
+//                                 Info << "mesh.C()["<<celli<<"].x() " << mesh.C()[celli].x() << endl;
+//                             }
+//                             forAll(regionMesh.C(), celli)
+//                             {
+//                                 Info << "regionMesh.C()["<<celli<<"].x() " << regionMesh.C()[celli].x() << endl;
+//                             }
 
-                            convCheckOut << runTime.value() << "\t"
-                                            << fvc::domainIntegrate(normalizedCFlamelet).value() << "\t"
-                                            << fvc::domainIntegrate(cFlamelet).value() << "\t"
-                                            << fvc::domainIntegrate(hsFlamelet).value() << "\t"
-                                            << fvc::domainIntegrate(TFlamelet).value() << "\t"
-                                            << totCInRange << "\t"
-                                            << totCMaxInRange << endl;
+                                forAll(cMaxFlamelet, celli)
+                                {
+                                    //Info << "inside the for all... " << celli << endl;
+                                    //Info << "cMaxFlamelet[" << celli << "] = " << cMaxFlamelet[celli] << endl;
+                                    //Info << "c0Flamelet["<<celli<<"]" << c0Flamelet[celli] << endl;
+                                    //Info << "regionMesh.C()["<<celli<<"].x() " << regionMesh.C()[celli].x() << endl;
+                                    if
+                                    (
+    //                                     mesh.C()[celli].x() > 0.4 * stoichiometricMixtureFraction
+    //                                     &&
+    //                                     mesh.C()[celli].x() < 3.0 * stoichiometricMixtureFraction
+                                       
+                                        regionMesh.C()[celli].x() > 0.4 * stoichiometricMixtureFraction
+                                        &&
+                                        regionMesh.C()[celli].x() < 3.0 * stoichiometricMixtureFraction
+                                    )
+                                    {
+                                        totCInRange += regionMesh.V()[celli] * cFlamelet[celli];
+                                        totCMaxInRange += regionMesh.V()[celli] * (cMaxFlamelet[celli]-c0Flamelet[celli]);
+                                    }
+                                }
+    // Info << "test7" << endl;
+                                convCheckOut << runTime.value() << "\t"
+                                                << fvc::domainIntegrate(normalizedCFlamelet).value() << "\t"
+                                                << fvc::domainIntegrate(cFlamelet).value() << "\t"
+                                                << fvc::domainIntegrate(hsFlamelet).value() << "\t"
+                                                << fvc::domainIntegrate(TFlamelet).value() << "\t"
+                                                << totCInRange << "\t"
+                                                << totCMaxInRange << endl;
 
                         }
                         else
@@ -487,7 +538,7 @@ int main(int argc, char *argv[])
                             volScalarField& TZ=flamelets[0]().thermo().T();
 
 
-                           // Info << "Time " << runTime.value()*1000 << " ms, max T for flamelet is " << max(TZ).value() << " K" << ", min T is " << min(TZ).value()  << " K" <<  endl;
+//                            Info << "Time " << runTime.value()*1000 << " ms, max T for flamelet is " << max(TZ).value() << " K" << ", min T is " << min(TZ).value()  << " K" <<  endl;
 
                             Info << "p " << p0/1e5 << " bar"
                                  << ", Tair " << T0 << " K"
@@ -511,6 +562,7 @@ int main(int argc, char *argv[])
                             curIterOutput++;
                         }
 
+                        //WARNING
                         /* {
                            const volScalarField& cFlamelet(flamelets[0]->regionMesh().lookupObject<volScalarField>("c"));
                             const volScalarField& c0Flamelet(flamelets[0]->regionMesh().lookupObject<volScalarField>("c0"));
@@ -591,6 +643,7 @@ int main(int argc, char *argv[])
 
 
                         }*/
+                        // END OF WARNING
 
                     }
 
@@ -616,6 +669,7 @@ int main(int argc, char *argv[])
                 volScalarField& TZ=flamelets[0]().thermo().T();
                 OFstream ZCDiagram(args.path()/"flamelets"/curFlameletName/"equilibrium.ZCt"+Foam::name(runTime.value()*1000.0)+"ms.dat");
              //   OFstream ZCMaxDiagram(args.path()/"flamelets"/curFlameletName/"equilibrium.ZCMaxt"+Foam::name(runTime.value()*1000.0)+"ms.dat");
+                //WARNING
                 forAll(flameletC, celli)
                 {
                     gasHThermoPhysics flameletMixture = 0.0 * flamelets[0]->Y()[0][0] *  flamelets[0]->gasProperties()[0];
@@ -635,6 +689,7 @@ int main(int argc, char *argv[])
                     ZCDiagram << TZ.mesh().C()[rifCelli].x() << "\t" << flameletC[rifCelli] << endl;
                  //   ZCMaxDiagram << TZ.mesh().C()[rifCelli].x() << "\t" << flamelets[0]->cMax()[rifCelli] << endl;
                 }
+                // END OF WARNING
 
                 #include "makeADFTable.H"
 

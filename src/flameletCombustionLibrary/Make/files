@@ -6,6 +6,7 @@ flameletCombustionLibrary/flameletCombustionLibraryNew.C
 emptyLibrary/emptyLibrary.C
 
 definedPSR/definedPSRflameletLibrary.C
+definedPSR/definedPSRflameletLibraryRRi.C
 definedPSRDualFuel/definedPSRDualFuel.C
 definedPSRPDF/PSRPDFflameletLibrary.C
 ADFLibrary/ADFflameletLibrary.C

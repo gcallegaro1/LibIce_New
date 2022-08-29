@@ -29,7 +29,7 @@ forAll(cEnd, kk)
         new scalarField(z2Interval.size(), 0.0)
     );
 }
-
+/*
 forAll(cEnd, kk)
 {
     cEnd.set
@@ -37,7 +37,7 @@ forAll(cEnd, kk)
         kk,
         new scalarField(z2Interval.size(), 0.0)
     );
-}
+}*/
 
 /*
 

@@ -1339,7 +1339,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::cMax
     volScalarField& maxC = tmaxC.ref();
     volScalarField::Boundary& bmaxC = maxC.boundaryFieldRef();
 
-    Info << "Foam::definedPSRflameletLibrary::cMax, maxC size = " << maxC.size() << ", Tu size = " << Tu.size() << endl;
+    //Info << "Foam::definedPSRflameletLibrary::cMax, maxC size = " << maxC.size() << ", Tu size = " << Tu.size() << endl;
 
     //scalar maxPVS = -GREAT;
     //scalar minPVS = GREAT;

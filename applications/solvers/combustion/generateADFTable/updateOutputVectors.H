@@ -10,7 +10,7 @@
         }
     }
 }
-
+/*
 {
     forAll(outputNOxData, odi)
     {
@@ -22,7 +22,7 @@
             }
         }
     }
-}
+}*/
 
 curFileIndex = 0;
 
@@ -72,14 +72,14 @@ forAll(zInterval, zi)
         sootCFD.correctBoundaryConditions();
         nsootCFD.correctBoundaryConditions();
         fvCFD.correctBoundaryConditions();
-        
+        /*
         volScalarField YtempForNOx("NOxTemp",NOx);
         forAll(NOx, celli)
         {
             NOx[celli] = 0.0;
         }
         //NOx.internalField() = 0.0;
-        NOx.correctBoundaryConditions();
+        NOx.correctBoundaryConditions();*/
 
 
         PtrList<volScalarField> YtempOutput(Youtput.size());
@@ -123,6 +123,7 @@ forAll(zInterval, zi)
                         << ", alpha = " << alphaPDF[zi][z2i][0] << ", beta = " << betaPDF[zi][z2i][0]
                         << ", seg = " << z2Interval[z2i] << endl;
 */
+//                     Info << "Updating chemical composition for Z = " << zInterval[zi] << ", Z2 = " << z2Interval[z2i] << endl;
 
                     flamelets[nf]().updateChemicalCompositionVirtualFuel
                     (
@@ -147,6 +148,7 @@ forAll(zInterval, zi)
                 }
                 else
                 {
+                    Info << "Updating chemical composition for Z = " << zInterval[zi] << ", Z2 = " << z2Interval[z2i] << endl;
 
                     flamelets[nf]().updateChemicalCompositionParallelVirtualFuel
                     (
@@ -170,23 +172,23 @@ forAll(zInterval, zi)
                     );
                 }
 
-                if(computeNOx)
-                {
-
-                    flamelets[nf]().getAverageMassFraction
-                    (
-                        Z,
-                        Z2,
-                        alphaPDF[zi][z2i],
-                        betaPDF[zi][z2i],
-                        YtempForNOx,
-                        "NOx"+Foam::name(nf)
-                    );
-
-                    YtempForNOx.correctBoundaryConditions();
-                    NOx += If[nf]*YtempForNOx;
-                    NOx.correctBoundaryConditions();
-                }
+//                 if(computeNOx)
+//                 {
+// 
+//                     flamelets[nf]().getAverageMassFraction
+//                     (
+//                         Z,
+//                         Z2,
+//                         alphaPDF[zi][z2i],
+//                         betaPDF[zi][z2i],
+//                         YtempForNOx,
+//                         "NOx"+Foam::name(nf)
+//                     );
+// 
+//                     YtempForNOx.correctBoundaryConditions();
+//                     NOx += If[nf]*YtempForNOx;
+//                     NOx.correctBoundaryConditions();
+//                 }
 
                 forAll(Y, ns)
                 {
@@ -234,6 +236,12 @@ forAll(zInterval, zi)
 
         if(Pstream::master() || !Pstream::parRun())
         {
+            if(c[0] > maxC0[zi][z2i])
+            {
+                maxC0[zi][z2i] = c[0];
+            }
+            
+//             Info << "time index is " << timeIndex << ", zi = " << zi << ", z2i = " << z2i << ", size is " << outputData[PSRtableTimeOrder::time][zi][z2i].size() << endl;
 
             outputData[PSRtableTimeOrder::time][zi][z2i][timeIndex] = runTime.value();
             outputData[PSRtableTimeOrder::p][zi][z2i][timeIndex] = thermo.p()[0];
@@ -251,15 +259,14 @@ forAll(zInterval, zi)
             outputData[PSRtableTimeOrder::CO][zi][z2i][timeIndex] = Y[coIndex][0];
             outputData[PSRtableTimeOrder::H2][zi][z2i][timeIndex] = Y[h2Index][0];
 
+            volScalarField Tfl = flamelets[0]->thermo().T();
 
-            forAll(outputSpeciesNames, kk)
+            forAll(Youtput, kk)
             {
                 outputData[PSRtableTimeOrder::END_ + kk][zi][z2i][timeIndex] = Youtput[kk][0];
             }
 
             outputData[outputData.size()-1][zi][z2i][timeIndex] = 0;
-
-            volScalarField Tfl = flamelets[0]->thermo().T();
 
             volScalarField normalizedC(flamelets[0]->regionMesh().lookupObject<volScalarField>("normalizedC"));
 
@@ -293,13 +300,13 @@ forAll(zInterval, zi)
 
 
 
-            if(computeNOx)
-            {
-                outputNOxData[NOxOrder::noxTime][zi][z2i][timeIndex] = runTime.value();
-                outputNOxData[NOxOrder::maxNOx][zi][z2i][timeIndex] = 0.0;
-                outputNOxData[NOxOrder::pvNOx][zi][z2i][timeIndex] = NOx[0];
-                rifDataFiles[curFileIndex] << NOx[0];                //16
-            }
+//             if(computeNOx)
+//             {
+//                 outputNOxData[NOxOrder::noxTime][zi][z2i][timeIndex] = runTime.value();
+//                 outputNOxData[NOxOrder::maxNOx][zi][z2i][timeIndex] = 0.0;
+//                 outputNOxData[NOxOrder::pvNOx][zi][z2i][timeIndex] = NOx[0];
+//                 rifDataFiles[curFileIndex] << NOx[0];                //16
+//             }
 
             if(writeOutputData)
             {

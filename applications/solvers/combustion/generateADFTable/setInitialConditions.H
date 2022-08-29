@@ -1,4 +1,6 @@
-p = dimensionedScalar("p", dimPressure, p[ip]);
+Info << "0" << endl;
+// p = dimensionedScalar("p", dimPressure, p[ip]);
+p = dimensionedScalar("p", dimPressure, p0);
 
 label o2Index = -1;
 label n2Index = -1;
@@ -8,7 +10,7 @@ label coIndex = -1;
 label h2Index = -1;
 
 label fuelIndex = -1;
-
+Info << "1" << endl;
 forAll(Y, i)
 {
     if(Y[i].name() == fuelName)
@@ -40,7 +42,7 @@ forAll(Y, i)
         coIndex = i;
     }
 }
-
+Info << "2" << endl;
 if(o2Index == -1)
 {
     FatalErrorIn("O2 not found in mechanism, please check species definition") << abort(FatalError);
@@ -69,9 +71,9 @@ if(fuelIndex == -1)
 {
     FatalErrorIn("fuel not found in mechanism, please check species definition") << abort(FatalError);
 }
-
+Info << "3" << endl;
 labelList virtualFuelIndexes(nVirtualSpecies);
-
+Info << "4" << endl;
 forAll(Y, i)
 {
     if(Y[i].name() == fuelName)
@@ -103,7 +105,7 @@ forAll(Y, i)
         virtualFuelIndexes[virtualIndexing::H2] = i;
     }
 }
-
+Info << "5" << endl;
 dictionary airComposition(tableGenDict.subDict("airComposition"));
 
 scalar initO2 = readScalar(airComposition.lookup("O2"));
@@ -111,14 +113,14 @@ scalar initCO2 = readScalar(airComposition.lookup("CO2"));
 scalar initH2O = readScalar(airComposition.lookup("H2O"));
 
 scalar initN2 = 1.0 - initO2 - initCO2 - initH2O;
-
+Info << "6" << endl;
 forAll(Y, i)
 {
     Y[i] = 0.0;
     Y[i].correctBoundaryConditions();
 }
 
-
+Info << "7" << endl;
 Y[o2Index] = initO2;
 Y[o2Index].correctBoundaryConditions();
 
@@ -144,6 +146,7 @@ PtrList<gasHThermoPhysics> gasProperties(Y.size());
         )
     );
 }*/
+Info << "8" << endl;
 forAll(gasProperties, i)
 {
     gasProperties.set
@@ -156,14 +159,14 @@ forAll(gasProperties, i)
         )
     );
 }
-
+Info << "9" << endl;
 gasHThermoPhysics mixture = 0.0 * gasProperties[0];
 
 forAll(Y, i)
 {
     mixture += Y[i][0] * gasProperties[i];
 }
-
+Info << "10" << endl;
 scalar h0 = mixture.Hs(p0, T0);
 
 thermo.he() = dimensionedScalar("h0", dimEnergy/dimMass, h0);
@@ -171,8 +174,6 @@ thermo.he() = dimensionedScalar("h0", dimEnergy/dimMass, h0);
 thermo.he().correctBoundaryConditions();
 
 thermo.correct();
-
-
 
 autoPtr<progressVariable> cPtr
 (
@@ -183,4 +184,6 @@ autoPtr<progressVariable> cPtr
 );
 
 progressVariable& pv = cPtr();
+
+Info << "T0: " << T0 << " p0: " << p0 << " Y.size(): " << Y.size() << endl;
 

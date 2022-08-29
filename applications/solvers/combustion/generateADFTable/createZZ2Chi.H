@@ -1,258 +1,258 @@
 
-    scalar cFuel
+scalar cFuel
+(
+    readScalar
     (
-        readScalar
+        chemistryProperties.lookup
         (
-            chemistryProperties.lookup
-            (
-                "cFuel"
-            )
+            "cFuel"
+        )
+    )
+);
+
+scalar hFuel
+(
+    readScalar
+    (
+        chemistryProperties.lookup
+        (
+            "hFuel"
+        )
+    )
+);
+
+scalar oFuel = 0.0;
+
+if(chemistryProperties.found("oFuel"))
+{
+    oFuel = 
+    readScalar
+    (
+        chemistryProperties.lookup
+        (
+            "oFuel"
         )
     );
+}
 
-    scalar hFuel
+scalar nFuel = 0.0;
+
+if(chemistryProperties.found("nFuel"))
+{
+    nFuel = 
+    readScalar
     (
-        readScalar
+        chemistryProperties.lookup
         (
-            chemistryProperties.lookup
-            (
-                "hFuel"
-            )
+            "nFuel"
         )
     );
+}
 
-    scalar oFuel = 0.0;
-    
-    if(chemistryProperties.found("oFuel"))
-    {
-        oFuel = 
-        readScalar
-        (
-            chemistryProperties.lookup
-            (
-                "oFuel"
-            )
-        );
-    }
-
-    scalar nFuel = 0.0;
-    
-    if(chemistryProperties.found("nFuel"))
-    {
-        nFuel = 
-        readScalar
-        (
-            chemistryProperties.lookup
-            (
-                "nFuel"
-            )
-        );
-    }
-    
 
 
 // compute the stoichiometric mass air fuel ratio
 
-    scalar stoichiometricMassAirFuelRatio =
-        (cFuel + hFuel/4.0) * 32.0 * (1.0 + .766/.233) // O2 + N2 in air
-        /
-        (cFuel*12.0 + hFuel + oFuel*16.0 + nFuel*14.0);
-    
-    if(oFuel == 0 && nFuel == 0)
+scalar stoichiometricMassAirFuelRatio =
+    (cFuel + hFuel/4.0) * 32.0 * (1.0 + .766/.233) // O2 + N2 in air
+    /
+    (cFuel*12.0 + hFuel + oFuel*16.0 + nFuel*14.0);
+
+if(oFuel == 0 && nFuel == 0)
+{
+    Info << "Fuel is C" << cFuel << "H" << hFuel << endl;
+    Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+}
+else if(oFuel == 0 && nFuel != 0)
+{
+    Info << "Fuel is C" << cFuel << "H" << hFuel << "N" << nFuel << endl;
+    Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+}
+else if(oFuel != 0 && nFuel == 0)
+{
+    Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << endl;
+    Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+}
+else
+{
+    Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << "N" << nFuel << endl;
+    Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+}
+
+
+
+label nFlamelets = 1;
+
+PtrList<volScalarField> Fi(nFlamelets);
+PtrList<volScalarField> If(nFlamelets);
+
+scalarField ChiStMean(nFlamelets, 0);
+
+for(label i = 0; i < nFlamelets; i++)
+{
+
+    IOobject Zheader
+    (
+        "Fi_nf" + Foam::name(i),
+        mesh.time().timeName(),
+        mesh,
+        IOobject::NO_READ
+    );
+
+    // check if field exists and can be read
+    if (Zheader.typeHeaderOk<IOobject>(true))
     {
-        Info << "Fuel is C" << cFuel << "H" << hFuel << endl;
-        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
-    }
-    else if(oFuel == 0 && nFuel != 0)
-    {
-        Info << "Fuel is C" << cFuel << "H" << hFuel << "N" << nFuel << endl;
-        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
-    }
-    else if(oFuel != 0 && nFuel == 0)
-    {
-        Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << endl;
-        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+
+        Fi.set
+        (
+            i,
+            new volScalarField
+            (
+                IOobject
+                (
+                    "Fi_nf" + Foam::name(i),
+                    runTime.timeName(),
+                    mesh,
+                    IOobject::MUST_READ,
+                    IOobject::AUTO_WRITE
+                ),
+                mesh
+            )
+        );
+
     }
     else
     {
-        Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << "N" << nFuel << endl;
-        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+        volScalarField Zdefault
+        (
+            IOobject
+            (
+                "Z",
+                mesh.time().timeName(),
+                mesh,
+                IOobject::MUST_READ,
+                IOobject::NO_WRITE
+            ),
+            mesh
+        );
+
+        Fi.set
+        (
+            i,
+            new volScalarField
+            (
+                IOobject
+                (
+                    "Fi_nf" + Foam::name(i),
+                    mesh.time().timeName(),
+                    mesh,
+                    IOobject::NO_READ,
+                    IOobject::AUTO_WRITE
+                ),
+                Zdefault
+            )
+        );
+
     }
-    
 
+    IOobject Iheader
+    (
+        "I_nf" + Foam::name(i),
+        mesh.time().timeName(),
+        mesh,
+        IOobject::NO_READ
+    );
 
-    label nFlamelets = 1;
-
-    PtrList<volScalarField> Fi(nFlamelets);
-    PtrList<volScalarField> If(nFlamelets);
-
-    scalarField ChiStMean(nFlamelets, 0);
-
-    for(label i = 0; i < nFlamelets; i++)
+    // check if field exists and can be read
+    if (Iheader.typeHeaderOk<IOobject>(true))
     {
 
-        IOobject Zheader
+        If.set
         (
-            "Fi_nf" + Foam::name(i),
-            mesh.time().timeName(),
-            mesh,
-            IOobject::NO_READ
-        );
-
-        // check if field exists and can be read
-        if (Zheader.typeHeaderOk<IOobject>(true))
-        {
-
-            Fi.set
-            (
-                i,
-                new volScalarField
-                (
-                    IOobject
-                    (
-                        "Fi_nf" + Foam::name(i),
-                        runTime.timeName(),
-                        mesh,
-                        IOobject::MUST_READ,
-                        IOobject::AUTO_WRITE
-                    ),
-                    mesh
-                )
-            );
-
-        }
-        else
-        {
-            volScalarField Zdefault
+            i,
+            new volScalarField
             (
                 IOobject
                 (
-                    "Z",
-                    mesh.time().timeName(),
+                    "I_nf" + Foam::name(i),
+                    runTime.timeName(),
                     mesh,
                     IOobject::MUST_READ,
-                    IOobject::NO_WRITE
+                    IOobject::AUTO_WRITE
                 ),
                 mesh
-            );
-
-            Fi.set
-            (
-                i,
-                new volScalarField
-                (
-                    IOobject
-                    (
-                        "Fi_nf" + Foam::name(i),
-                        mesh.time().timeName(),
-                        mesh,
-                        IOobject::NO_READ,
-                        IOobject::AUTO_WRITE
-                    ),
-                    Zdefault
-                )
-            );
-
-        }
-
-        IOobject Iheader
-        (
-            "I_nf" + Foam::name(i),
-            mesh.time().timeName(),
-            mesh,
-            IOobject::NO_READ
+            )
         );
 
-        // check if field exists and can be read
-        if (Iheader.typeHeaderOk<IOobject>(true))
-        {
-
-            If.set
+    }
+    else
+    {
+        volScalarField Ifdefault
+        (
+            IOobject
             (
-                i,
-                new volScalarField
-                (
-                    IOobject
-                    (
-                        "I_nf" + Foam::name(i),
-                        runTime.timeName(),
-                        mesh,
-                        IOobject::MUST_READ,
-                        IOobject::AUTO_WRITE
-                    ),
-                    mesh
-                )
-            );
+                "I",
+                mesh.time().timeName(),
+                mesh,
+                IOobject::MUST_READ,
+                IOobject::NO_WRITE
+            ),
+            mesh
+        );
 
-        }
-        else
+        // Ifdefault.internalField() = 1.0;
+        forAll(Ifdefault, celli)
         {
-            volScalarField Ifdefault
+            Ifdefault[celli] = 1.0;
+        }
+        Ifdefault.correctBoundaryConditions();
+
+        If.set
+        (
+            i,
+            new volScalarField
             (
                 IOobject
                 (
-                    "I",
+                    "I_nf" + Foam::name(i),
                     mesh.time().timeName(),
                     mesh,
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
+                    IOobject::NO_READ,
+                    IOobject::AUTO_WRITE
                 ),
-                mesh
-            );
-
-           // Ifdefault.internalField() = 1.0;
-            forAll(Ifdefault, celli)
-            {
-                Ifdefault[celli] = 1.0;
-            }
-            Ifdefault.correctBoundaryConditions();
-
-            If.set
-            (
-                i,
-                new volScalarField
-                (
-                    IOobject
-                    (
-                        "I_nf" + Foam::name(i),
-                        mesh.time().timeName(),
-                        mesh,
-                        IOobject::NO_READ,
-                        IOobject::AUTO_WRITE
-                    ),
-                    Ifdefault
-                )
-            );
-
-        }
+                Ifdefault
+            )
+        );
 
     }
 
-    volScalarField Z
-    (
-        IOobject
-        (
-            "Z",
-            mesh.time().timeName(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
-        ),
-        mesh
-    );
+}
 
-    volScalarField Z2
+volScalarField Z
+(
+    IOobject
     (
-        IOobject
-        (
-            "Z2",
-            mesh.time().timeName(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
-        ),
-        mesh
-    );
+        "Z",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh
+);
+
+volScalarField Z2
+(
+    IOobject
+    (
+        "Z2",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh
+);
 
 PtrList<PtrList<volScalarField> > alphaPDF(zInterval.size());
 PtrList<PtrList<volScalarField> > betaPDF(zInterval.size());
@@ -364,59 +364,59 @@ forAll(zInterval, zi)
     );
 */
 
-    volScalarField Chi
+volScalarField Chi
+(
+    IOobject
     (
-        IOobject
-        (
-            "Chi",
-            runTime.timeName(),
-            mesh,
-            IOobject::NO_READ,
-            IOobject::AUTO_WRITE
-        ),
+        "Chi",
+        runTime.timeName(),
         mesh,
-        dimensionedScalar("zero",dimless/dimTime, 0.0)
-    );
+        IOobject::NO_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero",dimless/dimTime, 0.0)
+);
 
-    volScalarField ChiSt
+volScalarField ChiSt
+(
+    IOobject
     (
-        IOobject
-        (
-            "ChiSt",
-            runTime.timeName(),
-            mesh,
-            IOobject::READ_IF_PRESENT,
-            IOobject::AUTO_WRITE
-        ),
+        "ChiSt",
+        runTime.timeName(),
         mesh,
-        dimensionedScalar("zero",dimless/dimTime, 0.0)
-    );
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero",dimless/dimTime, 0.0)
+);
 
-    PtrList<autoPtr<scalarDissipationRate> > sdr(nFlamelets);
+PtrList<autoPtr<scalarDissipationRate> > sdr(nFlamelets);
 
-    forAll(sdr, i)
-    {
-        sdr.set
+forAll(sdr, i)
+{
+    sdr.set
+    (
+        i,
+        new autoPtr<scalarDissipationRate>
         (
-            i,
-            new autoPtr<scalarDissipationRate>
+            scalarDissipationRate::New
             (
-                scalarDissipationRate::New
-                (
-                    If[i],
-                    rho,
-                    Z,
-                    Z2,
-                    Chi,
-                    alphaPDF[0][0],
-                    betaPDF[0][0],
-                    ChiSt,
-                    U,
-                    stoichiometricMixtureFraction,
-                    runTime,
-                    combustionProperties
-                )
+                If[i],
+                rho,
+                Z,
+                Z2,
+                Chi,
+                alphaPDF[0][0],
+                betaPDF[0][0],
+                ChiSt,
+                U,
+                stoichiometricMixtureFraction,
+                runTime,
+                combustionProperties
             )
-        );
-    }
+        )
+    );
+}
 

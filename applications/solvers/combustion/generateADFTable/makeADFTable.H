@@ -277,7 +277,7 @@
                 fieldIndexInTable++;
 
             }
-
+            /*
             if(computeNOx)
             {
 
@@ -493,7 +493,7 @@
 
                 }
 
-            }
+            }*/
 
         }
 

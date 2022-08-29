@@ -147,6 +147,42 @@ public:
         volScalarField& Sh
     ) const = 0;
 
+    virtual void RRi
+    (
+        const scalar& deltaT,    
+        volScalarField& pvS,        
+        PtrList<volScalarField>& RRi,
+        PtrList<volScalarField>& RROi,
+        const volScalarField& Z,
+        const volScalarField& Z2,
+        const volScalarField& C,
+        const volScalarField& C2,
+        const volScalarField& ChiSt,
+        const volScalarField& Tu,
+        const volScalarField& p,
+        const volScalarField& rho
+    ) const 
+    {
+    
+        notImplemented
+        (
+            "void Foam::flameletCombustionLibrary::RRi"
+            "("
+            "volScalarField& pvS,"        
+            "PtrList<volScalarField>& RRi,"
+            "PtrList<volScalarField>& RROi,"
+            "const volScalarField& Z,"
+            "const volScalarField& Z2,"
+            "const volScalarField& C,"
+            "const volScalarField& C2,"
+            "const volScalarField& ChiSt,"
+            "const volScalarField& Tu,"
+            "const volScalarField& p"
+            ") const"
+        );
+
+    }
+
     virtual volScalarField pv2Source
     (
         const scalar& deltaT,
