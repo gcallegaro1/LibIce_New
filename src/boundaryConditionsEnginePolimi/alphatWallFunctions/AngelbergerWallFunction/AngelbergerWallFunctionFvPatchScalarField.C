@@ -171,7 +171,7 @@ void AngelbergerWallFunctionFvPatchScalarField::updateCoeffs()
         return;
     }
 
-    Info << "Name, B.C. = " << patch().name() << endl;
+    //Info << "Name, B.C. = " << patch().name() << endl;
     const label patchI = patch().index();
 
 
