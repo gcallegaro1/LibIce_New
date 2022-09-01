@@ -304,7 +304,12 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
 
     curSize = tableData_.size();
     tableData_.setSize(curSize+1);
-
+    
+    word pvTimeName = "pvTime";
+    if(libraryDict_.found("pvTimeName"))
+    {
+        pvTimeName = word(libraryDict_.lookup("pvTimeName"));   
+    }
 
     tableData_.set
     (
@@ -313,7 +318,7 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
         (
             IOobject
             (
-                "pvTime",
+                pvTimeName,
                 PSRTime_.constant(),
                 PSRTime_,
                 IOobject::MUST_READ,
