@@ -1,4 +1,3 @@
-Pout << "pre RRi" << endl;
 
 flamelets->RRi
 (
@@ -16,7 +15,6 @@ flamelets->RRi
     rho
 );
 
-Pout << "post RRi" << endl;
 
 forAll(tabSh, celli)
 {
@@ -26,5 +24,4 @@ forAll(tabSh, celli)
     }
 }
 
-Pout << "post tabSh" << endl;
 
