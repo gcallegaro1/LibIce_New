@@ -1,10 +1,10 @@
 EXE_INC = \
     -I$(POLIMI_SOL)/include \
+    -I$(POLIMI_SOL)/Diesel/flameletDieselEngineDyMFoam \
     -I$(POLIMI_SOL)/Diesel/flameletDieselFoam \
     -I$(POLIMI_SOL)/coldFlow/coldSprayEngineDyMFoam \
     -I$(POLIMI_SRC)/enginePolimi/include \
     -I$(POLIMI_SOL)/Diesel/include \
-    -I$(POLIMI_SOL)/Diesel/flameletDieselEngineDyMFoam \
     -I$(FOAM_SOLVERS)/compressible/rhoPimpleFoam \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
