@@ -80,11 +80,10 @@
            
         Info << "pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
         
-        //volScalarField alphaTuCheck = alphaTu * Cpu / Cvu; 
-        volScalarField alphaTuCheck = alphaTu; 
-        volScalarField CpByCvu = Cpu/Cvu; 
 
-        volScalarField alphaEffTurb =  thermophysicalTransport->alphaEff();
+//        volScalarField CpByCvu = Cpu/Cvu; 
+
+        //volScalarField alphaEffTurb =  thermophysicalTransport->alphaEff();
         volScalarField evapForHu
         (
             IOobject
@@ -100,61 +99,47 @@
             zeroGradientFvPatchScalarField::typeName
         );
         
+        Info << "post evapForHu, 1" << endl;
+        
+        volScalarField::Internal STotE = parcels.STotEnthalpy()();
+        
         forAll(evapForHu, celli)
         {
-            evapForHu[celli] = rho[celli]/rhou[celli] * parcels.STotEnthalpy()()[celli] + (rho[celli]/rhou[celli] * DpDt[celli]);
-        }
-        
-     /*   forAll(alphaTu, celli)
-        {
-            alphaTu[celli] = alphaEffTurb[celli];
-        }
-        
-        */
-        
-        alphaTu == alphaEffTurb;
-
-
-/*        
-        forAll(alphaTuCheck.boundaryField(), patchi)
-        {
-            Info << "Patch is : " << mesh.boundary()[patchi].name() 
-                    << ", max alphaEff = " << max(alphaTuCheck.boundaryField()[patchi]) 
-                    << ", min alphaEff = " << min(alphaTuCheck.boundaryField()[patchi]) << endl;
-
-            Info << "Patch is : " << mesh.boundary()[patchi].name() 
-                    << ", max CpByCvu = " << max(CpByCvu.boundaryField()[patchi]) 
-                    << ", min CpByCvu = " << min(CpByCvu.boundaryField()[patchi]) << endl;
+            evapForHu[celli] = rho[celli]/rhou[celli] * STotE[celli] + (rho[celli]/rhou[celli] * DpDt[celli]);
         }
 
-        Pout << "max alphaTu = " << max(alphaTu.internalField()) << endl;        
-*/
+        Info << "post evapForHu, 2" << endl;
+                
+//        alphaTu == alphaEffTurb;
+                                
+//        forAll(alphaTu, celli)
+//        {
+//            alphaTu[celli] *= CpByCvu[celli];      
+//        }   
         
-                        
-        forAll(alphaTu, celli)
-        {
-            alphaTu[celli] *= CpByCvu[celli];      
-        }   
+//        volScalarField::Boundary& alphaTub = alphaTu.boundaryFieldRef();
+//        forAll(alphaTub, patchi)
+//        {
+//            forAll(alphaTub[patchi], facei)
+//            {
+//                alphaTub[patchi][facei] *= CpByCvu.boundaryField()[patchi][facei];
+//            }
+//        }
         
-        volScalarField::Boundary& alphaTub = alphaTu.boundaryFieldRef();
-        forAll(alphaTub, patchi)
-        {
-            forAll(alphaTub[patchi], facei)
-            {
-                alphaTub[patchi][facei] *= CpByCvu.boundaryField()[patchi][facei];
-            }
-        }
-        
+
+        Info << "pre eqn" << endl;
                         
         fvScalarMatrix huEqn
         (
             fvm::ddt(rho, hu)
           + mvConvection->fvmDiv(phi, hu)
-          - fvm::laplacian(alphaTu, hu)
+          //- fvm::laplacian(alphaTu, hu)
+          + thermophysicalTransport->divq(hu)
          ==
           evapForHu
         );
 
+        Info << "post eqn" << endl;
         huEqn.solve();
         Info << "post hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
 

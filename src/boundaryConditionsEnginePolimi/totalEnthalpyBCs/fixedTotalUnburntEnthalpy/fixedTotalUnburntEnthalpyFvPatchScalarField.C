@@ -186,7 +186,7 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
 
     fixedValueFvPatchScalarField::updateCoeffs();
 
-    //Pout << "return" << endl;
+    //Pout << "updated return" << endl;
 
 }
 

@@ -47,20 +47,31 @@ void Foam::definedPSRflameletLibrary::RRi
     const volScalarField& rho
 ) const 
 {
+    
 
     forAll(RRi,i)
     {
-        RRi[i] = 0.0;
+        forAll(RRi[i],celli)
+        {
+            RRi[i][celli] = 0.0;
+        }
     }
 
     forAll(RROi, i)
     {
-        RROi[i] = 0.0;
+        forAll(RROi[i],celli)
+        {
+            RROi[i][celli] = 0.0;
+        }
     }
     
-    pvS = 0.0;
-    
+    forAll(pvS, celli)
+    {
+        pvS[celli] = 0.0;
+    }
+
     volScalarField::Internal& pvDotI =  pvS;
+
     scalarField& pvDot = pvDotI;
 
     scalar maxPVS = -GREAT;
