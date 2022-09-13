@@ -231,7 +231,7 @@ int main(int argc, char *argv[])
                     {
 
                         string checkFile = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/p";
-                        string checkLagrangian = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/defaultCloud/positions";
+                        string checkLagrangian = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/sprayCloud/positions";
                         Info << "Checking fields in directory " << caseName + "/" + thetaAngle << endl;
 
                         bool foundp = false;
@@ -317,12 +317,12 @@ int main(int argc, char *argv[])
                                 string makeLagrangianDir = "mkdir fullCycleCase/" + thetaAngle + "/lagrangian/";
                                 runCommand(makeLagrangianDir, test);
 
-                                string makeDefaultCloudDir = "mkdir fullCycleCase/" + thetaAngle + "/lagrangian/defaultCloud";
+                                string makeDefaultCloudDir = "mkdir fullCycleCase/" + thetaAngle + "/lagrangian/sprayCloud";
                                 runCommand(makeDefaultCloudDir, test);
 
-                                string pathToLink = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/defaultCloud/";
+                                string pathToLink = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/sprayCloud/";
 
-                                string linkFiles = op + " " +  pathToLink +  "/* " + "fullCycleCase/" + thetaAngle + "/lagrangian/defaultCloud/";
+                                string linkFiles = op + " " +  pathToLink +  "/* " + "fullCycleCase/" + thetaAngle + "/lagrangian/sprayCloud/";
 
                                 runCommand(linkFiles, test);
 
@@ -341,7 +341,7 @@ int main(int argc, char *argv[])
 
 
                             string checkFile = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/p";
-                            string checkLagrangian = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/defaultCloud/positions";
+                            string checkLagrangian = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/sprayCloud/positions";
                             Info << "Checking fields in directory " << caseName + "/" + thetaAngle << endl;
 
                             bool foundp = false;
@@ -427,12 +427,12 @@ int main(int argc, char *argv[])
                                     string makeLagrangianDir = "mkdir fullCycleCase/" + thetaAngle + "/lagrangian/";
                                     runCommand(makeLagrangianDir, test);
 
-                                    string makeDefaultCloudDir = "mkdir fullCycleCase/" + thetaAngle + "/lagrangian/defaultCloud";
+                                    string makeDefaultCloudDir = "mkdir fullCycleCase/" + thetaAngle + "/lagrangian/sprayCloud";
                                     runCommand(makeDefaultCloudDir, test);
 
-                                    string pathToLink = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/defaultCloud/";
+                                    string pathToLink = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/sprayCloud/";
 
-                                    string linkFiles = op + " " +  pathToLink +  "/* " + "fullCycleCase/" + thetaAngle + "/lagrangian/defaultCloud/";
+                                    string linkFiles = op + " " +  pathToLink +  "/* " + "fullCycleCase/" + thetaAngle + "/lagrangian/sprayCloud/";
 
                                     runCommand(linkFiles, test);
 
