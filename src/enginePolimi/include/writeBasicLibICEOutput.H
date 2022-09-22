@@ -46,6 +46,8 @@
             (f.name() == "k")
             ||
             (f.name() == "epsilon")
+            ||
+            (f.name() == "omega")
         )
         {
             avgData[fieldi] = f.weightedAverage(mesh.V()).value();
