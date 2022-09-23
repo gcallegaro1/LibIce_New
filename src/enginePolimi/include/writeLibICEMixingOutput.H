@@ -1,6 +1,7 @@
 
-
+#ifndef _nonReacting
 if(!firstTimeStep)
+#endif
 {   
     scalar cylMass = fvc::domainIntegrate(rho).value();
 
@@ -102,13 +103,20 @@ if(!firstTimeStep)
         
         Info << "equiv max = " << maxEqvr << ", equiv min = " << minEqvr << ", stoich Z = " << stoichiometricMixtureFraction << endl;
 
-
+        #ifdef _nonReacting
+        volScalarField& he = thermo.he();
+        #endif
+        
         forAll(equivRatio, celli)
         {
             if(equivRatio[celli] <  equivValuesForPollutants[0] + 0.5 * (equivValuesForPollutants[1] - equivValuesForPollutants[0] ))
             {
                 massInEquivValues[0] += rho[celli]*mesh.V()[celli];
+                #ifdef _nonReacting
+                hInEquivValues[0] += rho[celli]*mesh.V()[celli]*he[celli];
+                #else 
                 hInEquivValues[0] += rho[celli]*mesh.V()[celli]*h[celli];
+                #endif
                 forAll(Y, ns)
                 {
                     YinEquivValues[0][ns] += rho[celli]*mesh.V()[celli]*Y[ns][celli];
@@ -125,7 +133,11 @@ if(!firstTimeStep)
                 )
                 {
                     massInEquivValues[equivi] += rho[celli]*mesh.V()[celli];
+                    #ifdef _nonReacting
+                    hInEquivValues[equivi] += rho[celli]*mesh.V()[celli]*he[celli];
+                    #else                
                     hInEquivValues[equivi] += rho[celli]*mesh.V()[celli]*h[celli];
+                    #endif
                     forAll(Y, ns)
                     {
                         YinEquivValues[equivi][ns] += rho[celli]*mesh.V()[celli]*Y[ns][celli];
@@ -136,7 +148,11 @@ if(!firstTimeStep)
             if(equivRatio[celli] >= equivValuesForPollutants[13] + 0.5 * (equivValuesForPollutants[14] - equivValuesForPollutants[13]))
             {
                 massInEquivValues[14] += rho[celli]*mesh.V()[celli];
+                #ifdef _nonReacting
+                hInEquivValues[14] += rho[celli]*mesh.V()[celli]*he[celli];
+                #else
                 hInEquivValues[14] += rho[celli]*mesh.V()[celli]*h[celli];
+                #endif
                 forAll(Y, ns)
                 {
                     YinEquivValues[14][ns] += rho[celli]*mesh.V()[celli]*Y[ns][celli];
@@ -165,7 +181,11 @@ if(!firstTimeStep)
 
             if(massInEquivValues[gi] > 1e-10)
             {
+                #ifdef _nonReacting
+                tempInEquivValues[gi] = mixture.THe(hInEquivValues[gi]/massInEquivValues[gi], 1e5, 1000.0);
+                #else
                 tempInEquivValues[gi] = mixture.THa(hInEquivValues[gi]/massInEquivValues[gi], 1e5, 1000.0);
+                #endif
             }
             else
             {
@@ -234,7 +254,11 @@ if(!firstTimeStep)
                             << uPrimeFromKMassAveraged << "\t"          // 3
                             << totUKin/cylMass << "\t"                  // 4
                             << kMassAveraged << "\t"                    // 5
+                            #ifndef _nonReacting
                             << rohrRif*nSectors << "\t"                 // 6
+                            #else 
+                            << 0*nSectors << "\t"                 // 6
+                            #endif
                             << airInzThreshold << "\t"                  // 7
                             << fuelInzThreshold << "\t"                 // 8
                             << totFuel << "\t"                          // 9

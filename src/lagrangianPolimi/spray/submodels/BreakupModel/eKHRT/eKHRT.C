@@ -511,7 +511,8 @@ bool Foam::eKHRT<CloudType>::update
 			//- Update index to 3 to indicate that this parcel underwent KH breakup
 			KHindex = 1.5;
 
-			if((ms/mass0 > msLimit_) && (ndStrip >= Nd) && (ms > minimumParcelMass_))
+			//if((ms/mass0 > msLimit_) && (ndStrip >= Nd) && (ms > minimumParcelMass_))
+			if((ms/mass0 > msLimit_) && (ndStrip >= Nd))
 			{
 				//- Update parent parcel mass
 				mass -= ms;
@@ -542,7 +543,7 @@ bool Foam::eKHRT<CloudType>::update
 		return addParcel;
 	}
     
-    return false;
+    return addParcel;
 
 }
 

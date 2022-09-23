@@ -52,6 +52,7 @@ Description
 int main(int argc, char *argv[])
 {
     #define _withSpray
+    #define _nonReacting
     
     #include "postProcess.H"
 
@@ -67,6 +68,8 @@ int main(int argc, char *argv[])
     #include "createRhoUfIfPresent.H"
 
     #include "readBasicCombustionProperties.H"
+
+    scalar stoichiometricMixtureFraction(readScalar(combustionProperties.lookup("stoichiometricMixtureFraction")));
     
     #include "createGasProperties.H"
 
@@ -76,6 +79,9 @@ int main(int argc, char *argv[])
     #include "setInitialFlameletDomainAverageData.H"
     #include "createBasicSprayOutput.H"
     #include "createLibICEFuelCheckOutput.H" 
+    #include "createLibICEMixingOutput.H"
+
+
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     
@@ -175,8 +181,9 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
         #include "writeLibICEFuelCheckOutput.H" 
-       #include "writeDropletDistributionOutput.H"
-       #include "writeDropletCollisionOutput.H"
+        #include "writeDropletDistributionOutput.H"
+        #include "writeDropletCollisionOutput.H"
+        #include "createLibICEMixingOutput.H"
 
         rho = thermo.rho();
 
