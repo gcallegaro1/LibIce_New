@@ -199,6 +199,9 @@ int main(int argc, char *argv[])
     wordList otherSpecies(combustionDict.lookup("otherSpecies"));
 
     wordList combustionFields(combustionDict.lookup("combustionFields"));
+
+    Switch resetZ(combustionDict.lookup("resetZ"));
+    
     
     Info << "The following combustion files will be copied in start time directory of every case : " << nl << filesToCopySystem << endl;    
 
@@ -427,6 +430,12 @@ int main(int argc, char *argv[])
     
     Info << "cmd = " << cmd << endl;
     runCommand(cmd, test);
+    
+    if(resetZ)
+    {
+        cmd = "cp init/0/Z " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
+        runCommand(cmd, test);
+    }
     
 
 
