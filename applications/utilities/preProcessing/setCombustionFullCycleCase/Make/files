@@ -1,0 +1,3 @@
+setCombustionFullCycleCase.C
+
+EXE = $(POLIMI_APPBIN)/setCombustionFullCycleCase

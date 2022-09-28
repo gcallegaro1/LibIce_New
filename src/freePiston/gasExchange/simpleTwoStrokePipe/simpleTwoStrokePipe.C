@@ -330,12 +330,12 @@ void Foam::simpleTwoStrokePipe::update(gasExchangeSystem& gExh)
 
 
         scalar Hnew = HPipe + (mfrCyl * hCyl + mfrPipe * hPipe)*deltaT;
-        h_ = Hnew/mass_;
+        //h_ = Hnew/mass_;
 
 
         miNew = miNew + (mfrCyl * YiCyl + mfrPipe * YiPipe)*deltaT;
 
-        Y_ = miNew/mass_;
+        //Y_ = miNew/mass_;
 
         forAll(Y_, ns)
         {
@@ -353,11 +353,11 @@ void Foam::simpleTwoStrokePipe::update(gasExchangeSystem& gExh)
         }
 
 
-        T_ = mixture.THs(h_, p_, 1000.0);
+        //T_ = mixture.THs(h_, p_, 1000.0);
 
         Info << "name: " << name_ << ", R = " << mixture.R() << ", h = " << h_ << ", T = " << T_ << endl;
 
-        p_ = mass_ * mixture.R() * T_ / pipeVolume_;
+        //p_ = mass_ * mixture.R() * T_ / pipeVolume_;
 
 
         Info << "Time = " << engineTime_.value() << ", m: " << mass_ << " kg, T: " << T_ << " K, p: " << p_ << endl;
@@ -375,12 +375,10 @@ void Foam::simpleTwoStrokePipe::update(gasExchangeSystem& gExh)
             if(mfrCylSec < 0)
             {
 
-                //gExh.sH()[celli] = -mfrCylSec*mesh_.V()[celli]/vZone*h_;
                 gExh.sH()[celli] += -mfrCylSec/vZone*h_;
 
                 forAll(Y_, ns)
                 {
-                    //gExh.sYi()[ns][celli] = -mfrCylSec*mesh_.V()[celli]/vZone*Y_[ns];
                     gExh.sYi()[ns][celli] += -mfrCylSec/vZone*Y_[ns];
                 }
 
@@ -388,12 +386,10 @@ void Foam::simpleTwoStrokePipe::update(gasExchangeSystem& gExh)
             else
             {
 
-                //gExh.sH()[celli] = -mfrCylSec*mesh_.V()[celli]/vZone*hs[celli];
                 gExh.sH()[celli] += -mfrCylSec/vZone*hs[celli];
 
                 forAll(Y_, ns)
                 {
-                    //gExh.sYi()[ns][celli] = -mfrCylSec*mesh_.V()[celli]/vZone*thermo_.composition().Y()[ns][celli];
                     gExh.sYi()[ns][celli] += -mfrCylSec/vZone*thermo_.composition().Y()[ns][celli];
                 }
 
