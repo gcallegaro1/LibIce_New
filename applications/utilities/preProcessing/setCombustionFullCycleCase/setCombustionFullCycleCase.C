@@ -435,6 +435,9 @@ int main(int argc, char *argv[])
     {
         cmd = "cp init/0/Z " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
         runCommand(cmd, test);
+
+        cmd = "cp init/0/Z2 " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
+        runCommand(cmd, test);
     }
     
 
