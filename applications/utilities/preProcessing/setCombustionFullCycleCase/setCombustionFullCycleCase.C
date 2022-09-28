@@ -433,10 +433,10 @@ int main(int argc, char *argv[])
     
     if(resetZ)
     {
-        cmd = "cp init/0/Z " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
+        cmd = "cp " + initCaseName + "/0/Z " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
         runCommand(cmd, test);
 
-        cmd = "cp init/0/Z2 " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
+        cmd = "cp  " + initCaseName + "/0/Z2 " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
         runCommand(cmd, test);
     }
     
