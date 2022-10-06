@@ -290,6 +290,8 @@ void AngelbergerWallFunctionFvPatchScalarField::updateCoeffs()
         scalar qt = qw[faceI] - qwLam[faceI];
 
         scalar alphaEff = qt/(-dh[faceI] + VSMALL);
+        
+        alphaEff *= cHeat_;
 
         alphatw[faceI] = max(0, alphaEff);
 
