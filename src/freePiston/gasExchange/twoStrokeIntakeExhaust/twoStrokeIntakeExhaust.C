@@ -59,6 +59,9 @@ twoStrokeIntakeExhaust::~twoStrokeIntakeExhaust()
 
 void twoStrokeIntakeExhaust::update()
 {
+    
+    //Info << "size sYi_ = " << sYi_.size() << endl;
+    //Info << "size sYti_ = " << sYti_.size() << endl;
 
     forAll(sMom_, celli)
     {
@@ -68,6 +71,7 @@ void twoStrokeIntakeExhaust::update()
         forAll(sYi_, ns)
         {
             sYi_[ns][celli] = 0.0;
+            sYti_[ns][celli] = 0.0;
         }
     }
 
@@ -78,6 +82,7 @@ void twoStrokeIntakeExhaust::update()
     forAll(sYi_, ns)
     {
         sYi_[ns].correctBoundaryConditions();
+        sYti_[ns].correctBoundaryConditions();
     }
 
     Info << "PRE: max(sMass) = " << max(sMass_) << ", min(sMass) = " << min(sMass_) << endl;

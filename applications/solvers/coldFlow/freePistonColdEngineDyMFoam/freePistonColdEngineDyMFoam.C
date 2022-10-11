@@ -81,6 +81,7 @@ int main(int argc, char *argv[])
     #include "createFieldRefs.H"
     #include "compressibleCourantNo.H"
     #include "setInitialDeltaT.H"
+    #include "createTracers.H"
 
     #include "setLibICEDeltaTOptions.H"
     
@@ -183,6 +184,7 @@ int main(int argc, char *argv[])
         
             #include "UEqn.H"
             #include "YEqn.H"
+            #include "YtEqn.H"
 
             #include "EEqn.H"
             //#include "EaEqn.H"

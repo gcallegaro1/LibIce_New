@@ -25,6 +25,7 @@
                         
             timeAtStartCycle = runTime.value();
             heatReleaseComb->unsetIgnition(); 
+            gasExchange->reset();
             ignitionSet = false;
             
             vCylMax = curVCyl;

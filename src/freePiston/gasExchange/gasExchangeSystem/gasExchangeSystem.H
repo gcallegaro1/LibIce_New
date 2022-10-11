@@ -60,6 +60,7 @@ protected:
         volScalarField sMass_;
         volScalarField sH_;
         PtrList<volScalarField> sYi_;
+        PtrList<volScalarField> sYti_;
 
 
 public:
@@ -147,9 +148,36 @@ public:
         {
             return sYi_;
         }
+
+        inline const PtrList<volScalarField>& sYti() const
+        {
+            return sYti_;
+        }
+
+        inline PtrList<volScalarField>& sYti()
+        {
+            return sYti_;
+        }
         
         virtual scalar pOverT() const = 0;
-
+        
+        virtual bool fuelInjection() const
+        {
+            return false;
+        }
+        
+        virtual void setInjectionTime(const scalar) const
+        {
+            // do nothing
+        }
+        
+        virtual void reset()
+        {
+            // do nothing
+            // reset parameters for the next cycle
+        }
+        
+        
 };
 
 

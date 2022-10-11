@@ -157,6 +157,37 @@
 // compute the stoichiometric mass air fuel ratio
 
     scalar stoichiometricMassAirFuelRatio =
+        (cFuel + hFuel/4.0 - oFuel/2.0) * 32.0 * (1.0 + .766/.233) // O2 + N2 in air
+        /
+        (cFuel*12.0 + hFuel + oFuel*16.0 + nFuel*14.0);
+    
+    if(oFuel == 0 && nFuel == 0)
+    {
+        Info << "Fuel is C" << cFuel << "H" << hFuel << endl;
+        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+    }
+    else if(oFuel == 0 && nFuel != 0)
+    {
+        Info << "Fuel is C" << cFuel << "H" << hFuel << "N" << nFuel << endl;
+        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+    }
+    else if(oFuel != 0 && nFuel == 0)
+    {
+        Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << endl;
+        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+    }
+    else
+    {
+        Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << "N" << nFuel << endl;
+        Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
+    }
+    
+
+
+/*
+// compute the stoichiometric mass air fuel ratio
+
+    scalar stoichiometricMassAirFuelRatio =
         (cFuel + hFuel/4.0) * 32.0 * (1.0 + .766/.233) // O2 + N2 in air
         /
         (cFuel*12.0 + hFuel + oFuel*16.0 + nFuel*14.0);
@@ -181,7 +212,7 @@
         Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << "N" << nFuel << endl;
         Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
     }
-
+*/
 
     PtrList<volScalarField> Fi(nFlamelets);
     PtrList<volScalarField> If(nFlamelets);

@@ -94,9 +94,11 @@ gasExchangeSystem::gasExchangeSystem
         dimensionedScalar("zero", dimDensity*dimEnergy/dimMass/dimTime, 0.0),
         zeroGradientFvPatchScalarField::typeName
     ),
-    sYi_(ct.composition().Y().size())
+    sYi_(ct.composition().Y().size()),
+    sYti_(ct.composition().Y().size())
 
 {
+
     forAll(sYi_, ns)
     {
         sYi_.set
@@ -111,6 +113,28 @@ gasExchangeSystem::gasExchangeSystem
                     ct.p().mesh(),
                     IOobject::NO_READ,
                     IOobject::AUTO_WRITE
+                ),
+                ct.p().mesh(),
+                dimensionedScalar("zero", dimDensity/dimTime, 0.0),
+                zeroGradientFvPatchScalarField::typeName
+            )
+        );
+    }
+
+    forAll(sYti_, ns)
+    {
+        sYti_.set
+        (
+            ns,
+            new volScalarField
+            (
+                IOobject
+                (
+                    "sGEYt"+Foam::name(ns),
+                    engineDB.timeName(),
+                    ct.p().mesh(),
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
                 ),
                 ct.p().mesh(),
                 dimensionedScalar("zero", dimDensity/dimTime, 0.0),

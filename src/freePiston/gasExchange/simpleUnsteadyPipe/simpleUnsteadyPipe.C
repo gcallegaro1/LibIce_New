@@ -51,6 +51,8 @@ Foam::simpleUnsteadyPipe::simpleUnsteadyPipe
     T_(inletOutlet_.tInf(engineTime.theta())),
     Y_(thermo.composition().Y().size()),
     Y0_(thermo.composition().Y().size()),
+    Yt_(thermo.composition().Y().size()),
+    Yt0_(thermo.composition().Y().size()),
     inertSpecies_(dict.lookup("inertSpecies")),
     gasProperties_(Y_.size()),
     cellZoneName_(dict.lookup("cellZoneName"))
@@ -65,6 +67,9 @@ Foam::simpleUnsteadyPipe::simpleUnsteadyPipe
         word YiName = thermo.composition().Y()[ns].name();
         Y_[ns] = readScalar(initialComposition.lookup(YiName));
         Y0_[ns] = Y_[ns];
+        Yt_[ns] = readScalar(initialComposition.lookup(YiName));
+        Yt0_[ns] = Y_[ns];
+
     }
 
     forAll(gasProperties_, i)
@@ -166,6 +171,20 @@ Foam::simpleUnsteadyPipe::~simpleUnsteadyPipe()
 void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
 {
 
+    PtrList<volScalarField> Ytracers_(Y_.size());    
+    
+    forAll(Ytracers_, ns)
+    {
+        word fieldName = "Yt"+thermo_.composition().Y()[ns].name();
+        const volScalarField& Yi = mesh_.lookupObject<volScalarField>(fieldName);
+        Ytracers_.set
+        (
+            ns,
+            Yi
+        );
+    }
+
+
 
     Info << "Updating pipe thermodynamic conditions, cellZone = " << cellZoneName_ << endl;
 
@@ -187,6 +206,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
         const volScalarField& hs =  mesh_.lookupObject<volScalarField>("h");
 
         scalarField mi(thermo_.composition().Y().size(), 0.0);
+        scalarField mti(thermo_.composition().Y().size(), 0.0);
 
         scalar pCyl = 0;
         scalar tCyl = 0;
@@ -208,6 +228,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
             forAll(thermo_.composition().Y(), ns)
             {
                 mi[ns] += rho[celli]*thermo_.composition().Y()[ns][celli]*mesh_.V()[celli];
+                mti[ns] += rho[celli]*Ytracers_[ns][celli]*mesh_.V()[celli];
             }
 
         }
@@ -219,6 +240,10 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
         scalar mTot = sum(mi);
 
         scalarField yi = mi/mTot;
+
+        scalar mtTot = sum(mti);
+
+        scalarField yti = mti/mtTot;
 
         gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
         forAll(yi, i)
@@ -283,6 +308,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
         scalar deltaT = engineTime_.deltaTValue();
 
         scalarField miNew(mass_*Y_);
+        scalarField mtiNew(mass_*Yt_);
 
         scalar HPipe = mass_ * h_;
 
@@ -294,7 +320,9 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
         scalar hPipe = 0;
 
         scalarField YiCyl(Y_.size(), 0.0);
+        scalarField YtiCyl(Y_.size(), 0.0);
         scalarField YiPipe(Y_.size(), 0.0);
+        scalarField YtiPipe(Y_.size(), 0.0);
 
         if(mfrCyl < 0)
         {
@@ -314,22 +342,27 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
             hPipe = h0_;
         }
 
+
         if(mfrCyl < 0)
         {
             YiCyl = Y_;
+            YtiCyl = Yt_;
         }
         else
         {
             YiCyl = yi;
+            YtiCyl = yti;
         }
 
         if(mfrPipe < 0)
         {
             YiPipe = Y_;
+            YtiPipe = Yt_;
         }
         else
         {
             YiPipe = Y0_;
+            YtiPipe = Y0_;
         }
 
 
@@ -338,8 +371,10 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
 
 
         miNew = miNew + (mfrCyl * YiCyl + mfrPipe * YiPipe)*deltaT;
+        mtiNew = mtiNew + (mfrCyl * YiCyl + mfrPipe * YiPipe)*deltaT;
 
         Y_ = miNew/mass_;
+        Yt_ = mtiNew/mass_;
 
         forAll(Y_, ns)
         {
@@ -386,6 +421,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
                 {
                     //gExh.sYi()[ns][celli] = -mfrCylSec*mesh_.V()[celli]/vZone*Y_[ns];
                     gExh.sYi()[ns][celli] += -mfrCylSec/vZone*Y_[ns];
+                    gExh.sYti()[ns][celli] += -mfrCylSec/vZone*Yt_[ns];                        
                 }
 
             }
@@ -399,6 +435,7 @@ void Foam::simpleUnsteadyPipe::update(gasExchangeSystem& gExh)
                 {
                     //gExh.sYi()[ns][celli] = -mfrCylSec*mesh_.V()[celli]/vZone*thermo_.composition().Y()[ns][celli];
                     gExh.sYi()[ns][celli] += -mfrCylSec/vZone*thermo_.composition().Y()[ns][celli];
+                    gExh.sYti()[ns][celli] += -mfrCylSec/vZone*Ytracers_[ns][celli];
                 }
 
             }

@@ -13,6 +13,7 @@ gasExchange/gasExchangeSystem/gasExchangeSystem.C
 gasExchange/gasExchangeSystem/newGasExchangeSystem.C
 
 gasExchange/twoStrokeIntakeExhaust/twoStrokeIntakeExhaust.C
+gasExchange/twoStrokeInjectorIntakeExhaust/twoStrokeInjectorIntakeExhaust.C
 gasExchange/twoStrokeExhaustValve/twoStrokeExhaustValve.C
 gasExchange/twoStrokeExhaustCamlessValve/twoStrokeExhaustCamlessValve.C
 
@@ -21,8 +22,11 @@ heatRelease/heatRelease/newHeatRelease.C
 
 heatRelease/WiebeQ/WiebeQ.C
 heatRelease/WiebeY/WiebeY.C
+heatRelease/WiebeCIY/WiebeCIY.C
 heatRelease/WiebeYCCV/WiebeYCCV.C
 
 splitCycleFunctions/splitCycleFunctions.C
+
+gasExchange/fuelInjector/fuelInjector.C
 
 LIB = $(POLIMI_LIBBIN)/libfreePiston
