@@ -21,7 +21,35 @@ from glob import glob
 from glob import iglob
 import glob
 
+def autoscale_y(ax,margin=0.1):
+    """This function rescales the y-axis based on the data that is visible given the current xlim of the axis.
+    ax -- a matplotlib axes object
+    margin -- the fraction of the total height of the y-data to pad the upper and lower ylims"""
+
+    import numpy as np
+
+    def get_bottom_top(line):
+        xd = line.get_xdata()
+        yd = line.get_ydata()
+        lo,hi = ax.get_xlim()
+        y_displayed = yd[((xd>lo) & (xd<hi))]
+        h = np.max(y_displayed) - np.min(y_displayed)
+        bot = np.min(y_displayed)-margin*h
+        top = np.max(y_displayed)+margin*h
+        return bot,top
+
+    lines = ax.get_lines()
+    bot,top = np.inf, -np.inf
+
+    for line in lines:
+        new_bot, new_top = get_bottom_top(line)
+        if new_bot < bot: bot = new_bot
+        if new_top > top: top = new_top
+
+    ax.set_ylim(bot,top)
+
 rc('text',usetex=True)
+
 
 # Group plots:
 pltGroup = 0 #0 #1
@@ -38,7 +66,7 @@ rc('legend', fontsize = 20.0)
 
 col1 = ['bo-', 'ro-', 'go-', 'co-', 'mo-', 'yo-', 'ko-', 'bs-', 'rs-', 'gs-', 'cs-', 'ms-', 'ys-', 'ks-']
 
-fuelNames = ["vdiNC11H24", "IC8H18", "vdiNC5H12"]
+fuelNames = ["C10H22", "vdiC10H20", "C6H6","vdiC12H26"]
 #fuelNames = ["vdiNC7H16"]
 #fuelNames = ["vdiNC11H24"]
 
@@ -155,7 +183,6 @@ for propIndex in range(len(props)):
     ax.legend(legendStrings, loc='best')
     plt.xlabel(r'Temperature [K]',fontsize=20,fontweight='bold',fontname='Helvetica',family='sans-serif')
     plt.ylabel(props[propIndex],fontsize=20,fontweight='bold',fontname='Helvetica',family='sans-serif')
-    plt.xlim(250,700)
     #plt.ylim(0,1)
 #    plt.xlabel(r'Temperature [K]',fontsize=20)
 #    plt.ylabel(props[propIndex],fontsize=20)
@@ -163,6 +190,10 @@ for propIndex in range(len(props)):
     ax.tick_params(axis='y', labelsize=20)
     plt.grid(True)
     plt.savefig(prosFileName[propIndex]+'.png', dpi = 150)
+    #plt.autoscale(enable = True, axis = 'y')
+    #autoscale_y(plt)
+    ax.set_xlim(250,400)
+    autoscale_y(ax)
     plt.show()
     
     

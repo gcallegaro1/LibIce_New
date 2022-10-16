@@ -32,7 +32,7 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
 {
 
     Info << "Foam::meshToMesh0::calculateInverseDistanceWeights() START" << endl;
-    
+
     if (debug)
     {
         InfoInFunction
@@ -57,20 +57,21 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
     const vectorField& centreFrom = fromMesh_.C();
     const vectorField& centreTo = toMesh_.C();
 
+
     forAll(cellAddressing_, celli)
     {
-       
-        if (cellAddressing_[celli] != -1)
-        //if (cellAddressing_[celli] != -1 && cellAddressing_[celli] < (fromMesh_.C().internalField().size()))        
+
+        //if (cellAddressing_[celli] != -1)
+        if (cellAddressing_[celli] != -1 && cellAddressing_[celli] < (fromMesh_.C().internalField().size()))
         {
-            
+
             bool set1 = false;
             bool set2 = false;
             bool set3 = false;
             bool set4 = false;
             bool set5 = false;
-            
-        
+
+
             const vector& target = centreTo[celli];
             scalar m = mag(target - centreFrom[cellAddressing_[celli]]);
 
@@ -104,7 +105,20 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
                 // Direct hit
                 invDistCoeffs[celli].setSize(1);
                 invDistCoeffs[celli][0] = 1.0;
-                V_ += fromMesh_.V()[cellAddressing_[directCelli]];
+
+                if(cellAddressing_[directCelli] < (fromMesh_.C().internalField().size()))
+                {
+                    //Info << "start V+" << endl;
+                    //Info << "directCelli = " << directCelli << endl;
+                    //Info << "cellAddressing_[directCelli] = " << cellAddressing_[directCelli] << endl;
+                    //Info << "fromMesh_.V().size() = " << fromMesh_.V().size() << endl;
+                    //Info << "fromMesh_.V()[cellAddressing_[directCelli]] = " << fromMesh_.V()[cellAddressing_[directCelli]] << endl;
+
+                    Info << "cellAddressing.size() << " << cellAddressing_.size() << endl;
+                    V_ += fromMesh_.V()[cellAddressing_[directCelli]];
+
+                    //Info << "end V+" << endl;
+                }
                 set3 = true;
             }
             else
@@ -134,7 +148,6 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
                     invDistCoeffs[celli][i] /= sumInvDist;
                 }
 
-
                 V_ +=
                     invDistCoeffs[celli][0]
                    *fromMesh_.V()[cellAddressing_[celli]];
@@ -142,7 +155,8 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
                 {
                     V_ +=
                         invDistCoeffs[celli][i]*fromMesh_.V()[neighbours[i-1]];
-                }                
+                }
+
 
             }
 
@@ -162,14 +176,66 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
         }
     }
 
+
+/*
+    forAll(cellAddressing_, celli)
+    {
+//        if (cellAddressing_[celli] != -1 )
+        if (cellAddressing_[celli] != -1 && cellAddressing_[celli] < (fromMesh_.C().internalField().size()))
+        {
+            const vector& target = centreTo[celli];
+            scalar m = mag(target - centreFrom[cellAddressing_[celli]]);
+
+            const labelList& neighbours = cc[cellAddressing_[celli]];
+
+            // if the nearest cell is a boundary cell or there is a direct hit,
+            // pick up the value
+            if
+            (
+                m < directHitTol                            // Direct hit
+             || neighbours.empty()
+            )
+            {
+                invDistCoeffs[celli].setSize(1);
+                invDistCoeffs[celli][0] = 1.0;
+            }
+            else
+            {
+                invDistCoeffs[celli].setSize(neighbours.size() + 1);
+
+                // The first coefficient corresponds to the centre cell.
+                // The rest is ordered in the same way as the cellCells list.
+                scalar invDist = 1.0/m;
+                invDistCoeffs[celli][0] = invDist;
+                scalar sumInvDist = invDist;
+
+                // now add the neighbours
+                forAll(neighbours, ni)
+                {
+                    invDist = 1.0/mag(target - centreFrom[neighbours[ni]]);
+                    invDistCoeffs[celli][ni + 1] = invDist;
+                    sumInvDist += invDist;
+                }
+
+                // divide by the total inverse-distance
+                forAll(invDistCoeffs[celli], i)
+                {
+                    invDistCoeffs[celli][i] /= sumInvDist;
+                }
+            }
+        }
+    }
+*/
+
+
     forAll(invDistCoeffs, coeffi)
     {
         if(invDistCoeffs[coeffi].size() < 1)
         {
             Info << "Celli = " << coeffi << ", weight has zero size = " << invDistCoeffs[coeffi].size() << ", cellAddressing = " << cellAddressing_[coeffi] << endl;
         }
-    }   
-    
+    }
+
     Info << "Foam::meshToMesh0::calculateInverseDistanceWeights() END" << endl;
 
 }

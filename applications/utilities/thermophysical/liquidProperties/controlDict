@@ -17,6 +17,9 @@ FoamFile
 //Tmax 450;
 liquids
 {
+    //C6H6
+    vdiC10H20
+    //vdiC7H14
     //C7H16
     //vdiC12H26
     //gasoline
@@ -48,7 +51,7 @@ liquids
     //tabC10H12
     //KIVAGasoline
     //vdiC5H12
-    gasoline     
+    //gasoline     
     {
         defaultCoeffs on;
     }
