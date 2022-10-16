@@ -114,7 +114,7 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
                     //Info << "fromMesh_.V().size() = " << fromMesh_.V().size() << endl;
                     //Info << "fromMesh_.V()[cellAddressing_[directCelli]] = " << fromMesh_.V()[cellAddressing_[directCelli]] << endl;
 
-                    Info << "cellAddressing.size() << " << cellAddressing_.size() << endl;
+                    //Info << "cellAddressing.size() << " << cellAddressing_.size() << endl;
                     V_ += fromMesh_.V()[cellAddressing_[directCelli]];
 
                     //Info << "end V+" << endl;
