@@ -135,7 +135,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 this->mesh(),
                 dimensionedScalar(dimMass, 0)
@@ -169,7 +169,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                         this->db().time().timeName(),
                         this->db(),
                         IOobject::READ_IF_PRESENT,
-                        IOobject::AUTO_WRITE
+                        IOobject::NO_WRITE
                     ),
                     this->mesh(),
                     dimensionedScalar(dimMass, 0)
@@ -193,7 +193,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 this->mesh(),
                 dimensionedScalar(dimMass, 0)
@@ -216,7 +216,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 this->mesh(),
                 dimensionedScalar(dimMass, 0)
@@ -239,7 +239,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 this->mesh(),
                 dimensionedScalar(dimMass, 0)
@@ -320,7 +320,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                         this->db().time().timeName(),
                         this->db(),
                         IOobject::READ_IF_PRESENT,
-                        IOobject::AUTO_WRITE
+                        IOobject::NO_WRITE
                     ),
                     c.rhoTransInjector_[i][j]
                 )
@@ -343,7 +343,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 c.sCsiSTrans_[i]
             )
@@ -365,7 +365,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 c.sCsi2STrans_[i]
             )
@@ -387,7 +387,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 c.rhoTransSat_[i]
             )

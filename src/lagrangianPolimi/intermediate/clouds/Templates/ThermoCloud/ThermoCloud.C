@@ -68,7 +68,7 @@ void Foam::ThermoCloud<CloudType>::setModels()
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 this->mesh(),
                 dimensionedScalar(dimArea, 0)
@@ -85,7 +85,7 @@ void Foam::ThermoCloud<CloudType>::setModels()
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 this->mesh(),
                 dimensionedScalar(pow4(dimTemperature), 0)
@@ -102,7 +102,7 @@ void Foam::ThermoCloud<CloudType>::setModels()
                     this->db().time().timeName(),
                     this->db(),
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 this->mesh(),
                 dimensionedScalar(sqr(dimLength)*pow4(dimTemperature), 0)
@@ -184,7 +184,7 @@ Foam::ThermoCloud<CloudType>::ThermoCloud
                 this->db().time().timeName(),
                 this->db(),
                 IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
+                IOobject::NO_WRITE
             ),
             this->mesh(),
             dimensionedScalar(dimEnergy/dimTemperature, 0)
@@ -200,7 +200,7 @@ Foam::ThermoCloud<CloudType>::ThermoCloud
                 this->db().time().timeName(),
                 this->db(),
                 IOobject::READ_IF_PRESENT,
-                IOobject::AUTO_WRITE
+                IOobject::NO_WRITE
             ),
             this->mesh(),
             dimensionedScalar(dimEnergy, 0)
