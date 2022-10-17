@@ -101,11 +101,13 @@ int main(int argc, char *argv[])
     #include "createBasicLibICEOutputSets.H"
     #include "createChargeMotionsLibICEOutput.H"
     #include "createLibICEFuelCheckOutput.H" 
+    #include "createLibICESprayOutput.H" 
     
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicLibICEOutputSets.H"
     #include "writeChargeMotionsLibICEOutput.H"
-
+    #include "writeLibICESprayOutput.H" 
+    
     bool fixLinerVelocity(runTime.engineDict().lookupOrDefault("fixLinerVelocity", false));
 
     turbulence->validate();
@@ -181,7 +183,8 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutputSets.H"
         #include "writeChargeMotionsLibICEOutput.H"
         #include "writeLibICEFuelCheckOutput.H" 
-    
+        #include "writeLibICESprayOutput.H" 
+        
         rho = thermo.rho();
     
         phi += meshFlux;

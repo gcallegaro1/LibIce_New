@@ -10,7 +10,7 @@
     
     scalar totalMassInSystem = returnReduce(parcels.massInSystem(), sumOp<scalar>());
     
-    scalar totFuel = fvc::domainIntegrate(rho*Z);
+    scalar totFuel = fvc::domainIntegrate(rho*Z).value();
     
     scalar liquidActiveFuel = returnReduce(parcels.activeMassInSystem(), sumOp<scalar>());
     scalar liquidInactiveFuel = returnReduce(parcels.inactiveMassInSystem(), sumOp<scalar>());
