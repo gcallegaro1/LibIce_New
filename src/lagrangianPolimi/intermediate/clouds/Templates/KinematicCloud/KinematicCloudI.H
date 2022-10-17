@@ -306,6 +306,37 @@ inline Foam::scalar Foam::KinematicCloud<CloudType>::massInSystem() const
     return sysMass;
 }
 
+template<class CloudType>
+inline Foam::scalar Foam::KinematicCloud<CloudType>::activeMassInSystem() const
+{
+    scalar sysMass = 0.0;
+    forAllConstIter(typename KinematicCloud<CloudType>, *this, iter)
+    {
+        const parcelType& p = iter();
+        if(p.active())
+        {
+            sysMass += p.nParticle()*p.mass();
+        }             
+    }
+
+    return sysMass;
+}
+
+template<class CloudType>
+inline Foam::scalar Foam::KinematicCloud<CloudType>::inactiveMassInSystem() const
+{
+    scalar sysMass = 0.0;
+    forAllConstIter(typename KinematicCloud<CloudType>, *this, iter)
+    {
+        const parcelType& p = iter();
+        if(!p.active())
+        {
+            sysMass += p.nParticle()*p.mass();
+        }             
+    }
+
+    return sysMass;
+}
 
 template<class CloudType>
 inline Foam::vector

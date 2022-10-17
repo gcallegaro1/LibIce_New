@@ -89,6 +89,11 @@ public:
             //- Max diameter
             virtual scalar Dmax() const = 0;
 
+            //- Total active mass in system
+            virtual scalar activeMassInSystem() const = 0;
+
+            //- Total non-active mass in system
+            virtual scalar inactiveMassInSystem() const = 0;
 
             // Fields
 

@@ -546,6 +546,12 @@ public:
             //- Max diameter
             inline scalar Dmax() const;
 
+            //- Total active mass in system
+            inline scalar activeMassInSystem() const;
+
+            //- Total non-active mass in system
+            inline scalar inactiveMassInSystem() const;
+
 
             // Fields
 
