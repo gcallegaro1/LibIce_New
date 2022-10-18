@@ -109,6 +109,7 @@ int main(int argc, char *argv[])
     #define _isEngineSolver
     #define _withSpray
     #define _tabulatedKinetics
+    #define _tracers
     //#define _debugMemory
 
     #include "addArgsOptions.H"

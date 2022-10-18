@@ -20,19 +20,26 @@ if(!firstTimeStep)
         scalar airInzThreshold = 0;
         scalar fuelInzThreshold = 0;
         
+        #ifdef _tracers
         scalarField airInZThresholdNozzle(Ztracers.size(), 0);
-
+        #endif
+        
         forAll(rho, celli)
         {
             if(Z[celli] > zTreshold)
             {
                 airInzThreshold += rho[celli]*mesh.V()[celli]*(1-Z[celli]);
                 fuelInzThreshold += rho[celli]*mesh.V()[celli]*Z[celli];
-                
+               
+                #ifdef _tracers
+
                 forAll(Ztracers, zi)
                 {
                     airInZThresholdNozzle[zi] += rho[celli]*mesh.V()[celli]*(1-Z[celli])*Ztracers[zi][celli]/Z[celli];
                 }            
+
+                #endif
+
             }
         }
 
@@ -278,10 +285,12 @@ if(!firstTimeStep)
         #endif
 
         #ifdef _withSpray
+        #ifdef _tracers
         forAll(mixingSummaryNozzle, kk)
         {
             *mixingSummaryNozzle[kk] <<   runTime.timeName() << "\t" <<   airInZThresholdNozzle[kk] << endl;
         }
+        #endif
         #endif
 
     }
