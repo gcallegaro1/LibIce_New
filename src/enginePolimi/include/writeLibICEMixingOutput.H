@@ -45,7 +45,10 @@ if(!firstTimeStep)
 
         reduce(airInzThreshold, sumOp<scalar>());
         reduce(fuelInzThreshold, sumOp<scalar>());
+
+        #ifdef _tracers
         reduce(airInZThresholdNozzle, sumOp<scalarField>());
+        #endif
         
     #endif
     
