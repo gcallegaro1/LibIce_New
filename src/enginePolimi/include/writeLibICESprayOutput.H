@@ -16,12 +16,12 @@
     scalar liquidInactiveFuel = returnReduce(parcels.inactiveMassInSystem(), sumOp<scalar>());
     
     fuelSummaryOut 
-        << runTime.timeName() << "\t" 
-        << totMassInjected << "\t" 
-        << totalMassInSystem << "\t" 
-        << totFuel << "\t" 
-        << liquidActiveFuel << "\t" 
-        << liquidInactiveFuel << "\t" 
+        << runTime.timeName() << "\t"  //1
+        << totMassInjected << "\t"      //2
+        << totalMassInSystem << "\t"    //3
+        << totFuel << "\t"              //4
+        << liquidActiveFuel << "\t"     //5
+        << liquidInactiveFuel << "\t"   //6
         << endl;    
         
 }

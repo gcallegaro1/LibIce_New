@@ -9,3 +9,12 @@ OFstream homogOut(path+"/homogIndex"+extension);
     OFstream massFracInEquivValuesOut(path+"/massFracInEquivValues"+extension);
     OFstream injRateOut(path+"/injRate"+extension);
 #endif
+
+List<OFstream*> mixingSummaryNozzle(Ztracers.size());
+
+
+forAll(mixingSummaryNozzle, kk)
+{
+    mixingSummaryNozzle[kk] = new OFstream(path+"/mixingSummaryNozzle"+Foam::name(kk)+extension);
+}
+

@@ -19,6 +19,8 @@ if(!firstTimeStep)
 
         scalar airInzThreshold = 0;
         scalar fuelInzThreshold = 0;
+        
+        scalarField airInZThresholdNozzle(Ztracers.size(), 0);
 
         forAll(rho, celli)
         {
@@ -26,11 +28,18 @@ if(!firstTimeStep)
             {
                 airInzThreshold += rho[celli]*mesh.V()[celli]*(1-Z[celli]);
                 fuelInzThreshold += rho[celli]*mesh.V()[celli]*Z[celli];
+                
+                forAll(Ztracers, zi)
+                {
+                    airInZThresholdNozzle[zi] += rho[celli]*mesh.V()[celli]*(1-Z[celli])*Ztracers[zi][celli]/Z[celli];
+                }            
             }
         }
 
         reduce(airInzThreshold, sumOp<scalar>());
         reduce(fuelInzThreshold, sumOp<scalar>());
+        reduce(airInZThresholdNozzle, sumOp<scalarField>());
+        
     #endif
     
     scalar totFuel = fvc::domainIntegrate(rho*Z).value();
@@ -267,6 +276,14 @@ if(!firstTimeStep)
                             << afEntrained << "\t"                      // 12
                             << ih << endl;                              // 13
         #endif
+
+        #ifdef _withSpray
+        forAll(mixingSummaryNozzle, kk)
+        {
+            *mixingSummaryNozzle[kk] <<   runTime.timeName() << "\t" <<   airInZThresholdNozzle[kk] << endl;
+        }
+        #endif
+
     }
 
 }
