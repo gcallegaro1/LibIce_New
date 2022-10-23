@@ -64,6 +64,7 @@ class eKHRT
         scalar minimumParcelMass_;
         Switch constBULength_;
         Switch KHenlarge_;
+        Switch KHonStrippedParcels_;
         Switch RTonStrippedParcels_;
         Switch KHoff_;
         Switch reitzRT_;
@@ -103,7 +104,7 @@ public:
         virtual bool update
         (
             const scalar dt,
-   	        const vector& g,
+   	    const vector& g,
             scalar& d,
             scalar& liquidCore,
             scalar& tc,

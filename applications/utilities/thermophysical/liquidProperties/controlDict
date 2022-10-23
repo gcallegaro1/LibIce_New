@@ -18,7 +18,7 @@ FoamFile
 liquids
 {
     //C6H6
-    vdiC10H20
+    //vdiC10H20
     //vdiC7H14
     //C7H16
     //vdiC12H26
@@ -49,7 +49,7 @@ liquids
     //vdiNC7H16   
     //C10H22
     //tabC10H12
-    //KIVAGasoline
+    gasoline
     //vdiC5H12
     //gasoline     
     {
