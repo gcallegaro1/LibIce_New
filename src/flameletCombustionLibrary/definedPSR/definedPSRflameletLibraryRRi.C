@@ -33,8 +33,8 @@ License
 
 void Foam::definedPSRflameletLibrary::RRi
 (
-    const scalar& deltaT,    
-    volScalarField& pvS,        
+    const scalar& deltaT,
+    volScalarField& pvS,
     PtrList<volScalarField>& RRi,
     PtrList<volScalarField>& RROi,
     const volScalarField& Z,
@@ -45,9 +45,9 @@ void Foam::definedPSRflameletLibrary::RRi
     const volScalarField& Tu,
     const volScalarField& p,
     const volScalarField& rho
-) const 
+) const
 {
-    
+
 
     forAll(RRi,i)
     {
@@ -64,7 +64,7 @@ void Foam::definedPSRflameletLibrary::RRi
             RROi[i][celli] = 0.0;
         }
     }
-    
+
     forAll(pvS, celli)
     {
         pvS[celli] = 0.0;
@@ -96,7 +96,7 @@ void Foam::definedPSRflameletLibrary::RRi
         ),
         tableData_[0] * (tableData_[tableData_.size() - 2] - tableData_[tableData_.size() - 1]) // modified
     );
-    
+
 
     forAll(Z, celli)
     {
@@ -122,15 +122,15 @@ void Foam::definedPSRflameletLibrary::RRi
         scalar pv0 = ci;
         scalar pv00 = ci;
         scalar pv1 = ci;
-    
+
         scalarField deltaYi(RRi.size());
         scalarField deltaYOi(RRi.size());
 
         scalarField Yi0(RRi.size(), 0);
-        scalarField YOi0(RRi.size(), 0);
-        
+        scalarField YOi0(RROi.size(), 0);
+
         scalarField Yi1(RRi.size(), 0);
-        scalarField YOi1(RRi.size(), 0);
+        scalarField YOi1(RROi.size(), 0);
 
         scalar pv1Normalized = pv1;
 
@@ -261,18 +261,18 @@ void Foam::definedPSRflameletLibrary::RRi
             scalar curDt = deltaT;
 
             label nSteps = 0;
-            
+
             bool limitedDt = false;
-                
-			while(timeLeft > SMALL)
+
+            while(timeLeft > SMALL)
             {
 
                curDt = min(timeLeft, (ATOL_*deltaT));
 
                if(limitedDt)
                {
-            	   pv1Normalized += SMALL;
-               }					
+                   pv1Normalized += SMALL;
+               }
 
                getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
 
@@ -280,7 +280,7 @@ void Foam::definedPSRflameletLibrary::RRi
 
                if(icNext == icPrev)
                {
-            	   icPost = icPrev+1;
+                   icPost = icPrev+1;
                }
 
                scalar cDot = 0;
@@ -289,19 +289,19 @@ void Foam::definedPSRflameletLibrary::RRi
 
                cDot = interpolateCDot
                (
-            	   icPrev,
-            	   icNext,
-            	   izPrev,
-            	   izNext,
-            	   ituPrev,
-            	   ituNext,
-            	   ipPrev,
-            	   ipNext,
-            	   pi,
-            	   Tui,
-            	   zi,
-            	   cInterval_[icPrev],
-            	   nonNormalizedCdot // modified
+                   icPrev,
+                   icNext,
+                   izPrev,
+                   izNext,
+                   ituPrev,
+                   ituNext,
+                   ipPrev,
+                   ipNext,
+                   pi,
+                   Tui,
+                   zi,
+                   cInterval_[icPrev],
+                   nonNormalizedCdot // modified
                );
 
                scalar c1 = cInterval_[min(cInterval_.size()-1, icPost)] * (cMax - cMin);
@@ -310,9 +310,9 @@ void Foam::definedPSRflameletLibrary::RRi
 
                if(pv1Star > c1)
                {
-            	   limitedDt = true;
-            	   scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
-            	   curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
+                   limitedDt = true;
+                   scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
+                   curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
                }
                //curDt = dtStep;
 
@@ -335,8 +335,8 @@ void Foam::definedPSRflameletLibrary::RRi
                pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)/deltaT;
            }
 
-            getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);           
-           
+            getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
+
             scalarField interpData1 = multiLinearInterpolation
             (
                 icPrev,
@@ -371,12 +371,12 @@ void Foam::definedPSRflameletLibrary::RRi
             {
                 YOi1[i] = interpData1[2+nVirtualSpecies+i];
             }
-            
+
             forAll(RRi, i)
             {
                 RRi[i][celli] = rho.oldTime()[celli]*(Yi1[i] - Yi0[i])/deltaT;
             }
-            
+
             forAll(RROi, i)
             {
                 RROi[i][celli] = rho.oldTime()[celli]*(YOi1[i] - YOi0[i])/deltaT;

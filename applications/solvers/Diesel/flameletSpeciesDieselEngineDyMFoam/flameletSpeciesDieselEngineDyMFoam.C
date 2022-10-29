@@ -311,7 +311,7 @@ int main(int argc, char *argv[])
             #include "ZTracersEqn.H"
 
             //#ifndef _debugMemory
-            #include "pvSource.H"
+            //#include "pvSource.H"
             #include "computeRRi.H"
 
             #include "cEqn.H"

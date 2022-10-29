@@ -1,3 +1,9 @@
+const volScalarField& pvForPVS = const_cast<volScalarField&>
+(mesh.lookupObject<volScalarField>(fieldNameForPvSource));
+
+const volScalarField& TuForPVS = const_cast<volScalarField&>
+(mesh.lookupObject<volScalarField>(TempNameForPvSource));
+
 
 flamelets->RRi
 (
