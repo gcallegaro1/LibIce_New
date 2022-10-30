@@ -9,6 +9,7 @@ definedPSR/definedPSRflameletLibrary.C
 definedPSR/definedPSRflameletLibraryRRi.C
 definedPSRDualFuel/definedPSRDualFuel.C
 definedPSRPDF/PSRPDFflameletLibrary.C
+definedPSRPDF/PSRPDFflameletLibraryRRi.C
 ADFLibrary/ADFflameletLibrary.C
 ADFParallelLibrary/ADFParallelflameletLibrary.C
 definedADFPDF/ADFPDFflameletLibrary.C

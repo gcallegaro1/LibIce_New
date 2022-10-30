@@ -124,7 +124,7 @@ void Foam::definedPSRflameletLibrary::RRi
         scalar pv1 = ci;
 
         scalarField deltaYi(RRi.size());
-        scalarField deltaYOi(RRi.size());
+        scalarField deltaYOi(RROi.size());
 
         scalarField Yi0(RRi.size(), 0);
         scalarField YOi0(RROi.size(), 0);
