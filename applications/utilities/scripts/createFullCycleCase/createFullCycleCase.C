@@ -230,7 +230,8 @@ int main(int argc, char *argv[])
 
                     {
 
-                        string checkFile = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/p";
+                        string checkFilep = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/p";
+                        string checkFileU = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/U";
                         string checkLagrangian = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/sprayCloud/positions";
                         Info << "Checking fields in directory " << caseName + "/" + thetaAngle << endl;
 
@@ -239,7 +240,7 @@ int main(int argc, char *argv[])
 
                         if
                         (
-                            isFile(checkFile, false)
+                            isFile(checkFilep, false) || isFile(checkFileU, false)
                         )
                         {
                             foundp = true;
@@ -340,7 +341,8 @@ int main(int argc, char *argv[])
                             thetaAngle = Foam::name(theta);
 
 
-                            string checkFile = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/p";
+                            string checkFilep = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/p";
+                            string checkFileU = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/U";                            
                             string checkLagrangian = args.rootPath() + "/" + args.globalCaseName() + "/" + caseName + "/" + thetaAngle + "/lagrangian/sprayCloud/positions";
                             Info << "Checking fields in directory " << caseName + "/" + thetaAngle << endl;
 
@@ -349,7 +351,7 @@ int main(int argc, char *argv[])
 
                             if
                             (
-                                isFile(checkFile, false)
+                                isFile(checkFilep, false) || isFile(checkFileU, false)
                             )
                             {
                                 foundp = true;

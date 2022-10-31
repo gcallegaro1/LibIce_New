@@ -70,6 +70,10 @@ void Foam::PSRPDFflameletLibrary::RRi
         pvS[celli] = 0.0;
     }
 
+    volScalarField::Internal& pvDotI =  pvS;
+
+    scalarField& pvDot = pvDotI;
+
     forAll(Z, celli)
     {
 
@@ -110,6 +114,7 @@ void Foam::PSRPDFflameletLibrary::RRi
 
         scalarField Yi1(RRi.size(), 0);
         scalarField YOi1(RROi.size(), 0);
+
 
         bool inTemperatureRange = false;
         if(!assumeMixingLine_ && Tui > TMin_)
@@ -241,7 +246,7 @@ void Foam::PSRPDFflameletLibrary::RRi
             scalar curDt = deltaT;
             label nSteps = 0;
 
-            scalar pv1Normalized = pv1;
+            //scalar pv1Normalized = pv1;
 
             while(timeLeft > SMALL)
             {
@@ -309,25 +314,34 @@ void Foam::PSRPDFflameletLibrary::RRi
                 pv0 = pv1;
                 pv1 = pv1 + cDot * curDt;
 
-                pv1Normalized = pv1/max(cMax-cMin, SMALL);
-                pv1Normalized = max(min(pv1Normalized, 1.0), 0.0);
-
                 timeLeft -= curDt;
 
                 nSteps++;
 
             }
 
-/*
-            if(nSteps >= 2)
-            {
-                Pout << "pv source computed in " << nSteps << " steps"
-                ", pv1 = " << (pv1-cMin)/(max(VSMALL, cMax - cMin)) <<
-                ", pv0 = " << (pv00-cMin)/(max(VSMALL, cMax - cMin)) << ", zi = " << zi << endl;
-            }
-*/
-            
+            scalar pv1Normalized = (pv1-cMin)/max(VSMALL, cMax - cMin);
+
+            pvDot[celli] = rho[celli]*(pv1 - pv00)/deltaT;
+
             // use non normalized data
+
+            if(zi < ZMinForLibrary_)
+            {
+                pvDot[celli] = 0.0;
+            }
+            if(zi > ZMaxForLibrary_)
+            {
+                pvDot[celli] = 0.0;
+            }
+            if(Tui < TMin_)
+            {
+                pvDot[celli] = 0.0;
+            }
+            if(pvDot[celli] < 0.0)
+            {
+                pvDot[celli] = 0.0;
+            }
 
             getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
 
@@ -381,6 +395,7 @@ void Foam::PSRPDFflameletLibrary::RRi
             {
                 RROi[i][celli] = rho.oldTime()[celli]*(YOi1[i] - YOi0[i])/deltaT;
             }
+
 
         }
 
