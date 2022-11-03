@@ -49,7 +49,7 @@ Foam::IOobject Foam::fv::IOoptionListNew::createIOobject
         IOobject::NO_WRITE
     );
 
-    if (io.headerOk())
+    if (io.typeHeaderOk<IOobject>(true))
     {
         Info<< "Creating finite volume options from " << io.name() << nl
             << endl;

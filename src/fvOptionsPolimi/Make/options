@@ -3,16 +3,38 @@ EXE_INC = \
     -I$(LIB_SRC)/fvOptions/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
     -I$(LIB_SRC)/sampling/lnInclude \
-    -I$(LIB_SRC)/thermophysicalModels/solidThermo/lnInclude \
-    -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/momentumTransportModels/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/compressible/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/lnInclude \
+    -I$(LIB_SRC)/ThermophysicalTransportModels/psiReactionThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/specie/lnInclude \
-    -I$(LIB_SRC)/turbulenceModels/compressible/turbulenceModel/lnInclude \
-    -I$(LIB_SRC)/turbulenceModels
+    -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/thermophysicalProperties/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
+    -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \    
+    -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/mixturesPolimi/lnInclude \
+    -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude \
+    -I$(POLIMI_SRC)/momentumTransportModelsPolimi/lnInclude \
+
+
 
 
 LIB_LIBS = \
     -lfiniteVolume \
-    -lsampling \
     -lmeshTools \
-    /*-lsolidThermo*/ \
-    -lcompressibleTurbulenceModel
+    -lsampling \
+    -lmomentumTransportModels \
+    -lfluidThermoMomentumTransportModels \
+    -lthermophysicalTransportModels \
+    -lpsiReactionThermophysicalTransportModels \
+    -lspecie \
+    -lfluidThermophysicalModels \
+    -lthermophysicalProperties \
+    -lreactionThermophysicalModels \
+    -lSLGThermo \
+    -lfvOptions \
+    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
+    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
+    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
+    

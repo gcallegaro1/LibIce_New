@@ -40,6 +40,7 @@ wmake libso boundaryConditionsEnginePolimi
 #parallelPolimi/reconstruct/Allwmake
 
 wmake libso liquidsPolimi
+wmake libso fvOptionsPolimi
 
 #END TBD
 
