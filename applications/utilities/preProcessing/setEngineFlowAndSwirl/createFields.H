@@ -53,6 +53,8 @@ scalar CL
     readScalar(engineGeometry.lookup("CL"))
 );
 
+Switch initUz(engineGeometry.lookupOrDefault("initUz", true));
+
 dimensionedScalar rpm(engineGeometry.lookupOrDefault("rpm", dimensionedScalar("zero", dimless/dimTime, 0.0)));
 
 Info<< "Reading field U\n" << endl;

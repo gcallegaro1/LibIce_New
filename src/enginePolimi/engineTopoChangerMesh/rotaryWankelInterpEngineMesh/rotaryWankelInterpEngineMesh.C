@@ -104,6 +104,8 @@ rotaryWankelInterpEngineMesh::rotaryWankelInterpEngineMesh
             << exit(FatalError);
     }
     */
+    
+    Info << "speed is " << wankelTime_.rpm() << endl;
 
 }
 

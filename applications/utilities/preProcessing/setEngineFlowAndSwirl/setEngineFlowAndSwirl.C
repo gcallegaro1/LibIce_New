@@ -104,29 +104,33 @@ int main(int argc, char *argv[])
 
     scalar pistonVel = runTime.pistonSpeed().value();
 
-    forAll(mesh.C(), celli)
+    if(initUz)
     {
-        scalar Uz = 0.0;
 
-        scalar curZ = mesh.C()[celli].z();
-
-        if
-        (
-            curZ < maxZLiner
-            &&
-            curZ >= maxZPiston
-        )
+        forAll(mesh.C(), celli)
         {
-            Uz = (1.0-(curZ - maxZPiston)/(maxZLiner - maxZPiston)) * pistonVel;
+            scalar Uz = 0.0;
+
+            scalar curZ = mesh.C()[celli].z();
+
+            if
+            (
+                curZ < maxZLiner
+                &&
+                curZ >= maxZPiston
+            )
+            {
+                Uz = (1.0-(curZ - maxZPiston)/(maxZLiner - maxZPiston)) * pistonVel;
+            }
+
+            if(curZ <= maxZPiston)
+            {
+                Uz = pistonVel;
+            }
+
+            U[celli] += vector(0, 0, Uz);
+
         }
-
-        if(curZ <= maxZPiston)
-        {
-            Uz = pistonVel;
-        }
-
-        U[celli] += vector(0, 0, Uz);
-
     }
 
     Switch zeroVelInCrevices(false);
