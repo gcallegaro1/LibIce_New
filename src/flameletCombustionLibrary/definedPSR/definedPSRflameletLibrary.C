@@ -304,11 +304,11 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
 
     curSize = tableData_.size();
     tableData_.setSize(curSize+1);
-    
+
     word pvTimeName = "pvTime";
     if(libraryDict_.found("pvTimeName"))
     {
-        pvTimeName = word(libraryDict_.lookup("pvTimeName"));   
+        pvTimeName = word(libraryDict_.lookup("pvTimeName"));
     }
 
     tableData_.set
@@ -539,21 +539,6 @@ void Foam::definedPSRflameletLibrary::updateComposition
         }
     }
 
-    /*
-    List<volScalarField::Boundary*> bY(Y.size());
-    forAll(bY, ns)
-    {
-        bY[ns] = &Y[ns].boundaryFieldRef();
-        //bY.set(ns, &Y[ns].boundaryFieldRef());
-    }
-
-    List<volScalarField::Boundary*> bYoutput(Youtput.size());
-    forAll(bYoutput, ns)
-    {
-        bYoutput[ns] = &Youtput[ns].boundaryFieldRef();
-    }
-    */
-
     forAll(Z.boundaryField(), patchi)
     {
         forAll(Z.boundaryField()[patchi],facei)
@@ -592,23 +577,6 @@ void Foam::definedPSRflameletLibrary::updateComposition
                 tableData_
             );
 
-            /*
-            forAll(Y, i)
-            {
-                //Y[i].boundaryFieldRef()[patchi][facei] = 0.0;
-                (*bY[i])[patchi][facei] = 0.0;
-                //bY[i][patchi][facei] = 0.0;
-            }
-            */
-
-            //Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::fuel];
-            //Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::O2];
-            //Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::N2];
-            //Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO2];
-            //Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2O];
-            //Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2];
-            //Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO];
-
 
             (bY[fuelIndexes_[0]])[patchi][facei] = interpData[2+virtualIndexing::fuel];
             (bY[o2Index_])[patchi][facei] = interpData[2+virtualIndexing::O2];
@@ -620,12 +588,7 @@ void Foam::definedPSRflameletLibrary::updateComposition
 
             forAll(Youtput, i)
             {
-                //Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[2+nVirtualSpecies+i];
                 (bYOutput[i])[patchi][facei] = interpData[2+nVirtualSpecies+i];
-
-                //Info << "bYoutput[i][patchi][facei]" << (*bYoutput[i])[patchi][facei] <<endl;
-
-               // Info << "Youtput[i][patchi][facei]" << Youtput[i].boundaryField()[patchi][facei] <<endl;
             }
 
         }
@@ -723,7 +686,6 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                 IOobject::NO_WRITE
             ),
             Z.mesh(),
-    //        dimensionedScalar("zero", dimless/dimTime, 0.0),
             dimensionedScalar("zero", dimDensity/dimTime, 0.0),
             zeroGradientFvPatchScalarField::typeName
         )
@@ -731,16 +693,6 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
 
 
     volScalarField& pvDot = tpvDot.ref();
-
-    //scalar maxPVS = -GREAT;
-    //scalar minPVS = GREAT;
-    //scalar cAtMaxPVS = 0;
-    //scalar ZATMaxPVS = 0;
-    //scalar TATMaxPVS = 0;
-
-    //scalar cAtMinPVS = 0;
-    //scalar ZATMinPVS = 0;
-    //scalar TATMinPVS = 0;
 
     scalarIOList nonNormalizedCdot
     (
@@ -754,7 +706,6 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
         ),
         tableData_[0] * (tableData_[tableData_.size() - 2] - tableData_[tableData_.size() - 1]) // modified
     );
-
 
     forAll(Z, celli)
     {
@@ -780,7 +731,6 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
         scalar pv0 = ci;
         scalar pv00 = ci;
         scalar pv1 = ci;
-
 
         scalar pv1Normalized = pv1;
 
@@ -865,13 +815,6 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                 pv1 *= (cMax - cMin);
 
                 scalar timeLeft = deltaT;
-                //scalar cSize = cInterval_.size();
-                //scalar dPv1 = GREAT;
-
-                //scalar dtStep = deltaT/10.0;
-
-                //scalar preC1 = 0;
-                //scalar preC0 = 0;
 
                 scalar curDt = deltaT;
 
@@ -892,6 +835,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                     }
 
                     scalar cDot = 0;
+                    bool jumped = false;
+
 
                     if(pvSourceFromTime_)
                     {
@@ -945,18 +890,61 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                             c0 += cMin;
                         }
 
-                        cDot = (c1-c0)/((t1-t0)+VSMALL);
+                        if( mag(t1 - t0) < VSMALL)
+                        {
+                            t1 = t0;
+                            cDot = 0;
+                        }
+                        else
+                        {
+                            cDot = (c1-c0)/((t1-t0)+VSMALL);
+                        }
+
 
                         scalar pv1Star = pv0 + cDot * curDt;
 
                         if(pv1Star > c1)
                         {
+                            /*
                             scalar dtStar = (c1-pv0)*(t1-t0)/max((c1-c0), SMALL);
                             //curDt = min(timeLeft, max(1e-2*deltaT, dtStar));
                             curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
+                            */
+
+                            scalar dtStar = 0 ;
+                            if(pv1Star >= cInterval_[cInterval_.size()-1]*(cMax - cMin))
+                            {
+                                dtStar = GREAT;
+                            }
+                            else
+                            {
+                                scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
+                            }
+
+
+                            //curDt = min(timeLeft, max(SMALL,min(ATOL_*deltaT, dtStar)));
+
+                            curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
+                            //curDt = min(timeLeft, ATOL_*deltaT);
+                            jumped = true;
+
+                            //pv1 = c1 + VSMALL;
+
+                            Pout << "pv1Star > c1 - VSMALL, pv1 = " << pv1Star
+                                    << ", c1 = " << c1
+                                    << ", dtStar = " << dtStar
+                                    << ", cDot = " << cDot
+                                    << ", Z = " <<  zi
+                                    << ", pv1 = " <<  pv1
+                                    << ", pv0 = " <<  pv0
+                                    << ", celli = " <<  celli
+                                    << ", t0 = " << t0
+                                    << ", t1 = " << t1
+                                    << endl;
+
                         }
 
-                        if((t1 - t0) < SMALL)
+                        if(mag(t1 - t0) < SMALL)
                         {
                             cDot = 0.0;
                         }
@@ -989,166 +977,67 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
 
 
                         scalar pv1Star = pv0 + cDot * curDt;
+
                         if(pv1Star > c1)
                         {
-                            scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
+
+                            Pout << "pv1Star > c1 - VSMALL, pv1 = " << pv1Star
+                                    << ", c1 = " << c1
+                                    //<< ", dtStar = " << dtStar
+                                    << ", cDot = " << cDot
+                                    << ", Z = " <<  zi
+                                    << ", pv1 = " <<  pv1
+                                    << ", pv0 = " <<  pv0
+                                    << ", celli = " <<  celli
+                                    << endl;
+
+                            scalar dtStar = 0;
+
+                            if(pv1Star >= cInterval_[cInterval_.size()-1]*(cMax - cMin))
+                            {
+                                dtStar = GREAT;
+                            }
+                            else
+                            {
+                                dtStar = (c1-pv0)/max(cDot, SMALL);
+                            }
+                            Pout << "dtStar = " << dtStar << endl;
+
+                            //curDt = min(timeLeft, max(SMALL,min(ATOL_*deltaT, dtStar)));
+
                             curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
+                            //curDt = min(timeLeft, ATOL_*deltaT);
+                            jumped = true;
+
+                            //pv1 = c1 + VSMALL;
+
+
                         }
-                        //curDt = dtStep;
 
                     }
 
                     pv0 = pv1;
+
                     pv1 = pv1 + cDot * curDt;
 
-                    pv1Normalized = pv1/max(cMax-cMin, SMALL);
+                    pv1Normalized = (pv1)/max(cMax-cMin, SMALL);
                     pv1Normalized = max(min(pv1Normalized, 1.0), 0.0);
 
                     timeLeft -= curDt;
 
                     nSteps++;
 
-
-
                 }
 
-
-//                pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)*(cMax - cMin)/deltaT;
                 pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)/deltaT;
 
                 if(useNormalizedC_)
                 {
                     pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)/max(cMax - cMin, SMALL)/deltaT;
                 }
-/*
-                scalarField interpData = multiLinearInterpolation
-                (
-                    icPrev,
-                    icNext,
-                    izPrev,
-                    izNext,
-                    ituPrev,
-                    ituNext,
-                    ipPrev,
-                    ipNext,
-                    pi,
-                    Tui,
-                    zi,
-                    pv1Normalized,
-                    tableData_
-                );
-
-                scalarField Yi(gasProperties.size(),0);
-
-                Yi[fuelIndexes_[0]] = interpData[2+virtualIndexing::fuel];
-                Yi[o2Index_] = interpData[2+virtualIndexing::O2];
-                Yi[n2Index_] = interpData[2+virtualIndexing::N2];
-                Yi[co2Index_] = interpData[2+virtualIndexing::CO2];
-                Yi[h2oIndex_] = interpData[2+virtualIndexing::H2O];
-                Yi[h2Index_] = interpData[2+virtualIndexing::H2];
-                Yi[coIndex_] = interpData[2+virtualIndexing::CO];
-
-                gasHThermoPhysics mixture = 0.0 * gasProperties[0];
-
-                forAll(Yi, ns)
-                {
-                    mixture += Yi[ns]/gasProperties[ns].W()*gasProperties[ns];
-                }
-
-                gasHThermoPhysics mixture0 = 0.0 * gasProperties[0];
-                forAll(Yi, ns)
-                {
-                    mixture0 += Y[ns][celli]/gasProperties[ns].W()*gasProperties[ns];
-                }
-
-                scalar Tnew = mixture.THa(h[celli], pi, Tui);
-                scalar rhoNew = mixture.rho(pi, Tnew);
-                scalar HcNew = mixture.Hc();
-
-                scalar Told = mixture0.THa(h[celli], pi, Tui);
-                scalar rhoOld = mixture0.rho(pi, Tnew);
-                scalar HcOld = mixture.Hc();
-
-                pvDot[celli] = -(rhoNew*HcNew - rhoOld*HcOld)/deltaT;
-*/
 
             }
-            else
-            {
 
-                getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
-
-                label icPost = icNext;
-
-                if(icNext == icPrev)
-                {
-                    icPost = icPrev+1;
-                }
-
-                scalar cMin = multiLinearInterpolation
-                (
-                    icPrev,
-                    icNext,
-                    izPrev,
-                    izNext,
-                    ituPrev,
-                    ituNext,
-                    ipPrev,
-                    ipNext,
-                    pi,
-                    Tui,
-                    zi,
-                    pv0,
-                    tableData_[tableData_.size() - 1] // modified
-                );
-
-                scalar cMax = multiLinearInterpolation
-                (
-                    icPrev,
-                    icNext,
-                    izPrev,
-                    izNext,
-                    ituPrev,
-                    ituNext,
-                    ipPrev,
-                    ipNext,
-                    pi,
-                    Tui,
-                    zi,
-                    pv0,
-                    tableData_[tableData_.size() - 2] // modified
-                );
-
-                scalar cDot = interpolateCDot
-                (
-                    icPrev,
-                    icNext,
-                    izPrev,
-                    izNext,
-                    ituPrev,
-                    ituNext,
-                    ipPrev,
-                    ipNext,
-                    pi,
-                    Tui,
-                    zi,
-                    cInterval_[icPrev],
-        //            pv1Normalized,
-                    tableData_[0] // modified
-                );
-
-                // TL modified, interpolating already the non-normalized progress variable
-                pvDot[celli] = cDot*(cMax - cMin);
-
-
-                scalar c1 = cInterval_[min(cInterval_.size()-1, icPost+1)];
-                //scalar c0 = pv0;
-
-                scalar maxPvDot = (rho[celli] * c1 - rho.oldTime()[celli] * ci)*(cMax - cMin)/deltaT;
-
-                pvDot[celli] = min(pvDot[celli], maxPvDot);
-
-            }
         }
 
         if(zi < ZMinForLibrary_)
@@ -1168,30 +1057,10 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
             pvDot[celli] = 0.0;
         }
 
-/*
-        if(pvDot[celli] < minPVS)
-        {
-            minPVS = pvDot[celli];
-            cAtMinPVS = ci;
-            ZATMinPVS = zi;
-            TATMinPVS = Tui;
-        }
-
-        if(pvDot[celli] > maxPVS)
-        {
-            maxPVS = pvDot[celli];
-            cAtMaxPVS = ci;
-            ZATMaxPVS = zi;
-            TATMaxPVS = Tui;
-        }
-*/
-
     }
-/*
-    Pout << "min PVS = " << minPVS << ", at c = " << cAtMinPVS << ", Z = " << ZATMinPVS << ", T = " << TATMinPVS << endl;
-    Pout << "max PVS = " << maxPVS << ", at c = " << cAtMaxPVS << ", Z = " << ZATMaxPVS << ", T = " << TATMaxPVS << endl;
-*/
+
     return tpvDot;
+
 }
 
 

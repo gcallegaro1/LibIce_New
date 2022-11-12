@@ -128,14 +128,14 @@ int main(int argc, char *argv[])
 
     #include "check2DSprayCase.H"
     #include "setInitialFlameletDomainAverageData.H"
-    
+
     bool firstTimeStep = true;
 
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"
-    
+
     #include "setOutputControls.H"
 
     turbulence->validate();
@@ -217,107 +217,6 @@ int main(int argc, char *argv[])
 
         cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
 
-        //smsField = dieselSpray.momentumSource();
-
-        //surfaceScalarField phiNoRho = phi/fvc::interpolate(rho);
-        //volScalarField rhoOld = rho;
-
-        //volScalarField ChiStForLib = sdr->ChiSt();
-
-        //forAll(ChiStForLib, celli)
-        //{
-        //    ChiStForLib[celli] = max(ChiStForLib[celli], 10.);
-        //}
-
-        //volScalarField tuCut("TuCut", Tu);
-
-        //forAll(tuCut, celli)
-        //{
-        //    tuCut[celli] = max(Tu[celli], flamelets->tMinForLibrary());
-        //}
-
-        //volScalarField invTauRes = 1.0 / (tauRes + dimensionedScalar("SMALL", dimTime, SMALL));
-
-        //volScalarField TuForRR("TuForRR", Tu);
-
-/*
-        const volScalarField& pvForPVS = const_cast<volScalarField&>
-        (mesh.lookupObject<volScalarField>(fieldNameForPvSource));
-
-        const volScalarField& TuForPVS = const_cast<volScalarField&>
-        (mesh.lookupObject<volScalarField>(TempNameForPvSource));
-
-        Pout << "pvs pre, max Z = " << max(Z.internalField()) << ", min Z = " << min(Z.internalField()) << endl;
-
-        volScalarField pvS
-        (
-            computePVS?
-            flamelets->pvSource
-            (
-                runTime.deltaTValue(),
-                Z,
-                segZ2,
-                pvForPVS,
-                segC2,
-                ChiSt,
-                TuForPVS,
-//                Tu,
-                p,
-                rho,
-                Y,
-                h,
-                ShSource
-            )()
-            :
-            volScalarField
-            (
-                IOobject
-                (
-                    "pvNone",
-                    runTime.timeName(),
-                    mesh,
-                    IOobject::NO_READ,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar("zero",dimDensity/dimTime, 0.0),
-                zeroGradientFvPatchScalarField::typeName
-            )
-        );
-
-
-        Pout << "pvs post, max Z = " << max(Z.internalField()) << ", min Z = " << min(Z.internalField()) << endl;
-
-        Info << "Max PVS = " << max(pvS).value() << endl;
-        Info << "Min PVS = " << min(pvS).value() << endl;
-
-        volScalarField pv2S =
-        rho * flamelets->pv2Source
-        (
-            runTime.deltaTValue(),
-            Z,
-            segZ2,
-            normalizedC,
-//            normalizedCForRR,
-            segC2,
-            ChiSt,
-            tuCut,
-            p,
-            ShSource,
-            pvS
-        );
-
-
-        scalar totFuel = fvc::domainIntegrate(rho*Z).value();
-
-        Info << "totFuel = " << totFuel << ", minFuelVap = " << minFuelVap << endl;
-
-        if(totFuel < minFuelVap)
-        {
-            pvS *= 0.0;
-        }
-*/
-
         #include "rhoEqn.H"
 
         // --- Pressure-velocity PIMPLE corrector loop
@@ -348,13 +247,30 @@ int main(int argc, char *argv[])
 
             if(!useNormalizedC)
             {
+
                 #include "cEqn.H"
                 #include "updateComposition.H"
+
+                /*
+                #include "cEqnNoReact.H"
+
+                {
+                    #include "updateComposition.H"
+                }
+
+                #include "pvSource.H"
+                #include "correctC.H"
+
+                {
+                    #include "updateComposition.H"
+                }
+                */
+
             }
             else
             {
-                #include "cEqnNormalized.H"
-                #include "updateCompositionNormalized.H"
+                //#include "cEqnNormalized.H"
+                //#include "updateCompositionNormalized.H"
             }
 
             #include "huEqn.H"
@@ -396,7 +312,7 @@ int main(int argc, char *argv[])
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"
             << nl << endl;
-            
+
         firstTimeStep = false;
     }
 

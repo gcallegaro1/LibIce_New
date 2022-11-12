@@ -52,4 +52,5 @@ EXE_LIBS = \
     $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
     $(POLIMI_LIBBIN)/libenginePolimi.so \
     $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
+    $(POLIMI_LIBBIN)/libfvOptionsPolimi.so \
 

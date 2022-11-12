@@ -99,8 +99,19 @@ void Foam::meshToMesh0::calculateInverseDistanceWeights() const
                 }
             }
 
+            if(directCelli >= cellAddressing_.size())
+            {
+                Info << "directCelli >= cellAddressing_.size(), directCelli = " << directCelli << ", cellAddressing.size = " << cellAddressing_.size()  << endl;
+                if(set1) Info << "set 1" << endl;
+                if(set2) Info << "set 2" << endl;
+            } 
 
-            if (directCelli != -1)
+            if 
+            (
+                directCelli != -1
+                &&
+                directCelli < cellAddressing_.size()
+            )
             {
                 // Direct hit
                 invDistCoeffs[celli].setSize(1);

@@ -1,4 +1,4 @@
-
+        dimensionedScalar smallGrad("smallGrad", dimless/dimLength, SMALL);
     /*
 
         volScalarField tauDelay
@@ -240,6 +240,7 @@
         }
 
 
+
         fvScalarMatrix cEqn
         (
             fvm::ddt(rho, c)
@@ -364,6 +365,9 @@
         muC = thermo.mu()+rScc * turbulence->mut();
 
         Info << "pre cEqn, max = " << max(c).value() << ", min = " << min(c).value() << endl;
+        
+        volVectorField nZ = fvc::grad(Z)/(mag(fvc::grad(Z))+smallGrad);
+
 
         fvScalarMatrix cEqn
         (

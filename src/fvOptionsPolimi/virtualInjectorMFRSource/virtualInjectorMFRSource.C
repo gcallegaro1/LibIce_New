@@ -163,7 +163,7 @@ Foam::fv::virtualInjectorMFRSource::virtualInjectorMFRSource
     cellSetOption(name, modelType, dict, mesh),
     UName_(dict.lookupOrDefault<word>("UName", "U")),
     rhoName_(dict.lookupOrDefault<word>("rhoName", "rho")),
-    VDash_(mesh.V()[0]),
+    VDash_(V_),
     Cd_(readScalar((dict.lookup("Cd")))),
     intensity_(dict.lookupOrDefault("intensity", 0.0)),
     mass_(readScalar((dict.lookup("mass")))),
@@ -217,6 +217,12 @@ Foam::fv::virtualInjectorMFRSource::virtualInjectorMFRSource
     {
          massFlowRateProfile_[i][0] = massFlowRateProfile_[i][0] + delta;   
     }
+    
+    forAll(massFlowRateProfile_, i)
+    {
+        Info << "t = " << massFlowRateProfile_[i][0] << ", m' = " << massFlowRateProfile_[i][1] << endl;
+    }
+    
 }
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
@@ -230,6 +236,7 @@ Foam::fv::virtualInjectorMFRSource::~virtualInjectorMFRSource()
 //template<class Type>
 void Foam::fv::virtualInjectorMFRSource::addSup
 (
+    const volScalarField&, 
     fvMatrix<scalar>& eqn,
     const label fieldI
 )
@@ -270,11 +277,13 @@ void Foam::fv::virtualInjectorMFRSource::addSup
         mesh_.lookupObject<psiThermo>("thermophysicalProperties");
         
     scalarField hcCells(thermo.hc(), cells_);
-    scalarField TCells(thermo.he(), cells_);
+    scalarField TCells(cells_.size(), temperature_);
     scalarField pCells(thermo.p(), cells_);
-    TCells = temperature_;
+
     scalarField hsCells = thermo.he(TCells, cells_);
     scalarField haCells = hsCells;
+   
+    Info << "field names = " << fieldNames_ << ", name = " << fieldNames_[fieldI] << endl;
 
     Info << "Injection zone volume : " << VDash_ << endl;
     if(fieldNames_[fieldI] != "U")
@@ -344,7 +353,11 @@ void Foam::fv::virtualInjectorMFRSource::addSup
         }
         else if((fieldNames_[fieldI] == "Z") || (fieldNames_[fieldI] == "rho") || (fieldNames_[fieldI] == fuel_)||(fieldNames_[fieldI] == "Fi_nf0") || (fieldNames_[fieldI] == "ZFuel1") || (fieldNames_[fieldI] == "ZFuel2")) 
         {
+                    
             UIndirectList<scalar>(Su, cells_) = MassDotValue/VDash_;
+            
+            Info << "SU field = " << MassDotValue/VDash_ << ", Su size = " << Su.size() << endl;
+                        
             Info << "Solving field: " << fieldNames_[fieldI] << endl;
             eqn += Su;
             Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
@@ -431,6 +444,7 @@ void Foam::fv::virtualInjectorMFRSource::addSup
 
 void Foam::fv::virtualInjectorMFRSource::addSup
 (
+    const volVectorField&, 
     fvMatrix<vector>& eqn,
     const label fieldI
 )
@@ -503,7 +517,11 @@ bool Foam::fv::virtualInjectorMFRSource::read(const dictionary& dict)
 {
     if (option::read(dict))
     {
-        setFieldData(coeffs_.subDict("involvedFields"));
+        //setFieldData(coeffs_.subDict("involvedFields"));
+        coeffs_.lookup("involvedFields") >> fieldNames_;
+        applied_.setSize(fieldNames_.size(), false);
+
+
         return true;
     }
     else

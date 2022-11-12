@@ -184,8 +184,8 @@ public:
         // Evaluation
 
             //- Add explicit contribution to equation
-            virtual void addSup(fvMatrix<scalar>& eqn, const label fieldI);
-            virtual void addSup(fvMatrix<vector>& eqn, const label fieldI);
+            virtual void addSup(const volScalarField&, fvMatrix<scalar>& eqn, const label fieldI);
+            virtual void addSup(const volVectorField&, fvMatrix<vector>& eqn, const label fieldI);
         // I-O
 
             //- Write the source properties

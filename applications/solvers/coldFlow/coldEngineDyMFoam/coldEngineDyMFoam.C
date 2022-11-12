@@ -136,8 +136,14 @@ int main(int argc, char *argv[])
         }
 
         phi -= meshFlux;
+        
+        const volScalarField::Internal& rhoi = rho.internalField();
+        
+        Info << "max rhoi PRE = " << max(rhoi) << ", min rhoi PRE = " << min(rhoi) << ", mass = " << fvc::domainIntegrate(rho).value() << endl;
 
         #include "rhoEqn.H"
+
+        Info << "max rhoi POST = " << max(rhoi) << ", min rhoi  POST = " << min(rhoi) << ", mass = " << fvc::domainIntegrate(rho).value() << endl;
 
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
