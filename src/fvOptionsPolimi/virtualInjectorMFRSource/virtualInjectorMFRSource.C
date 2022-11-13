@@ -193,14 +193,14 @@ Foam::fv::virtualInjectorMFRSource::virtualInjectorMFRSource
 
             Cd_ = oldCd * (mass_ / oldInjectedMass);
 
-            Info << "Correcting injected fuel mass, m old = " << oldInjectedMass << ", m new = " << mass_
-            << ", refLHV = " << refLHV_ << ", curLHV = " << curLHV_
-            << ", Cd old = " << oldCd << ", Cd new = " << Cd_ << endl;
+            //Info << "Correcting injected fuel mass, m old = " << oldInjectedMass << ", m new = " << mass_
+            //<< ", refLHV = " << refLHV_ << ", curLHV = " << curLHV_
+            //<< ", Cd old = " << oldCd << ", Cd new = " << Cd_ << endl;
 
         }
     }
     scalar integratedMFR = integrateTable(massFlowRateProfile_);
-    Info << "correct mass flow rate " << integratedMFR << endl;
+    //Info << "correct mass flow rate " << integratedMFR << endl;
     forAll (massFlowRateProfile_, i)
     {
         // correct the massFlowRateProfile to match the injected mass
@@ -211,7 +211,7 @@ Foam::fv::virtualInjectorMFRSource::virtualInjectorMFRSource
 
     scalar delta = SOI_ + delay_;
 
-    Info << "Real start of injection is " << mesh_.time().timeToUserTime(delta) << endl; 
+    //Info << "Real start of injection is " << mesh_.time().timeToUserTime(delta) << endl; 
     
     forAll(massFlowRateProfile_, i)
     {
@@ -220,7 +220,7 @@ Foam::fv::virtualInjectorMFRSource::virtualInjectorMFRSource
     
     forAll(massFlowRateProfile_, i)
     {
-        Info << "t = " << massFlowRateProfile_[i][0] << ", m' = " << massFlowRateProfile_[i][1] << endl;
+        //Info << "t = " << massFlowRateProfile_[i][0] << ", m' = " << massFlowRateProfile_[i][1] << endl;
     }
     
 }
@@ -268,10 +268,10 @@ void Foam::fv::virtualInjectorMFRSource::addSup
         false
     );
     const scalar t = mesh_.time().value();
-    Info << "user-Time : " << t << endl;
+    //Info << "user-Time : " << t << endl;
 
     scalar MassDotValue = getTableValue(massFlowRateProfile_, t);
-    Info << "massFlowRate at: " << t << "s " << mesh_.time().timeToUserTime(t) << "deg" << " is: " << MassDotValue <<endl;
+    //Info << "massFlowRate at: " << t << "s " << mesh_.time().timeToUserTime(t) << "deg" << " is: " << MassDotValue <<endl;
     
     const psiThermo& thermo =
         mesh_.lookupObject<psiThermo>("thermophysicalProperties");
@@ -283,9 +283,24 @@ void Foam::fv::virtualInjectorMFRSource::addSup
     scalarField hsCells = thermo.he(TCells, cells_);
     scalarField haCells = hsCells;
    
-    Info << "field names = " << fieldNames_ << ", name = " << fieldNames_[fieldI] << endl;
+    //Info << "field names = " << fieldNames_ << ", name = " << fieldNames_[fieldI] << endl;
 
     Info << "Injection zone volume : " << VDash_ << endl;
+    
+    // update volume
+    
+    scalar VDashStar = 0;
+    
+    label czi = mesh_.cellZones().findZoneID(cellSetName_);  
+    
+    forAll(mesh_.cellZones()[czi], ici)
+    {
+        label celli = mesh_.cellZones()[czi][ici];
+        VDashStar += mesh_.V()[celli];
+    } 
+    
+    reduce(VDashStar, sumOp<scalar>());
+
     if(fieldNames_[fieldI] != "U")
     {
         if(fieldNames_[fieldI] == "h")
@@ -293,30 +308,30 @@ void Foam::fv::virtualInjectorMFRSource::addSup
 
             forAll(cells_, i)
             {
-                Su[cells_[i]] = MassDotValue * hsCells[i] / VDash_;
+                Su[cells_[i]] = MassDotValue * hsCells[i] / VDashStar;
             }
             eqn += Su;
-            Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
+            //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
         }
         else if((fieldNames_[fieldI] == "enthalpy"))
         {    
-            Info << "adding source term to the total enthalpy equation." << endl;
+            //Info << "adding source term to the total enthalpy equation." << endl;
             forAll(cells_, i)
             {
                  haCells[i] += hcCells[i];
-                 Su[cells_[i]] = MassDotValue * haCells[i] / VDash_;
+                 Su[cells_[i]] = MassDotValue * haCells[i] / VDashStar;
             }
-            Info << "Solving field: " << fieldNames_[fieldI] << endl;
+            //Info << "Solving field: " << fieldNames_[fieldI] << endl;
             eqn += Su;
-            Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
+            //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
         }
         else if((fieldNames_[fieldI] == "hu"))
         {
 
-            Info << "read chemistryTableProperties" << endl;
+            //Info << "read chemistryTableProperties" << endl;
             const IOdictionary libraryDict =
                 mesh_.lookupObject<IOdictionary>("chemistryTableProperties");
-             Info << "finish read chemistryTableProperties" << endl;   
+            //Info << "finish read chemistryTableProperties" << endl;   
             fileName masterDir(fileName(libraryDict.lookup("masterDir")).expand());
             word tableName(libraryDict.lookup("tableName"));
             fileName libraryPath (fileName(masterDir/tableName));
@@ -326,41 +341,41 @@ void Foam::fv::virtualInjectorMFRSource::addSup
             Switch assumeMixingLine(settingsDict.lookup("assumeMixingLine"));
             if (!assumeMixingLine)
             {  
-                Info << "assumeMixingLine is not used, applying total enthalpy" << endl;
+                //Info << "assumeMixingLine is not used, applying total enthalpy" << endl;
                 forAll(cells_, i)
                 {
                      Pout << "hsCells: " << haCells[i] << endl;
                      haCells[i] += hcCells[i];
                      Pout << "haCells: " << haCells[i] << endl;
-                     Su[cells_[i]] = MassDotValue * haCells[i] / VDash_;
+                     Su[cells_[i]] = MassDotValue * haCells[i] / VDashStar;
                 }
             }
             else
             {
-                Info << "assumeMixingLine is used" << endl;
+                //Info << "assumeMixingLine is used" << endl;
                 const volScalarField& hu =
                     mesh_.lookupObject<volScalarField>("hu");
                 forAll(cells_, i)
                 {
-                    Su[cells_[i]] = MassDotValue * hu[cells_[i]]  / VDash_;
+                    Su[cells_[i]] = MassDotValue * hu[cells_[i]]  / VDashStar;
                 }
             }
             
 
-            Info << "Solving field: " << fieldNames_[fieldI] << endl;
+            //Info << "Solving field: " << fieldNames_[fieldI] << endl;
             eqn += Su;
-            Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
+            //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
         }
         else if((fieldNames_[fieldI] == "Z") || (fieldNames_[fieldI] == "rho") || (fieldNames_[fieldI] == fuel_)||(fieldNames_[fieldI] == "Fi_nf0") || (fieldNames_[fieldI] == "ZFuel1") || (fieldNames_[fieldI] == "ZFuel2")) 
         {
                     
-            UIndirectList<scalar>(Su, cells_) = MassDotValue/VDash_;
+            UIndirectList<scalar>(Su, cells_) = MassDotValue/VDashStar;
             
-            Info << "SU field = " << MassDotValue/VDash_ << ", Su size = " << Su.size() << endl;
+            //Info << "SU field = " << MassDotValue/VDashStar << ", Su size = " << Su.size() << endl;
                         
-            Info << "Solving field: " << fieldNames_[fieldI] << endl;
+            //Info << "Solving field: " << fieldNames_[fieldI] << endl;
             eqn += Su;
-            Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
+            //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
 
         }
         else if((fieldNames_[fieldI] == "k")||(fieldNames_[fieldI] == "epsilon"))
@@ -415,20 +430,20 @@ void Foam::fv::virtualInjectorMFRSource::addSup
             {
                 forAll(cells_, i)
                 {
-                    Su[cells_[i]] = MassDotValue * tke[i] / VDash_;
+                    Su[cells_[i]] = MassDotValue * tke[i] / VDashStar;
                 }
                 eqn += Su;
-                Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
+                //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
             }
             
             if(fieldNames_[fieldI] == "epsilon")
             {
                 forAll(cells_, i)
                 {
-                    Su[cells_[i]] = MassDotValue * tkeDissipation[i] / VDash_;
+                    Su[cells_[i]] = MassDotValue * tkeDissipation[i] / VDashStar;
                 }
                 eqn += Su;
-                Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
+                //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
             }
             
 
@@ -453,6 +468,18 @@ void Foam::fv::virtualInjectorMFRSource::addSup
     {
         Info<< "virtualInjectorMFRSource::addSup for source " << name_ << endl;
     }
+
+    scalar VDashStar = 0;
+    
+    label czi = mesh_.cellZones().findZoneID(cellSetName_);  
+    
+    forAll(mesh_.cellZones()[czi], ici)
+    {
+        label celli = mesh_.cellZones()[czi][ici];
+        VDashStar += mesh_.V()[celli];
+    } 
+    
+    reduce(VDashStar, sumOp<scalar>());
 
   //  const GeometricField<Type, fvPatchField, volMesh>& psi = eqn.psi();
 
@@ -490,18 +517,18 @@ void Foam::fv::virtualInjectorMFRSource::addSup
         rhoAve += rho[cells_[i]] * mesh_.V()[cells_[i]];        
     }
     reduce(rhoAve, sumOp<scalar>() );
-    rhoAve /= VDash_;
+    rhoAve /= VDashStar;
     
     scalar magUAve = (MassDotValue / rhoAve / A / Cd_);
     direction_ /=  mag(direction_);
 
     if(fieldNames_[fieldI] == "U")
     {
-        Info << "velocity source term :" << magUAve << endl;
-        UIndirectList<vector>(Su, cells_) = MassDotValue * magUAve * direction_ / VDash_;
-        Info << "velocity source term :" << magUAve << endl;
+        //Info << "velocity source term :" << magUAve << endl;
+        UIndirectList<vector>(Su, cells_) = MassDotValue * magUAve * direction_ / VDashStar;
+        //Info << "velocity source term :" << magUAve << endl;
         eqn += Su;
-        Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
+        //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
     }
 
 }
