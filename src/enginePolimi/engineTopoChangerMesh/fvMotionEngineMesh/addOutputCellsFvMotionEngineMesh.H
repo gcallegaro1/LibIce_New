@@ -54,3 +54,53 @@
       nCellZones++;
     }
 }
+
+
+//Add all zones in which the user would like to have outputs
+
+if(engTime().engineDict().found("userOutputCellSetsNames"))
+{
+    wordList userDefOutputNames(engTime().engineDict().lookup("userOutputCellSetsNames"));
+
+    forAll(userDefOutputNames, cellSetI)
+    {    
+        IOobject outputHeader
+        (
+            userDefOutputNames[cellSetI],
+            time().constant()+"/polyMesh/sets/",
+            *this,
+            IOobject::MUST_READ
+        );
+
+
+        if(!outputHeader.typeHeaderOk<cellSet>(true))        
+        {
+            WarningIn
+            (
+                "fvMotionEngineMesh::addMeshZones()"
+            )   << "cellSet called " << userDefOutputNames[cellSetI]
+                << " does not exist. Continuing mesh motion without " << userDefOutputNames[cellSetI]
+                << " output cells" << endl;
+        }
+        else
+        {
+            cellSet outputCellSet(*this, userDefOutputNames[cellSetI]);
+
+            labelList outputCellSetList = outputCellSet.toc();
+
+            cz.append
+            (
+                new cellZone
+                (
+                    userDefOutputNames[cellSetI]+"OutputCells",
+                    outputCellSetList,
+                    nCellZones,
+                    cellZones()
+                )
+            );
+
+            nCellZones++;
+        }
+    }
+}
+
