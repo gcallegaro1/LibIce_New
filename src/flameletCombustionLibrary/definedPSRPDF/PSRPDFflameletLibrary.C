@@ -126,7 +126,9 @@ Foam::PSRPDFflameletLibrary::PSRPDFflameletLibrary
     pvSourceFromTime_(libraryDict_.lookup("pvSourceFromTime")),
     outputSpeciesW_(settingsDict_.lookup("outputSpeciesW")),
 
-    ATOL_(settingsDict_.lookupOrDefault("ATOL", 1))
+    ATOL_(settingsDict_.lookupOrDefault("ATOL", 1)),
+    limitRRInPhiRange_(libraryDict_.lookupOrDefault("limitRRInPhiRange", false))
+
 {
 
     Info << "stoichiometricMixtureFraction is " << stoichiometricMixtureFraction_ << endl;
@@ -150,6 +152,19 @@ Foam::PSRPDFflameletLibrary::PSRPDFflameletLibrary
     ZMaxForLibrary_ =  equivMaxForLibrary_/(equivMaxForLibrary_ - 1.0 + 1.0/stoichiometricMixtureFraction_);
 
     Info << "ZMaxForLibrary = " << ZMaxForLibrary_ << ", ZMinForLibrary = " << ZMinForLibrary_ << endl;
+
+    ZMinForRange_ = ZMinForLibrary_;
+    ZMaxForRange_ = ZMaxForLibrary_;
+    
+    if(limitRRInPhiRange_)
+    {
+        scalar equivMaxForRange(readScalar(libraryDict_.lookup("equivMaxForRange")));
+        scalar equivMinForRange(readScalar(libraryDict_.lookup("equivMinForRange")));
+
+        ZMinForRange_ =  equivMinForRange/(equivMinForRange - 1.0 + 1.0/stoichiometricMixtureFraction_);
+        ZMaxForRange_ =  equivMaxForRange/(equivMaxForRange - 1.0 + 1.0/stoichiometricMixtureFraction_);
+
+    }
 
     label nOutputSpecies = outputSpecies_.size();
 
@@ -916,7 +931,11 @@ Foam::tmp<volScalarField> Foam::PSRPDFflameletLibrary::pvSource
                     icPost = icPrev+1;
                 }
 
+
+                scalar ziForCdot = max(ZMinForRange_,min(zi, ZMaxForRange_));
+
                 scalar cDot = 0;
+
 
                 {
 
@@ -937,7 +956,8 @@ Foam::tmp<volScalarField> Foam::PSRPDFflameletLibrary::pvSource
                         ipNext,
                         pi,
                         Tui,
-                        zi,
+                        ziForCdot,
+                        //zi,
                         cInterval_[icPrev],
                         z2i,
                         c2i,

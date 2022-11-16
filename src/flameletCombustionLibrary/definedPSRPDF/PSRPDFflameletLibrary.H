@@ -130,6 +130,10 @@ private:
         scalarField outputSpeciesW_;
 
         scalar ATOL_;
+
+        Switch limitRRInPhiRange_;
+        scalar ZMinForRange_;
+        scalar ZMaxForRange_;
         
         //- Construct as copy (not implemented)
         PSRPDFflameletLibrary(const PSRPDFflameletLibrary&);

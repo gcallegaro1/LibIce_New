@@ -126,8 +126,9 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
 
     outputSpeciesW_(settingsDict_.lookup("outputSpeciesW")),
 
-    ATOL_(readScalar(libraryDict_.lookup("ATOL")))
+    ATOL_(readScalar(libraryDict_.lookup("ATOL"))),
 
+    limitRRInPhiRange_(libraryDict_.lookupOrDefault("limitRRInPhiRange", false))
 {
 
     if(libraryDict_.found("useNormalizedC"))
@@ -159,6 +160,19 @@ Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
     ZMinForLibrary_ =  equivMinForLibrary_/(equivMinForLibrary_ - 1.0 + 1.0/stoichiometricMixtureFraction_);
     ZMaxForLibrary_ =  equivMaxForLibrary_/(equivMaxForLibrary_ - 1.0 + 1.0/stoichiometricMixtureFraction_);
 
+    ZMinForRange_ = ZMinForLibrary_;
+    ZMaxForRange_ = ZMaxForLibrary_;
+    
+    if(limitRRInPhiRange_)
+    {
+        scalar equivMaxForRange(readScalar(libraryDict_.lookup("equivMaxForRange")));
+        scalar equivMinForRange(readScalar(libraryDict_.lookup("equivMinForRange")));
+
+        ZMinForRange_ =  equivMinForRange/(equivMinForRange - 1.0 + 1.0/stoichiometricMixtureFraction_);
+        ZMaxForRange_ =  equivMaxForRange/(equivMaxForRange - 1.0 + 1.0/stoichiometricMixtureFraction_);
+
+    }
+    
     Info << "ZMaxForLibrary = " << ZMaxForLibrary_ << ", ZMinForLibrary = " << ZMinForLibrary_ << endl;
 
     if(libraryDict_.found("tabulateEnthalpy"))
@@ -836,7 +850,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
 
                     scalar cDot = 0;
                     bool jumped = false;
-
+                    
+                    scalar ziForCdot = max(ZMinForRange_,min(zi, ZMaxForRange_));
 
                     if(pvSourceFromTime_)
                     {
@@ -853,7 +868,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                             ipNext,
                             pi,
                             Tui,
-                            zi,
+                            ziForCdot,
+                            //zi,
                             cInterval_[icPrev],
                             tableData_[tableData_.size()-5] // modified
                         );
@@ -870,7 +886,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                             ipNext,
                             pi,
                             Tui,
-                            zi,
+                            ziForCdot,
+                            //zi,
                             cInterval_[min(cInterval_.size()-1, max(icNext, icPrev+1))],
                             tableData_[tableData_.size()-5] // modified
                         );
@@ -929,7 +946,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                             jumped = true;
 
                             //pv1 = c1 + VSMALL;
-
+                            
+                            /*
                             Pout << "pv1Star > c1 - VSMALL, pv1 = " << pv1Star
                                     << ", c1 = " << c1
                                     << ", dtStar = " << dtStar
@@ -941,7 +959,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                                     << ", t0 = " << t0
                                     << ", t1 = " << t1
                                     << endl;
-
+                            */
+                            
                         }
 
                         if(mag(t1 - t0) < SMALL)
@@ -966,7 +985,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                             ipNext,
                             pi,
                             Tui,
-                            zi,
+                            ziForCdot,
+                            //zi,
                             cInterval_[icPrev],
     //                        pv1Normalized,
                             nonNormalizedCdot // modified
@@ -980,7 +1000,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
 
                         if(pv1Star > c1)
                         {
-
+                            
+                            /*
                             Pout << "pv1Star > c1 - VSMALL, pv1 = " << pv1Star
                                     << ", c1 = " << c1
                                     //<< ", dtStar = " << dtStar
@@ -990,7 +1011,8 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                                     << ", pv0 = " <<  pv0
                                     << ", celli = " <<  celli
                                     << endl;
-
+                            */
+                            
                             scalar dtStar = 0;
 
                             if(pv1Star >= cInterval_[cInterval_.size()-1]*(cMax - cMin))
@@ -1001,7 +1023,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                             {
                                 dtStar = (c1-pv0)/max(cDot, SMALL);
                             }
-                            Pout << "dtStar = " << dtStar << endl;
+                            //Pout << "dtStar = " << dtStar << endl;
 
                             //curDt = min(timeLeft, max(SMALL,min(ATOL_*deltaT, dtStar)));
 
