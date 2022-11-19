@@ -158,7 +158,8 @@ int main(int argc, char *argv[])
             // --- Pressure corrector loop
             while (pimple.correct())
             {
-                #include "pEqn.H"
+                //#include "pEqn.H"
+                #include "pEqnRhop.H"
             }
 
             if (pimple.turbCorr())
