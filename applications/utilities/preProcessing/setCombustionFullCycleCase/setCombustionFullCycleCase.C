@@ -428,9 +428,28 @@ int main(int argc, char *argv[])
     runCommand(cmd, test);
     
     cmd = "cp " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/T " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/Tu";
-    
     Info << "cmd = " << cmd << endl;
     runCommand(cmd, test);
+
+    {
+        forAll(otherSpecies, speci)
+        {
+
+            string cmd = "cp " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/" + otherSpecies[speci] + " " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/" + otherSpecies[speci] + "unburnt";
+            runCommand(cmd, test);
+                        
+        }
+                
+        // copy the fuel fields
+        {
+
+            string cmd = "cp " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/" + fuelName + " " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/" + fuelName + "unburnt";
+            runCommand(cmd, test);
+
+        }
+
+    }
+    
     
     if(resetZ)
     {
@@ -440,6 +459,7 @@ int main(int argc, char *argv[])
         cmd = "cp  " + initCaseName + "/0/Z2 " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
         runCommand(cmd, test);
     }
+
     
 
 
