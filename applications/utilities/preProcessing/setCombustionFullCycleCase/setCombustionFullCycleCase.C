@@ -335,8 +335,8 @@ int main(int argc, char *argv[])
                         angle = Foam::name(engineCycles.startTimes()[iMesh] + iCycle*720.0 );
                         #include "getCaseName.H"      
                         cmd += "/" + Foam::name(engineCycles.startTimes()[iMesh] + iCycle*720.0 );
-                        cmd += "/Yt" +  otherSpecies[speci];          
-                        
+                        //cmd += "/Yt" +  otherSpecies[speci];          
+                        cmd += "/" + otherSpecies[speci] + "unburnt";
                         Info << "cmd = " << cmd << endl;
                         runCommand(cmd, test);
                         
@@ -357,7 +357,8 @@ int main(int argc, char *argv[])
                     angle = Foam::name(engineCycles.startTimes()[iMesh] + iCycle*720.0 );
                     #include "getCaseName.H"      
                     cmd += "/" + Foam::name(engineCycles.startTimes()[iMesh] + iCycle*720.0 );
-                    cmd += "/Yt" +  fuelName;          
+                    //cmd += "/Yt" +  fuelName;          
+                    cmd += "/" + fuelName + "unburnt";
                         
                     Info << "cmd = " << cmd << endl;
                     runCommand(cmd, test);
