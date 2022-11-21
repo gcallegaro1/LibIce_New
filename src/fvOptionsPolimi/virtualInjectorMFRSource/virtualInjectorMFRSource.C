@@ -459,7 +459,7 @@ void Foam::fv::virtualInjectorMFRSource::addSup
 
 void Foam::fv::virtualInjectorMFRSource::addSup
 (
-    const volVectorField&, 
+    const volScalarField&, 
     fvMatrix<vector>& eqn,
     const label fieldI
 )
@@ -520,16 +520,18 @@ void Foam::fv::virtualInjectorMFRSource::addSup
     rhoAve /= VDashStar;
     
     scalar magUAve = (MassDotValue / rhoAve / A / Cd_);
-    direction_ /=  mag(direction_);
-
+    //direction_ /=  mag(direction_);
+ 
     if(fieldNames_[fieldI] == "U")
     {
-        //Info << "velocity source term :" << magUAve << endl;
-        UIndirectList<vector>(Su, cells_) = MassDotValue * magUAve * direction_ / VDashStar;
+        Info << "velocity source term :" << magUAve << endl;
+        UIndirectList<vector>(Su, cells_) = MassDotValue * magUAve * direction_/mag(direction_) / VDashStar;
         //Info << "velocity source term :" << magUAve << endl;
         eqn += Su;
         //Info << "add sourceterm to field: " << fieldNames_[fieldI] << endl;
     }
+
+
 
 }
 
@@ -547,7 +549,6 @@ bool Foam::fv::virtualInjectorMFRSource::read(const dictionary& dict)
         //setFieldData(coeffs_.subDict("involvedFields"));
         coeffs_.lookup("involvedFields") >> fieldNames_;
         applied_.setSize(fieldNames_.size(), false);
-
 
         return true;
     }
