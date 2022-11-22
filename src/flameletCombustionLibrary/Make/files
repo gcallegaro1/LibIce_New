@@ -23,5 +23,6 @@ pollutants/NOx/PSRNOxLibrary/PSRNOxLibrary.C
 pollutants/NOx/PSRPDFNOxLibrary/PSRPDFNOxLibrary.C
 
 dualFuelFlameletCombustionLibrary/dualFuelFlameletCombustionLibrary.C
+tripleFuelFlameletCombustionLibrary/tripleFuelFlameletCombustionLibrary.C
 
 LIB = $(POLIMI_LIBBIN)/libflameletCombustionLibrary
