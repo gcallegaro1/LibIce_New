@@ -278,14 +278,14 @@
 
         for (label i = 0; i < Y.size(); i++)
         {
-            volScalarField& Yi = YtmpTab[i];
+            volScalarField& Ytmpi = YtmpTab[i];
 
-            Yi.correctBoundaryConditions();
+            Ytmpi.correctBoundaryConditions();
 
-            if (YtmpTab[i].name() != inertSpecie)
+            if (Y[i].name() != inertSpecie)
             {
-                Yi.max(0.0);
-                Yt += Yi;
+                Ytmpi.max(0.0);
+                Yt += Ytmpi;
             }
             else
             {
