@@ -293,6 +293,8 @@
             }
         }
 
+        Pout << "Inert index = " << inertIndex << endl;
+
         YtmpTab[inertIndex] = scalar(1) - Yt;
         YtmpTab[inertIndex].max(0.0);
     }
