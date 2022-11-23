@@ -105,7 +105,7 @@ typedef gasHThermoPhysics gasMixtureProperties;
 int main(int argc, char *argv[])
 {
     #define CREATE_TIME createEngineTime.H
-    #define CREATE_MESH createEngineDynamicMesh.H    
+    #define CREATE_MESH createEngineDynamicMesh.H
     #define _isEngineSolver
     #define _withSpray
     #define _tabulatedKinetics
@@ -124,12 +124,12 @@ int main(int argc, char *argv[])
     #include "setLibICEStartEndTimes.H"
 
     #include "createEngineDynamicMesh.H"
-    
+
     #include "setOptions.H"
-    
+
     #include "createControl.H"
     #include "readEngineTimeControls.H"
-    
+
     #include "createFields.H"
     #include "createFieldRefs.H"
     #include "compressibleCourantNo.H"
@@ -144,8 +144,11 @@ int main(int argc, char *argv[])
     #include "createZZ2.H"
 
     #include "createFlameletLibrary.H"
+
+    #include "createTempTableFields.H"
+
     #include "createNOxLibrary.H"
-    
+
     #include "createSoot.H"
 
     #include "createTracers.H"
@@ -160,18 +163,18 @@ int main(int argc, char *argv[])
 
 
     #include "createBasicLibICEOutput.H"
-    #include "createBasicLibICEOutputSets.H"    
+    #include "createBasicLibICEOutputSets.H"
     #include "createChargeMotionsLibICEOutput.H"
     #include "createBasicSprayOutput.H"
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
     #include "createLibICEMixingOutput.H"
 
-    turbulence->validate();       
-    
+    turbulence->validate();
+
     #include "check2DSprayCase.H"
     #include "setInitialFlameletDomainAverageData.H"
-    
+
     bool firstTimeStep = true;
 
     #include "writeBasicLibICEOutput.H"
@@ -181,28 +184,28 @@ int main(int argc, char *argv[])
     #include "writeLibICEFlameletCombustionOutput.H"
     #include "writeLibICEMixingOutput.H"
     #include "writeChargeMotionsLibICEOutput.H"
-    
+
     #include "readTimeStepOptions.H"
     #include "createVariableTimeStep.H"
-    
+
     if(multipleTimeSteps)
     {
         #include "setVariableTimeStep.H"
     }
-    
+
     #include "readTimeStepList.H"
-        
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     scalar deltaP = 0;
-    
+
     Info<< "\nStarting time loop\n" << endl;
 
     while (pimple.run(runTime))
     {
         #include "readEngineTimeControls.H"
         #include "compressibleCourantNo.H"
-        
+
         scalar pAvOld = p.weightedAverage(mesh.V()).value();
         p0Work = pAvOld;
         v0Work = gSum(mesh.V())*nSectors;
@@ -221,12 +224,12 @@ int main(int argc, char *argv[])
         runTime++;
 
         Info<< "Time = " << runTime.timeName() << nl << endl;
-        
+
         #include "updateFlameletAverageData.H"
-        
+
         Info<< "Crank angle = " << runTime.theta() << runTime.unit() << endl;
 
-        //#ifndef _debugMemory        
+        //#ifndef _debugMemory
 
         autoPtr<volVectorField> rhoU;
         if (rhoUf.valid())
@@ -248,15 +251,15 @@ int main(int argc, char *argv[])
         {
             meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
         }
-        
+
         phi -= meshFlux;
 
         Info << "Evolving Spray" << endl;
-        
+
         //#ifndef _debugMemory
         parcels.evolve();
-        //#endif 
-        
+        //#endif
+
         surfaceScalarField phiNoRho = phi/fvc::interpolate(rho);
         volScalarField rhoOld = rho;
 
@@ -318,7 +321,7 @@ int main(int argc, char *argv[])
 
             #include "YEqn.H"
 
-            
+
             #include "huEqn.H"
             #include "hEqn.H"
 
@@ -347,11 +350,11 @@ int main(int argc, char *argv[])
         meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
 
         phi += meshFlux;
-                
+
         rho = thermo.rho();
         pAv = p.weightedAverage(mesh.V()).value();
         dpdt = fvc::ddt(p);
-        
+
         dpdtAv = (pAv - pAvOld)/runTime.deltaTValue();
 
         if (timeStepList)
@@ -407,19 +410,19 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutputSets.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
-        #include "writeLibICECombustionOutput.H"        
+        #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
         #include "writeChargeMotionsLibICEOutput.H"
 
         #include "spraySummary.H"
-        
+
         //#endif
-        
+
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"
             << nl << endl;
-            
+
         firstTimeStep = false;
     }
 

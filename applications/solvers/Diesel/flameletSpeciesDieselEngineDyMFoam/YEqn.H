@@ -95,7 +95,7 @@
     volScalarField::Boundary& bnormalizedC = normalizedC.boundaryFieldRef();
     //volScalarField::Boundary& bc = normalizedC.boundaryFieldRef();
     //volScalarField::Boundary& bnormalizedC = normalizedC.boundaryFieldRef();
-     
+
     Info << "Computing normalizedC, boundaryField" << endl;
     forAll(c.boundaryField(), patchi)
     {
@@ -181,6 +181,7 @@
             {
                 volScalarField& Yi = Y[i];
 
+                /*
                 solve
                 (
                     fvm::ddt(rho, Yi)
@@ -194,6 +195,36 @@
                     ,
                     "Yi"
                 );
+                */
+
+                fvScalarMatrix YEqn
+                (
+                    fvm::ddt(rho, Yi)
+                  + mvConvection->fvmDiv(phi, Yi)
+                  - fvm::laplacian((thermo.mu()+rSct * turbulence->mut()), Yi)
+                  ==
+                    RRi[i]
+                    #ifdef _withSpray
+                  +  parcels.SYi(i, Yi)
+                    #endif
+                );
+
+                if(outputZoneIndex > -1)
+                {
+
+                    labelList cells = mesh.cellZones()[outputZoneIndex];
+                    scalarField tabY(cells.size());
+
+                    forAll(tabY, czi)
+                    {
+                        tabY[czi] = YtmpTab[i][cells[czi]];
+                    }
+
+                    YEqn.setValues(cells, tabY);
+
+                }
+
+                solve(YEqn, "Yi");
 
                 Yi.max(0.0);
                 Yt += Yi;

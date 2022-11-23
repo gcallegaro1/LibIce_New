@@ -251,12 +251,14 @@
 
     c.correctBoundaryConditions();
 
+
+// begin old comment
+
     Info << "Updating composition" << endl;
 
-/*
     flamelets->updateComposition
     (
-        Y,
+        YtmpTab,
         Youtput,
         Z,
         segZ2,
@@ -266,9 +268,9 @@
         tuCut,
         p
     );
-    
+
     Info << "Updating composition end" << endl;
-    
+
     {
 
         label inertIndex = -1;
@@ -276,11 +278,11 @@
 
         for (label i = 0; i < Y.size(); i++)
         {
-            volScalarField& Yi = Y[i];
+            volScalarField& Yi = YtmpTab[i];
 
             Yi.correctBoundaryConditions();
 
-            if (Y[i].name() != inertSpecie)
+            if (YtmpTab[i].name() != inertSpecie)
             {
                 Yi.max(0.0);
                 Yt += Yi;
@@ -291,14 +293,19 @@
             }
         }
 
-        Y[inertIndex] = scalar(1) - Yt;
-        Y[inertIndex].max(0.0);
+        YtmpTab[inertIndex] = scalar(1) - Yt;
+        YtmpTab[inertIndex].max(0.0);
     }
 
-    forAll(Y, i)
+    forAll(YtmpTab, i)
     {
-        Info << Y[i].name() << ", max = " << max(Y[i]).value() << ", min = " << min(Y[i]).value() << endl;
+        Info << YtmpTab[i].name() << ", max = " << max(YtmpTab[i]).value() << ", min = " << min(YtmpTab[i]).value() << endl;
     }
+
+// end old comment
+
+/*
+
 */
 
     tmp<volScalarField> tnoC
