@@ -212,6 +212,8 @@
                 if(outputZoneIndex > -1)
                 {
 
+                    Pout << "Setting constraints" << endl;
+
                     labelList cells = mesh.cellZones()[outputZoneIndex];
                     scalarField tabY(cells.size());
 
@@ -221,6 +223,9 @@
                     }
 
                     YEqn.setValues(cells, tabY);
+
+                    Pout << "Constraints set" << endl;
+
 
                 }
 
