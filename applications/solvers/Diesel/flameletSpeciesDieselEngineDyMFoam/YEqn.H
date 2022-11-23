@@ -168,7 +168,57 @@
 
     c.correctBoundaryConditions();
 
+
     Info << "Updating composition" << endl;
+
+    flamelets->updateComposition
+    (
+        YtmpTab,
+        Youtput,
+        Z,
+        segZ2,
+        normalizedC,
+        segC2,
+        Chi,
+        tuCut,
+        p
+    );
+
+    Info << "Updating composition end" << endl;
+
+    {
+
+        label inertIndex = -1;
+        volScalarField Yt("Yt", 0.0*Y[0]);
+
+        for (label i = 0; i < Y.size(); i++)
+        {
+            volScalarField& Ytmpi = YtmpTab[i];
+
+            Ytmpi.correctBoundaryConditions();
+
+            if (Y[i].name() != inertSpecie)
+            {
+                Ytmpi.max(0.0);
+                Yt += Ytmpi;
+            }
+            else
+            {
+                inertIndex = i;
+            }
+        }
+
+        Pout << "Inert index = " << inertIndex << endl;
+
+        YtmpTab[inertIndex] = scalar(1) - Yt;
+        YtmpTab[inertIndex].max(0.0);
+    }
+
+    forAll(YtmpTab, i)
+    {
+        Info << YtmpTab[i].name() << ", max = " << max(YtmpTab[i]).value() << ", min = " << min(YtmpTab[i]).value() << endl;
+    }
+
 
     {
 
