@@ -127,8 +127,8 @@ void Foam::definedPSRflameletLibrary::RRi
         scalarField deltaYi(RRi.size());
         scalarField deltaYOi(RROi.size());
 
-        scalarField Yi0(RRi.size(), 0);
-        scalarField YOi0(RROi.size(), 0);
+        //scalarField Yi0(RRi.size(), 0);
+        //scalarField YOi0(RROi.size(), 0);
 
         scalarField Yi1(RRi.size(), 0);
         scalarField YOi1(RROi.size(), 0);
@@ -210,6 +210,7 @@ void Foam::definedPSRflameletLibrary::RRi
             );
 
 
+            /*
             scalarField interpData = multiLinearInterpolation
             (
                 icPrev,
@@ -226,7 +227,7 @@ void Foam::definedPSRflameletLibrary::RRi
                 ci,
                 tableData_
             );
-
+            
             forAll(Yi0, i)
             {
                 Yi0[i] = 0.0;
@@ -244,7 +245,7 @@ void Foam::definedPSRflameletLibrary::RRi
             {
                 YOi0[i] = interpData[2+nVirtualSpecies+i];
             }
-
+            */
 
             pv0 *= (cMax - cMin);
             pv00 *= (cMax - cMin);
@@ -377,11 +378,13 @@ void Foam::definedPSRflameletLibrary::RRi
             {
                 RRi[i][celli] = rho.oldTime()[celli]*(Yi1[i] - Y[i][celli])/deltaT;
             }
-
+            
+            /*
             forAll(RROi, i)
             {
                 RROi[i][celli] = rho.oldTime()[celli]*(YOi1[i] - YOi0[i])/deltaT;
             }
+            */
 
 
         }
