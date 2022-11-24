@@ -160,7 +160,8 @@ public:
         const volScalarField& ChiSt,
         const volScalarField& Tu,
         const volScalarField& p,
-        const volScalarField& rho
+        const volScalarField& rho,
+        const PtrList<volScalarField>& Y
     ) const 
     {
     

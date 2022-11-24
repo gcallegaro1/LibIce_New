@@ -45,7 +45,8 @@ void Foam::PSRPDFflameletLibrary::RRi
     const volScalarField& ChiSt,
     const volScalarField& Tu,
     const volScalarField& p,
-    const volScalarField& rho
+    const volScalarField& rho,
+    const PtrList<volScalarField>& Y
 ) const
 {
 
@@ -388,7 +389,7 @@ void Foam::PSRPDFflameletLibrary::RRi
 
             forAll(RRi, i)
             {
-                RRi[i][celli] = rho.oldTime()[celli]*(Yi1[i] - Yi0[i])/deltaT;
+                RRi[i][celli] = rho.oldTime()[celli]*(Yi1[i] - Y[i][celli])/deltaT;
             }
 
             forAll(RROi, i)
