@@ -56,7 +56,8 @@ flamelets->RRi
     ChiSt,
     Tu,
     p,
-    rho
+    rho,
+    Y
 );
 
 
