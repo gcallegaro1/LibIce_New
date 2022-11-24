@@ -254,6 +254,7 @@
 
 // begin old comment
 
+/*
     Info << "Updating composition" << endl;
 
     flamelets->updateComposition
@@ -305,6 +306,7 @@
     }
 
 // end old comment
+*/
 
 /*
 

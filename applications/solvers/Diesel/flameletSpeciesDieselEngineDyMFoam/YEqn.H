@@ -168,7 +168,7 @@
 
     c.correctBoundaryConditions();
 
-
+    /*
     Info << "Updating composition" << endl;
 
     flamelets->updateComposition
@@ -219,7 +219,8 @@
         Info << YtmpTab[i].name() << ", max = " << max(YtmpTab[i]).value() << ", min = " << min(YtmpTab[i]).value() << endl;
     }
 
-
+    */
+    
     {
 
         label inertIndex = -1;
@@ -231,7 +232,7 @@
             {
                 volScalarField& Yi = Y[i];
 
-                /*
+                
                 solve
                 (
                     fvm::ddt(rho, Yi)
@@ -245,8 +246,9 @@
                     ,
                     "Yi"
                 );
-                */
+                
 
+                /*
                 fvScalarMatrix YEqn
                 (
                     fvm::ddt(rho, Yi)
@@ -280,7 +282,8 @@
                 }
 
                 solve(YEqn, "Yi");
-
+                */
+                
                 Yi.max(0.0);
                 Yt += Yi;
             }
