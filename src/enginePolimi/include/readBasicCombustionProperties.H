@@ -18,21 +18,21 @@ dimensionedScalar Cchi("Cchi", dimless, 2.0);
 
 if(combustionProperties.found("Cchi"))
 {
-    Cchi = combustionProperties.found("Cchi");
+    Cchi = combustionProperties.lookup("Cchi");
 }
 
 dimensionedScalar Sct("Sct", dimless, 1.0);
 
 if(combustionProperties.found("Sct"))
 {
-    Sct = combustionProperties.found("Sct");
+    Sct = combustionProperties.lookup("Sct");
 }
 
 dimensionedScalar ScZ2("ScZ2", Sct);
 
 if(combustionProperties.found("ScZ2"))
 {
-    ScZ2 = combustionProperties.found("ScZ2");
+    ScZ2 = combustionProperties.lookup("ScZ2");
 }
 
 dimensionedScalar rSct = 1.0 / Sct;
