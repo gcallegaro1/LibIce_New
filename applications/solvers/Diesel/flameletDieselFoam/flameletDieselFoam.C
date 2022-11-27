@@ -216,6 +216,10 @@ int main(int argc, char *argv[])
         parcels.evolve();
 
         cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
+    
+
+        scalar totFuel = fvc::domainIntegrate(rho*Z).value();
+        #include "pvSource.H"
 
         #include "rhoEqn.H"
 
@@ -243,7 +247,7 @@ int main(int argc, char *argv[])
 
             #include "ZTracersEqn.H"
 
-            #include "pvSource.H"
+            //#include "pvSource.H"
 
             if(!useNormalizedC)
             {
