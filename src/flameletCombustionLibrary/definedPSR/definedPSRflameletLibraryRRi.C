@@ -210,42 +210,6 @@ void Foam::definedPSRflameletLibrary::RRi
             );
 
 
-            /*
-            scalarField interpData = multiLinearInterpolation
-            (
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                zi,
-                ci,
-                tableData_
-            );
-            
-            forAll(Yi0, i)
-            {
-                Yi0[i] = 0.0;
-            }
-
-            Yi0[fuelIndexes_[0]] = interpData[2+virtualIndexing::fuel];
-            Yi0[o2Index_] = interpData[2+virtualIndexing::O2];
-            Yi0[n2Index_] = interpData[2+virtualIndexing::N2];
-            Yi0[co2Index_] = interpData[2+virtualIndexing::CO2];
-            Yi0[h2oIndex_] = interpData[2+virtualIndexing::H2O];
-            Yi0[h2Index_] = interpData[2+virtualIndexing::H2];
-            Yi0[coIndex_] = interpData[2+virtualIndexing::CO];
-
-            forAll(YOi0, i)
-            {
-                YOi0[i] = interpData[2+nVirtualSpecies+i];
-            }
-            */
 
             pv0 *= (cMax - cMin);
             pv00 *= (cMax - cMin);
@@ -386,7 +350,87 @@ void Foam::definedPSRflameletLibrary::RRi
             }
             */
 
+        }
+        else
+        {
+            // compute reaction rate to account properly for the effects of fuel evaporation
 
+            getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
+
+            scalar cMin = multiLinearInterpolation
+            (
+                icPrev,
+                icNext,
+                izPrev,
+                izNext,
+                ituPrev,
+                ituNext,
+                ipPrev,
+                ipNext,
+                pi,
+                Tui,
+                zi,
+                pv0,
+                tableData_[tableData_.size() - 1] // modified
+            );
+
+            scalar cMax = multiLinearInterpolation
+            (
+                icPrev,
+                icNext,
+                izPrev,
+                izNext,
+                ituPrev,
+                ituNext,
+                ipPrev,
+                ipNext,
+                pi,
+                Tui,
+                zi,
+                pv0,
+                tableData_[tableData_.size() - 2] // modified
+            );
+
+            scalarField interpData1 = multiLinearInterpolation
+            (
+                icPrev,
+                icNext,
+                izPrev,
+                izNext,
+                ituPrev,
+                ituNext,
+                ipPrev,
+                ipNext,
+                pi,
+                Tui,
+                zi,
+                pv1Normalized,
+                tableData_
+            );
+
+            forAll(Yi1, i)
+            {
+                Yi1[i] = 0.0;
+            }
+
+            Yi1[fuelIndexes_[0]] = interpData1[2+virtualIndexing::fuel];
+            Yi1[o2Index_] = interpData1[2+virtualIndexing::O2];
+            Yi1[n2Index_] = interpData1[2+virtualIndexing::N2];
+            Yi1[co2Index_] = interpData1[2+virtualIndexing::CO2];
+            Yi1[h2oIndex_] = interpData1[2+virtualIndexing::H2O];
+            Yi1[h2Index_] = interpData1[2+virtualIndexing::H2];
+            Yi1[coIndex_] = interpData1[2+virtualIndexing::CO];
+
+            forAll(YOi1, i)
+            {
+                YOi1[i] = interpData1[2+nVirtualSpecies+i];
+            }
+
+            forAll(RRi, i)
+            {
+                RRi[i][celli] = rho.oldTime()[celli]*(Yi1[i] - Y[i][celli])/deltaT;
+            }
+            
         }
 
         if(zi < ZMinForLibrary_)

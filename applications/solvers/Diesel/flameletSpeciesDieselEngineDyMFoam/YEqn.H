@@ -241,7 +241,7 @@
                   ==
                     RRi[i]
                     #ifdef _withSpray
-                  +  parcels.SYi(i, Yi)
+                  //+  parcels.SYi(i, Yi) // evaporation is implicitly included in RRi
                     #endif
                     ,
                     "Yi"
