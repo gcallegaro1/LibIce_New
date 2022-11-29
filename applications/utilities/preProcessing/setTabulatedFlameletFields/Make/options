@@ -71,4 +71,4 @@ EXE_LIBS = \
     $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \
-    
+    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so    
