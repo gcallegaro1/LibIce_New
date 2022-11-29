@@ -351,7 +351,7 @@ void Foam::definedPSRflameletLibrary::RRi
             */
 
         }
-        else
+        else if(Z[celli] > 1e-3)
         {
             // compute reaction rate to account properly for the effects of fuel evaporation
 
