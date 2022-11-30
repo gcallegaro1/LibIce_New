@@ -314,18 +314,25 @@
             {
                 volScalarField& Yi = Ytracers[i];
 
-                solve
+                fvScalarMatrix YtiEqn
                 (
                     fvm::ddt(rho, Yi)
                   + mvConvection->fvmDiv(phi, Yi)
                   - fvm::laplacian((thermo.mu()+rSct * turbulence->mut()), Yi)
-                    #ifdef _withSpray
-                  -  parcels.SYi(i, Yi)
-                    #endif
-                   ,
-                   "Yi"
+                    //#ifdef _withSpray
+                  //-  parcels.SYi(i, Yi)
+                    //#endif
+                   //,
+                   //"Yi"
                 );
-
+                
+                if(!flamelets->assumeMixingLine())
+                {
+                    #ifdef _withSpray
+                    YtiEqn -= parcels.SYi(i, Yi);
+                    #endif
+                }
+                YtiEqn.solve("Yi");
                 Yi.max(0.0);
                 Yt += Yi;
             }

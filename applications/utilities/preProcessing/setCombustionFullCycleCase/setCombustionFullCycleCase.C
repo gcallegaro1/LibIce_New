@@ -439,6 +439,15 @@ int main(int argc, char *argv[])
     Info << "cmd = " << cmd << endl;
     runCommand(cmd, test);
 
+    if(resetZ)
+    {
+        cmd = "cp " + initCaseName + "/0/Z " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
+        runCommand(cmd, test);
+
+        cmd = "cp  " + initCaseName + "/0/Z2 " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
+        runCommand(cmd, test);
+    }
+
     forAll(utilitiesToRun, uti)
     {
         string cmd = utilitiesToRun[uti];
@@ -466,19 +475,11 @@ int main(int argc, char *argv[])
 
     }
 
-    if(resetZ)
-    {
-        cmd = "cp " + initCaseName + "/0/Z " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
-        runCommand(cmd, test);
-
-        cmd = "cp  " + initCaseName + "/0/Z2 " + caseMapTarget + "/" + Foam::name(combustionStartTime) + "/";
-        runCommand(cmd, test);
-    }
 
     // decompose the case
     if(decomposeFirstCase)
     {
-        cmd = "decomposePar -case " + caseMapTarget;
+        cmd = "decomposePar -case " + caseMapTarget + " -force";
         runCommand(cmd, test);
     }
 
