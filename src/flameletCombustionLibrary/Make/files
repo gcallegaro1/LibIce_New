@@ -11,6 +11,7 @@ definedPSRDualFuel/definedPSRDualFuel.C
 definedPSRPDF/PSRPDFflameletLibrary.C
 definedPSRPDF/PSRPDFflameletLibraryRRi.C
 ADFLibrary/ADFflameletLibrary.C
+ADFLibrary/ADFflameletLibraryRRi.C
 ADFParallelLibrary/ADFParallelflameletLibrary.C
 definedADFPDF/ADFPDFflameletLibrary.C
 FGMLibrary/FGMflameletLibrary.C
