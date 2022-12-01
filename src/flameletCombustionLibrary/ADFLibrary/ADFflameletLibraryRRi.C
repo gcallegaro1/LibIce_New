@@ -298,9 +298,7 @@ void Foam::ADFflameletLibrary::RRi
 
             }
 
-           // pvDot[celli] = rho[celli]*(pv1 - pv00)*(cMax - cMin)/deltaT;
             pvDot[celli] = rho[celli]*(pv1 - pv00)/deltaT;
-            // use non normalized data
 
             getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
 
@@ -413,7 +411,7 @@ void Foam::ADFflameletLibrary::RRi
                 Tui,
                 Chii,
                 zi,
-                pv0/(cMax - cMin),
+                pv0/(cMax[celli] - cMin[celli]),
                 z2i,
                 c2i,
                 tableData_[tableData_.size() - 1] // modified
@@ -440,7 +438,7 @@ void Foam::ADFflameletLibrary::RRi
                 Tui,
                 Chii,
                 zi,
-                pv0,
+                pv0/(cMax[celli] - cMin[celli]),
                 z2i,
                 c2i,
                 tableData_[tableData_.size() - 2] // modified
