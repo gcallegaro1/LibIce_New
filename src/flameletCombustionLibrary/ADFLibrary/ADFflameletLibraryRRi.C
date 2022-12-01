@@ -391,58 +391,6 @@ void Foam::ADFflameletLibrary::RRi
 
             getClosestIndexes(icPrev, icNext, max(pv0, minCForCDot_), cInterval_, 0, 1);
 
-            scalar cMin = multiLinearInterpolation
-            (
-                ic2Prev,
-                ic2Next,
-                iz2Prev,
-                iz2Next,
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                iChiPrev,
-                iChiNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                Chii,
-                zi,
-                pv0/(cMax[celli] - cMin[celli]),
-                z2i,
-                c2i,
-                tableData_[tableData_.size() - 1] // modified
-
-            );
-
-            scalar cMax = multiLinearInterpolation
-            (
-                ic2Prev,
-                ic2Next,
-                iz2Prev,
-                iz2Next,
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                iChiPrev,
-                iChiNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                Chii,
-                zi,
-                pv0/(cMax[celli] - cMin[celli]),
-                z2i,
-                c2i,
-                tableData_[tableData_.size() - 2] // modified
-            );
 
             scalarField interpData1 = multiLinearInterpolation
             (
@@ -464,7 +412,7 @@ void Foam::ADFflameletLibrary::RRi
                 Tui,
                 Chii,
                 zi,
-                pv0,
+                0,
                 z2i,
                 c2i,
                 tableData_
