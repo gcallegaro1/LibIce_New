@@ -413,7 +413,7 @@ void Foam::ADFflameletLibrary::RRi
                 Tui,
                 Chii,
                 zi,
-                pv0,
+                pv0/(cMax - cMin),
                 z2i,
                 c2i,
                 tableData_[tableData_.size() - 1] // modified
