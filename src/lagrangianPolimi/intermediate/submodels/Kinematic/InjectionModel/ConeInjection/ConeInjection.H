@@ -395,7 +395,7 @@ public:
 
             virtual scalar Cd() const
             {
-                return Cd_.integrate(0, duration_)/duration_;
+                return Cd_.integrate(0, duration_)/this->owner().db().time().userTimeToTime(duration_);
             }
 
             virtual scalar duration() const

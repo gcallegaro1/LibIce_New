@@ -112,6 +112,13 @@ Foam::SprayCloud<CloudType>::SprayCloud
         forAll(this->injectors(), inji)
         {
             scalar averageVelocity = this->injectors()[inji].massTotal()/rhoFuel/this->injectors()[inji].area()/this->injectors()[inji].duration()/this->injectors()[inji].Cd();
+            
+            Info << "this->injectors()[inji].massTotal() = " << this->injectors()[inji].massTotal() << endl;
+            Info << "rhoFuel = " << rhoFuel << endl;
+            Info << "this->injectors()[inji].area() = " << this->injectors()[inji].area() << endl;
+            Info << "this->injectors()[inji].duration() = " << this->injectors()[inji].duration() << endl;
+            Info << "this->injectors()[inji].Cd() = " << this->injectors()[inji].Cd() << endl;
+
             Info << "Average Velocity for injector " << inji << ": " << averageVelocity << " m/s" << endl;
             Info << "Average Injection pressure for injector " << inji << ": " << rhoFuel * sqr(averageVelocity) / 2.0 / 1e5 << " bar" << endl;
         }
