@@ -115,6 +115,10 @@ flameletsFuel3_
     )
 ),
 
+
+tMinForLibrary_(SMALL),
+tMaxForLibrary_(GREAT),
+
 outputSpeciesFuel1ToGlobalOutputSpeciesAddressing_(0),
 outputSpeciesFuel2ToGlobalOutputSpeciesAddressing_(0),
 outputSpeciesFuel3ToGlobalOutputSpeciesAddressing_(0),

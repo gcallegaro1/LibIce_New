@@ -332,12 +332,11 @@
 
     Info << "max rhou = " << max(rhou.internalField()) << ", min rhou = " << min(rhou.internalField()) << endl;
     Info << "max rho = " << max(rho.internalField()) << ", min rho = " << min(rho.internalField()) << endl;
-    
-    Info << "Tmin = " << flamelets.tMinForLibrary() << endl;
+   
 
     forAll(tuCut, celli)
     {
-        tuCut[celli] = max(Tu[celli], flamelets.tMinForLibrary());
+        tuCut[celli] = Tu[celli];
     }
 
     minrhou = min(rhou.internalField()).value();
