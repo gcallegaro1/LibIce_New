@@ -183,7 +183,7 @@ int main(int argc, char *argv[])
         #include "writeLibICEFuelCheckOutput.H" 
         #include "writeDropletDistributionOutput.H"
         #include "writeDropletCollisionOutput.H"
-        #include "createLibICEMixingOutput.H"
+        #include "writeLibICEMixingOutput.H"
 
         rho = thermo.rho();
 

@@ -201,7 +201,7 @@ if(!firstTimeStep)
             if(massInEquivValues[gi] > 1e-10)
             {
                 #ifdef _nonReacting
-                tempInEquivValues[gi] = mixture.THe(hInEquivValues[gi]/massInEquivValues[gi], 1e5, 1000.0);
+                tempInEquivValues[gi] = mixture.THE(hInEquivValues[gi]/massInEquivValues[gi], 1e5, 1000.0);
                 #else
                 tempInEquivValues[gi] = mixture.THa(hInEquivValues[gi]/massInEquivValues[gi], 1e5, 1000.0);
                 #endif
