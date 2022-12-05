@@ -245,7 +245,10 @@ int main(int argc, char *argv[])
     }
 
     if(irci == -1 || erci == -1 || lcci == 1)
-    {
+    {   
+        Info << "irci = " << irci << endl;
+        Info << "erci = " << irci << endl;
+        Info << "lcci = " << irci << endl;
         FatalErrorIn("Cannot find combustionStartTime or combustionEndTime") << abort(FatalError);
         //FatalErrorIn("The sum of number of flamelets per injector does not match the total number of flamelets") << abort(FatalError);
     }
