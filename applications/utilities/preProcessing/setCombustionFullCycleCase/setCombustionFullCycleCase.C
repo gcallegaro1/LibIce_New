@@ -244,7 +244,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    if(irci == -1 || erci == -1 || lcci == 1)
+    if(irci == -1 || erci == -1 || lcci == -1)
     {   
         Info << "irci = " << irci << endl;
         Info << "erci = " << irci << endl;
