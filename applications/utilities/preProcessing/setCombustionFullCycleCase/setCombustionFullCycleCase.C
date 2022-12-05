@@ -232,11 +232,11 @@ int main(int argc, char *argv[])
                 << ", dComb end = " << mag(caseStartTime-combustionEndTime)
                 << endl;                
 
-            if(combustionStartTime == caseStartTime)
+            if(mag(combustionStartTime-caseStartTime) < SMALL)
             {
                 irci = iMesh;
             }
-            if(combustionEndTime == caseStartTime)
+            if(mag(combustionEndTime-caseStartTime) < SMALL)
             {
                 erci = iMesh;
             }
