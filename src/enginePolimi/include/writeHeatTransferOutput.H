@@ -1,3 +1,4 @@
+
 label nWalls = 0;
 scalarField surfHeat(nWalls);
 {
@@ -34,9 +35,9 @@ scalarField surfHeat(nWalls);
                 curPatch++;
             }
         }
-        
+
         volScalarField::Boundary& wallHeatFluxBoundary = wallHeatFlux.boundaryFieldRef();
-        
+
         forAll(wallHeatFluxBoundary, patchi)
         {
             wallHeatFluxBoundary[patchi] = patchHeatFlux[patchi];
@@ -63,14 +64,14 @@ if
             forAll(surfHeat, kk)
             {
                 heatOut << surfHeat[kk] * nSectors / (runTime.rpm().value()*6.0)  << "\t" ;
-                
+
                 #ifdef _splitHeatTransfer
                     *splitHeatOut[kk] << runTime.timeName() << "\t" << surfHeat[kk] * nSectors / (runTime.rpm().value()*6.0) << endl;
                 #endif
             }
 
             heatOut << endl;
-            
+
             totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors  / (runTime.rpm().value()*6.0) << endl;
 
         #else
@@ -80,14 +81,14 @@ if
             forAll(surfHeat, kk)
             {
                 heatOut << surfHeat[kk] * nSectors  << "\t" ;
-                
+
                 #ifdef _splitHeatTransfer
                     *splitHeatOut[kk] << runTime.timeName() << "\t" << surfHeat[kk] * nSectors << endl;
                 #endif
             }
 
             heatOut << endl;
-            
+
             totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors   << endl;
 
         #endif

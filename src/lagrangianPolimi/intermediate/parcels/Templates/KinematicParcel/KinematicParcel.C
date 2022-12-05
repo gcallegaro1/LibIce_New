@@ -220,12 +220,12 @@ const Foam::vector Foam::KinematicParcel<ParcelType>::calcVelocity
     const vector deltaUncp = ancp*dt;
     const vector deltaUcp = deltaU - deltaUncp;
     
-    vector Ustar = (acp + U_/dt)/(1/dt + bcp);
+    //vector Ustar = (acp + U_/dt)/(1/dt + bcp);
     //Pout << "Ustar = " << Ustar << ", dt = " << dt << ", acp = " << acp << ", bcp = " << bcp << endl;
     
     //vector oMom = mass * U_;
 
-    vector Uold = U_;     
+    //vector Uold = U_;     
         
     // Calculate the new velocity and the momentum transfer terms
     vector Unew = U_ + deltaU;

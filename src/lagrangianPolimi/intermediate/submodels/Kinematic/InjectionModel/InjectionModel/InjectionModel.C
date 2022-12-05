@@ -458,7 +458,7 @@ void Foam::InjectionModel<CloudType>::inject
     if (prepareForNextTimeStep(time, newParcels, newVolumeFraction))
     {
 
-        scalar newMassToAdd = newVolumeFraction*massTotal_;
+        //scalar newMassToAdd = newVolumeFraction*massTotal_;
     
         const scalar trackTime = this->owner().solution().trackTime();
         const polyMesh& mesh = this->owner().mesh();

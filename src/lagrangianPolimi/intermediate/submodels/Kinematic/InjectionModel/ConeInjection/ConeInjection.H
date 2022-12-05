@@ -427,9 +427,7 @@ public:
 
             virtual scalar curMfr(scalar t) const
             {
-                const scalar A = 0.25*pi*(sqr(dOuter_) - sqr(dInner_));
-//                 const scalar massFlowRate =
-                    (refLHV_/curLHV_) * this->massTotal()*flowRateProfile_.value(this->owner().db().time().timeToUserTime(t))/this->volumeTotal();
+                //const scalar A = 0.25*pi*(sqr(dOuter_) - sqr(dInner_));
                 const scalar massFlowRate = (refLHV_/curLHV_) * this->massTotal()*flowRateProfile_.value(this->owner().db().time().timeToUserTime(t-this->SOI_))/this->volumeTotal();
                 return massFlowRate;
             }

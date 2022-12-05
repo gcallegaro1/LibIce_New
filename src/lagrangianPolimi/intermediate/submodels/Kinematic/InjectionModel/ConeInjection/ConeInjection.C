@@ -426,7 +426,7 @@ Foam::scalar Foam::ConeInjection<CloudType>::thetaOuter
            // scalar weberLiquid = rhoFuel * sqr(Umag) * dOuter_ / sigma;
             //scalar reynoldsLiquid = rhoFuel * (Umag) * dOuter_ / muLiquid;
             scalar A = 3.0 + LDRatio_*0.28;
-            scalar ftGam = 0;
+            //scalar ftGam = 0;
             scalar ft = sqrt(3.0)/6.0;
 
             if(!constantFt_)
