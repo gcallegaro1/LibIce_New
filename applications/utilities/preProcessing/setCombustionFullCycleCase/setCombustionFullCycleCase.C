@@ -225,7 +225,12 @@ int main(int argc, char *argv[])
             scalar caseStartTime =
                 engineCycles.startTimes()[iMesh] + iCycle*720;
             
-            Info << "caseStartTime = " << caseStartTime << endl;
+            Info << "caseStartTime = " << caseStartTime 
+                << ", combustionStartTime = " << combustionStartTime
+                << ", combustionEndTime = " << combustionEndTime
+                << ", dComb start = " << mag(caseStartTime-combustionStartTime)
+                << ", dComb end = " << mag(caseStartTime-combustionEndTime)
+                << endl;                
 
             if(combustionStartTime == caseStartTime)
             {
