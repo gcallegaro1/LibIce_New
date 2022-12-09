@@ -183,11 +183,12 @@ fvc::correctRhoUf(rhoUf, rho, U, phi);
 if (thermo.dpdt())
 {
     dpdt = fvc::ddt(p);
-    
-    DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
+    DpDt = fvc::ddt(p);
+    //DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
     
     if (mesh.moving())
     {
         dpdt -= fvc::div(fvc::meshPhi(rho, U), p);
+        DpDt -= fvc::div(fvc::meshPhi(rho, U), p);
     }
 }
