@@ -122,7 +122,7 @@ rotaryWankelInterpEngineMesh::~rotaryWankelInterpEngineMesh()
 bool rotaryWankelInterpEngineMesh::update()
 {
     
-/*    
+
     if (displacement_)
     {
         fvMesh::movePoints(points0_() + pointInterpolator_.curPointField()());
@@ -131,8 +131,8 @@ bool rotaryWankelInterpEngineMesh::update()
     {
         fvMesh::movePoints(pointInterpolator_.curPointField());
     }
-*/
 
+/*
     if (displacement_)
     {
         pointField newPoints = points0_() + pointInterpolator_.curPointField()();
@@ -207,6 +207,7 @@ bool rotaryWankelInterpEngineMesh::update()
 //        fvMesh::movePoints(newPoints);
     }
 
+*/
 
     velocityMotionCorrection_.update();
 

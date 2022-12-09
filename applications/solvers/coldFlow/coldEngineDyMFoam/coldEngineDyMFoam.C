@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
             meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
         }
 
-        //phi -= meshFlux;
+        phi -= meshFlux;
         
         const volScalarField::Internal& rhoi = rho.internalField();
         
@@ -179,7 +179,7 @@ int main(int argc, char *argv[])
     
         #include "checkTimeStepList.H"
 
-        //phi += meshFlux;
+        phi += meshFlux;
 
         runTime.write();
 
