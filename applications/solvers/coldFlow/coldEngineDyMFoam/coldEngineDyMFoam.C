@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
             meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
         }
 
-        phi -= meshFlux;
+        //phi -= meshFlux;
         
         const volScalarField::Internal& rhoi = rho.internalField();
         
@@ -158,8 +158,8 @@ int main(int argc, char *argv[])
             // --- Pressure corrector loop
             while (pimple.correct())
             {
-                #include "pEqn.H"
-                //#include "pEqnRhop.H"
+                //#include "pEqn.H"
+                #include "pEqnRhop.H"
             }
 
             if (pimple.turbCorr())
@@ -170,16 +170,16 @@ int main(int argc, char *argv[])
         }
 
         //#include "logSummary.H"
-
+        rho = thermo.rho();
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicLibICEOutputSets.H"
         #include "writeChargeMotionsLibICEOutput.H"
     
-        rho = thermo.rho();
+
     
         #include "checkTimeStepList.H"
 
-        phi += meshFlux;
+        //phi += meshFlux;
 
         runTime.write();
 

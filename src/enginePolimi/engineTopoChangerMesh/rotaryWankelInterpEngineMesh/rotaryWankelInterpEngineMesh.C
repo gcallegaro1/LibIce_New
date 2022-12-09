@@ -122,6 +122,7 @@ rotaryWankelInterpEngineMesh::~rotaryWankelInterpEngineMesh()
 bool rotaryWankelInterpEngineMesh::update()
 {
     
+/*    
     if (displacement_)
     {
         fvMesh::movePoints(points0_() + pointInterpolator_.curPointField()());
@@ -130,6 +131,82 @@ bool rotaryWankelInterpEngineMesh::update()
     {
         fvMesh::movePoints(pointInterpolator_.curPointField());
     }
+*/
+
+    if (displacement_)
+    {
+        pointField newPoints = points0_() + pointInterpolator_.curPointField()();
+
+        if (engTime().foundObject<surfaceScalarField>("phi"))
+        {
+            surfaceScalarField& phi =
+                engTime().lookupObjectRef<surfaceScalarField>("phi");
+
+            const volScalarField& rho =
+                engTime().lookupObject<volScalarField>("rho");
+
+            const volVectorField& U =
+                engTime().lookupObject<volVectorField>("U");
+
+            bool absolutePhi = false;
+            if (moving())
+            {
+                phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+                absolutePhi = true;
+            }
+
+            movePoints(newPoints);
+
+            if (absolutePhi)
+            {
+                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+            }
+        }
+        else
+        {
+            movePoints(newPoints);
+        }
+
+        //fvMesh::movePoints(newPoints);
+    }
+    else
+    {
+        pointField newPoints = pointInterpolator_.curPointField();
+        
+        if (engTime().foundObject<surfaceScalarField>("phi"))
+        {
+            surfaceScalarField& phi =
+                engTime().lookupObjectRef<surfaceScalarField>("phi");
+
+            const volScalarField& rho =
+                engTime().lookupObject<volScalarField>("rho");
+
+            const volVectorField& U =
+                engTime().lookupObject<volVectorField>("U");
+
+            bool absolutePhi = false;
+            if (moving())
+            {
+                phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+                absolutePhi = true;
+            }
+
+            movePoints(newPoints);
+
+            if (absolutePhi)
+            {
+                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
+            }
+        }
+        else
+        {
+            movePoints(newPoints);
+        }
+
+
+//        fvMesh::movePoints(newPoints);
+    }
+
 
     velocityMotionCorrection_.update();
 

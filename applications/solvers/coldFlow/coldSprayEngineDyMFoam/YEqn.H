@@ -21,7 +21,7 @@ tmp<fv::convectionScheme<scalar>> mvConvection
 
             const volScalarField::Internal& Yii = Yi.internalField();
             
-            Info << "max " << Yi.name() <<  " PRE = " << max(Yii) << ", min " << Yi.name() << "  PRE = " << min(Yii) << ", mass = " << fvc::domainIntegrate(rho*Yii).value() << endl;
+            //Info << "max " << Yi.name() <<  " PRE = " << max(Yii) << ", min " << Yi.name() << "  PRE = " << min(Yii) << ", mass = " << fvc::domainIntegrate(rho*Yii).value() << endl;
             
             fvScalarMatrix YEqn
             (
@@ -46,11 +46,16 @@ tmp<fv::convectionScheme<scalar>> mvConvection
             Yi.max(0.0);
             Yt += Yi;
 
-            Info << "max " << Yi.name() <<  " POST = " << max(Yii) << ", min " << Yi.name() << "  POST = " << min(Yii) << ", mass = " << fvc::domainIntegrate(rho*Yii).value() << endl;
+            //Info << "max " << Yi.name() <<  " POST = " << max(Yii) << ", min " << Yi.name() << "  POST = " << min(Yii) << ", mass = " << fvc::domainIntegrate(rho*Yii).value() << endl;
 
         }
     }
 
     Y[inertIndex] = scalar(1) - Yt;
     Y[inertIndex].max(0.0);
+}
+
+forAll(Y, i)
+{
+    Info << "max " << Y[i].name() <<  " POST = " << max(Y[i]).value() << ", min " << Y[i].name() << "  POST = " << min(Y[i]).value() << ", mass = " << fvc::domainIntegrate(rho*Y[i]).value() << endl;
 }

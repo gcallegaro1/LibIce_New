@@ -33,6 +33,6 @@ alphatWallFunctions/unburnedAngelbergerWallFunction/unburnedAngelbergerWallFunct
 alphatWallFunctions/unburnedHanReitzWallFunction/unburnedHanReitzWallFunctionFvPatchScalarField.C
 alphatWallFunctions/unburnedHuhChangWallFunction/unburnedHuhChangWallFunctionFvPatchScalarField.C
 
-
+movingWallVelocityNormal/movingWallVelocityNormalFvPatchVectorField.C
 
 LIB = $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi
