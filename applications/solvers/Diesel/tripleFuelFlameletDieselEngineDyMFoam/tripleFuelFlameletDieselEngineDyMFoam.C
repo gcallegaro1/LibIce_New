@@ -266,6 +266,8 @@ int main(int argc, char *argv[])
                 new volScalarField::Internal ("evapSpray"+Foam::name(ns), parcels.Srho(ns)())
             );
         }
+
+        #include "pvSource.H"
         
 #       include "rhoEqn.H"
 
@@ -294,7 +296,7 @@ int main(int argc, char *argv[])
             #include "ZEqns.H"
             #include "ZTracersEqn.H"
 
-            #include "pvSource.H"
+            //#include "pvSource.H"
 
             if(!useNormalizedC)
             {

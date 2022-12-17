@@ -132,6 +132,7 @@ int main(int argc, char *argv[])
 
         if(mesh.moving())
         {
+            //phi = fvc::interpolate(rho*U) & mesh.Sf();
             meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
         }
 
@@ -158,8 +159,8 @@ int main(int argc, char *argv[])
             // --- Pressure corrector loop
             while (pimple.correct())
             {
-                //#include "pEqn.H"
-                #include "pEqnRhop.H"
+                #include "pEqn.H"
+                //#include "pEqnRhop.H"
             }
 
             if (pimple.turbCorr())

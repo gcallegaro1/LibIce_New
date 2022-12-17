@@ -178,7 +178,7 @@ fvOptions.correct(U);
 K = 0.5*magSqr(U);
 
 // Correct rhoUf if the mesh is moving
-fvc::correctRhoUf(rhoUf, rho, U, phi);
+//fvc::correctRhoUf(rhoUf, rho, U, phi);
 
 if (thermo.dpdt())
 {
