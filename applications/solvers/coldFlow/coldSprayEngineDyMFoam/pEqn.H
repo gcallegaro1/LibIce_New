@@ -30,8 +30,24 @@ if (pimple.transonic())
         )
     );
 
-    fvc::makeRelative(phid, psi, U);
+    //fvc::makeRelative(phid, psi, U);
     //MRF.makeRelative(fvc::interpolate(psi), phid);
+    
+    surfaceScalarField meshFlux = fvc::interpolate(psi)*fvc::meshPhi(psi, U);
+
+    surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
+    forAll(phiFixPatchIDs, patchi)
+    {
+        label patchID = phiFixPatchIDs[patchi];
+        forAll(bMeshFlux[patchID], facei)
+        {
+            bMeshFlux[patchID][facei] = 0.0;
+        }
+
+    }
+    
+    phid -= meshFlux;
+
 
     surfaceScalarField::Boundary& phidb =  phid.boundaryFieldRef();
     surfaceScalarField::Boundary& phib =  phi.boundaryFieldRef();
@@ -95,7 +111,24 @@ else
       //+ MRF.zeroFilter(rhorAUf*fvc::ddtCorr(rho, U, phi, rhoUf))
     );
 
-    fvc::makeRelative(phiHbyA, rho, U);
+    //fvc::makeRelative(phiHbyA, rho, U);
+
+    surfaceScalarField meshFlux = fvc::meshPhi(rho, U);
+
+    surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
+    forAll(phiFixPatchIDs, patchi)
+    {
+        label patchID = phiFixPatchIDs[patchi];
+        forAll(bMeshFlux[patchID], facei)
+        {
+            bMeshFlux[patchID][facei] = 0.0;
+        }
+
+    }
+
+    phiHbyA -= fvc::interpolate(rho)*meshFlux;
+
+
     //MRF.makeRelative(fvc::interpolate(rho), phiHbyA);
 
     // Update the pressure BCs to ensure flux consistency

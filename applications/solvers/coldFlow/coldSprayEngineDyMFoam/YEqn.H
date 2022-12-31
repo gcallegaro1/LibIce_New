@@ -9,6 +9,11 @@ tmp<fv::convectionScheme<scalar>> mvConvection
     )
 );
 
+forAll(Y, i)
+{
+    Y[i].correctBoundaryConditions(); 
+}   
+
 {
 
     volScalarField Yt(0.0*Y[0]);
@@ -59,3 +64,9 @@ forAll(Y, i)
 {
     Info << "max " << Y[i].name() <<  " POST = " << max(Y[i]).value() << ", min " << Y[i].name() << "  POST = " << min(Y[i]).value() << ", mass = " << fvc::domainIntegrate(rho*Y[i]).value() << endl;
 }
+
+forAll(Y, i)
+{
+    Y[i].correctBoundaryConditions(); 
+}   
+

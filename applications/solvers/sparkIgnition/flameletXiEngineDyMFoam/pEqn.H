@@ -30,8 +30,23 @@ if (pimple.transonic())
         )
     );
 
-    fvc::makeRelative(phid, psi, U);
+    //fvc::makeRelative(phid, psi, U);
     //MRF.makeRelative(fvc::interpolate(psi), phid);
+
+    surfaceScalarField meshFlux = fvc::interpolate(psi)*fvc::meshPhi(psi, U);
+
+    surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
+    forAll(phiFixPatchIDs, patchi)
+    {
+        label patchID = phiFixPatchIDs[patchi];
+        forAll(bMeshFlux[patchID], facei)
+        {
+            bMeshFlux[patchID][facei] = 0.0;
+        }
+
+    }
+    
+    phid -= meshFlux;
 
     while (pimple.correctNonOrthogonal())
     {
@@ -68,8 +83,23 @@ else
         )
     );
 
-    fvc::makeRelative(phiHbyA, rho, U);
+    //fvc::makeRelative(phiHbyA, rho, U);
     //MRF.makeRelative(fvc::interpolate(rho), phiHbyA);
+
+    surfaceScalarField meshFlux = fvc::meshPhi(rho, U);
+
+    surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
+    forAll(phiFixPatchIDs, patchi)
+    {
+        label patchID = phiFixPatchIDs[patchi];
+        forAll(bMeshFlux[patchID], facei)
+        {
+            bMeshFlux[patchID][facei] = 0.0;
+        }
+
+    }
+
+    phiHbyA -= fvc::interpolate(rho)*meshFlux;
 
     while (pimple.correctNonOrthogonal())
     {

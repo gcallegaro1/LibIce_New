@@ -85,8 +85,6 @@ Description
 #include "unburnedHuhChangWallFunctionFvPatchScalarField.H"
 
 #include "ODESystem.H"
-//#include "psiChemistryModel.H" //USEFUL ?
-//#include "TDACChemistryModel.H" //USEFUL ?
 
 #include "engineTime.H"
 #include "engineTopoChangerMesh.H"
@@ -99,13 +97,10 @@ Description
 #include "janafThermo.H"
 #include "absoluteEnthalpy.H"
 
-//#include "fvIOoptionList.H" //USEFUL ?
 
 #include "NOxLibrary.H"
 
 #include "laminarFlameSpeed.H"
-//#include "flameSurfaceDensityModel.H"
-//#include "flameSurfaceDensityFunctions.H"
 #include "ignition.H"
 #include "flameKernelModel.H"
 
@@ -149,6 +144,8 @@ int main(int argc, char *argv[])
     
     #include "createZZ2.H"
 
+    #include "readMeshFluxOptions.H"
+
     #include "createFlameletLibrary.H"
         
     #include "createNOxLibrary.H"
@@ -160,12 +157,6 @@ int main(int argc, char *argv[])
     }
 
     #include "createSoot.H"
-
-//    #include "createRefinementField.H"            //NOT USEFUL <----- TO BE REMOVED!
-
-//    #include "readGravitationalAcceleration.H"    //ALREADY INCLUDED IN flameletDieselFoam/createFields.H <----- TO BE REMOVED!
-//    #include "readCombustionProperties.H"         //ALREADY INCLUDED IN flameletDieselFoam/readBasicCombustionProperties.H <----- TO BE REMOVED!
-//    #include "readTurbulenceProperties.H"         //NOT USEFUL <----- TO BE REMOVED!
 
     #include "createTracers.H"
     #include "createhhu.H"
@@ -179,15 +170,10 @@ int main(int argc, char *argv[])
     
     #include "createNOxFields.H"
     #include "createFlameSurfaceDensityModel.H"
-//#   include "createActivationTemp.H"
-//#   include "createLewisNumber.H"
     #include "createAverageFreshMixture.H"
     #include "create1DFlameKernel.H"
     
     #include "createhbTb.H"
-
-//    #include "createEngineOutput.H"           //<---- ALREADY INCLUDED in all previous "create*.H" headers
-//    #include "createEngineOutputFolder.H"     //NOT USEFUL <----- TO BE REMOVED!
 
     #include "createBasicLibICEOutput.H"   
     #include "createHeatTransferOutput.H"
@@ -213,11 +199,6 @@ int main(int argc, char *argv[])
         #include "writeBasicSprayOutput.H"       
     #endif
     
-
-//    #include "writeHeatFluxes.H"              //<---- ALREADY INCLUDED in writeHeatTransferOutput.H
-//    #include "infoDataOutput.H"               //<---- ALREADY INCLUDED in all previous "write*.H" headers
-//    #include "writeEngineOutputFolder.H"      //NOT USEFUL <----- TO BE REMOVED!
-
     #include "createPreMainChambersOutput.H"
     
     #include "createJetFields.H"
@@ -282,6 +263,16 @@ int main(int argc, char *argv[])
         if(mesh.moving())
         {
             meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
+        }
+
+        surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
+        forAll(phiFixPatchIDs, patchi)
+        {
+            label patchID = phiFixPatchIDs[patchi];
+            forAll(bMeshFlux[patchID], facei)
+            {
+                bMeshFlux[patchID][facei] = 0.0;
+            }
         }
 
         phi -= meshFlux;
