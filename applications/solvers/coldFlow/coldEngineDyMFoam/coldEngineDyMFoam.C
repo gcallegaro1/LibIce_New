@@ -52,6 +52,7 @@ Description
 
 #include "wedgeFvPatch.H"
 #include "cyclicFvPatch.H"
+#include "wallFvPatch.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -92,14 +93,17 @@ int main(int argc, char *argv[])
     #include "readMeshFluxOptions.H"
     
     #define _isEngineSolver
+    #define _nonReacting
 
     #include "createBasicLibICEOutput.H"
+    #include "createHeatTransferOutput.H"
 
     #include "createBasicLibICEOutputSets.H"
 
     #include "createChargeMotionsLibICEOutput.H"
 
     #include "writeBasicLibICEOutput.H"
+    #include "writeHeatTransferOutput.H"
 
     #include "writeBasicLibICEOutputSets.H"
 
@@ -185,6 +189,9 @@ int main(int argc, char *argv[])
         //#include "logSummary.H"
         rho = thermo.rho();
         #include "writeBasicLibICEOutput.H"
+        #include "writeHeatTransferOutput.H"
+        #include "writePatchHeatTransfer.H"
+
         #include "writeBasicLibICEOutputSets.H"
         #include "writeChargeMotionsLibICEOutput.H"
     

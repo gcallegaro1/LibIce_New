@@ -3,8 +3,20 @@ label nWalls = 0;
 scalarField surfHeat(nWalls);
 {
         Info << "writing heat fluxes" << endl;
+
+        #ifdef _nonReacting
+
+        volScalarField& he = thermo.he();        
+        surfaceScalarField heatFlux =
+            fvc::interpolate(thermophysicalTransport->alphaEff())*fvc::snGrad(he);
+
+        #else
+
         surfaceScalarField heatFlux =
             fvc::interpolate(thermophysicalTransport->alphaEff())*fvc::snGrad(hs);
+
+
+        #endif
 
         const surfaceScalarField::Boundary& patchHeatFlux =
             heatFlux.boundaryField();

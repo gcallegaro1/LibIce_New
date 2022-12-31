@@ -50,6 +50,8 @@ Description
 
 #include "cyclicFvPatch.H"
 #include "wedgeFvPatch.H"
+#include "wallFvPatch.H"
+
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -93,6 +95,7 @@ int main(int argc, char *argv[])
 
     
     #define _isEngineSolver
+    #define _nonReacting
 
     #include "check2DSprayCase.H"
     
@@ -100,6 +103,7 @@ int main(int argc, char *argv[])
 
 
     #include "createBasicLibICEOutput.H"
+    #include "createHeatTransferOutput.H"
     #include "setInitialFlameletDomainAverageData.H"
     #include "createBasicLibICEOutputSets.H"
     #include "createChargeMotionsLibICEOutput.H"
@@ -107,6 +111,7 @@ int main(int argc, char *argv[])
     #include "createLibICESprayOutput.H" 
     
     #include "writeBasicLibICEOutput.H"
+    #include "writeHeatTransferOutput.H"
     #include "writeBasicLibICEOutputSets.H"
     #include "writeChargeMotionsLibICEOutput.H"
     #include "writeLibICESprayOutput.H" 
@@ -193,6 +198,8 @@ int main(int argc, char *argv[])
         #include "logSummary.H"
 
         #include "writeBasicLibICEOutput.H"
+        #include "writeHeatTransferOutput.H"
+        #include "writePatchHeatTransfer.H"
         #include "writeBasicLibICEOutputSets.H"
         #include "writeChargeMotionsLibICEOutput.H"
         #include "writeLibICEFuelCheckOutput.H" 
