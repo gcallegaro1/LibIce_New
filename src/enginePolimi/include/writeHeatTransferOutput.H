@@ -73,18 +73,27 @@ if
 
             heatOut << runTime.timeName() << " ";
 
+            scalar convCoeff = 1.0;
+                
+            if(isA<crankConRod>(runTime))
+            {
+                convCoeff = (runTime.rpm().value()*6.0);
+            }
+
             forAll(surfHeat, kk)
             {
-                heatOut << surfHeat[kk] * nSectors / (runTime.rpm().value()*6.0)  << "\t" ;
+                
+            
+                heatOut << surfHeat[kk] * nSectors / convCoeff  << "\t" ;
 
                 #ifdef _splitHeatTransfer
-                    *splitHeatOut[kk] << runTime.timeName() << "\t" << surfHeat[kk] * nSectors / (runTime.rpm().value()*6.0) << endl;
+                    *splitHeatOut[kk] << runTime.timeName() << "\t" << surfHeat[kk] * nSectors / convCoeff << endl;
                 #endif
             }
 
             heatOut << endl;
 
-            totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors  / (runTime.rpm().value()*6.0) << endl;
+            totHeatOut << runTime.timeName() << "\t" << sum(surfHeat) * nSectors  / convCoeff << endl;
 
         #else
 

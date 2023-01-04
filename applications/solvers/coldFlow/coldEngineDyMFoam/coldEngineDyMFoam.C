@@ -92,8 +92,12 @@ int main(int argc, char *argv[])
 
     #include "readMeshFluxOptions.H"
     
+    Info << "defined EngineSolver" << endl;
+    
     #define _isEngineSolver
     #define _nonReacting
+
+    Info << "defined nonReacting" << endl;
 
     #include "createBasicLibICEOutput.H"
     #include "createHeatTransferOutput.H"
