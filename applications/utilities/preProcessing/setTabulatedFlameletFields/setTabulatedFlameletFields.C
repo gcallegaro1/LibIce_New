@@ -130,23 +130,21 @@ int main(int argc, char *argv[])
 
 }
 
-#   include "readBasicCombustionProperties.H"
-#   include "createFields.H"
-#   include "createFieldRefs.H"
-#   include "createZZ2.H"
-#   include "createFlameletLibrary.H"
+    #include "readBasicCombustionProperties.H"
+    #include "createFields.H"
+    #include "createFieldRefs.H"
+    #include "createZZ2.H"
+    #include "createFlameletLibrary.H"
 
+    #include "readMultiComponentFuelProperties.H"
+    
 //#   include "createFvOptions.H"
 
-#   include "createSoot.H"
+    #include "createSoot.H"
 
 //#   include "createRefinementField.H"
 
-
-
-
-
-#   include "createTracers.H"
+    #include "createTracers.H"
 
     volScalarField Tu
     (
@@ -355,7 +353,8 @@ int main(int argc, char *argv[])
     );
 
 
-#   include "updateComposition.H"
+    #include "updateComposition.H"
+    #include "setMultiComponentFuelSpecies.H"
 
     forAll(Y, ns)
     {
