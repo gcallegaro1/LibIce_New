@@ -1,0 +1,3 @@
+createFuelSpeciesFromComponents.C
+
+EXE = $(POLIMI_APPBIN)/createFuelSpeciesFromComponents
