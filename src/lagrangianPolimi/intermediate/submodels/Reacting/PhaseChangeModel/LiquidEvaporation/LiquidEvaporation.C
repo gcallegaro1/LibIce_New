@@ -142,7 +142,8 @@ void Foam::LiquidEvaporation<CloudType>::calculate
     const scalar pc,
     const scalar Tc,
     const scalarField& X,
-    scalarField& dMassPC
+    scalarField& dMassPC,
+    const bool active
 ) const
 {
     // immediately evaporate mass that has reached critical condition

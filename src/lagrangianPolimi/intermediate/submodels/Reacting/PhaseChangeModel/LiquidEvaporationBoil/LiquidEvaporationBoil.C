@@ -54,10 +54,20 @@ template<class CloudType>
 Foam::scalar Foam::LiquidEvaporationBoil<CloudType>::Sh
 (
     const scalar Re,
-    const scalar Sc
+    const scalar Sc,
+    const bool active
 ) const
 {
-    return 2.0 + 0.6*Foam::sqrt(Re)*cbrt(Sc);
+    
+    scalar ReSc = 0.6*Foam::sqrt(Re)*cbrt(Sc);
+    if(active < 0.5)
+    {
+        ReSc *= filmNuCorrCoeff_;
+    }
+
+    return 2.0 + ReSc;
+
+    //return 2.0 + 0.6*Foam::sqrt(Re)*cbrt(Sc);
 }
 
 
@@ -74,7 +84,9 @@ Foam::LiquidEvaporationBoil<CloudType>::LiquidEvaporationBoil
     liquids_(owner.thermo().liquids()),
     activeLiquids_(this->coeffDict().lookup("activeLiquids")),
     liqToCarrierMap_(activeLiquids_.size(), -1),
-    liqToLiqMap_(activeLiquids_.size(), -1)
+    liqToLiqMap_(activeLiquids_.size(), -1),
+    correctFilmEvaporation_(false),
+    filmNuCorrCoeff_(1.0)
 {
     if (activeLiquids_.size() == 0)
     {
@@ -102,6 +114,16 @@ Foam::LiquidEvaporationBoil<CloudType>::LiquidEvaporationBoil
                 owner.composition().localId(idLiquid, activeLiquids_[i]);
         }
     }
+    
+    if(this->coeffDict().found("correctFilmEvaporation"))
+    {
+        Info << "Correcting film evaporation" << endl;
+        correctFilmEvaporation_ = Switch(this->coeffDict().lookup("correctFilmEvaporation"));
+        filmNuCorrCoeff_ = readScalar(this->coeffDict().lookup("filmNuCorrCoeff"));
+    }
+
+    Info << "Correcting film evaporation is off" << endl;
+    
 }
 
 
@@ -115,7 +137,9 @@ Foam::LiquidEvaporationBoil<CloudType>::LiquidEvaporationBoil
     liquids_(pcm.owner().thermo().liquids()),
     activeLiquids_(pcm.activeLiquids_),
     liqToCarrierMap_(pcm.liqToCarrierMap_),
-    liqToLiqMap_(pcm.liqToLiqMap_)
+    liqToLiqMap_(pcm.liqToLiqMap_),
+    correctFilmEvaporation_(pcm.correctFilmEvaporation_),
+    filmNuCorrCoeff_(pcm.filmNuCorrCoeff_)
 {}
 
 
@@ -142,7 +166,8 @@ void Foam::LiquidEvaporationBoil<CloudType>::calculate
     const scalar pc,
     const scalar Tc,
     const scalarField& X,
-    scalarField& dMassPC
+    scalarField& dMassPC,
+    const bool active
 ) const
 {
     // immediately evaporate mass that has reached critical condition
@@ -163,14 +188,18 @@ void Foam::LiquidEvaporationBoil<CloudType>::calculate
 
         return;
     }
+    
+    // Ts is now the 1/3 rule temperature ALWAYS. Use T for the estimation of ps and rhos.
 
     // droplet surface pressure assumed to surface vapour pressure
-    scalar ps = liquids_.pv(pc, Ts, X);
+    //scalar ps = liquids_.pv(pc, Ts, X);
+    scalar ps = liquids_.pv(pc, T, X); // Tommaso Evaporation
 
     //Pout << "X fuels = " << X << endl;
 
     // vapour density at droplet surface [kg/m^3]
-    scalar rhos = ps*liquids_.W(X)/(RR*Ts);
+    //scalar rhos = ps*liquids_.W(X)/(RR*Ts);
+    scalar rhos = ps*liquids_.W(X)/(RR*T);
 
     // construct carrier phase species volume fractions for cell, celli
     const scalarField XcMix(calcXc(celli));
@@ -202,7 +231,8 @@ void Foam::LiquidEvaporationBoil<CloudType>::calculate
         const scalar Td = min(T, 0.999*TBoil);
 
         // saturation pressure for liquid species lid [Pa]
-        const scalar pSat = liquids_.properties()[lid].pv(pc, Td);
+        //const scalar pSat = liquids_.properties()[lid].pv(pc, Td);
+        const scalar pSat = liquids_.properties()[lid].pv(pc, T); // Pelosin, boiling 
 
         // carrier phase concentration
         const scalar Xc = XcMix[gid];
@@ -217,6 +247,7 @@ void Foam::LiquidEvaporationBoil<CloudType>::calculate
         
             // vapour diffusivity [m^2/s]
             const scalar Dab = liquids_.properties()[lid].D(ps, Ts);
+            //const scalar Dab = liquids_.properties()[lid].D(ps, T); // Tommaso Evaporation
 
             // Schmidt number
             const scalar Sc = nu/(Dab + rootVSmall);
@@ -224,7 +255,7 @@ void Foam::LiquidEvaporationBoil<CloudType>::calculate
             //Pout << "nu = " << nu << ", Dab = " << Dab << ", ps = " << ps << ", Ts = " << Ts << endl;
 
             // Sherwood number
-            const scalar Sh = this->Sh(Re, Sc);
+            const scalar Sh = this->Sh(Re, Sc, active);
 
             //Pout << "Sc = " << Sc << ", Sh = " << Sh << endl;
 

@@ -549,17 +549,45 @@ void Foam::definedPSRflameletLibraryDualFuel::updateComposition
         }
     }
 
-    List<volScalarField::Boundary*> bY(Y.size());
-    List<volScalarField::Boundary*> bYoutput(Youtput.size());
+    PtrList<PtrList<scalarField>> bY(Y.size());
+    PtrList<PtrList<scalarField>> bYOutput(Youtput.size());
 
     forAll(bY, ns)
     {
-        bY.append(&Y[ns].boundaryFieldRef());
+
+        bY.set
+        (
+            ns,
+            new PtrList<scalarField>(Y[ns].boundaryField().size())
+        );
+
+        forAll(bY[ns],  bfi)
+        {
+            bY[ns].set
+            (
+                bfi,
+                new scalarField(Y[ns].boundaryField()[bfi].size(), 0)
+            );
+        }
     }
 
-    forAll(bYoutput, ns)
+    forAll(bYOutput, ns)
     {
-        bYoutput.append(&Youtput[ns].boundaryFieldRef());
+
+        bYOutput.set
+        (
+            ns,
+            new PtrList<scalarField>(Youtput[ns].boundaryField().size())
+        );
+
+        forAll(bYOutput[ns],  bfi)
+        {
+            bYOutput[ns].set
+            (
+                bfi,
+                new scalarField(Youtput[ns].boundaryField()[bfi].size(), 0)
+            );
+        }
     }
 
 
@@ -646,7 +674,7 @@ void Foam::definedPSRflameletLibraryDualFuel::updateComposition
 
             forAll(Youtput, i)
             {
-                bYoutput[i][patchi][facei] = interpData[2+nVirtualSpeciesDualFuel+i];
+                bYOutput[i][patchi][facei] = interpData[2+nVirtualSpeciesDualFuel+i];
             }
 
         }

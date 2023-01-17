@@ -164,18 +164,18 @@ bool Foam::eKHRT<CloudType>::update
 	bool addParcel = false;
 
 	//- This check avoids to execute the breakup routine on a parcel which has been created in the current timestep
-	if(liquidCore == -0.7)
-	{
-		//- Put liquidCore equal to -1 to identify stripped parcel
-		liquidCore = -1;
-		return false;
-	}
-
-
-	if(Urmag < SMALL)
-	{
-		return false;
-	}
+//	if(liquidCore == -0.7)
+//	{
+//		//- Put liquidCore equal to -1 to identify stripped parcel
+//		liquidCore = -1;
+//		return false;
+//	}
+//
+//
+//	if(Urmag < SMALL)
+//	{
+//		return false;
+//	}
 
 	scalar dOld = d;
 
@@ -205,17 +205,22 @@ bool Foam::eKHRT<CloudType>::update
 	//- Number of droplets in the unstripped part of the parcel
 	scalar Nd = massKH/(rhopi6*d3);
 
-	scalar weGas = 0.5*rhoc*sqr(Urmag)*d/sigma;
+	scalar weGas = 0.5*rhoAmbient*sqr(Urmag)*d/sigma;
 	scalar weLiquid = 0.5*rho*sqr(Urmag)*d/sigma;
 
 	// Note: Reitz is using radius instead of diameter for Re-number
-	scalar reLiquid = rho*Urmag*d*0.5/mu;
+	scalar reLiquid = 0.5*rho*Urmag*d/mu;
 	scalar ohnesorge = sqrt(weLiquid)/(reLiquid + vSmall);
 	scalar taylor = ohnesorge*sqrt(weGas);
 
+	//reGas needed for RT breakup
+	scalar reRT = 1e-10+rhoAmbient*Urmag*d/muAmbient;
+	scalar weRT = 0.5*rhoAmbient*sqr(Urmag)*d/sigma;
+
+
 	vector acceleration = Urel/tMom;
-	vector trajectory = U/mag(U);
-	scalar gt = (g + acceleration) & trajectory;
+//	vector trajectory = U/mag(U);
+//	scalar gt = (g + acceleration) & trajectory;
 
 	//- Distance of the parcel from the injector()
 	scalar pWalk = mag(pos - injectionPos);
@@ -240,9 +245,10 @@ bool Foam::eKHRT<CloudType>::update
 	const scalar averageParcelMass = this->owner().averageParcelMass();
 
 
-	if(pWalk > coreLength)
+	if((pWalk > coreLength) && (Urmag!=0) && (d>0)&& (weGas > weberLimit_))
 	{
 		#include "eRT.H"
+
 	}
 
 	if(liquidCore == -0.7)
@@ -255,12 +261,14 @@ bool Foam::eKHRT<CloudType>::update
 		#include "eKH.H"
 	}
 
-	//
-	//	if (d<1e-7)
-	//	{
-	//		d=1e-7;
-	//		nParticle *= pow3(dOld/d);
-	//	}
+
+		if (d<1e-8)
+		{
+			d=1e-8;
+			nParticle *= pow3(dOld/d);
+		}
+
+		return addParcel;
 
 }
 

@@ -135,6 +135,7 @@ int main(int argc, char *argv[])
     #include "createFieldRefs.H"
     #include "createZZ2.H"
     #include "createFlameletLibrary.H"
+    #include "createZDualFuel.H"
 
     #include "readMultiComponentFuelProperties.H"
     
@@ -251,7 +252,6 @@ int main(int argc, char *argv[])
             zeroGradientFvPatchScalarField::typeName
         );
 
-
     #   include "updateComposition.H"
 
         forAll(Y, ns)
@@ -303,6 +303,7 @@ int main(int argc, char *argv[])
 
     }
 
+    Info << "Field Initialization" << endl;
 
     volScalarField c0
     (
@@ -358,7 +359,7 @@ int main(int argc, char *argv[])
 
     forAll(Y, ns)
     {
-        Info << "initial " << Y[ns].name() << " mass = " << fvc::domainIntegrate(rho*Y[ns]).value() << " kg" << endl;
+        Info << "initial " << Y[ns].name() << " mass = " << fvc::domainIntegrate(rho*Y[ns]).value() << " kg" << ", min = " << min(Y[ns]).value() << ", max = " << max(Y[ns]).value() << endl;
         Y[ns].write();
     }
     

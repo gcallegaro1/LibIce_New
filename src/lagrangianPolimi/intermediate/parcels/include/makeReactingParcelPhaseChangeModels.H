@@ -31,6 +31,8 @@ License
 #include "NoPhaseChange.H"
 #include "LiquidEvaporation.H"
 #include "LiquidEvaporationBoil.H"
+#include "LiquidEvaporationBoilPrice.H"
+#include "LiquidEvaporationBoilRutland.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -39,6 +41,8 @@ License
     makePhaseChangeModel(CloudType);                                           \
     makePhaseChangeModelType(NoPhaseChange, CloudType);                        \
     makePhaseChangeModelType(LiquidEvaporation, CloudType);                    \
+    makePhaseChangeModelType(LiquidEvaporationBoilPrice, CloudType);           \
+    makePhaseChangeModelType(LiquidEvaporationBoilRutland, CloudType);           \
     makePhaseChangeModelType(LiquidEvaporationBoil, CloudType);
 
 

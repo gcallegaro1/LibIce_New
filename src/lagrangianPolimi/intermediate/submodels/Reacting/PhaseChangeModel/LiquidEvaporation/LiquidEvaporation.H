@@ -119,7 +119,8 @@ public:
             const scalar pc,
             const scalar Tc,
             const scalarField& X,
-            scalarField& dMassPC
+            scalarField& dMassPC,
+            const bool active
         ) const;
 
         //- Return the enthalpy per unit mass

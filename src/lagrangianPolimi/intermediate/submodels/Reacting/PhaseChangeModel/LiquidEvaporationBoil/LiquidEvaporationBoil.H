@@ -74,12 +74,14 @@ protected:
 
         //- Mapping between local and global liquid species
         List<label> liqToLiqMap_;
-
+    
+        Switch correctFilmEvaporation_;
+        scalar filmNuCorrCoeff_;
 
     // Protected Member Functions
 
         //- Sherwood number as a function of Reynolds and Schmidt numbers
-        scalar Sh(const scalar Re, const scalar Sc) const;
+        scalar Sh(const scalar Re, const scalar Sc, const bool active) const;
 
         //- Calculate the carrier phase component volume fractions at celli
         tmp<scalarField> calcXc(const label celli) const;
@@ -129,7 +131,8 @@ public:
             const scalar pc,
             const scalar Tc,
             const scalarField& X,
-            scalarField& dMassPC
+            scalarField& dMassPC,
+            const bool active
         ) const;
 
         //- Return the enthalpy per unit mass

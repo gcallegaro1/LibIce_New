@@ -2,12 +2,12 @@
 
 // KH wavelength, Eq. 4 in KH model paper referenced in header
 
-scalar wave_length_denom=pow((1.0+0.87*pow(weGas,1.67)),0.6);
-scalar wave_length=d*0.5*(9.02*(1.0+0.45*sqrt(ohnesorge))*(1.0+0.4*pow(taylor,0.7))/wave_length_denom);
+scalar wave_length_denom=Foam::pow((1.0+0.87*Foam::pow(weGas,1.67)),0.6);
+scalar wave_length=d*0.5*(9.02*(1.0+0.45*sqrt(ohnesorge))*(1.0+0.4*Foam::pow(taylor,0.7))/wave_length_denom);
 
 // KH growth rate, Eq. 5 in KH model paper referenced in header
 
-scalar   growth_rate=(0.34+0.38*weGas*sqrt(weGas))/((1.0+ohnesorge)*(1.0+1.4*pow(taylor,0.6)));
+scalar   growth_rate=(0.34+0.38*weGas*sqrt(weGas))/((1.0+ohnesorge)*(1.0+1.4*Foam::pow(taylor,0.6)));
 
 scalar frequency=sqrt(sigma/(rho*d*0.5*d*0.5*d*0.5));
 growth_rate=growth_rate*frequency;
@@ -18,39 +18,34 @@ scalar  radius_equil=b0_*wave_length;
 
 scalar breakup_timeKH=3.726*b1_*d*0.5/(growth_rate*wave_length);
 
-scalar new_radius=(d*0.5+(dt/breakup_timeKH)*radius_equil)/(1.0+(dt/breakup_timeKH));
-
-scalar kh_model_flag=1;
-
-scalar length_kh=radius_equil;
-scalar time_kh=breakup_timeKH;
-scalar  scale_ratio=length_kh/time_kh;
+//scalar new_radius=(d*0.5+(dt/breakup_timeKH)*radius_equil)/(1.0+(dt/breakup_timeKH));
 
 
 
-if(!KHenlarge_) // user can use this flag to turn off the drop enlargement code below
-{
-	tc=0.0;
-}
+//if((tc == 0) && (KHindex != 2.5 )) // user can use this flag to turn off the drop enlargement code below
+//{
+//	tc=dt;
+//}
 
-if(wave_length>=(d*0.5/b0_))
+
+if((wave_length>(d*0.5/b0_)) && KHenlarge_)
 {
 	if(tc>0.0)
-
 	{
 		// KH model drop enlargement
+	if(tc<breakup_timeKH)
+	{
+		tc += dt;
+	}
+	else
+	{
 
 
 
-		if(tc<breakup_timeKH)
-		{
-			tc += dt;
-		}
-		else
-		{
 			// breakup occurs
 
-			tc=0;
+			tc=-GREAT;
+//			tc=0.0;
 
 			// calculate equilibrium radius, Eq. 10b in KH model paper referenced in header
 
@@ -61,7 +56,8 @@ if(wave_length>=(d*0.5/b0_))
 			// update parcel's radius (minimum of radius_eq1 and radius_eq2) and drop number
 			// also zero the RT breakup time and shed_num_drop variable if breakup takes place
 
-			d=2*min(radius_eq1,radius_eq2);
+//			d=2*min(radius_eq1,radius_eq2);
+			d=2*((radius_eq1<radius_eq2)?radius_eq1:radius_eq2);
 
 
 			// parcel->radius_tm1=parcel->radius; ??!?!?!?
@@ -79,7 +75,7 @@ if(wave_length>=(d*0.5/b0_))
 			//- Update index to 2 to indicate that this parcel underwent enlargement
 			KHindex = 2.5;
 		}
-	}
+}
 }
 
 
@@ -88,20 +84,16 @@ if(wave_length>=(d*0.5/b0_))
 else
 {
 
+
+
 	// calculate equilibrium/child drop radius, Eq. 10a in KH model paper referenced in header
 
 	radius_equil=b0_*wave_length;
 
 	// calculate the updated radius, based on Eq. 11 in KH model paper referenced in header
 
-	if(!KHoff_)
-	{
-		  new_radius=(dOld*0.5+(dt/breakup_timeKH)*radius_equil)/(1.0+(dt/breakup_timeKH));
-	}
-	else
-	{
-		new_radius=fmax(new_radius,1.0e-20);
-	}
+	scalar	  new_radius=(d*0.5+(dt/breakup_timeKH)*radius_equil)/(1.0+(dt/breakup_timeKH));
+
 
 	// save parcel's drop number and calculate updated drop number
 
@@ -142,8 +134,7 @@ else
 		//- Reset parent parcel stripped mass
 		ms = 0.0;
 
-		//- Reset RT distortion lifeTime
-		tcRT = 0.0;
+
 
 		//   vector newU = U;
 
@@ -157,8 +148,10 @@ else
 
 		massChild = childMass;
 	}
+
+	//- Reset RT distortion lifeTime
+	tcRT = 0.0;
 }
-return addParcel;
 
 
 // ************************************************************************* //

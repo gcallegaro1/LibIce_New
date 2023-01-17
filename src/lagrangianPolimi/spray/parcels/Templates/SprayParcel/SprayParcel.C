@@ -28,6 +28,7 @@ License
 #include "AtomizationModel.H"
 #include "InjectionModel.H"
 #include "ConeInjection.H"
+#include "eKHRT.H"
 
 // * * * * * * * * * * *  Protected Member Functions * * * * * * * * * * * * //
 
@@ -86,11 +87,17 @@ void Foam::SprayParcel<ParcelType>::calc
     scalar TMax = composition.liquids().Tc(X0);
     const scalar T0 = this->T();
     const scalar pc0 = td.pc();
+
+    /*
+    
+    // Pelosin: removed TMax limit to estimate flash boiling
+    
     if (composition.liquids().pv(pc0, T0, X0) >= pc0*0.999)
     {
         // Set TMax to boiling temperature
         TMax = composition.liquids().pvInvert(pc0, X0);
     }
+    */
 
     // Set the maximum temperature limit
     cloud.constProps().setTMax(TMax);
@@ -296,7 +303,14 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
     
     scalar dInj =  cloud.injectors()[this->injector()].diameter();
 
-    if (cloud.breakup().solveOscillationEq())
+    const BreakupModel<TrackCloudType>& refBreakupModel = cloud.breakup();    
+
+    if 
+    (
+        cloud.breakup().solveOscillationEq()
+        ||
+        isA<eKHRT<TrackCloudType>>(refBreakupModel)
+    )
     {
         solveTABEq(cloud, td, dt);
     }

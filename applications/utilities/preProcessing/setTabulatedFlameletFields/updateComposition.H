@@ -37,7 +37,8 @@
         if(Z[celli] > 1e-5)
         {
 //            normalizedC[celli] = max(0,(c[celli]-c0[celli])/(max(VSMALL, cMax[celli]-c0[celli])));
-            normalizedC[celli] = max(0,(c[celli]-c0[celli])/(max(VSMALL, cMax[celli]-c0[celli])));
+            //normalizedC[celli] = max(0,(c[celli]-c0[celli])/(max(VSMALL, cMax[celli]-c0[celli])));
+            normalizedC[celli] = max(0,(c[celli])/(max(VSMALL, cMax[celli]-c0[celli])));
         }
         else
         {

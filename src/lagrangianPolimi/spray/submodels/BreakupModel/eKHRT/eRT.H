@@ -9,27 +9,29 @@
 
 		scalar  cd = 0;
 
-		if(reLiquid>1000.0)
+		if(reRT>1000.0)
 		{
 			cd=0.424;
 		}
 		else
 		{
-			cd=(24.0/reLiquid)*(1.0+(1.0/6.0)*pow(reLiquid,0.6666666666667));
+			cd=(24.0/reRT)*(1.0+(1.0/6.0)*Foam::pow(reRT,0.6666666666667));
 		}
 
-		#include "distort.H"
-		cd=cd*(1.0+2.632*y);
+//		#include "distort.H"
+		cd=cd*(1.0+2.632*max(0,y));
+//		 Pout <<" cd " << cd << endl;
 
 		// calculate acceleration
 
-		scalar  rt_accel=(3.0/8.0)*cd*rhoc*Urmag*Urmag/
-				(rho*d*0.5);
+		scalar  rt_accel=((3.0/8.0)*cd*rhoAmbient*Urmag*Urmag/(rho*d*0.5));
+
+//		scalar  rt_accel=mag(gt);
 
 		// perform bisection method search to determine the maximum growth rate and corresponding
 		// wavenumber
 
-		scalar delta_density = fabs(rho-rhoc)+1.0e-10;
+		scalar delta_density = fabs(rho-rhoAmbient)+1.0e-10;
 		scalar k_crit=sqrt((delta_density)*rt_accel/sigma);
 		scalar k_low=1.0e-10*k_crit;
 		scalar k_high=(0.95*k_crit>1.0e-99)?0.95*k_crit:1.0e-99;
@@ -46,10 +48,10 @@
 
 		// calculate terms to go into growth rate expression
 
-		scalar term1=(mu+muc)/(rho+rhoc);
-		scalar term2=rt_accel*(delta_density)/(rho+rhoc);
-		scalar term3=sigma/(rho+rhoc);
-		scalar term4=(mu+muc)/(rho+rhoc);
+		scalar term1=(mu+muAmbient)/(rho+rhoAmbient);
+		scalar term2=rt_accel*(delta_density)/(rho+rhoAmbient);
+		scalar term3=sigma/(rho+rhoAmbient);
+		scalar term4=(mu+muAmbient)/(rho+rhoAmbient);
 		scalar term4_squared=term4*term4;
 
 		// iterate until convergence
@@ -106,16 +108,18 @@
 			{
 
 				// Pout <<" d previous " << d << endl;
-				d = wave_lengthRT;
-				//  Pout <<" d after " << d << endl;
-				if(reitzRT_)
-				{
-					scalar nDrops = d0/wave_lengthRT;
-					d = cbrt(d03/nDrops);
-				}
-
-
+				d = 2*wave_lengthRT;
 				nParticle *= pow3(dOld/d); //QIyan
+
+				//  Pout <<" d after " << d << endl;
+//				if(reitzRT_)
+//				{
+//					scalar nDrops = d/wave_lengthRT;
+//					d = cbrt(d3/nDrops);
+//				}
+
+
+//				nParticle *= nDrops;//pow3(dOld/d); //QIyan
 
 
 				//- Restore KH stripped mass to 0
@@ -126,9 +130,16 @@
 
 //				tcRT = -GREAT; //Qiyan
 
+				// restore distortion
+				y=0;
+				yDot = 0.0;
+
+
+
 				//- Put tc equal to -dt to avoid KH enlargement on RT breakup parcels
 //				tc = -dt;
-				tc = 0.0;
+				tc = -GREAT;
+//				tc = 0.0;
 				//- Set boolean RT variable to "true" to end breakup routine
 				isRT = true;
 
@@ -149,6 +160,7 @@
 		{
 			//- Set tcRT to 0 since lambdaRT is greater than parcel diameter
 			tcRT = 0.0;
+
 		}
 
 
