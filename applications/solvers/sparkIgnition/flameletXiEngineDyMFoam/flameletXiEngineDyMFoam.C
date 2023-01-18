@@ -105,6 +105,8 @@ Description
 #include "flameKernelModel.H"
 
 #include "prechamberFunctions.H"
+#include "patchHeatTransfer.H"
+#include "nutWallFunctionFvPatchScalarField.H"
 
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -118,7 +120,7 @@ int main(int argc, char *argv[])
     #define _tabulatedKinetics
     #define _sparkIgnitionModel
     #define _splitHeatTransfer
-    
+    #define _localheatTransfer
     #include "postProcess.H"
     
     #include "userOptions.H"
@@ -236,7 +238,8 @@ int main(int argc, char *argv[])
         deltaP = -p.weightedAverage(mesh.V()).value();  //<--- IS IT USEFUL??
         
         #include "readDyMControls.H"
-       
+        #include "computeht0.H"
+               
         if(!multipleTimeSteps)
         {
             #include "setDeltaT.H"
@@ -362,6 +365,7 @@ int main(int argc, char *argv[])
         
         #include "writeBasicLibICEOutput.H"
         #include "writeHeatTransferOutput.H"
+        #include "writePatchHeatTransfer.H"
         #include "writeLibICESIOutput.H"
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"        

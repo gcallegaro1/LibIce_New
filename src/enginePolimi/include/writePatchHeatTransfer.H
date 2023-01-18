@@ -67,8 +67,19 @@
 
             {
 
+                #ifdef _nonReacting
+
+                volScalarField& he = thermo.he();        
+                surfaceScalarField heatFlux =
+                    fvc::interpolate(thermophysicalTransport->alphaEff())*fvc::snGrad(he);
+
+                #else
+
                 surfaceScalarField heatFlux =
                     fvc::interpolate(thermophysicalTransport->alphaEff())*fvc::snGrad(hs);
+
+
+                #endif
 
                 const surfaceScalarField::Boundary& patchHeatFlux =
                     heatFlux.boundaryField();
@@ -230,8 +241,19 @@
 
             label nPatchPoints = 0;
 
+            #ifdef _nonReacting
+
+            volScalarField& he = thermo.he();        
+            surfaceScalarField heatFlux =
+                fvc::interpolate(thermophysicalTransport->alphaEff())*fvc::snGrad(he);
+
+            #else
+
             surfaceScalarField heatFlux =
                 fvc::interpolate(thermophysicalTransport->alphaEff())*fvc::snGrad(hs);
+
+
+            #endif
 
             const surfaceScalarField::Boundary& patchHeatFlux =
                 heatFlux.boundaryField();

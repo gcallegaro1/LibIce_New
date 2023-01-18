@@ -53,6 +53,8 @@ Description
 #include "wedgeFvPatch.H"
 #include "cyclicFvPatch.H"
 #include "wallFvPatch.H"
+#include "patchHeatTransfer.H"
+#include "nutWallFunctionFvPatchScalarField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -96,17 +98,23 @@ int main(int argc, char *argv[])
     
     #define _isEngineSolver
     #define _nonReacting
-
+    #define _localheatTransfer
+    #define _splitHeatTransfer
+    
     Info << "defined nonReacting" << endl;
 
     #include "createBasicLibICEOutput.H"
-    #include "createHeatTransferOutput.H"
 
     #include "createBasicLibICEOutputSets.H"
 
     #include "createChargeMotionsLibICEOutput.H"
 
+    #include "createHeatTransferOutput.H"
+
     #include "writeBasicLibICEOutput.H"
+
+
+
     #include "writeHeatTransferOutput.H"
 
     #include "writeBasicLibICEOutputSets.H"
@@ -126,6 +134,9 @@ int main(int argc, char *argv[])
     while (runTime.run())
     {
         #include "readEngineTimeControls.H"
+
+        #include "computeht0.H"
+
         #include "compressibleCourantNo.H"
         #include "setDeltaT.H"
 
