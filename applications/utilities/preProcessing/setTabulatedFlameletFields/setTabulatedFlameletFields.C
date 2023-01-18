@@ -355,8 +355,11 @@ int main(int argc, char *argv[])
 
 
     #include "updateComposition.H"
-    #include "setMultiComponentFuelSpecies.H"
-
+    if(isDualFuel)
+    {
+        #include "setMultiComponentFuelSpecies.H"
+    }
+    
     forAll(Y, ns)
     {
         Info << "initial " << Y[ns].name() << " mass = " << fvc::domainIntegrate(rho*Y[ns]).value() << " kg" << ", min = " << min(Y[ns]).value() << ", max = " << max(Y[ns]).value() << endl;

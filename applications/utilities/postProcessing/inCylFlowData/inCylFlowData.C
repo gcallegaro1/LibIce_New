@@ -49,6 +49,7 @@ Description
 
 //aggiunte flwPath
 #include "multiCycleEngineTime.H" 
+#include "crankConRod.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -90,6 +91,17 @@ int main(int argc, char *argv[])
     }
     
     FlowCyl << endl;
+
+    scalar rpmValue = GREAT;
+
+    if(isA<crankConRod>(runTime))
+    {
+    
+        crankConRod& cCR = static_cast<crankConRod&>(runTimePtr());
+        rpmValue = cCR.rpm();
+        
+    }
+    
 
     forAll(Times, timeI)
     {
@@ -385,7 +397,7 @@ int main(int argc, char *argv[])
             }
 
           
-            Info << "Tumble is = " << numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * runTime.rpm() / 60.0)).value() << endl;
+            Info << "Tumble is = " << numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value() << endl;
 
 
             chargeMotions <<  ((numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * runTime.rpm() / 60.0)).value()) & (tumbleAxis)) << "\t";

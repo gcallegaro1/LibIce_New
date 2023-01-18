@@ -84,28 +84,38 @@ volScalarField segZ2Fuel2
 fields.add(ZFuel1);
 fields.add(ZFuel2);
 
-word fuel1Name = tableGenDict.lookup("fuel1Name");
-word fuel2Name = tableGenDict.lookup("fuel2Name");
+word fuel1Name = "";
+word fuel2Name = "";
 
 label fuel1Index = -1;
 label fuel2Index = -1;
 
-forAll(Y, ns)
-{
-    if(Y[ns].name() == fuel1Name)
-    {
-        fuel1Index = ns;
-    }
-    if(Y[ns].name() == fuel2Name)
-    {
-        fuel2Index = ns; 
-    }
-}
- 
-if(fuel1Index == -1 || fuel2Index == -1)
-{
-    FatalErrorIn("Cannot find fuel names in the list of the species") << abort(FatalError); 
-}
+word chemistryLibraryType = tableGenDict.lookup("flameletCombustionLibraryType");
+bool isDualFuel = false;
 
+if(chemistryLibraryType == "definedPSRDualFuel")
+{
 
+    fuel1Name = word(tableGenDict.lookup("fuel1Name"));
+    fuel2Name = word(tableGenDict.lookup("fuel2Name"));
+    isDualFuel = true;
+
+    forAll(Y, ns)
+    {
+        if(Y[ns].name() == fuel1Name)
+        {
+            fuel1Index = ns;
+        }
+        if(Y[ns].name() == fuel2Name)
+        {
+            fuel2Index = ns; 
+        }
+    }
+     
+    if(fuel1Index == -1 || fuel2Index == -1)
+    {
+        FatalErrorIn("Cannot find fuel names in the list of the species") << abort(FatalError); 
+    }
+
+}
 
