@@ -92,7 +92,7 @@ int main(int argc, char *argv[])
     
     FlowCyl << endl;
 
-    scalar rpmValue = GREAT;
+    dimensionedScalar rpmValue("great", dimless/dimTime, GREAT);
 
     if(isA<crankConRod>(runTime))
     {
@@ -400,7 +400,7 @@ int main(int argc, char *argv[])
             Info << "Tumble is = " << numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value() << endl;
 
 
-            chargeMotions <<  ((numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * runTime.rpm() / 60.0)).value()) & (tumbleAxis)) << "\t";
+            chargeMotions <<  ((numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value()) & (tumbleAxis)) << "\t";
 
 
             forAll(swirlCells, i)
@@ -419,10 +419,10 @@ int main(int argc, char *argv[])
                 }
             }
 
-            Info << "Swirl is = " << numSwirl / (denSwirl+SMALL) / ((2.0 * constant::mathematical::pi * runTime.rpm() / 60.0)).value() << endl;
+            Info << "Swirl is = " << numSwirl / (denSwirl+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value() << endl;
 
 
-            chargeMotions <<  ((numSwirl / (denSwirl+SMALL) / ((2.0 * constant::mathematical::pi * runTime.rpm() / 60.0)).value()) & (swirlAxis)) << "\t";
+            chargeMotions <<  ((numSwirl / (denSwirl+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value()) & (swirlAxis)) << "\t";
 
 
             volScalarField k
