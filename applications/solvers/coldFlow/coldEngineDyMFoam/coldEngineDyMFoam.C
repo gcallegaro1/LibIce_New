@@ -113,8 +113,6 @@ int main(int argc, char *argv[])
 
     #include "writeBasicLibICEOutput.H"
 
-
-
     #include "writeHeatTransferOutput.H"
 
     #include "writeBasicLibICEOutputSets.H"
@@ -127,6 +125,15 @@ int main(int argc, char *argv[])
 
     #include "readTimeStepList.H"
 
+    bool firstTimeStep = true;
+    #include "readTimeStepOptions.H"
+    #include "createVariableTimeStep.H"    
+    
+    if(multipleTimeSteps)
+    {
+        #include "setVariableTimeStep.H"
+    }
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
     
     Info<< "\nStarting time loop\n" << endl;
@@ -138,7 +145,15 @@ int main(int argc, char *argv[])
         #include "computeht0.H"
 
         #include "compressibleCourantNo.H"
-        #include "setDeltaT.H"
+
+        if(!multipleTimeSteps)
+        {
+            #include "setDeltaT.H"
+        }
+        else
+        {
+            #include "setVariableTimeStep.H"
+        }
 
         runTime++;
 
@@ -218,9 +233,12 @@ int main(int argc, char *argv[])
 
         runTime.write();
 
+        firstTimeStep = false;            
+
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"
             << nl << endl;
+    
     }
 
     Info<< "End\n" << endl;

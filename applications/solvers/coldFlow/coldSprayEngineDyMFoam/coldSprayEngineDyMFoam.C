@@ -120,6 +120,16 @@ int main(int argc, char *argv[])
 
     turbulence->validate();
 
+
+    bool firstTimeStep = true;
+    #include "readTimeStepOptions.H"
+    #include "createVariableTimeStep.H"    
+    
+    if(multipleTimeSteps)
+    {
+        #include "setVariableTimeStep.H"
+    }
+
     #include "readTimeStepList.H"
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -213,6 +223,8 @@ int main(int argc, char *argv[])
 
         runTime.write();
 
+        firstTimeStep = false;            
+        
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"
             << nl << endl;
