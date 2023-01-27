@@ -62,6 +62,10 @@ int main(int argc, char *argv[])
 {
     #define CREATE_TIME createEngineTime.H
     #define CREATE_MESH createEngineDynamicMesh.H
+    #define _isEngineSolver
+    #define _nonReacting
+    #define _localheatTransfer
+    #define _splitHeatTransfer
 
     #include "postProcess.H"
 
@@ -93,30 +97,17 @@ int main(int argc, char *argv[])
     #include "createZZ2.H"
 
     #include "readMeshFluxOptions.H"
-    
-    Info << "defined EngineSolver" << endl;
-    
-    #define _isEngineSolver
-    #define _nonReacting
-    #define _localheatTransfer
-    #define _splitHeatTransfer
-    
-    Info << "defined nonReacting" << endl;
-
+        
     #include "createBasicLibICEOutput.H"
-
     #include "createBasicLibICEOutputSets.H"
-
     #include "createChargeMotionsLibICEOutput.H"
-
     #include "createHeatTransferOutput.H"
 
+    bool firstTimeStep = true;
+    
     #include "writeBasicLibICEOutput.H"
-
     #include "writeHeatTransferOutput.H"
-
     #include "writeBasicLibICEOutputSets.H"
-
     #include "writeChargeMotionsLibICEOutput.H"
 
     bool fixLinerVelocity(runTime.engineDict().lookupOrDefault("fixLinerVelocity", false));
@@ -125,7 +116,6 @@ int main(int argc, char *argv[])
 
     #include "readTimeStepList.H"
 
-    bool firstTimeStep = true;
     #include "readTimeStepOptions.H"
     #include "createVariableTimeStep.H"    
     
@@ -224,9 +214,7 @@ int main(int argc, char *argv[])
 
         #include "writeBasicLibICEOutputSets.H"
         #include "writeChargeMotionsLibICEOutput.H"
-    
-
-    
+        
         #include "checkTimeStepList.H"
 
         phi += meshFlux;

@@ -108,7 +108,8 @@ int main(int argc, char *argv[])
     #define _flameletCombustionModel
     #define _isEngineSolver
 
-    #include "postProcess.H"
+    //#include "postProcess.H"
+    #include "postProcessEngine.H"
 
     #include "setRootCaseLists.H"
 
@@ -381,7 +382,6 @@ int main(int argc, char *argv[])
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
         #include "writeRIFOutput.H"
-
 
         Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
             << "  ClockTime = " << runTime.elapsedClockTime() << " s"

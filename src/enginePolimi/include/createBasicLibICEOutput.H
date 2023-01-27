@@ -124,7 +124,7 @@ bool foundCyclics = false;
 
 forAll(mesh.boundary(), patchi)
 {
-    if(!foundCyclics && isA<cyclicFvPatch>(mesh.boundary()[patchi]))
+    if(!foundCyclics && (isA<cyclicFvPatch>(mesh.boundary()[patchi]) && !isA<cyclicFvPatch>(mesh.boundary()[patchi])))
     {
         foundCyclics = true;
         if(mesh.boundary()[patchi].size() > 0)
@@ -134,7 +134,7 @@ forAll(mesh.boundary(), patchi)
             angleOfSector = 2.0 * ::acos(mag(n.y()));
         }
     }
-    if(!foundCyclics && isA<cyclicAMIFvPatch>(mesh.boundary()[patchi]))
+    if(!foundCyclics &&  (isA<cyclicFvPatch>(mesh.boundary()[patchi]) && !isA<cyclicFvPatch>(mesh.boundary()[patchi])))
     {
         foundCyclics = true;
         if(mesh.boundary()[patchi].size() > 0)
