@@ -11,8 +11,40 @@ tmp<fv::convectionScheme<scalar>> mvConvection
 
 forAll(Y, i)
 {
+    Info << "PRE max " << Y[i].name() <<  " POST = " << max(Y[i]).value() << ", min " << Y[i].name() << "  POST = " << min(Y[i]).value() << ", mass = " << fvc::domainIntegrate(rho*Y[i]).value() << endl;
+}
+
+forAll(Y, i)
+{
     Y[i].correctBoundaryConditions(); 
 }   
+
+
+forAll(Y, i)
+{
+    Info << "BC Corr max " << Y[i].name() <<  " POST = " << max(Y[i]).value() << ", min " << Y[i].name() << "  POST = " << min(Y[i]).value() << ", mass = " << fvc::domainIntegrate(rho*Y[i]).value() << endl;
+}
+
+{
+    volScalarField Yt(0.0*Y[0]);
+    forAll(Y, i)
+    {
+
+        if (i != inertIndex && composition.active(i))
+        {
+            volScalarField& Yi = Y[i];
+            Yt += Yi;
+        }
+    }
+        
+    volScalarField YinertTmp("YinertTmp", 0.0*Y[inertIndex]);
+    
+    YinertTmp = scalar(1) - Yt;
+    YinertTmp.max(0.0);
+
+    Info << "YinertTmp = " << max(YinertTmp).value() << ", min , POST = " << min(YinertTmp).value() << ", mass = " << fvc::domainIntegrate(rho*YinertTmp).value() << endl;
+
+}
 
 {
 

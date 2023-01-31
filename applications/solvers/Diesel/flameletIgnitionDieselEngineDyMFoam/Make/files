@@ -1,0 +1,3 @@
+flameletIgnitionDieselEngineDyMFoam.C
+
+EXE = $(POLIMI_APPBIN)/flameletIgnitionDieselEngineDyMFoam

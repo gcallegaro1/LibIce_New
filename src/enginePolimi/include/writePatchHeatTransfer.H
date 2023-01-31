@@ -156,7 +156,15 @@
 
                         avgPress[i] += p.boundaryField()[curWallPatch][facei]*sf;
 
-                        scalar htc = patchHeatFlux[curWallPatch][facei]/(sf*(T.boundaryField()[curWallPatch][facei] - Tw[facei]) + SMALL);
+                        scalar htc = 
+                                        patchHeatFlux[curWallPatch][facei]
+                                        /
+                                        (
+                                            (T.boundaryField()[curWallPatch][facei] - Tw[facei]) 
+                                            + 
+                                            SMALL
+                                        );
+                                        
                         avgHTC[i] += mag(htc)*sf;
 
                         wallArea[i] += sf;
@@ -292,7 +300,8 @@
                         htwPatchData[curProc][nPatchPoints][patchHeatTransferOutputOrder::faceArea] = Sf;
                         htwPatchData[curProc][nPatchPoints][patchHeatTransferOutputOrder::tWall] = T.boundaryField()[patchi][facei];
 
-                        htwPatchData[curProc][nPatchPoints][patchHeatTransferOutputOrder::htc] = patchHeatFlux[patchi][facei]/(Sf * max(SMALL, mag(deltaTemp[facei])));
+                        //htwPatchData[curProc][nPatchPoints][patchHeatTransferOutputOrder::htc] = patchHeatFlux[patchi][facei]/(Sf * max(SMALL, mag(deltaTemp[facei])));
+                        htwPatchData[curProc][nPatchPoints][patchHeatTransferOutputOrder::htc] = patchHeatFlux[patchi][facei]/(max(SMALL, mag(deltaTemp[facei])));
 
                         htwPatchData[curProc][nPatchPoints][patchHeatTransferOutputOrder::cx0] = fc.x();
                         htwPatchData[curProc][nPatchPoints][patchHeatTransferOutputOrder::cy0] = fc.y();
