@@ -1,0 +1,3 @@
+dualFuelFlameletDieselFoam.C
+
+EXE = $(POLIMI_APPBIN)/dualFuelFlameletDieselFoam
