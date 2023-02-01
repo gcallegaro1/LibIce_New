@@ -52,8 +52,9 @@ Description
 
 #include "gasExchangeSystem.H"
 #include "heatRelease.H"
-#include "cyclicFvPatch.H"
-#include "wedgeFvPatch.H"
+
+#include "LibICECFD.H"
+#include "engineTimes.H"
 
 
 //#include "freePiston.H"

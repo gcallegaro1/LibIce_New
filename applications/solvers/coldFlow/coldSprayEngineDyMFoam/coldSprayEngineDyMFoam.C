@@ -44,14 +44,8 @@ Description
 #include "pimpleControl.H"
 #include "fvOptions.H"
 
-#include "thermoPhysicsTypes.H"
-#include "crankConRod.H"
-#include "freePiston.H"
-
-#include "cyclicFvPatch.H"
-#include "wedgeFvPatch.H"
-#include "wallFvPatch.H"
-
+#include "LibICECFD.H"
+#include "engineTimes.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

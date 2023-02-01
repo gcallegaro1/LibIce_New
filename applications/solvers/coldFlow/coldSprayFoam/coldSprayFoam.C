@@ -42,10 +42,7 @@ Description
 #include "pimpleControl.H"
 #include "CorrectPhi.H"
 #include "fvOptions.H"
-#include "thermoPhysicsTypes.H"
-#include "wedgeFvPatch.H"
-#include "symmetryFvPatch.H"
-#include "cyclicFvPatch.H"
+#include "LibICECFD.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

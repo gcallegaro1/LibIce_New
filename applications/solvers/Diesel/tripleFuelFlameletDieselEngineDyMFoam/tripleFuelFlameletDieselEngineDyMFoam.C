@@ -73,10 +73,8 @@ Description
 //#include "mixtureFractionVarianceFunctions.H"
 #include "computeChiStMean.H"
 
-#include "wallFvPatch.H"
-#include "cyclicFvPatch.H"
-#include "wedgeFvPatch.H"
-
+#include "LibICECFD.H"
+#include "engineTimes.H"
 
 #include "AngelbergerWallFunctionFvPatchScalarField.H"
 #include "HanReitzWallFunctionFvPatchScalarField.H"
@@ -357,6 +355,7 @@ int main(int argc, char *argv[])
         #include "writeHeatTransferOutput.H"
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
+        #include "writeLibICEMixingOutput.H"
 
         #include "spraySummary.H"
 

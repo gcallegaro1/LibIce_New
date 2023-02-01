@@ -71,9 +71,9 @@ Description
 //#include "mixtureFractionVarianceFunctions.H"
 #include "computeChiStMean.H"
 
-#include "wallFvPatch.H"
-#include "cyclicFvPatch.H"
-#include "wedgeFvPatch.H"
+
+#include "LibICECFD.H"
+#include "engineTimes.H"
 
 
 #include "AngelbergerWallFunctionFvPatchScalarField.H"

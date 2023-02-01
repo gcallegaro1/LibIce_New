@@ -50,11 +50,9 @@ Description
 #include "freePiston.H"
 #include "opposedFreePiston.H"
 
-#include "wedgeFvPatch.H"
-#include "cyclicFvPatch.H"
-#include "wallFvPatch.H"
-#include "patchHeatTransfer.H"
-#include "nutWallFunctionFvPatchScalarField.H"
+#include "LibICECFD.H"
+#include "engineTimes.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

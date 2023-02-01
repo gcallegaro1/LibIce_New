@@ -72,9 +72,7 @@ Description
 
 #include "computeChiStMean.H"
 
-#include "wallFvPatch.H"
-#include "cyclicFvPatch.H"
-#include "wedgeFvPatch.H"
+#include "LibICECFD.H"
 
 #include "AngelbergerWallFunctionFvPatchScalarField.H"
 #include "HanReitzWallFunctionFvPatchScalarField.H"

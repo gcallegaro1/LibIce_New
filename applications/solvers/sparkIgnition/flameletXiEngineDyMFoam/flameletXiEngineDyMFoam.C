@@ -105,8 +105,10 @@ Description
 #include "flameKernelModel.H"
 
 #include "prechamberFunctions.H"
-#include "patchHeatTransfer.H"
 #include "nutWallFunctionFvPatchScalarField.H"
+#include "LibICECFD.H"
+#include "engineTimes.H"
+
 
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
