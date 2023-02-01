@@ -47,12 +47,9 @@ Description
 #include "fvOptions.H"
 #include "thermoPhysicsTypes.H"
 
-#include "crankConRod.H"
-#include "freePiston.H"
-#include "opposedFreePiston.H"
 
-#include "wedgeFvPatch.H"
-#include "cyclicFvPatch.H"
+#include "LibICECFD.H"
+#include "engineTimes.H"
 
 #include "gasExchangeSystem.H"
 #include "heatRelease.H"
