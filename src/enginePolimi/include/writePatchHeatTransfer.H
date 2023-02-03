@@ -283,8 +283,8 @@
 
                         label curProc = Pstream::myProcNo();
 
-                        const vector& fc = mesh.boundary()[patchi].Cf()[facei];
-                        const scalar& Sf = mesh.magSf().boundaryField()[patchi][facei];
+                        const vector fc = mesh.boundary()[patchi].Cf()[facei];
+                        const scalar Sf = mesh.magSf().boundaryField()[patchi][facei];
 
 
                         htwPatchData[curProc].setSize(nPatchPoints+1);

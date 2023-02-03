@@ -7,3 +7,4 @@ wmake $POLIMI_SOL/Diesel/RIFdieselFoam
 wmake $POLIMI_SOL/Diesel/RIFdieselEngineDyMFoam
 wmake $POLIMI_SOL/Diesel/flameletDieselFoam
 wmake $POLIMI_SOL/Diesel/flameletDieselEngineDyMFoam
+wmake $POLIMI_SOL/sparkIgnition/flameletSprayXiEngineDyMFoam

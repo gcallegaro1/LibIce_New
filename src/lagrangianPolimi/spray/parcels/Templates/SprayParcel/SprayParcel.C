@@ -207,7 +207,7 @@ void Foam::SprayParcel<ParcelType>::calcAtomization
     {
         chi = this->chi(cloud, td, composition.liquids().X(this->Y()));
     }
-
+    
     scalar dInj =  cloud.injectors()[this->injector()].diameter();
 
         vector dirInj = Zero;

@@ -536,7 +536,12 @@ void Foam::ReactingParcel<ParcelType>::calc
                 scalar ha = composition.carrier().Ha(gid, td.pc(), T0);
 
                 cloud.rhoTrans(gid)[this->cell()] += dm;
-                cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dm;
+                
+                if(label(this->injector()) < cloud.injectors().size())
+                {
+                    cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dm;
+                }
+
                 
                 cloud.UTrans()[this->cell()] += dm*U0;
                 cloud.hsTrans()[this->cell()] += dm*hs;
@@ -561,8 +566,12 @@ void Foam::ReactingParcel<ParcelType>::calc
                 scalar ha = composition.carrier().Ha(gid, td.pc(), T0);
 
                 cloud.rhoTrans(gid)[this->cell()] += dmi;
-                cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dmi;
-
+                               
+                if(label(this->injector()) < cloud.injectors().size())
+                {
+                    cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dmi;
+                }
+                
                 cloud.hsTrans()[this->cell()] += dmi*hs;
                 cloud.haTrans()[this->cell()] += dmi*ha;
                 
@@ -667,8 +676,11 @@ void Foam::ReactingParcel<ParcelType>::calc
             scalar ha = composition.carrier().Ha(gid, td.pc(), T0);
 
             cloud.rhoTrans(gid)[this->cell()] += dm;
-            cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dm;
-            
+
+            if(label(this->injector()) < cloud.injectors().size())
+            {
+                cloud.rhoTransInjector()[label(this->injector())][gid][this->cell()] += dm;
+            }
             cloud.UTrans()[this->cell()] += dm*U0;
             cloud.hsTrans()[this->cell()] += dm*hs;
             cloud.haTrans()[this->cell()] += dm*ha;            
