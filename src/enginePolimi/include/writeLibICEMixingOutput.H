@@ -115,7 +115,7 @@ if(!firstTimeStep)
     //    volScalarField equivRatio = (1.0-1.0/flamelets->stoichiometricMixtureFraction())/(1.0-1.0/(Z+SMALL));
 
         volScalarField equivRatio = (1.0/stoichiometricMixtureFraction- 1.0)/
-                                    (1.0/(Z+SMALL) - 1.0);
+                                    max(SMALL,(1.0/(Z+SMALL) - 1.0));
 
         scalar maxEqvr = max(equivRatio).value();
         scalar minEqvr = min(equivRatio).value();
