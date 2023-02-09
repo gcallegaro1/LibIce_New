@@ -557,7 +557,9 @@
         if(nCores > 1)
         {
             string copyEngineCylinderDecomposition = "cp  " + meshMotionCasePath + "/" + Foam::name(IVC) + "/engineCylinderDecomposition " + caseName + "/" + Foam::name(IVC);
+            string copyDecomposeParDict = "cp  " + meshMotionCasePath + "/system/decomposeParDict " + caseName + "/system";
             label iRun8 = runCommand(copyEngineCylinderDecomposition, test);
+            label iRun81 = runCommand(copyDecomposeParDict, test);
         }
 
         Info << "Checking IVC mesh" << endl;
