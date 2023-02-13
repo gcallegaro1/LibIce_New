@@ -132,7 +132,8 @@ int main(int argc, char *argv[])
     #include "readFlameletCombustionProperties.H"
 
     #include "createZZ2Chi.H"
-
+    #include "readMeshFluxOptions.H"    
+    
     #include "createZTracers.H"
 
     #include "createBasicLibICEOutput.H"
@@ -244,6 +245,16 @@ int main(int argc, char *argv[])
             meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
         }
 
+        surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
+        forAll(phiFixPatchIDs, patchi)
+        {
+            label patchID = phiFixPatchIDs[patchi];
+            forAll(bMeshFlux[patchID], facei)
+            {
+                bMeshFlux[patchID][facei] = 0.0;
+            }
+        }
+        
         phi -= meshFlux;
 
         #ifdef _withSpray

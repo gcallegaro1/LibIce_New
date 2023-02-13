@@ -133,7 +133,7 @@ int main(int argc, char *argv[])
     #include "createGasProperties.H"
 
     #include "createZZ2.H"
-    
+    #include "readMeshFluxOptions.H"    
 
     #include "createFlameletLibrary.H"
     #include "createZDualFuel.H"
@@ -239,6 +239,16 @@ int main(int argc, char *argv[])
         if(mesh.moving())
         {
             meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
+        }
+
+        surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
+        forAll(phiFixPatchIDs, patchi)
+        {
+            label patchID = phiFixPatchIDs[patchi];
+            forAll(bMeshFlux[patchID], facei)
+            {
+                bMeshFlux[patchID][facei] = 0.0;
+            }
         }
         
         phi -= meshFlux;
