@@ -256,3 +256,77 @@ scalarField lambdaValues
 );
 
 
+// * * * Create lists for fieldI analysis
+
+//- Fundamentals
+DynamicList<word> fieldsToProcess(0);
+DynamicList<dictionary> fieldsToProcessDicts(0);
+
+DynamicList< List< Tuple2<scalar,scalar> > > fieldsToProcessIntervals(0);
+DynamicList< autoPtr<volScalarField> > fieldsToProcessOutput(0);
+
+DynamicList< scalarField > fieldsProcessed(0);
+
+
+//- Additional options
+DynamicList< Switch > normalizeVolField(0);
+
+
+//- Read from dictionary
+if (thermo.found("fieldsToProcess"))
+{
+    List<word> readListOfFields(thermo.lookup< List<word> >("fieldsToProcess"));
+    fieldsToProcess.append(readListOfFields);
+    
+    forAll(fieldsToProcess, fieldI)
+    {
+        word fieldIDictName = fieldsToProcess[fieldI]+"SubDict";
+        
+        if (thermo.found(fieldIDictName))
+        {
+            const dictionary& fieldIDict = thermo.subDict(fieldIDictName);
+            fieldsToProcessDicts.append(fieldIDict);
+            
+            //- Read fieldI intervals to process
+            List< Tuple2<scalar,scalar> > fieldIIntervals(fieldIDict.lookup< List< Tuple2<scalar,scalar> > >("fieldIntervals"));
+            fieldsToProcessIntervals.append(fieldIIntervals);
+
+            Info << "--> Read from " << fieldIDictName << " : fieldIntervals = " << fieldIIntervals << endl;  //REMOVE fieldIIntervals output!
+            
+            //- Add a scalarField for fieldI processing
+            scalarField fieldIProc(fieldsToProcessIntervals[fieldI].size(), 0.0);
+            fieldsProcessed.append(fieldIProc);
+            
+            
+            //- Read fieldI (if present), otherwise create from default field
+            #include "readFieldsToProcess.H"
+            
+            
+            //- Read if the user wants to normalize the processed fieldI
+            Switch normalizeVolFieldI = false;
+            Switch readNormVolFieldI = false;
+            readNormVolFieldI = fieldIDict.readIfPresent("normalizeVol", normalizeVolFieldI);
+            
+            if(readNormVolFieldI)
+            {
+                Info << "--> Read from " << fieldIDictName << " : normalizeVol = " << normalizeVolFieldI << endl;
+            }
+            
+            normalizeVolField.append(normalizeVolFieldI);
+            
+        }
+        else
+        {            
+            FatalErrorIn
+            (
+                "inCylFlowData.C"
+            )   << "    --> " << fieldIDictName << " not found in " << thermo.name() << " dictionary. " << nl
+                << "        Please add the '" << fieldIDictName << "' in " << thermo.name() << " dictionary" << nl
+                << "            or " << nl 
+                << "        remove the field " <<  fieldsToProcess[fieldI] << " from 'fieldsToProcess' list in " << thermo.name() << " dictionary."
+                << abort(FatalError);
+        }
+    }
+}
+
+

@@ -162,6 +162,17 @@ int main(int argc, char *argv[])
 
         fileName path = runTime.caseName();
         OFstream lambdaData(path+"/"+runTime.timeName()+"/lambdaMass");
+        
+        //- Create an OFstream for each fieldI to analyze
+        Info << "Size of fieldsToProcess = " << fieldsToProcess.size() << endl;
+        List<OFstream*> fieldsToProcessVolume(fieldsToProcess.size());
+        
+        forAll(fieldsToProcess, fieldI)
+        {
+            //- Occupation of cylinder volume by fieldI sub-intervals
+	        fieldsToProcessVolume[fieldI] = new OFstream(path+"/"+runTime.timeName()+"/"+fieldsToProcess[fieldI]+"VolExtInCyl");
+        }
+        
 
         label cylinderZoneID = -1;
 
@@ -287,9 +298,45 @@ int main(int argc, char *argv[])
 
                     }
                 }
+                
+                
+                //- Calculations on each fieldI to analyze
+                forAll(fieldsToProcess, fieldI)
+                {
+                    forAll(fieldsToProcessIntervals[fieldI], intervalI)
+                    {
+                        if
+                        (
+                            (
+                                fieldsToProcessOutput[fieldI]()[celli]
+                                >
+                                (fieldsToProcessIntervals[fieldI][intervalI].first()-VSMALL)    //CEHCK if OK!
+                            )
+                            &&
+                            (
+                                fieldsToProcessOutput[fieldI]()[celli]
+                                <
+                                fieldsToProcessIntervals[fieldI][intervalI].second()            //CEHCK if OK!
+                            )
+                        )
+                        {
+                            fieldsProcessed[fieldI][intervalI] += mesh.V()[celli];
+                        }
+                    
+                    }
+                }
             }
 
             lambdaMass /= (fuelTot+SMALL);
+            
+            //- Perform additional options to fieldI calculations
+            forAll(fieldsToProcess, fieldI)
+            {
+                if(normalizeVolField[fieldI])
+                {
+                    fieldsProcessed[fieldI] /= (volTot+SMALL);
+                }
+            }
 
             Info << "total fuel = " << fuelTot << endl;
             Info << "total Vol = " << volTot << endl;
@@ -297,6 +344,21 @@ int main(int argc, char *argv[])
             forAll(lambdaMass, i)
             {
                 lambdaData <<  lambdaValues[i] << "\t" << lambdaMass[i]  << endl;
+            }
+            
+            
+            //- Write on OFstream of each fieldI to analyze
+            forAll(fieldsToProcess, fieldI)
+            {
+                
+                forAll(fieldsToProcessIntervals[fieldI], intervalI)
+                {
+                    //- Occupation of cylinder volume by fieldI sub-intervals
+                    *fieldsToProcessVolume[fieldI] << intervalI+1 << "\t"                                               //- Interval number
+                                                    << fieldsToProcessIntervals[fieldI][intervalI].first() << "\t"      //- Lower bound of specified interval
+                                                    << fieldsToProcessIntervals[fieldI][intervalI].second() << "\t"     //- Upper bound of specified interval
+                                                    << fieldsProcessed[fieldI][intervalI]  << endl;                     //- Occupation of cylinder volume by fieldI
+                }
             }
 
              
