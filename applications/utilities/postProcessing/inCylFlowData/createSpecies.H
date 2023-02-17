@@ -1,4 +1,4 @@
-volScalarField& Yfuel = composition.Y("fuel");
+volScalarField& Yfuel = composition.Y(fuelName);
 volScalarField& Yo2 = composition.Y("O2");
 volScalarField& Yn2 = composition.Y("N2");
 //volScalarField& Yegr = composition.Y("egr");

@@ -6,11 +6,19 @@ autoPtr<psiReactionThermo> pThermo
 
 psiReactionThermo& thermo = pThermo();
 
+word fuelName("fuel");
+if(thermo.found("fuelName"))
+{
+    fuelName = word(thermo.lookup("fuelName"));
+}
+
+Info << "--> fuelName = " << fuelName << endl;
+
 
 basicSpecieMixture& composition = thermo.composition();
 //dictionary dataDict(thermo.subDict("thermodynamicProperties"));
 dictionary dataDict(thermo);
-gasHThermoPhysics fuel = dataDict.subDict("fuel");
+gasHThermoPhysics fuel = dataDict.subDict(fuelName);
 gasHThermoPhysics N2 = dataDict.subDict("N2");
 gasHThermoPhysics O2 = dataDict.subDict("O2");
 gasHThermoPhysics H2O = dataDict.subDict("H2O");

@@ -123,7 +123,7 @@ int main(int argc, char *argv[])
         Info << "total mass at Time " << runTime.timeName()  <<  " : " << fvc::domainIntegrate(rho).value() << endl;
 
         volScalarField afRatio = ((1.0 - externalEGR)*composition.Y("O2")*(1.0 +
-        .766/.233))/(composition.Y("fuel")+SMALL);
+        .766/.233))/(composition.Y(fuelName)+SMALL);
 
         scalar afStoich =
         (n + m/2.0) * (O2.W() + 3.7619 *
@@ -181,10 +181,11 @@ int main(int argc, char *argv[])
             cylinderZoneID = mesh.cellZones().findZoneID("cylinderOutputCells");
         }
 
-        word cylinderZoneName = runTime.engineDict().lookup("cylinderSetName");
+        word cylinderZoneName("none");
 
         if(cylinderZoneID < 0)
         {
+            cylinderZoneName = word(runTime.engineDict().lookup("cylinderSetName"));
             cylinderZoneID =  mesh.cellZones().findZoneID(cylinderZoneName);
         }
 
@@ -209,7 +210,7 @@ int main(int argc, char *argv[])
             forAll(cylinderOutputAddressing, j)
             {
                 label celli = cylinderOutputAddressing[j];
-                fuelTot += composition.Y("fuel")[celli]*rho[celli]*mesh.V()[celli];
+                fuelTot += composition.Y(fuelName)[celli]*rho[celli]*mesh.V()[celli];
                 volTot += mesh.V()[celli];
 
                 forAll(lambdaMass, i)
@@ -231,7 +232,7 @@ int main(int argc, char *argv[])
                             )
                         )
                         {
-                            lambdaMass[i] += composition.Y("fuel")[celli] * rho[celli] * mesh.V()[celli];
+                            lambdaMass[i] += composition.Y(fuelName)[celli] * rho[celli] * mesh.V()[celli];
                         }
                     }
                     else if(i > 0 && i < lambdaValues.size() - 1)
@@ -269,7 +270,7 @@ int main(int argc, char *argv[])
                             )
                         )
                         {
-                            lambdaMass[i] += composition.Y("fuel")[celli] * rho[celli] * mesh.V()[celli];
+                            lambdaMass[i] += composition.Y(fuelName)[celli] * rho[celli] * mesh.V()[celli];
                         }
 
                     }
@@ -293,7 +294,7 @@ int main(int argc, char *argv[])
                             )
                         )
                         {
-                            lambdaMass[i] += composition.Y("fuel")[celli] * rho[celli] * mesh.V()[celli];
+                            lambdaMass[i] += composition.Y(fuelName)[celli] * rho[celli] * mesh.V()[celli];
                         }
 
                     }
@@ -525,7 +526,7 @@ int main(int argc, char *argv[])
             forAll(tumbleCells, i)
             {
                 const label& celli = cylinderOutputAddressing[i];
-                totFuelMass += rho[celli] * mesh.V()[celli] * composition.Y("fuel")[celli];
+                totFuelMass += rho[celli] * mesh.V()[celli] * composition.Y(fuelName)[celli];
                 totAirMass += rho[celli] * mesh.V()[celli] * (1.0 - externalEGR) * composition.Y("O2")[celli] * (1.0 + .766/.233);
             }
             scalar meanYFuel = totFuelMass / totCylMass;
@@ -540,7 +541,7 @@ int main(int argc, char *argv[])
             forAll(tumbleCells, i)
             {
                 const label& celli = cylinderOutputAddressing[i];
-                YfuelVar += ::sqr(meanYFuel - composition.Y("fuel")[celli]);
+                YfuelVar += ::sqr(meanYFuel - composition.Y(fuelName)[celli]);
             }
 
             scalar sigmaih = ::sqrt(avgAfRatio)/ (1.0 + avgAfRatio);
@@ -649,9 +650,9 @@ int main(int argc, char *argv[])
                 O2mass_ += rho[celli]*mesh.V()[celli]* composition.Y("O2")[celli];
                 N2mass_ += rho[celli]*mesh.V()[celli]* composition.Y("N2")[celli];
                 Airmass_ += rho[celli]*mesh.V()[celli]* composition.Y("O2")[celli] * (1.0 + .766/.233);
-                fuel_mass_ += rho[celli]*mesh.V()[celli]* composition.Y("fuel")[celli];
-                air_egr_mass_ += rho[celli]*mesh.V()[celli] - rho[celli]*mesh.V()[celli]* composition.Y("fuel")[celli];
-                egr_mass_ += rho[celli]*mesh.V()[celli] - rho[celli]*mesh.V()[celli]* composition.Y("fuel")[celli] - rho[celli]*mesh.V()[celli]* composition.Y("O2")[celli] * (1.0 + .766/.233);
+                fuel_mass_ += rho[celli]*mesh.V()[celli]* composition.Y(fuelName)[celli];
+                air_egr_mass_ += rho[celli]*mesh.V()[celli] - rho[celli]*mesh.V()[celli]* composition.Y(fuelName)[celli];
+                egr_mass_ += rho[celli]*mesh.V()[celli] - rho[celli]*mesh.V()[celli]* composition.Y(fuelName)[celli] - rho[celli]*mesh.V()[celli]* composition.Y("O2")[celli] * (1.0 + .766/.233);
             }
 
             p_ /= V_;
