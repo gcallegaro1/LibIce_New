@@ -56,6 +56,13 @@ Description
 int main(int argc, char *argv[])
 {
     argList::validOptions.insert("startTime", "field name"); 
+    
+    argList::addOption
+    (
+        "writeFields", 
+        "list",
+        "specify a list of fields to be written, if not already available. Eg, '(rho U lambda)'"
+    );
 
     #   include "addTimeOptions.H" //Davide
     #   include "setRootCase.H" 
@@ -68,6 +75,14 @@ int main(int argc, char *argv[])
     #   include "checkTimeOptions.H" 
     #   include "readInCylinderData.H" 
 
+
+    wordList fieldsToWrite;
+    if (args.optionFound("writeFields"))
+    {
+        fieldsToWrite = readList<word>(args.optionLookup("writeFields")());
+        Info<< "User wants to write the following fields: " << fieldsToWrite << endl;
+    } 
+    
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info << "\nStarting time loop\n" << endl;
@@ -78,7 +93,7 @@ int main(int argc, char *argv[])
     OFstream FlowCyl(path+"/massFlow.Cyl");
     OFstream avCyl(path+"/average.Cyl");
     
-    chargeMotions << "Theta [cad]" << "\t" << "T.R. [-]" << "\t" << "S.R. [-]" << "\t" << "tke [m2/s2]" << endl;
+    chargeMotions << "Theta [cad]" << "\t" << "T.R. [-]" << "\t" << "S.R. [-]" << "\t" << "tke [m2/s2]" << "\t" << "T.R. mass weighted [-]" << "\t" << "S.R.  mass weighted [-]" << endl;
     inhomog << "Theta [cad]" << "\t" << "A/F" << "\t" << "lambda" << "\t" << "ih" << endl;
     avCyl << "Theta [cad]" << "\t" << "CylPressure" << "\t" << "CylTemperature" << "\t" << "CylTotMass" << "\t" << "EngineTotMass" << "\t" << "CylO2mass" << "\t" << "CylN2mass" << "\t" << "CylAirMass" << "\t" << "CylFuelMass" << "\t" << "CylAir+EGRMass" << "\t" << "CylEGRMass" << endl;   
 
@@ -155,9 +170,9 @@ int main(int argc, char *argv[])
             1.0/(lambda+SMALL)
         );
 
-        lambda.write();
-        phiEq.write();
-
+        lambda.write();     //-Check if move to "writeFields.H" header to control if write or not
+        phiEq.write();      //-Check if move to "writeFields.H" header to control if write or not
+    
         scalarField lambdaMass(lambdaValues.size(), 0.0);
 
         fileName path = runTime.caseName();
@@ -443,6 +458,15 @@ int main(int argc, char *argv[])
             vector numTumble = vector::zero;
             scalar denSwirl = 0.0;
             vector numSwirl = vector::zero;
+            
+            scalar denTumbleMassWeighted = 0.0;
+            vector numTumbleMassWeighted = vector::zero;
+            scalar denSwirlMassWeighted = 0.0;
+            vector numSwirlMassWeighted = vector::zero;
+            
+            scalar engineRadPerSec = ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value();
+            
+            Info << "Engine speed = " << engineRadPerSec << " [rad/s]" << endl;
 
             forAll(tumbleCells, i)
             {
@@ -455,15 +479,17 @@ int main(int argc, char *argv[])
 
                     numTumble += r ^ U[celli];
                     denTumble += r & r;
-
+                    
+                    numTumbleMassWeighted += rho[celli] * mesh.V()[celli] * r ^ U[celli];
+                    denTumbleMassWeighted += rho[celli] * mesh.V()[celli] * r & r;
                 }
             }
 
           
-            Info << "Tumble is = " << numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value() << endl;
+            Info << "Tumble is = " << numTumble / (denTumble+SMALL) / engineRadPerSec << endl;
 
 
-            chargeMotions <<  ((numTumble / (denTumble+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value()) & (tumbleAxis)) << "\t";
+            chargeMotions <<  ((numTumble / (denTumble+SMALL) / engineRadPerSec) & (tumbleAxis)) << "\t";
 
 
             forAll(swirlCells, i)
@@ -478,14 +504,16 @@ int main(int argc, char *argv[])
 
                     numSwirl += r ^ U[celli];
                     denSwirl += r & r;
-
+                    
+                    numSwirlMassWeighted += rho[celli] * mesh.V()[celli] * r ^ U[celli];
+                    denSwirlMassWeighted += rho[celli] * mesh.V()[celli] * r & r;
                 }
             }
 
-            Info << "Swirl is = " << numSwirl / (denSwirl+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value() << endl;
+            Info << "Swirl is = " << numSwirl / (denSwirl+SMALL) / engineRadPerSec << endl;
 
 
-            chargeMotions <<  ((numSwirl / (denSwirl+SMALL) / ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value()) & (swirlAxis)) << "\t";
+            chargeMotions <<  ((numSwirl / (denSwirl+SMALL) / engineRadPerSec) & (swirlAxis)) << "\t";
 
 
             volScalarField k
@@ -516,7 +544,17 @@ int main(int argc, char *argv[])
 
             meank /= totCylMass;
 
-            chargeMotions << meank << endl;
+            chargeMotions << meank << "\t";
+            
+            
+            //- Tumble and Swirl mass weighted
+            
+            Info << "Mass weighted Tumble is = " << numTumbleMassWeighted / (denTumbleMassWeighted+SMALL) / engineRadPerSec << endl;
+            Info << "Mass weighted Swirl is = " << numSwirlMassWeighted / (denSwirlMassWeighted+SMALL) / engineRadPerSec << endl;
+
+            chargeMotions <<  ((numTumbleMassWeighted / (denTumbleMassWeighted+SMALL) / engineRadPerSec) & (tumbleAxis)) << "\t";
+            chargeMotions <<  ((numSwirlMassWeighted / (denSwirlMassWeighted+SMALL) / engineRadPerSec) & (swirlAxis)) << endl;
+            
 
             // get inhomogeneity
 
@@ -691,6 +729,8 @@ int main(int argc, char *argv[])
            
 
         }
+        
+        #include "writeFields.H" 
                 
     }
 
