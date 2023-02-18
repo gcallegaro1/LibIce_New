@@ -57,6 +57,13 @@ int main(int argc, char *argv[])
         "fullMesh",
         "consider the complete mesh"
     );
+    
+    argList::addOption
+    (
+        "imposedPistonCenter", 
+        "center",
+        "specify a vector for the piston center, to get X and Y coordinates for swirl/tumble axis. Eg, '(0 0 0)'"
+    );
         
 #   include "setRootCase.H"
 #   include "createEngineTime.H"
@@ -66,6 +73,12 @@ int main(int argc, char *argv[])
     fileName path = args.globalCaseName();
     
     const bool fullMesh = args.optionFound("fullMesh");
+    
+    vector imposedPistonCenter(vector::zero);
+    if (args.optionReadIfPresent("imposedPistonCenter", imposedPistonCenter))
+    {
+        Info<< "Piston center imposed by the user = " << imposedPistonCenter << endl;
+    } 
 
     OFstream chargeMotionsCylinder(path+"/chargeMotionsCyl.out");
     OFstream chargeMotionsKinEnCylinder(path+"/chargeMotionsKinEnCyl.out");
@@ -319,7 +332,10 @@ int main(int argc, char *argv[])
 
                 vector pistonCenter = totPistonProjectedAreaCoords/totPistonProjectedArea;
 
-                Info << "piston center is : " << pistonCenter << endl;
+                if (!args.optionFound("imposedPistonCenter"))
+                {
+                    Info << "piston center is : " << pistonCenter << endl;
+                }
 
                 scalarField linerArea(mesh.boundary()[linerPatchID].size(), 0);
                 vectorField linerAreaCoords(mesh.boundary()[linerPatchID].size(), vector::zero);
@@ -342,6 +358,12 @@ int main(int argc, char *argv[])
                 Info << "liner center is : " << linerCenter << endl;
 
                 vector computedTumbleCenter(pistonCenter.x(),pistonCenter.x(),linerCenter.z());
+                
+                if (args.optionFound("imposedPistonCenter"))
+                {
+                    computedTumbleCenter = vector(imposedPistonCenter.x(),imposedPistonCenter.y(),linerCenter.z());
+                }
+                
                 tumbleCenter = computedTumbleCenter;
 
                 Info << "tumble center is : " << tumbleCenter << endl;
