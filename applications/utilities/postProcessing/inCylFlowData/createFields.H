@@ -131,14 +131,14 @@ if(thermophysicalProperties.found("externalEGR"))
     externalEGR = readScalar(thermophysicalProperties.lookup("externalEGR"));
 }
 
-
+/* TO BE REMOVED!! <----- Now you can specify this option in the command line with option "fullMeshAfterIVC", specifying the IVC value
 scalar IVC = -GREAT;
 
 if(thermophysicalProperties.found("IVC"))
 {    
     IVC = readScalar(thermophysicalProperties.lookup("IVC"));
 }
-
+*/
 
 
 /*dimensionedScalar stoichiometricAirFuelMassRatio("0", dimless, 0.0);

@@ -63,6 +63,13 @@ int main(int argc, char *argv[])
         "list",
         "specify a list of fields to be written, if not already available. Eg, '(rho U lambda)'"
     );
+    
+    argList::addOption
+    (
+        "fullMeshAfterIVC", 
+        "IVC",
+        "consider the complete mesh as cylinder, after IVC. Specify the IVC value."
+    );
 
     #   include "addTimeOptions.H" //Davide
     #   include "setRootCase.H" 
@@ -82,6 +89,12 @@ int main(int argc, char *argv[])
         fieldsToWrite = readList<word>(args.optionLookup("writeFields")());
         Info<< "User wants to write the following fields: " << fieldsToWrite << endl;
     } 
+    
+    scalar IVC = GREAT;
+    if (args.optionReadIfPresent("fullMeshAfterIVC", IVC))
+    {
+        Info<< "The complete mesh will be considered as cylinder region after IVC = " << IVC << endl;
+    }
     
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -209,8 +222,13 @@ int main(int argc, char *argv[])
 
             labelList cylinderOutputAddressing =
             mesh.cellZones()[cylinderZoneID];
-            
-            if(runTime.value() >= IVC)
+
+            if
+            (
+                args.optionFound("fullMeshAfterIVC") 
+                && 
+                runTime.value() > (IVC-1e-3)
+            )
             {
                 cylinderOutputAddressing.setSize(rho.size(), -1);
                 forAll(rho, celli)
@@ -389,7 +407,12 @@ int main(int argc, char *argv[])
             labelList cylinderOutputAddressing =
             mesh.cellZones()[cylinderZoneID];
             
-            if(runTime.value() >= IVC)
+            if
+            (
+                args.optionFound("fullMeshAfterIVC") 
+                && 
+                runTime.value() > (IVC-1e-3)
+            )
             {
                 cylinderOutputAddressing.setSize(rho.size(), -1);
                 forAll(rho, celli)
@@ -541,7 +564,7 @@ int main(int argc, char *argv[])
                 totCylMass += mesh.V()[celli] * rho[celli];
                 meank += k[celli] * mesh.V()[celli] * rho[celli];
             }
-
+            
             meank /= totCylMass;
 
             chargeMotions << meank << "\t";
@@ -650,17 +673,34 @@ int main(int argc, char *argv[])
 
             Info << "Cylinder output cells found, size PRE = " << cylinderOutputAddressing.size() << endl;
                         
-            if(runTime.value() >= IVC)
+            if
+            (
+                args.optionFound("fullMeshAfterIVC") 
+                && 
+                runTime.value() > (IVC-1e-3)
+            )
             {
                 cylinderOutputAddressing.setSize(rho.size(), -1);
                 forAll(rho, celli)
                 {
                     cylinderOutputAddressing[celli] = celli;
                 }
+                
+                Info << "--> Full mesh is considered as cylinder ouput cells because runTime value = " << runTime.value() << " [CAD] is greater or equal to IVC = " << IVC << " [CAD]" << endl;
             }
-            
+            else
+            {
+                if(args.optionFound("fullMeshAfterIVC"))
+                {
+                    Info << "--> Cylinder ouput cells WILL NOT CHANGE because runTime = " << runTime.value()  << " [CAD] is before IVC = " << IVC << " [CAD]" << endl;
+                }
+                else
+                {
+                    Info << "--> Cylinder ouput cells WILL NOT CHANGE because 'fullMeshAfterIVC' option is NOT USED!!" << endl;
+                }
+            }            
                        
-            Info << "runTime value = " << runTime.value() << ", IVC = " << IVC << endl;
+            
             Info << "Cylinder output cells found, size = " << cylinderOutputAddressing.size() << endl;
             Info << "Mesh size = " << rho.size() << endl;
              
