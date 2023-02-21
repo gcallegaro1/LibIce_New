@@ -64,6 +64,20 @@ Foam::SprayCloud<CloudType>::breakup()
     return breakupModel_();
 }
 
+template<class CloudType>
+inline const Foam::EffervescentBreakupModel<Foam::SprayCloud<CloudType>>&
+Foam::SprayCloud<CloudType>::effervescentBreakup() const
+{
+    return effervescentBreakupModel_;
+}
+
+
+template<class CloudType>
+inline Foam::EffervescentBreakupModel<Foam::SprayCloud<CloudType>>&
+Foam::SprayCloud<CloudType>::effervescentBreakup()
+{
+    return effervescentBreakupModel_();
+}
 
 template<class CloudType>
 inline Foam::scalar Foam::SprayCloud<CloudType>::averageParcelMass() const

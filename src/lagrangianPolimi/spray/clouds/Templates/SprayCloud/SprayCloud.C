@@ -27,6 +27,7 @@ License
 #include "AtomizationModel.H"
 #include "BreakupModel.H"
 #include "InjectionModelList.H"
+#include "EffervescentBreakupModel.H"
 
 // * * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * //
 
@@ -50,6 +51,16 @@ void Foam::SprayCloud<CloudType>::setModels()
             *this
         ).ptr()
     );
+    
+    effervescentBreakupModel_.reset
+    (
+        EffervescentBreakupModel<SprayCloud<CloudType>>::New
+        (
+            this->subModelProperties(),
+            *this
+        ).ptr()
+    );
+
 }
 
 
@@ -63,6 +74,8 @@ void Foam::SprayCloud<CloudType>::cloudReset
 
     atomizationModel_.reset(c.atomizationModel_.ptr());
     breakupModel_.reset(c.breakupModel_.ptr());
+    effervescentBreakupModel_.reset(c.effervescentBreakupModel_.ptr());
+
 }
 
 
@@ -84,7 +97,9 @@ Foam::SprayCloud<CloudType>::SprayCloud
     cloudCopyPtr_(nullptr),
     averageParcelMass_(0.0),
     atomizationModel_(nullptr),
-    breakupModel_(nullptr)
+    breakupModel_(nullptr),
+    effervescentBreakupModel_(nullptr)
+
 {
     if (this->solution().active())
     {
@@ -144,7 +159,8 @@ Foam::SprayCloud<CloudType>::SprayCloud
     cloudCopyPtr_(nullptr),
     averageParcelMass_(c.averageParcelMass_),
     atomizationModel_(c.atomizationModel_->clone()),
-    breakupModel_(c.breakupModel_->clone())
+    breakupModel_(c.breakupModel_->clone()),
+	effervescentBreakupModel_(c.effervescentBreakupModel_->clone())
 {}
 
 
@@ -161,7 +177,8 @@ Foam::SprayCloud<CloudType>::SprayCloud
     cloudCopyPtr_(nullptr),
     averageParcelMass_(0.0),
     atomizationModel_(nullptr),
-    breakupModel_(nullptr)
+    breakupModel_(nullptr),
+	effervescentBreakupModel_(nullptr)
 {}
 
 

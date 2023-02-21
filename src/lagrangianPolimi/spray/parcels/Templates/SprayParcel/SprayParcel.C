@@ -88,6 +88,9 @@ void Foam::SprayParcel<ParcelType>::calc
     const scalar T0 = this->T();
     const scalar pc0 = td.pc();
 
+	const scalar pSat = composition.liquids().pv(pc0, T0, X0);
+
+
     /*
     
     // Pelosin: removed TMax limit to estimate flash boiling
@@ -101,7 +104,7 @@ void Foam::SprayParcel<ParcelType>::calc
 
     // Set the maximum temperature limit
     cloud.constProps().setTMax(TMax);
-
+    
     // Store the parcel properties
     this->Cp() = composition.liquids().Cp(pc0, T0, X0);
     sigma_ = composition.liquids().sigma(pc0, T0, X0);
@@ -109,12 +112,8 @@ void Foam::SprayParcel<ParcelType>::calc
     this->rho() = rho0;
     const scalar mass0 = this->mass();
     mu_ = composition.liquids().mu(pc0, T0, X0);
-    
-    //Pout << "pre ParcelType::calc(cloud,td, dt)" << endl;
 
     ParcelType::calc(cloud,td, dt);
-
-    //Pout << "post ParcelType::calc(cloud,td, dt)" << endl;
 
     if (td.keepParticle)
     {
@@ -138,7 +137,25 @@ void Foam::SprayParcel<ParcelType>::calc
 
         scalar d1 = this->d()*cbrt(rho0/rho1);
         this->d() = d1;
+        
+        // effervescent breakup
+		const scalar Cp0 = composition.liquids().Cp(td.pc(), T1, X1);
 
+		scalar tbubble =  this->age();
+
+		if ((tbubble == 0) && (pSat > pc0) && cloud.effervescentBreakup().active())
+		{
+			calcflashBoilingReduction(cloud, td, dt, mu_, sigma_, pSat, pc0);
+			Ri0_ = 2.0*sigma_/(pSat-pc0);
+			Ro0_ = d0_*0.5;
+			eta0_ = 0.05 *d0_*0.5;
+		}
+
+        if ( pSat > pc0 && cloud.effervescentBreakup().active() )
+		{
+		    calcEffervescentBreakup(cloud, td, dt, mu_, sigma_, pSat, pc0, Cp0);
+		}
+		
         if (liquidCore() > 0.5)
         {
             calcAtomization(cloud, td, dt);
@@ -281,6 +298,149 @@ void Foam::SprayParcel<ParcelType>::calcAtomization
     );*/
 }
 
+template<class ParcelType>
+template<class TrackCloudType>
+void Foam::SprayParcel<ParcelType>::calcEffervescentBreakup
+(
+    TrackCloudType& cloud,
+	trackingData& td,
+	const scalar dt,
+	const scalar mu,
+	const scalar sigma,
+	const scalar pSatu,
+	const scalar pc,
+	const scalar Cpblob
+)
+{
+
+    const typename TrackCloudType::parcelType& p =
+        static_cast<const typename TrackCloudType::parcelType&>(*this);
+    typename TrackCloudType::parcelType::trackingData& ttd =
+        static_cast<typename TrackCloudType::parcelType::trackingData&>(td);
+
+    // Average molecular weight of carrier mix - assumes perfect gas
+    scalar Wc = td.rhoc()*RR*td.Tc()/td.pc();
+    scalar R = RR/Wc;
+    scalar Tav = cloud.atomization().Taverage(this->T(), td.Tc());
+
+	scalar dInj =  cloud.injectors()[this->injector()].diameter();
+
+	scalar rhoAv = td.pc()/(R*Tav);
+	scalar muAv = td.muc();
+
+	// rho gas outside
+	scalar rhoGasO = rhoAv;
+
+	// gas inside density (from state equation??)
+
+	scalar Tblob = this->T();
+
+	scalar rhoGasI = pSatu/R/Tblob;
+
+	// sound speed calculation
+
+	const scalar kappaBlob = Cpblob / (Cpblob- R);
+
+	const scalar Usound =sqrt(kappaBlob*pSatu/rhoGasI);
+
+	cloud.effervescentBreakup().update
+	(
+			dt,
+			this->d(),
+			this->tcEb(),
+			this->nParticle(),
+			this->d0(),
+			this->rho(),
+			mu_,
+			sigma_,
+			this->U(),
+			rhoAv,
+			muAv,
+			dInj,
+			cloud.pAmbient(),
+			cloud.rndGen(),
+			cloud.rhoAmbient(),
+			cloud.muAmbient(),
+			Usound,
+			Ri0_,
+			Ur_,
+			kbt_,
+			Vo_,
+			pSatu,
+			rhoGasI,
+			rhoGasO,
+			eta0_,
+			Ro0_
+	);
+}
+
+template<class ParcelType>
+template<class TrackCloudType>
+void Foam::SprayParcel<ParcelType>::calcflashBoilingReduction
+(
+    TrackCloudType& cloud,
+    trackingData& td,
+    const scalar dt,
+    const scalar mu,
+    const scalar sigma,
+    const scalar pSatu,
+    const scalar pc
+)
+{
+	typedef typename TrackCloudType::reactingCloudType reactingCloudType;
+	const CompositionModel<reactingCloudType>& composition =
+			cloud.composition();
+
+    scalarField X1(composition.liquids().X(this->Y()));
+
+    scalar thetac = 45.78; // in degree!!!
+
+    scalar Delta = this->rho() - cloud.rhoAmbient();
+
+    scalar rhoStar = Delta / cloud.rhoAmbient();
+
+    scalar Y=(-3*pow(10,-6)*td.pc()/100000)+4.7965;  //Esponente della densità del sito di nucleazione
+
+    scalar hl= composition.liquids().hl(pc, this->T(), X1);
+
+    scalar Tsat = composition.liquids().pvInvert(pc, X1);
+
+    const vector g = cloud.g().value();
+
+    scalar Db=2.64*thetac*pow((sigma/9.81/Delta),(0.5))*pow(rhoStar,0.9)/100000; //diametro di partenza bolla [m]
+
+    scalar F=2.157*pow(rhoStar,-3.12)*pow(1+(0.0049*rhoStar),4.13)/10000000; //Funzione di proprietà
+
+    scalar Nnu = pow((Db*(this->T()-Tsat)*cloud.rhoAmbient()*hl)/(2*sigma*Tsat),Y); //Densità del sito di nucleazione adimensionale
+
+    scalar Nnuc=(1/pow(Db,2))*Nnu*F;  //Densità del sito di nucleazione [m^-2]
+
+    scalar f = (1.18/Db)*pow(sigma*9.81*Delta/pow(this->rho(),2),0.25); //Frequenza delle bolle in partenza [s^-1]
+
+    scalar vb = (4/3)*Foam::constant::mathematical::pi*pow(Db/2,3); //Volume bolla di partenza [m^3]
+
+    scalar Snozzle=Foam::constant::mathematical::pi*pow(this->d0(),2)*0.25;  //Superficie interna ugello [m^2]
+
+    scalar VdotVap=Nnuc*vb*f*Snozzle; //Portata volumetrica di vapore[m^3/s]
+
+    scalar VdotTot =Snozzle*mag(this->U()); //Portata volumetrica totale [m^3/s]
+
+    if (VdotTot<1e-10)
+    {
+        return;
+    }
+
+    scalar reductionFactor = max(0,(VdotTot-VdotVap)/VdotTot);
+
+    scalar VdotLiq = max(VdotTot-VdotVap, scalar(0)); //Portata volumetrica del liquido [m^3/s]
+
+    this->d() = sqrt(4.0*VdotLiq/Foam::constant::mathematical::pi/mag(this->U()));
+
+	this->nParticle() *= pow3(this->d0()/this->d());
+
+	this->d0() = this->d();
+
+}
 
 template<class ParcelType>
 template<class TrackCloudType>
@@ -522,7 +682,13 @@ Foam::SprayParcel<ParcelType>::SprayParcel(const SprayParcel<ParcelType>& p)
     ms_(p.ms_),
     //injector_(p.injector_),
     tMom_(p.tMom_),
-    user_(p.user_)
+    user_(p.user_),
+    Ri0_(p.Ri0_),
+    Ur_(p.Ur_),
+    kbt_(p.kbt_),
+    Vo_(0),
+    eta0_(0),
+    Ro0_(0)
 {}
 
 
@@ -547,7 +713,13 @@ Foam::SprayParcel<ParcelType>::SprayParcel
     ms_(p.ms_),
     //injector_(p.injector_),
     tMom_(p.tMom_),
-    user_(p.user_)
+    user_(p.user_),
+    Ri0_(p.Ri0_),
+    Ur_(p.Ur_),
+    kbt_(p.kbt_),
+    Vo_(0),
+    eta0_(0),
+    Ro0_(0)
 {}
 
 

@@ -138,7 +138,7 @@
 
 				//- Put tc equal to -dt to avoid KH enlargement on RT breakup parcels
 //				tc = -dt;
-				tc = -GREAT;
+//				tc = -GREAT;
 //				tc = 0.0;
 				//- Set boolean RT variable to "true" to end breakup routine
 				isRT = true;

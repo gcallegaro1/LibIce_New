@@ -278,7 +278,7 @@ int main(int argc, char *argv[])
 
         #include "pvSource.H"
         
-#       include "rhoEqn.H"
+        #include "rhoEqn.H"
 
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())

@@ -48,6 +48,7 @@ License
 #include "DistortedSphereDragForce.H"
 #include "makeSprayParcelAtomizationModels.H"
 #include "makeSprayParcelBreakupModels.H"
+#include "makeSprayParcelEffervescentBreakupModels.H"
 
 #include "makeSprayParcelDragModels.H"
 
@@ -77,5 +78,6 @@ makeParticleForceModelType(DistortedSphereDragForce, basicSprayCloud);
 makeSprayParcelAtomizationModels(basicSprayCloud);
 makeSprayParcelBreakupModels(basicSprayCloud);
 makeSprayParcelDragModels(basicSprayCloud);
+makeSprayParcelEffervescentBreakupModels(basicSprayCloud);
 
 // ************************************************************************* //

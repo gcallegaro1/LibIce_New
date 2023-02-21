@@ -50,6 +50,9 @@ class AtomizationModel;
 template<class CloudType>
 class BreakupModel;
 
+template<class CloudType>
+class EffervescentBreakupModel;
+
 /*---------------------------------------------------------------------------*\
                       Class SprayCloud Declaration
 \*---------------------------------------------------------------------------*/
@@ -98,6 +101,8 @@ protected:
             //- Break-up model
             autoPtr<BreakupModel<SprayCloud<CloudType>>> breakupModel_;
 
+            //- Effervescent break-up model
+            autoPtr<EffervescentBreakupModel<SprayCloud<CloudType>>> effervescentBreakupModel_;
 
     // Protected Member Functions
 
@@ -198,6 +203,12 @@ public:
                 //- Return reference to the breakup model
                 inline BreakupModel<SprayCloud<CloudType>>& breakup();
 
+                //- Return const-access to the breakup model
+                inline const EffervescentBreakupModel<SprayCloud<CloudType>>&
+				effervescentBreakup() const;
+
+                //- Return reference to the breakup model
+                inline EffervescentBreakupModel<SprayCloud<CloudType>>& effervescentBreakup();
 
         // Cloud evolution functions
 

@@ -79,8 +79,9 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
     const scalar TMax = phaseChange.TMax(td.pc(), X);
     const scalar Tdash = min(T, TMax);
 
-    //const scalar Tsdash = min(Ts, TMax); // old, T. L.
+    const scalar Tsdash = min(Ts, TMax); // old, T. L.
 
+/*
     // Mattia Pelosin, modified calculation of Tsdash to consistently account for the 1/3 rule and flash boiling
     scalar Tsdash = 0.00;
     if (Tdash != T) //MP-13/01/23
@@ -91,7 +92,7 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
     {
         Tsdash = (2.0*TMax + td.Tc())/3.0; //https://doi.org/10.2514/1.38309
     }
-    
+*/    
     /*
     Pout << "calc phase change: "
             << ", dt = " << dt 
@@ -117,8 +118,8 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
         Pr,
         d,
         nus,
-        T, // Pelosin, boiling
-        //Tdash,
+        //T, // Pelosin, boiling
+        Tdash,
         Tsdash,
         td.pc(),
         td.Tc(),
@@ -519,15 +520,13 @@ void Foam::ReactingParcel<ParcelType>::calc
     // Remove the particle when mass falls below minimum threshold
     if (np0*mass1 < cloud.constProps().minParcelMass())
     {
-        
-        //Pout << "parcel reached the minimum mass" << endl;
-    
+            
         td.keepParticle = false;
 
         if (cloud.solution().coupled())
         {
 
-
+/*
             forAll(dMass, i)
             {
                 scalar dm = np0*dMass[i];
@@ -581,7 +580,8 @@ void Foam::ReactingParcel<ParcelType>::calc
 
             cloud.phaseChange().addToPhaseChangeMass(np0*mass1);
 
-/*
+*/
+
             // old
             scalar dm = np0*mass0;
             
@@ -605,11 +605,7 @@ void Foam::ReactingParcel<ParcelType>::calc
                        
             cloud.UTrans()[this->cell()] += dm*U0;
 
-            cloud.phaseChange().addToPhaseChangeMass(np0*mass1);
-            
-
-*/
-
+            cloud.phaseChange().addToPhaseChangeMass(np0*mass1);            
             
         }
 

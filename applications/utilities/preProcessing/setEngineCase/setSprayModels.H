@@ -260,7 +260,7 @@
             injList.append(Tuple2<scalar,scalar>(injectedMassFlowRates[0][vali].first(),injectedMassFlowRates[0][vali].second()));    
         }
         
-        Info << "injList = " << injList << endl;
+        //Info << "injList = " << injList << endl;
         
         Function1s::Table<scalar> injTable
         (

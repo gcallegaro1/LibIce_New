@@ -60,7 +60,12 @@ Foam::SprayParcel<ParcelType>::SprayParcel
     ms_(0.0),
     //injector_(1.0),
     tMom_(great),
-    user_(0.0)
+    user_(0.0),
+    tcEb_(0.0),
+	Ri0_(0.0),
+	Ur_(0.0, 0.0, 0.0),
+	kbt_(0.0)
+    
 {
     if (readFields)
     {
@@ -81,6 +86,10 @@ Foam::SprayParcel<ParcelType>::SprayParcel
             //injector_ = readScalar(is);
             tMom_ = readScalar(is);
             user_ = readScalar(is);
+            tcEb_ = readScalar(is);
+            Ri0_ = readScalar(is);
+            is >> Ur_;
+            kbt_ = readScalar(is);            
         }
         else
         {
@@ -216,6 +225,35 @@ void Foam::SprayParcel<ParcelType>::readFields
     );
     c.checkFieldIOobject(c, user);
 
+    IOField<scalar> tcEb
+    (
+        c.fieldIOobject("tcEb", IOobject::MUST_READ),
+        write
+    );
+    c.checkFieldIOobject(c, tcEb);
+
+    IOField<scalar> Ri0
+    (
+        c.fieldIOobject("Ri0", IOobject::MUST_READ),
+		write
+    );
+    c.checkFieldIOobject(c, Ri0);
+
+    IOField<vector> Ur
+    (
+        c.fieldIOobject("Ur", IOobject::MUST_READ),
+		write
+    );
+    c.checkFieldIOobject(c, Ur);
+
+    IOField<scalar> kbt
+    (
+        c.fieldIOobject("kbt", IOobject::MUST_READ),
+		write
+    );
+    c.checkFieldIOobject(c, kbt);
+
+
     label i = 0;
     forAllIter(typename Cloud<SprayParcel<ParcelType>>, c, iter)
     {
@@ -235,6 +273,10 @@ void Foam::SprayParcel<ParcelType>::readFields
         //p.injector_ = injector[i];
         p.tMom_ = tMom[i];
         p.user_ = user[i];
+        p.tcEb_ = tcEb[i];
+        p.Ri0_ = Ri0[i];
+        p.Ur_ = Ur[i];
+        p.kbt_ = kbt[i];
         i++;
     }
 }
@@ -295,6 +337,17 @@ void Foam::SprayParcel<ParcelType>::writeFields
     
     IOField<scalar> tMom(c.fieldIOobject("tMom", IOobject::NO_READ), np);
     IOField<scalar> user(c.fieldIOobject("user", IOobject::NO_READ), np);
+    IOField<scalar> tcEb(c.fieldIOobject("tcEb", IOobject::NO_READ), np);
+
+    IOField<scalar> Ri0(c.fieldIOobject("Ri0", IOobject::NO_READ), np);
+
+    IOField<vector> Ur
+    (
+        c.fieldIOobject("Ur", IOobject::NO_READ),
+        np
+    );
+
+    IOField<scalar> kbt(c.fieldIOobject("kbt", IOobject::NO_READ), np);
 
     label i = 0;
     forAllConstIter(typename Cloud<SprayParcel<ParcelType>>, c, iter)
@@ -315,6 +368,10 @@ void Foam::SprayParcel<ParcelType>::writeFields
         //injector[i] = p.injector_;
         tMom[i] = p.tMom_;
         user[i] = p.user_;
+        tcEb[i] = p.tcEb_;
+        Ri0[i] = p.Ri0_;
+        Ur[i] = p.Ur_;
+        kbt[i] = p.kbt_;
         i++;
     }
 
@@ -335,6 +392,11 @@ void Foam::SprayParcel<ParcelType>::writeFields
     //injector.write(write);
     tMom.write(write);
     user.write(write);
+    tcEb.write(write);
+    Ri0.write(write);
+    Ur.write(write);
+    kbt.write(write);
+
 }
 
 
@@ -364,7 +426,13 @@ Foam::Ostream& Foam::operator<<
         << token::SPACE << p.ms()
         //<< token::SPACE << p.injector()
         << token::SPACE << p.tMom()
-        << token::SPACE << p.user();
+        << token::SPACE << p.user()
+        << token::SPACE << p.tcEb()
+        << token::SPACE << p.user()
+        << token::SPACE << p.Ri0()
+        << token::SPACE << p.Ur()
+        << token::SPACE << p.kbt();
+        
     }
     else
     {

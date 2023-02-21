@@ -182,6 +182,27 @@ protected:
             //- Passive scalar (extra variable to be defined by user)
             scalar user_;
 
+            //- Characteristic time (used in atomization and/or breakup model)
+            scalar tcEb_;
+
+            //- Bubble initial radius
+            scalar Ri0_;
+
+            //- Radial velocity
+            vector Ur_;
+
+            //- Breakup criterion
+            scalar kbt_;
+
+            //- Droplet radial velocity due to the breakup
+            scalar Vo_;
+
+            //-  breakup criterion
+            scalar eta0_;
+
+            //-  Droplet breakup radius
+            scalar Ro0_;
+
 
 public:
 
@@ -240,7 +261,11 @@ public:
             //const scalar injector,
             const scalar tMom,
             const scalar user,
-            const typename ParcelType::constantProperties& constProps
+            const typename ParcelType::constantProperties& constProps,
+            const scalar tcEb,
+			const scalar Ri0,
+			const vector Ur,
+			const scalar kbt
         );
 
         //- Construct from Istream
@@ -347,6 +372,17 @@ public:
             //- Return const access to passive user scalar
             inline scalar user() const;
 
+            //- Return access to effervescent breakup time
+            inline scalar tcEb() const;
+
+            //- Return const access
+            inline scalar Ri0() const;
+
+            //- Return const access
+            inline vector Ur() const;
+
+            //- Return const access
+            inline scalar kbt() const;
 
         // Edit
 
@@ -394,6 +430,16 @@ public:
             //- Return access to passive user scalar
             inline scalar& user();
 
+            inline scalar& tcEb();
+
+            //- Return const access
+            inline scalar& Ri0();
+
+            //- Return const access
+            inline vector& Ur();
+
+            //- Return const access
+            inline scalar& kbt();
 
         // Main calculation loop
 
@@ -419,6 +465,34 @@ public:
                 const scalar dt
             );
 
+            //- Correct parcel properties according to model
+            template<class TrackCloudType>
+            void calcflashBoilingReduction
+            (
+                TrackCloudType& cloud,
+                trackingData& td,
+				const scalar dt,
+				const scalar mu,
+				const scalar sigma,
+				const scalar pSatu,
+				const scalar pc
+            );
+
+
+            //- Correct parcel properties according to effervescent breakup model
+            template<class TrackCloudType>
+            void calcEffervescentBreakup
+            (
+                TrackCloudType& cloud,
+                trackingData& td,
+				const scalar dt,
+				const scalar mu,
+				const scalar sigma,
+				const scalar pSatu,
+				const scalar pc,
+				const scalar Cpblob
+            );
+            
             //- Correct cell values using latest transfer information
             template<class TrackCloudType>
             void cellValueSourceCorrection
