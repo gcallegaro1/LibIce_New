@@ -231,8 +231,8 @@ void Foam::LiquidEvaporationBoil<CloudType>::calculate
         const scalar Td = min(T, 0.999*TBoil);
 
         // saturation pressure for liquid species lid [Pa]
-        //const scalar pSat = liquids_.properties()[lid].pv(pc, Td);
-        const scalar pSat = liquids_.properties()[lid].pv(pc, T); // Pelosin, boiling 
+        const scalar pSat = liquids_.properties()[lid].pv(pc, Td);
+        //const scalar pSat = liquids_.properties()[lid].pv(pc, T); // Pelosin, boiling 
 
         // carrier phase concentration
         const scalar Xc = XcMix[gid];

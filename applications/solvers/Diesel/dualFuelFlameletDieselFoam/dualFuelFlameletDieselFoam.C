@@ -222,8 +222,10 @@ int main(int argc, char *argv[])
 		parcels.evolve();
 
 		cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
+
+		#include "pvSource.H"
 		
-#       include "rhoEqn.H"
+        #include "rhoEqn.H"
 
 //         Info << "max Sevap = " << max(Sevap.internalField()) << endl;
 //         Info << "min Sevap = " << min(Sevap.internalField()) << endl;
@@ -256,7 +258,6 @@ int main(int argc, char *argv[])
 			#include "ZEqns.H"
 			#include "ZTracersEqn.H"
 
-			#include "pvSource.H"
 
 			if(!useNormalizedC)
 			{

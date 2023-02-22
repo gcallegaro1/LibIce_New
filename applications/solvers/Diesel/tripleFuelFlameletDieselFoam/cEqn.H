@@ -1,127 +1,4 @@
 
-    /*
-
-        volScalarField tauDelay
-        (
-            "tauDelay",
-            flamelets->ignDly
-            (
-                runTime.deltaTValue(),
-                Z,
-                segZ2,
-                normalizedC,
-                segC2,
-                ChiSt,
-                tuCut,
-                p,
-                ShSource
-            )
-        );
-
-        if(runTime.outputTime())
-        {
-            tauDelay.write();
-        }
-
-    if(limitPVSourceWithDelay)
-    {
-
-        volScalarField tauDelay =
-        flamelets->ignDly
-        (
-            runTime.deltaTValue(),
-            Z,
-            segZ2,
-            normalizedC,
-            segC2,
-            ChiSt,
-            tuCut,
-            p,
-            ShSource
-        );
-
-        forAll(tauDelay, celli)
-        {
-            if(Tu[celli] < flamelets->tMinForLibrary())
-            {
-                tauDelay[celli] = GREAT;
-            }
-            if(Z[celli] < flamelets->ZMinForLibrary())
-            {
-                tauDelay[celli] = GREAT;
-            }
-            if(Z[celli] > flamelets->ZMaxForLibrary())
-            {
-                tauDelay[celli] = GREAT;
-            }
-
-        }
-
-
-        fvScalarMatrix YIEqn
-        (
-            fvm::ddt(rho, YI)
-          + mvConvection->fvmDiv(phi, YI)
-          - fvm::laplacian((thermo.mu()+rSct * turbulence->mut()), YI)
-          ==
-            rho/tauDelay
-        );
-        YIEqn.solve("Yi");
-
-        Info << "max YI = " << max(YI).value() << endl;
-
-        forAll(YI, celli)
-        {
-            YI[celli] = min(1.0, max(0.0, YI[celli]));
-        }
-        YI.correctBoundaryConditions();
-
-        forAll(YI, celli)
-        {
-            if(YI[celli] < minYIForIgnition)
-            {
-                pvS[celli] = 0.0;
-            }
-        }
-
-        volScalarField ignIntegrate
-        (
-            "ignIntegrate",
-            flamelets->dlyFunc
-            (
-                runTime.deltaTValue(),
-                Z,
-                segZ2,
-                normalizedC,
-                segC2,
-                ChiSt,
-                tuCut,
-                p,
-                ShSource
-            )
-        );
-
-        if(runTime.outputTime())
-        {
-            ignIntegrate.write();
-        }
-
-
-        {
-
-            Info << "limitPVSourceWithDelay TRUE" << endl;
-
-            forAll(pvS, celli)
-            {
-                if(YI[celli] < min(1.0, ignIntegrate[celli]))
-                {
-                    pvS[celli] = 0.0;
-                }
-            }
-        }
-
-    }
-    */
 
     scalar dt = runTime.deltaTValue();
 
@@ -197,13 +74,6 @@
         c2Eqn.solve("Yi");
     }
 
-//     volScalarField ChiStForLib = sdr->ChiSt();
-// 
-// 
-//     forAll(ChiStForLib, celli)
-//     {
-//         ChiStForLib[celli] = max(ChiStForLib[celli], 10.);
-//     }
 
 
     if(whatToTabulate=="species")
@@ -219,24 +89,6 @@
                 sprayEvapOnC += pvCoeffs[kk]*parcels.Srho(curSpeciesIndex) ;
             }
         }
-
-        forAll(pvS, celli)
-        {
-            if(Tu[celli] < flamelets.tMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-            if(Z[celli] < flamelets.ZMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-
-            if(Z[celli] > flamelets.ZMaxForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-        }
-
 
         fvScalarMatrix cEqn
         (
@@ -324,38 +176,6 @@
 
         //volScalarField alphaEff = thermophysicalTransport->alphaEff();
 
-        /*
-
-        Info << "test2" << endl;
-        scalarField sprayEvapOnC = evapSpray[0];
-
-        Info << "test3" << endl;
-
-            forAll(Y, ns)
-            {
-                sprayEvapOnC[celli] += evapSpray[ns][celli] * gasProperties[ns].Hf();
-            }
-        }
-        Info << "test4" << endl;
-
-        */
-
-        forAll(pvS, celli)
-        {
-            if(Tu[celli] < flamelets.tMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-            if(Z[celli] < flamelets.ZMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-
-            if(Z[celli] > flamelets.ZMaxForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-        }
 
         Info << "pvs max = " << max(pvS).value() << endl;
 

@@ -222,25 +222,6 @@
             }
         }
 
-        forAll(pvS, celli)
-        {
-            if(Tu[celli] < flamelets->tMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-            if(Z[celli] < flamelets->ZMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-
-            if(Z[celli] > flamelets->ZMaxForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-        }
-
-
-
         fvScalarMatrix cEqn
         (
             fvm::ddt(rho, c)
@@ -325,40 +306,6 @@
 
         volScalarField& muC = tmuC.ref();
 
-        //volScalarField alphaEff = thermophysicalTransport->alphaEff();
-
-        /*
-
-        Info << "test2" << endl;
-        scalarField sprayEvapOnC = evapSpray[0];
-
-        Info << "test3" << endl;
-
-            forAll(Y, ns)
-            {
-                sprayEvapOnC[celli] += evapSpray[ns][celli] * gasProperties[ns].Hf();
-            }
-        }
-        Info << "test4" << endl;
-
-        */
-
-        forAll(pvS, celli)
-        {
-            if(Tu[celli] < flamelets->tMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-            if(Z[celli] < flamelets->ZMinForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-
-            if(Z[celli] > flamelets->ZMaxForLibrary())
-            {
-                pvS[celli] = 0;
-            }
-        }
 
         Info << "pvs max = " << max(pvS).value() << endl;
 

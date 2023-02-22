@@ -275,6 +275,7 @@ int main(int argc, char *argv[])
             );
         }
 
+        #include "pvSource.H"
 
         #include "rhoEqn.H"
 
@@ -301,9 +302,6 @@ int main(int argc, char *argv[])
             #include "ZEqn.H"
 
             #include "ZTracersEqn.H"
-
-            //#ifndef _debugMemory
-            #include "pvSource.H"
         
             if(!useNormalizedC)
             {
