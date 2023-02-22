@@ -223,6 +223,7 @@ int main(int argc, char *argv[])
 
 		cumEvapMass += fvc::domainIntegrate(parcels.Srho()).value()*runTime.deltaTValue();
 
+        scalar totFuel = fvc::domainIntegrate(rho*Z).value();
 		#include "pvSource.H"
 		
         #include "rhoEqn.H"
@@ -238,8 +239,6 @@ int main(int argc, char *argv[])
 			#include "UEqn.H"
 
 			#include "mvConvection.H"
-
-			scalar totFuel = fvc::domainIntegrate(rho*Z).value();
 
 
 //             Pout << "PRE: updating Chi with Zst = " << flamelets.stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;

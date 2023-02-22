@@ -285,7 +285,7 @@ int main(int argc, char *argv[])
             #include "UEqn.H"
             #include "mvConvection.H"
 
-            scalar totFuel = fvc::domainIntegrate(rho*Z).value();
+
 
 
 //             Pout << "PRE: updating Chi with Zst = " << flamelets.stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;
