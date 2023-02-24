@@ -177,35 +177,7 @@ bool simplePistonEngineMesh::update()
         }
     }
 
-    if (engTime().foundObject<surfaceScalarField>("phi"))
-    {
-        surfaceScalarField& phi =
-            engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-        const volScalarField& rho =
-            engTime().lookupObject<volScalarField>("rho");
-
-        const volVectorField& U =
-            engTime().lookupObject<volVectorField>("U");
-
-        bool absolutePhi = false;
-        if (moving())
-        {
-            phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            absolutePhi = true;
-        }
-
-        movePoints(newPoints);
-
-        if (absolutePhi)
-        {
-            phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-        }
-    }
-    else
-    {
-        movePoints(newPoints);
-    }
+    movePoints(newPoints);
 
     pistonPosition_.value() += deltaZ;
     scalar pistonSpeed = deltaZ/engTime().deltaT().value();

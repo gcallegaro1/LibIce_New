@@ -327,23 +327,6 @@ Foam::opposedPistonLayer::~opposedPistonLayer()
 bool Foam::opposedPistonLayer::update()
 {
 
-    if (engTime().foundObject<surfaceScalarField>("phi"))
-    {
-        surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-        const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-        const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-        if (moving())
-        {
-            phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-        }
-    }
-
     label oldCellSize = cells().size();
 
     scalar deltaZ1 = engTime().piston1Displacement().value();
@@ -961,89 +944,12 @@ bool Foam::opposedPistonLayer::update()
             }
         }*/
 
-        if (engTime().foundObject<surfaceScalarField>("phi"))
-        {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
+        movePoints(newPoints);
 
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            movePoints(newPoints);
-
-            if(moving())
-            {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            }
-        }
-        else
-        {
-            movePoints(newPoints);
-        }
     }
     else
-    {
-        if (!simplePistonEngineMesh)
-        {
-            if (engTime().foundObject<surfaceScalarField>("phi"))
-            {
-                surfaceScalarField& phi =
-                    engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-                const volScalarField& rho =
-                    engTime().lookupObject<volScalarField>("rho");
-
-                const volVectorField& U =
-                    engTime().lookupObject<volVectorField>("U");
-
-                movePoints(newPoints);
-
-                if (moving())
-                {
-                    phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-                }
-            }    
-            else
-            {
-                movePoints(newPoints);
-            }
-        }
-        else
-        {
-            if (engTime().foundObject<surfaceScalarField>("phi"))
-            {
-                surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-                const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-                const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-                bool absolutePhi = false;
-                
-                if (moving())
-                {
-                    phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-                    absolutePhi = true;
-                }
-
-                movePoints(newPoints);
-
-                if (absolutePhi)
-                {
-                    phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-                }
-            }
-            else
-            {
-                movePoints(newPoints);
-            }
-        }      
+    {      
+        movePoints(newPoints); 
     }
 
 /*

@@ -258,24 +258,6 @@ Foam::pistonLayerGraded::~pistonLayerGraded()
 bool Foam::pistonLayerGraded::update()
 {
 
-    if (engTime().foundObject<surfaceScalarField>("phi"))
-    {
-        surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-        const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-        const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-        if (moving())
-        {
-            phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-        }
-    }
-
-
     label oldCellSize = cells().size();
 
     scalar deltaZ = engTime().pistonDisplacement().value();
@@ -656,60 +638,12 @@ bool Foam::pistonLayerGraded::update()
 
         }
 
-
-
-        if (engTime().foundObject<surfaceScalarField>("phi"))
-        {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            movePoints(newPoints);
-
-            if(moving())
-            {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            }
-        }
-        else
-        {
-            movePoints(newPoints);
-        }
-
+        movePoints(newPoints);
 
     }
     else
     {
-
-
-        if (engTime().foundObject<surfaceScalarField>("phi"))
-        {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            movePoints(newPoints);
-
-            if(moving())
-            {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            }
-        }
-        else
-        {
-            movePoints(newPoints);
-        }
-
+        movePoints(newPoints);
     }
 
 /*

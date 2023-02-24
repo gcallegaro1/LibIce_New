@@ -137,35 +137,7 @@ bool rotaryWankelInterpEngineMesh::update()
     {
         pointField newPoints = points0_() + pointInterpolator_.curPointField()();
 
-        if (engTime().foundObject<surfaceScalarField>("phi"))
-        {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            bool absolutePhi = false;
-            if (moving())
-            {
-                phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-                absolutePhi = true;
-            }
-
-            movePoints(newPoints);
-
-            if (absolutePhi)
-            {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            }
-        }
-        else
-        {
-            movePoints(newPoints);
-        }
+        movePoints(newPoints);
 
         //fvMesh::movePoints(newPoints);
     }
@@ -173,35 +145,7 @@ bool rotaryWankelInterpEngineMesh::update()
     {
         pointField newPoints = pointInterpolator_.curPointField();
         
-        if (engTime().foundObject<surfaceScalarField>("phi"))
-        {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            bool absolutePhi = false;
-            if (moving())
-            {
-                phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-                absolutePhi = true;
-            }
-
-            movePoints(newPoints);
-
-            if (absolutePhi)
-            {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            }
-        }
-        else
-        {
-            movePoints(newPoints);
-        }
+        movePoints(newPoints);
 
 
 //        fvMesh::movePoints(newPoints);

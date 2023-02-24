@@ -177,40 +177,7 @@ bool Foam::fvMotionTwoStrokeEngineMesh::update()
 
         }
 
-        if (engTime().foundObject<surfaceScalarField>("phi"))
-        {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            bool absolutePhi = false;
-            if (moving())
-            {
-
-                phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-                absolutePhi = true;
-            }
-            
-            Info << "moving mesh points" << endl;
-            movePoints(newPoints);
-
-            if (absolutePhi)
-            {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            }
-        }
-        else
-        {
-            Info << "moving mesh points no phi" << endl;
-            movePoints(newPoints);
-        }
-
-
+        movePoints(newPoints);
         setVirtualPositions();
 
     }

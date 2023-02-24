@@ -97,38 +97,7 @@ bool Foam::fvMotionZonesEngineMesh::update()
         //set to zero the motion U along the x and y directions
 
         newPoints = motionSolver_.curPoints();
-
-        if (engTime().foundObject<surfaceScalarField>("phi"))
-        {
-            surfaceScalarField& phi =
-                engTime().lookupObjectRef<surfaceScalarField>("phi");
-
-            const volScalarField& rho =
-                engTime().lookupObject<volScalarField>("rho");
-
-            const volVectorField& U =
-                engTime().lookupObject<volVectorField>("U");
-
-            bool absolutePhi = false;
-            if (moving())
-            {
-                phi += fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-                absolutePhi = true;
-            }
-
-            movePoints(newPoints);
-
-            if (absolutePhi)
-            {
-                phi -= fvc::interpolate(rho)*fvc::meshPhi(rho, U);
-            }
-        }
-        else
-        {
-            movePoints(newPoints);
-        }
-
-
+        movePoints(newPoints);
         setVirtualPositions();
 
     }
