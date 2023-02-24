@@ -32,7 +32,8 @@ if (pimple.transonic())
 
     //fvc::makeRelative(phid, psi, U);
     //MRF.makeRelative(fvc::interpolate(psi), phid);
-    
+
+
     surfaceScalarField meshFlux = fvc::interpolate(psi)*fvc::meshPhi(psi, U);
 
     surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
@@ -206,7 +207,7 @@ Info<< "rho max/min : " << max(rho).value()
     << " " << min(rho).value() << endl;
 
 U = HbyA - rAU*fvc::grad(p);
-U.correctBoundaryConditions();
+U.correctBoundaryConditions(); 
 fvOptions.correct(U);
 K = 0.5*magSqr(U);
 
@@ -216,12 +217,12 @@ K = 0.5*magSqr(U);
 if (thermo.dpdt())
 {
     dpdt = fvc::ddt(p);
-    DpDt = fvc::ddt(p);
-    //DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
+    //DpDt = fvc::ddt(p);
+    DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
     
     if (mesh.moving())
     {
         dpdt -= fvc::div(fvc::meshPhi(rho, U), p);
-        DpDt -= fvc::div(fvc::meshPhi(rho, U), p);
+        //DpDt -= fvc::div(fvc::meshPhi(rho, U), p);
     }
 }

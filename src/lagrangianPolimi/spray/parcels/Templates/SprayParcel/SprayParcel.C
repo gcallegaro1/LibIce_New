@@ -143,15 +143,16 @@ void Foam::SprayParcel<ParcelType>::calc
 
 		scalar tbubble =  this->age();
 
-		if ((tbubble == 0) && (pSat > pc0) && cloud.effervescentBreakup().active())
+		//if ((tbubble == 0) && (pSat > pc0) && cloud.effervescentBreakup().active())
+		if ((tbubble == 0) && (pSat > pc0) && cloud.effervescentBreakup().active() && (this->liquidCore() >=0))
 		{
-			calcflashBoilingReduction(cloud, td, dt, mu_, sigma_, pSat, pc0);
-			Ri0_ = 2.0*sigma_/(pSat-pc0);
-			Ro0_ = d0_*0.5;
-			eta0_ = 0.05 *d0_*0.5;
+		    calcflashBoilingReduction(cloud, td, dt, mu_, sigma_, pSat, pc0);
+		    Ri0_ = 2.0*sigma_/(pSat-pc0);
+		    Ro0_ = d0_*0.5;
+		    eta0_ = 0.05 *d0_*0.5;
 		}
 
-        if ( pSat > pc0 && cloud.effervescentBreakup().active() )
+        if ( pSat > pc0 && cloud.effervescentBreakup().active() && (this->liquidCore() >=0))
 		{
 		    calcEffervescentBreakup(cloud, td, dt, mu_, sigma_, pSat, pc0, Cp0);
 		}
@@ -550,6 +551,7 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
             forces.calcNonCoupled(*child, ttd, dt, massChild, Re, muAv);
 
         child->age() = 0.0;
+        child->tcEb() = -GREAT;
         child->liquidCore() = -0.7;//0.0;
         child->KHindex() = this->KHindex() + 2.0;//1.0
         child->y() = cloud.breakup().y0();
