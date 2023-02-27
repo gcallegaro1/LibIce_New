@@ -367,10 +367,12 @@ int main(int argc, char *argv[])
                     
                     }
                     
+                    /*
                     if(!foundFieldInInterval)
                     {
                         Info << "not found in interval, val = " << fieldsToProcessOutput[fieldI]()[celli] << endl;
                     } 
+                    */
                                        
                                         
                 }
