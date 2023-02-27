@@ -95,6 +95,7 @@ int main(int argc, char *argv[])
     #include "createZZ2.H"
 
     #include "readMeshFluxOptions.H"
+    #include "readTotalEnergyOptions.H"
         
     #include "createBasicLibICEOutput.H"
     #include "createBasicLibICEOutputSets.H"

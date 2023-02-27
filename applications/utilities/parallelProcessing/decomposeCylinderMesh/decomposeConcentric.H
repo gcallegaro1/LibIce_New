@@ -305,7 +305,7 @@
     else
     {
 
-        Info << "not force" << endl;
+        Info << "Forcing geometrical decomposition" << endl;
 
         curProc = 0;
 
@@ -329,21 +329,29 @@
 
     label nCellsInLayerFaces = 0;
     label nFixedCells = 0;
-
-    forAll(mesh.faceZones()[layerFacesID], fzi)
+    
+    if(layerFacesID > -1)
     {
-        nCellsInLayerFaces += 2;
-        label facei = mesh.faceZones()[layerFacesID][fzi];
-        label ow = mesh.owner()[facei];
-        label nei = mesh.neighbour()[facei];
-        if(cellsToProc[ow] != cellsToProc[nei])
+    
+        forAll(mesh.faceZones()[layerFacesID], fzi)
         {
-            nFixedCells += 2;
-            scalar minLabel = min(cellsToProc[ow],  cellsToProc[nei]);
-            cellsToProc[ow] = minLabel;
-            cellsToProc[nei] = minLabel;
-        }
+            nCellsInLayerFaces += 2;
+            label facei = mesh.faceZones()[layerFacesID][fzi];
+            label ow = mesh.owner()[facei];
+            label nei = mesh.neighbour()[facei];
+            if(cellsToProc[ow] != cellsToProc[nei])
+            {
+                nFixedCells += 2;
+                scalar minLabel = min(cellsToProc[ow],  cellsToProc[nei]);
+                cellsToProc[ow] = minLabel;
+                cellsToProc[nei] = minLabel;
+            }
 
+        }
+    }
+    else
+    {
+        WarningIn("Cannot find piston layer faces") << endl;
     }
 
 
