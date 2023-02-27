@@ -1,10 +1,15 @@
 {
     volScalarField& he = thermo.he();
 
+    if(!solveTotalEnergy)
+    {
+
+    }
+
     fvScalarMatrix EEqn
     (
         fvm::ddt(rho, he) + mvConvection->fvmDiv(phi, he)
-      + fvc::ddt(rho, K) + fvc::div(phi, K)
+      //+ fvc::ddt(rho, K) + fvc::div(phi, K)
       + (
             he.name() == "e"
           ? fvc::div
@@ -25,6 +30,11 @@
       //+ radiation->Sh(thermo, he)
       + fvOptions(rho, he)
     );
+
+    if(solveTotalEnergy)
+    {
+        EEqn += fvc::ddt(rho, K) + fvc::div(phi, K);
+    }
 
     EEqn.relax();
 

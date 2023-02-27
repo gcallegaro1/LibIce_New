@@ -94,7 +94,7 @@ int main(int argc, char *argv[])
     #include "check2DSprayCase.H"
     
     #include "readMeshFluxOptions.H"
-
+    #include "readTotalEnergyOptions.H"s
 
     #include "createBasicLibICEOutput.H"
     #include "createHeatTransferOutput.H"

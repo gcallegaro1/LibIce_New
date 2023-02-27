@@ -239,6 +239,8 @@ int main(int argc, char *argv[])
 
             scalar fuelTot = 0.0;
             scalar volTot = 0.0;
+            
+                      
            
             forAll(cylinderOutputAddressing, j)
             {
@@ -337,27 +339,40 @@ int main(int argc, char *argv[])
                 //- Calculations on each fieldI to analyze
                 forAll(fieldsToProcess, fieldI)
                 {
+
+                    bool foundFieldInInterval = false;
+                
                     forAll(fieldsToProcessIntervals[fieldI], intervalI)
-                    {
+                    {   
+
+                        
                         if
                         (
                             (
                                 fieldsToProcessOutput[fieldI]()[celli]
                                 >
-                                (fieldsToProcessIntervals[fieldI][intervalI].first()-VSMALL)    //CEHCK if OK!
+                                (fieldsToProcessIntervals[fieldI][intervalI].first()-VSMALL)    //CHECK if OK!
                             )
                             &&
                             (
                                 fieldsToProcessOutput[fieldI]()[celli]
                                 <
-                                fieldsToProcessIntervals[fieldI][intervalI].second()            //CEHCK if OK!
+                                fieldsToProcessIntervals[fieldI][intervalI].second()            //CHECK if OK!
                             )
                         )
                         {
                             fieldsProcessed[fieldI][intervalI] += mesh.V()[celli];
+                            foundFieldInInterval = true;
                         }
                     
                     }
+                    
+                    if(!foundFieldInInterval)
+                    {
+                        Info << "not found in interval, val = " << fieldsToProcessOutput[fieldI]()[celli] << endl;
+                    } 
+                                       
+                                        
                 }
             }
 
