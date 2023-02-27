@@ -65,6 +65,7 @@ int main(int argc, char *argv[])
     #include "createRhoUfIfPresent.H"
 
     #include "readBasicCombustionProperties.H"
+    #include "readTotalEnergyOptions.H"
 
     scalar stoichiometricMixtureFraction(readScalar(combustionProperties.lookup("stoichiometricMixtureFraction")));
     
