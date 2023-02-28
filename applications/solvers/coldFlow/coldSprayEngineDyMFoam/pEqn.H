@@ -217,8 +217,8 @@ K = 0.5*magSqr(U);
 if (thermo.dpdt())
 {
     dpdt = fvc::ddt(p);
-    //DpDt = fvc::ddt(p);
     DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
+    //DpDt = fvc::ddt(p);
     
     if (mesh.moving())
     {

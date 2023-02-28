@@ -1,11 +1,6 @@
 {
     volScalarField& he = thermo.he();
 
-    if(!solveTotalEnergy)
-    {
-
-    }
-
     fvScalarMatrix EEqn
     (
         fvm::ddt(rho, he) + mvConvection->fvmDiv(phi, he)

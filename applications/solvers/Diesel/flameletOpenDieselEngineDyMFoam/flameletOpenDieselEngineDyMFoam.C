@@ -168,7 +168,7 @@ int main(int argc, char *argv[])
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
     #include "createLibICEMixingOutput.H"
-
+    #include "createLibICESprayOutput.H" 
     turbulence->validate();
 
     #include "check2DSprayCase.H"
@@ -183,7 +183,8 @@ int main(int argc, char *argv[])
     #include "writeLibICEFlameletCombustionOutput.H"
     #include "writeLibICEMixingOutput.H"
     #include "writeChargeMotionsLibICEOutput.H"
-
+    #include "writeLibICESprayOutput.H" 
+    
     #include "readTimeStepOptions.H"
     #include "createVariableTimeStep.H"
 
@@ -428,6 +429,7 @@ int main(int argc, char *argv[])
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
         #include "writeChargeMotionsLibICEOutput.H"
+        #include "writeLibICESprayOutput.H" 
 
         #include "spraySummary.H"
 
