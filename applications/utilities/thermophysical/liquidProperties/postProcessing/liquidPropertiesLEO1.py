@@ -38,7 +38,7 @@ rc('legend', fontsize = 20.0)
 
 col1 = ['bo-', 'ro-', 'go-', 'co-', 'mo-', 'yo-', 'ko-', 'bs-', 'rs-', 'gs-', 'cs-', 'ms-', 'ys-', 'ks-']
 
-fuelNames = ["sazhinDiesel", "HFO", "LEO1"]
+fuelNames = ["sazhinDiesel", "HFO", "LEO1", "CH3OH"]
 
 #fuelNames = ["vdiNC7H16"]
 #fuelNames = ["vdiNC11H24"]
