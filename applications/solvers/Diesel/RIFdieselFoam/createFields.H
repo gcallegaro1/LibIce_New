@@ -186,6 +186,10 @@ volScalarField DpDt
     fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p)
 );
 
+Info << "phi max = " << max(phi).value() << ", phi min = " << min(phi).value() << ", p max = " << max(p).value() << ", p min = " << min(p).value() << endl;
+
+Info << "INITIAL: max DpDt = " << max(DpDt).value() << ", min DpDt = " << max(DpDt).value() << ", integrated = " << fvc::domainIntegrate(DpDt).value() <<  endl;
+
 volScalarField dpdtTot
 (
     IOobject

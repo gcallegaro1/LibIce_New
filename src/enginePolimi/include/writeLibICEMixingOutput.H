@@ -61,9 +61,7 @@ if(!firstTimeStep)
             airMassEntrainedOut  <<  runTime.timeName() << "\t" << airInzThreshold << "\t" <<  fuelInzThreshold << "\t" << totFuel << "\t" << totAir << endl;
             //airMassEntrainedOutput  <<  runTime.timeName() << "\t" << airInzThreshold << "\t" <<  fuelInzThreshold << "\t" << totFuel << "\t" << totAir << endl;
         }
-        
-        
-        
+                        
         scalar Uinj = parcels.injectors()[0].velocity(runTime.value()) ; //it.velocity(runTime.value());
         //scalar Uinj = it.velocity(runTime.value());
 

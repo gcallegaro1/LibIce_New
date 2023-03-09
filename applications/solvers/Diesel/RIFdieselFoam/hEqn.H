@@ -1,5 +1,6 @@
 {
 
+    Info << "max DpDt = " << max(DpDt).value() << ", min DpDt = " << max(DpDt).value() << ", integrated = " << fvc::domainIntegrate(DpDt).value() <<  endl;
 
     Info << "Entering h equation" << endl;
 

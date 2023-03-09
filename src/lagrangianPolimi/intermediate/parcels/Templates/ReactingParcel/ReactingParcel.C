@@ -527,7 +527,7 @@ void Foam::ReactingParcel<ParcelType>::calc
         if (cloud.solution().coupled())
         {
 
-/*
+
             forAll(dMass, i)
             {
                 scalar dm = np0*dMass[i];
@@ -581,8 +581,9 @@ void Foam::ReactingParcel<ParcelType>::calc
 
             cloud.phaseChange().addToPhaseChangeMass(np0*mass1);
 
-*/
 
+
+/*
             // old
             scalar dm = np0*mass0;
             
@@ -607,6 +608,7 @@ void Foam::ReactingParcel<ParcelType>::calc
             cloud.UTrans()[this->cell()] += dm*U0;
 
             cloud.phaseChange().addToPhaseChangeMass(np0*mass1);            
+*/
             
         }
 

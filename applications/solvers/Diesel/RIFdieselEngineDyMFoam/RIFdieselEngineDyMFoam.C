@@ -106,6 +106,7 @@ int main(int argc, char *argv[])
     #define _withSpray
     #define _flameletCombustionModel
     #define _isEngineSolver
+    #define _multiComponentSupport
 
     //#include "postProcess.H"
     #include "postProcessEngine.H"
@@ -163,25 +164,15 @@ int main(int argc, char *argv[])
     #include "createRIFOutput.H"
     #include "createLibICEMixingOutput.H"
 
-
-    //#include "createDropletDistributionOutput.H"
-
     turbulence->validate();
 
-    //Info << "write 1" << endl;
     #include "writeBasicLibICEOutput.H"
-    //Info << "write 2" << endl;
     #include "writeBasicSprayOutput.H"
-    //Info << "write 3" << endl;
     #include "writeHeatTransferOutput.H"
-    //Info << "write 4" << endl;
     #include "writeLibICEFlameletCombustionOutput.H"
-    //Info << "write 5" << endl;
     #include "writeLibICEMixingOutput.H"
-    //Info << "write 6" << endl;
 
     #include "writeRIFOutput.H"
-    //Info << "write 7" << endl;
 
     #include "readTimeStepOptions.H"
     #include "createVariableTimeStep.H"    

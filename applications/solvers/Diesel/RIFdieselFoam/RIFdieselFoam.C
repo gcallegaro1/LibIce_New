@@ -91,6 +91,7 @@ int main(int argc, char *argv[])
 
     #define _withSpray
     #define _flameletCombustionModel
+    #define _multiComponentSupport
 
     #include "postProcess.H"
 

@@ -60,11 +60,19 @@ for(label nf = 0; nf < nFlamelets; nf++)
                 nsootTemp,
                 fvTemp,
                 outputSpecies,
+                #ifndef _HPDI
                 fuelName,
                 cFuel,
                 hFuel,
                 oFuel,
                 nFuel,
+                #else
+                fuelNames[fuelInFlameletAddressing[nf]],
+                cFuel[fuelInFlameletAddressing[nf]],
+                hFuel[fuelInFlameletAddressing[nf]],
+                oFuel[fuelInFlameletAddressing[nf]],
+                nFuel[fuelInFlameletAddressing[nf]],
+                #endif
                 stoichiometricMixtureFraction
             );
         }
@@ -83,11 +91,19 @@ for(label nf = 0; nf < nFlamelets; nf++)
                 nsootTemp,
                 fvTemp,
                 outputSpecies,
+                #ifndef _HPDI
                 fuelName,
                 cFuel,
                 hFuel,
                 oFuel,
                 nFuel,
+                #else
+                fuelNames[fuelInFlameletAddressing[nf]],
+                cFuel[fuelInFlameletAddressing[nf]],
+                hFuel[fuelInFlameletAddressing[nf]],
+                oFuel[fuelInFlameletAddressing[nf]],
+                nFuel[fuelInFlameletAddressing[nf]],
+                #endif
                 stoichiometricMixtureFraction
             );
         }
@@ -128,6 +144,36 @@ for (label i = 0; i < Y.size(); i++)
     Yi.correctBoundaryConditions();
     word namei = Yi.name();
 
+    #ifndef _HPDI
+    if(namei != fuelName)
+    {
+        Info    << "Specie: " << namei << ", min = " << min(Y[i].internalField()) << ", max = " << max(Y[i].internalField())  << endl;
+    }
+    else
+    {
+        Info    << "Fuel: " << namei << ", min = " << min(Y[i].internalField()) << ", max = " << max(Y[i].internalField())
+                << ", Z: " << namei << ", min = " << min(Z.internalField()) << ", max = " << max(Z.internalField())  << endl;
+    }
+    #else
+
+    bool foundFuel = false;
+
+    forAll(fuelNamesInFlamelets, fnfi)
+    {
+        if(namei != fuelNamesInFlamelets[fnfi])
+        {
+            Info    << "Fuel: " << namei << ", min = " << min(Y[i].internalField()) << ", max = " << max(Y[i].internalField())
+                    << ", Z: " << namei << ", min = " << min(Z.internalField()) << ", max = " << max(Z.internalField())  << endl;
+        }
+    }        
+    
+    if(!foundFuel)
+    {
+        Info    << "Specie: " << namei << ", min = " << min(Y[i].internalField()) << ", max = " << max(Y[i].internalField())  << endl;
+    }
+    #endif
+
+/*
     if(namei != fuelName)
     {
         Info    << "Specie: " << namei << ", min = " << min(Y[i]).value() << ", max = " << max(Y[i]).value()  << endl;
@@ -137,8 +183,10 @@ for (label i = 0; i < Y.size(); i++)
         Info    << "Fuel: " << namei << ", min = " << min(Y[i]).value() << ", max = " << max(Y[i]).value()
                     << ", Z: " << namei << ", min = " << min(Z).value() << ", max = " << max(Z).value()  << endl;
     }
+*/
 }
 
+#ifdef _multiComponentSupport
 
 if(multiComponentFuel)
 {
@@ -162,4 +210,4 @@ if(multiComponentFuel)
 
 }
 
-
+#endif
