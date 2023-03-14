@@ -110,8 +110,8 @@ Info<< "Update total enthalpy for output files " << endl;
 
     }
 
-    Pout << "max T = " << max(T).value() << ", min T = " << min(T).value() << endl;
-    Pout << "max Tfromh = " << max(Tfromh) << ", min Tfromh = " << min(Tfromh) << endl;    
+    //Pout << "max T = " << max(T).value() << ", min T = " << min(T).value() << endl;
+    //Pout << "max Tfromh = " << max(Tfromh) << ", min Tfromh = " << min(Tfromh) << endl;    
 }
 
 

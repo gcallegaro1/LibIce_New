@@ -161,6 +161,7 @@ int main(int argc, char *argv[])
 
         Info<< "Crank angle = " << runTime.theta() << runTime.unit() << endl;
 
+        #include "updateFlameletAverageData.H"
         // Store the particle positions
         #ifdef _withSpray
         parcels.storeGlobalPositions();
