@@ -41,7 +41,9 @@ namespace Foam
 Foam::flameKernelModel::flameKernelModel
 (
     const Time& runTime,
+    const label kernelI,
     const dictionary& dict,
+    dictionary& dictRestart,
     const ignitionSite& ignSite,
     const scalar& deltaLTherm,
     const scalar& Mac,
@@ -60,14 +62,17 @@ Foam::flameKernelModel::flameKernelModel
 )
 :
     runTime_(runTime),
+    kernelI_(kernelI),
+    kernelName_("kernel"+name(kernelI_+1)),
     dict_(dict),
+    dictRestart_(dictRestart),
     ignSite_(ignSite),   
     nSubCycles_(100),
-    tIgnition_(ignSite_.time()),
-	flameRadius_(readScalar(dict.lookup("flameKernelInitialRadius"))),
-	flameRadiusOld_(flameRadius_),
-	drdt_(0.0),
-	drdtSub_(0.0),
+    tIgnition_(this->template getKernelProperty<scalar>("tIgnition", ignSite_.time())),
+	flameRadius_(this->template getKernelProperty<scalar>("kernelRadius", readScalar(dict.lookup("flameKernelInitialRadius")))),
+	flameRadiusOld_(this->template getKernelProperty<scalar>("kernelRadiusOld", flameRadius_)),
+	drdt_(this->template getKernelProperty<scalar>("drdt", 0.0)),
+	drdtSub_(this->template getKernelProperty<scalar>("drdtSub", 0.0)),
     deltaLTherm_(deltaLTherm),
     Mac_(Mac),
     uprime_(uprime),
@@ -81,9 +86,10 @@ Foam::flameKernelModel::flameKernelModel
     Tb_(Tb),
     flameKernelU_(flameKernelU),
     Su_(Su),
-    XiEqStar_(XiEqStar)
+    XiEqStar_(XiEqStar),
+    setTayIgnition_(this->template getKernelProperty<bool>("setTayIgnition", false))
 {
-    //- Do nothing
+    //- Do nothing   
 }
 
 
@@ -91,6 +97,88 @@ Foam::flameKernelModel::flameKernelModel
 
 Foam::flameKernelModel::~flameKernelModel()
 {}
+
+
+// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+
+template<class Type>
+void Foam::flameKernelModel::readKernelProperty
+(
+    const word& entryName,
+    Type& value
+) const
+{
+    if (dictRestart_.found(kernelName_))
+    {
+        const dictionary& kernelDict_ = dictRestart_.subDict(kernelName_);
+        
+        kernelDict_.readIfPresent(entryName, value);
+    
+        Info << "     --> Read from " << kernelName_ << " sub-dict: " << entryName << " = " << value << endl; 
+    }
+    
+    return;
+}
+
+
+template<class Type>
+Type Foam::flameKernelModel::getKernelProperty
+(
+    const word& entryName,
+    const Type& defaultValue
+) const
+{
+    Type result = defaultValue;
+    readKernelProperty(entryName, result);
+    return result;
+}
+
+
+template<class Type>
+void Foam::flameKernelModel::writeKernelProperty
+(
+    const word& entryName,
+    const Type& value
+)
+{   
+    if (!dictRestart_.found(kernelName_))
+    {
+        dictRestart_.add(kernelName_, dictionary());    //- Add empty sub-dictionary 
+    }
+    
+    dictionary& kernelDict_ = dictRestart_.subDict(kernelName_);
+        
+    kernelDict_.add(entryName, value, true);
+    
+    //- Too high time-consuming output! Uncomment ONLY for bug fixing.
+    //if (runTime_.write())
+    //{
+    //    Info << "     --> " << entryName << " = " << value << endl;
+    //}
+
+	return;    
+}
+
+
+void Foam::flameKernelModel::writeKernelProperties()
+{
+    //- Write data needed to handle simulation restart
+
+    if (runTime_.write())
+    {
+        Info << nl << "     --> Writing ignition variables for " << kernelName_ << " sub-model" << nl << endl;
+    }
+    
+    this->writeKernelProperty("tIgnition", tIgnition_);
+    this->writeKernelProperty("kernelRadius", flameRadius_);
+    this->writeKernelProperty("kernelRadiusOld", flameRadiusOld_);
+    this->writeKernelProperty("drdt", drdt_);
+    this->writeKernelProperty("drdtSub", drdtSub_);
+    this->writeKernelProperty("setTayIgnition", setTayIgnition_);
+    
+    return;
+}
 
 
 // ************************************************************************* //

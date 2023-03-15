@@ -48,6 +48,14 @@
     
     Info << "max normalized c = " << max(normalizedC).value() << endl;
     Info << "min normalized c = " << min(normalizedC).value() << endl;
+    
+    if(fullCycleInit)
+    {
+        forAll(Y, i)
+        {
+            Info << Y[i].name() << ", PRE updateComp max = " << max(Y[i]).value() << ", PRE updateComp min = " << min(Y[i]).value() << endl;
+        }
+    }
 
     flamelets->updateComposition
     (
@@ -76,7 +84,9 @@
         for (label i = 0; i < Y.size(); i++)
         {
             volScalarField& Yi = Y[i];
+            
             Yi.correctBoundaryConditions();
+            
             if (Y[i].name() != inertSpecie)
             {
                 Yi.max(0.0);
@@ -134,7 +144,9 @@
         for (label i = 0; i < Y.size(); i++)
         {
             volScalarField& Yi = Ytracers[i];
+            
             Yi.correctBoundaryConditions();
+            
             if (Y[i].name() != inertSpecie)
             {
                 Yi.max(0.0);
@@ -148,4 +160,12 @@
 
         Ytracers[inertIndex] = scalar(1) - Yt;
         Ytracers[inertIndex].max(0.0);
+    }
+    
+    if(fullCycleInit)
+    {
+        forAll(Ytracers, i)
+        {
+            Info << Ytracers[i].name() << ", max = " << max(Y[i]).value() << ", min = " << min(Y[i]).value() << endl;
+        }
     }

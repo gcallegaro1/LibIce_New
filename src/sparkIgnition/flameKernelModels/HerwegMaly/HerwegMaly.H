@@ -54,8 +54,7 @@ private:
         dictionary coeffsDict_;
         
 		scalar CTay_;                   //- Taylor length scale coefficient	
-		scalar TayLength_;              //- Taylor length scale of turbulence [m] (previously TayIgnition)		
-		bool setTayIgnition_;           //- Is the kernel radius greater than Taylor lenght scale? (previously setTIgnition)
+		scalar TayLength_;              //- Taylor length scale of turbulence [m] (previously TayIgnition)
 		
 		scalar laminarStretch_;         //- Laminar flame stretch due to thermo-diffusive instabilities (Markstein)
 		scalar turbulentStretch_;       //- Turbulent flame stretch
@@ -78,7 +77,9 @@ public:
         HerwegMaly
 		(
         	const Time& runTime,
+        	const label kernelI,
         	const dictionary& dict,
+        	dictionary& dictRestart,
             const ignitionSite& ignSite,
             const scalar& deltaLTherm,
             const scalar& Mac,
@@ -133,7 +134,7 @@ public:
 			scalar HerwegMalyStretch();
 			
 			//- Update flame kernel radius variation speed
-			void updateKernelGrowthRate();					
+			void updateKernelGrowthRate();	
 			
 		    //- Evolve the 1D flame kernel model
 			void evolve();

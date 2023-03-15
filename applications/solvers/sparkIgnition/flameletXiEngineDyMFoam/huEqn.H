@@ -420,9 +420,10 @@
     }
 
     rhou.correctBoundaryConditions();
-
-    Info << "max rhou = " << max(rhou.internalField()) << ", min rhou = " << min(rhou.internalField()) << endl;
-    Info << "max rho = " << max(rho.internalField()) << ", min rho = " << min(rho.internalField()) << endl;
+    
+    Info << "rhou max = " << max(rhou).value() << ", rhou min = " << min(rhou).value() << endl;
+    Info << "rho max = " << max(rho).value() << ", rho min = " << min(rho).value() << endl;
+    Info << "Post hu Eqn: max Tu = " << max(Tu).value() << ", min Tu = " << min(Tu).value() << endl;
 
     forAll(tuCut, celli)
     {        

@@ -106,7 +106,10 @@ volScalarField wallHeatFlux
     {
         writeHeatTransferFiles = Switch(runTime.controlDict().lookup("writeHeatTransferFiles"));
     }
-
-    Info << "timestep for heat transfer = " << timeStepValuesForHeatTransfer << endl;
+    
+    if(writeHeatTransferFiles)
+    {
+        Info << "--> Write LOCAL heat transfer files!!  --> Used timestep for local heat transfer = " << timeStepValuesForHeatTransfer << endl;
+    }
 
 #endif

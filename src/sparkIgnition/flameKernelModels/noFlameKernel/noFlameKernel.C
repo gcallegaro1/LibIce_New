@@ -47,7 +47,9 @@ namespace Foam
 Foam::noFlameKernel::noFlameKernel
 (
 	const Time& runTime,
+	const label kernelI,
 	const dictionary& dict,
+	dictionary& dictRestart,
     const ignitionSite& ignSite,
     const scalar& deltaLTherm,
     const scalar& Mac,
@@ -65,7 +67,7 @@ Foam::noFlameKernel::noFlameKernel
     const scalar& XiEqStar
 )
 :
-    flameKernelModel(runTime, dict, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar)
+    flameKernelModel(runTime, kernelI, dict, dictRestart, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar)
 {}
 
 

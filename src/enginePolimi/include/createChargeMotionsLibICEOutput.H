@@ -13,7 +13,7 @@ else
 OFstream chargeMotionsZone(path/"chargeMotions"+extensionSets);
 Switch writeChargeMotionsData(LibICEOutputSets.lookup("writeChargeMotionsData"));
 
-word linerNameForChargeMotions(runTime.engineDict().lookup("linerName"));
+word linerNameForChargeMotions(runTime.engineDict().lookupOrDefault<word>("linerName", "liner"));
 
 Switch opposedPiston = false;
 scalar noConRodRPM = 0.0;

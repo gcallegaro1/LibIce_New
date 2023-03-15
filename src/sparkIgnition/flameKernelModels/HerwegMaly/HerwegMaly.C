@@ -47,7 +47,9 @@ namespace Foam
 Foam::HerwegMaly::HerwegMaly
 (
 	const Time& runTime,
+	const label kernelI,
 	const dictionary& dict,
+	dictionary& dictRestart,
     const ignitionSite& ignSite,
     const scalar& deltaLTherm,
     const scalar& Mac,
@@ -65,12 +67,11 @@ Foam::HerwegMaly::HerwegMaly
     const scalar& XiEqStar
 )
 :
-    flameKernelModel(runTime, dict, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar),
+    flameKernelModel(runTime, kernelI, dict, dictRestart, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar),
     
     coeffsDict_(dict.subDict(typeName + "Coeffs")),
     CTay_(readScalar(coeffsDict_.lookup("CTay"))),
-    TayLength_(0.0),
-    setTayIgnition_(false),
+    TayLength_(0.0), 
     laminarStretch_(1.0),
     turbulentStretch_(1.0),
     includeTurbulentStretch_(true),

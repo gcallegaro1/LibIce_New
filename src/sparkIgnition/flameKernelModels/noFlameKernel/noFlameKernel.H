@@ -59,7 +59,9 @@ public:
         noFlameKernel
 		(
         	const Time& runTime,
+        	const label kernelI,
         	const dictionary& dict,
+        	dictionary& dictRestart,
             const ignitionSite& ignSite,
             const scalar& deltaLTherm,
             const scalar& Mac,
@@ -87,7 +89,7 @@ public:
 
 
 		// Computation
-
+		        
 		    //- Evolve the 1D flame kernel model
 			void evolve();
 

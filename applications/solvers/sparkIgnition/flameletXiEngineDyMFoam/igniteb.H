@@ -28,15 +28,22 @@
 
         reduce(flameKernelVelocity, sumOp<vector>());
         reduce(ZAtFlameKernelCell, maxOp<scalar>());
-        reduce(SuAtFlameKernelCell, maxOp<scalar>());
-
-        flameKernelPosition += flameKernelVelocity*runTime.deltaTValue();
+        reduce(SuAtFlameKernelCell, maxOp<scalar>());       
 
         vectorField newKernelLocations(ign.sites().size());
-        newKernelLocations[0] = flameKernelPosition;
+        
+        
         if(movingKernel)
         {
+            flameKernelPosition += flameKernelVelocity*runTime.deltaTValue();
+            newKernelLocations[0] = flameKernelPosition;
             ign.setLocation(newKernelLocations);
+            
+            Info << "Flame is moving at flameKernelU = " << mag(flameKernelVelocity) << " [m/s] -> New ignition position = " << flameKernelPosition << endl;
+        }
+        else
+        {
+            Info << "Flow speed at ignition position is flameKernelU = " << mag(flameKernelVelocity) << " [m/s] but the ignition position is fixed!" << endl;
         }
         
                 
@@ -48,8 +55,12 @@
 
             if (ignSite.igniting())
             {
+                labelList ignSiteCells = ignSite.cells();
+                label ignSiteCellsSize = ignSiteCells.size();
                 
-                Info << "Site " << i << " is igniting; igniting " << ignSite.cells().size() << " cells" << endl;                
+                reduce(ignSiteCellsSize, sumOp<label>());
+                 
+                Info << "   --> Site " << i << " is igniting! --> igniting " << ignSiteCellsSize << " cells" << endl;                
 
                 if(!afterIgnition)
                 {

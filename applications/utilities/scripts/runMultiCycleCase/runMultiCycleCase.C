@@ -36,6 +36,8 @@ Description
 #include "IFstream.H"
 #include "OFstream.H"
 
+#include "graph.H" //<------ CHECK!! in options
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 label runCommand(const string& cmd, const bool& test)
@@ -54,6 +56,49 @@ label runCommand(const string& cmd, const bool& test)
         return kk;
     }
 
+}
+
+
+//- Check if 'timeVal' is inside 'timeList':
+void inTimeListCheck(const scalarList& timeList, scalar& timeVal, word timeListName = "", bool onlyWarning = false)
+{
+    bool foundTime = false;
+    
+    forAll(timeList, timeI)
+    {
+        if
+        (
+            timeVal < (timeList[timeI]+1e-3)
+            &&
+            timeVal > (timeList[timeI]-1e-3)
+        )
+        {
+            timeVal = timeList[timeI];
+            foundTime = true;
+            break;
+        } 
+    }
+    
+    if(!foundTime)
+    {
+        if(onlyWarning)
+        {
+            Info << "   --> Warning! Combustion solver stop time = " << timeVal << " [CAD] is not present in '" 
+                << timeListName 
+                << "' list, hence the full-cycle simulation will end with the combustion solver."<< endl;
+        }
+        else
+        {
+            FatalErrorIn
+                (
+                    "runMultiCycleCase.C"
+                )   << "    --> " << timeVal << " not found in '" << timeListName << "' list of engineControlDict dictionary. " << nl
+                    << "        Available times are: " << timeList
+                    << abort(FatalError);
+        }
+    }
+    
+    return;
 }
 
 
@@ -163,6 +208,8 @@ int main(int argc, char *argv[])
     {
         reconstructUtilityName = word(engineControlDict.lookup("reconstructUtilityName"));
     }
+    
+    #include "readCombustionSolverFeatures.H"
 
     for(label iCycle = 0; iCycle < engineCycles.nCycles(); iCycle++)
     {
@@ -180,7 +227,9 @@ int main(int argc, char *argv[])
                 if(setTheFields[iMesh] == true)
                 {
                     string cmd;
-
+                    
+                    /*
+                    //- OLD RECONSTRUCT STRING --> Now the case is not decomposed
                     #include "createReconstructString.H"
 
                     Info << "Running " << cmd << endl;
@@ -193,6 +242,7 @@ int main(int argc, char *argv[])
                             << " aborted" << endl;
                         return 1;
                     }
+                    */
 
                     cmd = "";
 
@@ -206,6 +256,9 @@ int main(int argc, char *argv[])
                         return 1;
                     }
 
+
+                    /*
+                    //- OLD DECOMPOSE STRING --> Now done before starting the solver, after steFields and other stuff
                     cmd = "";
 
                     #include "decomposeAgainTheSameCase.H"
@@ -218,14 +271,26 @@ int main(int argc, char *argv[])
                         Info << "Error " << cmd << "aborted" << endl;
                         return 1;
                     }
+                    */
 
                 }
 
                 // then run the specified solver on the current case
 
                 word solverName = engineControlDict.lookup("solverName");
-
-                string cmd;
+                
+                #include "checkCombustionSolver.H"
+                
+                if(combustionSolverOn)
+                {                   
+                    solverName = combustionSolverName;
+                    
+                    if(combustionSolverWasOff)
+                    {
+                        //-- Do only when the combustion solver was not already active
+                        #include "initFieldsForCombustion.H"
+                    }
+                }               
 
                 bool isLastCase = false;
                 if(iCycle == engineCycles.nCycles()-1)
@@ -236,7 +301,14 @@ int main(int argc, char *argv[])
                         isLastCase = false;
                     }
                 }
-
+                
+                if(parallelRun)
+                {
+                    string cmd;
+                    #include "createNewDecomposeString.H"
+                }
+                
+                string cmd;
                 #include "createSolverString.H"
 
                 Info << "Running " << cmd << endl;
@@ -287,6 +359,12 @@ int main(int argc, char *argv[])
                         Info << "Error " << cmd << "aborted" << endl;
                         return 1;
                     }
+                    
+                    if(combustionSolverOn)
+                    {
+                        cmd = "";
+                        #include "copyUniformFolder.H"
+                    }
 
                     if(wallFilmSimulation)
                     {
@@ -308,9 +386,10 @@ int main(int argc, char *argv[])
                         Info << "Error " << cmd << "aborted" << endl;
                         return 1;
                     }
-
+                    
+                    /*
+                    //- OLD DECOMPOSE STRING --> Now done before starting the solver, after steFields and other stuff
                     cmd = "";
-
 
                     #include "createDecomposeString.H"
 
@@ -322,7 +401,8 @@ int main(int argc, char *argv[])
                         Info << "Error " << cmd << "aborted" << endl;
                         return 1;
                     }
-
+                    */
+                    
                     cmd = "";
 
                     // remove the processor* subfolders

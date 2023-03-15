@@ -227,6 +227,28 @@ namespace Foam
 
         return sumField;
     }
+    
+    scalar chamberMassIntegralV0
+    (
+        const volScalarField& rho,
+        const volScalarField& f,
+        const fvMesh& mesh,
+        const labelList& chamberCells
+    )
+    {
+
+        scalar sumField = 0;
+
+        forAll(chamberCells, celli)
+        {
+            label curCell = chamberCells[celli];
+            sumField += rho[curCell]*mesh.V0()[curCell]*f[curCell];
+        }
+        
+        reduce(sumField, sumOp<scalar>());
+
+        return sumField;
+    }
 
     scalar chamberMax
     (

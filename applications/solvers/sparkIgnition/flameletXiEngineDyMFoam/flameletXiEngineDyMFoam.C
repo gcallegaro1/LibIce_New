@@ -125,6 +125,8 @@ int main(int argc, char *argv[])
     #define _localheatTransfer
     #include "postProcess.H"
     
+    #include "addTimeStepControlOptions.H"
+    
     #include "userOptions.H"
     #include "setRootCaseLists.H"
     #include "userOptionsCheck.H"
@@ -139,6 +141,7 @@ int main(int argc, char *argv[])
     #include "createFieldRefs.H"
     #include "compressibleCourantNo.H"
     #include "setInitialDeltaT.H"
+    #include "setLibICEDeltaTOptions.H"
     #include "initContinuityErrs.H"
     #include "createRhoUfIfPresent.H"
     
@@ -170,9 +173,11 @@ int main(int argc, char *argv[])
     #endif
     
     #include "createScalarDissipationRate.H"
+    #include "createTransportedEGR.H"
     #include "initializeProgressVariable.H"
     
     #include "createNOxFields.H"
+    #include "createDictForRestart.H"
     #include "createFlameSurfaceDensityModel.H"
     #include "createAverageFreshMixture.H"
     #include "create1DFlameKernel.H"
@@ -180,6 +185,8 @@ int main(int argc, char *argv[])
     #include "createhbTb.H"
 
     #include "createBasicLibICEOutput.H"   
+    #include "createBasicLibICEOutputSets.H"
+    #include "createChargeMotionsLibICEOutput.H"
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
     #include "createLibICESIOutput.H" 
@@ -188,12 +195,15 @@ int main(int argc, char *argv[])
         #include "createBasicSprayOutput.H"       
         #include "check2DSprayCase.H"
     #endif
+    #include "readIgnitionVariables.H"
     
     #include "setInitialFlameletDomainAverageData.H"
     
     bool firstTimeStep = true;
     
     #include "writeBasicLibICEOutput.H"
+    #include "writeBasicLibICEOutputSets.H"
+    #include "writeChargeMotionsLibICEOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeLibICESIOutput.H"
     #include "writeLibICECombustionOutput.H"
@@ -207,7 +217,8 @@ int main(int argc, char *argv[])
     
     #include "createJetFields.H"
 
-
+    
+    #include "readTimeStepList.H"
     #include "readTimeStepOptions.H"
     #include "createVariableTimeStep.H"    
     
@@ -233,11 +244,13 @@ int main(int argc, char *argv[])
     
         #include "compressibleCourantNo.H"
         
-        scalar pAvOld = p.weightedAverage(mesh.V()).value();
+        //scalar pAvOld = p.weightedAverage(mesh.V()).value();      //OLD implementation
+        scalar pAvOld = chamberVolumeAverage(p, mesh, cylCells);    //NEW implementation (general)
         p0Work = pAvOld;
         v0Work = gSum(mesh.V())*nSectors;
         
-        deltaP = -p.weightedAverage(mesh.V()).value();  //<--- IS IT USEFUL??
+        //deltaP = -p.weightedAverage(mesh.V()).value();  //<--- IS IT USEFUL??     //OLD implementation
+        deltaP = -chamberVolumeAverage(p, mesh, cylCells);  //<--- IS IT USEFUL??   //NEW implementation (general)
         
         #include "readDyMControls.H"
         #include "computeht0.H"
@@ -321,6 +334,7 @@ int main(int argc, char *argv[])
             }
 
             #include "ZEqn.H"
+            #include "EGREqn.H"
             #ifdef _withSpray
                 #include "ZTracersEqn.H"
             #endif
@@ -366,6 +380,8 @@ int main(int argc, char *argv[])
         #endif
         
         #include "writeBasicLibICEOutput.H"
+        #include "writeBasicLibICEOutputSets.H"
+        #include "writeChargeMotionsLibICEOutput.H"
         #include "writeHeatTransferOutput.H"
         #include "writePatchHeatTransfer.H"
         #include "writeLibICESIOutput.H"
@@ -375,6 +391,7 @@ int main(int argc, char *argv[])
         #ifdef _withSpray
             #include "writeBasicSprayOutput.H"
         #endif
+        #include "writeIgnitionVariables.H"
         
 //        #include "writeHeatFluxes.H"  //<---- ALREADY INCLUDED in writeHeatTransferOutput.H
 //        #include "infoDataOutput.H"   //<---- ALREADY INCLUDED in all previous "write*.H" headers
@@ -390,11 +407,14 @@ int main(int argc, char *argv[])
         }
 
         rho = thermo.rho();
+        #include "updateFieldsAfterPLoop.H"
 
 //        #include "calculateSprayFields.H"  //<----- TO BE PORTED??
 
+        #include "checkTimeStepList.H"
+        
         phi += meshFlux;
-
+        
         if (runTime.write())
         {
             //chemistry.dQ()().write();

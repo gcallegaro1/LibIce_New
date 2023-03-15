@@ -86,10 +86,18 @@ int main(int argc, char *argv[])
     argList::validOptions.insert("scaleZ", "Z scale factor");
     argList::validOptions.insert("scaleT", "T scale factor");
     argList::validOptions.insert("scaleP", "p scale factor");
+    
+    argList::addBoolOption
+    (
+        "fullCycleInit",
+        "initialize also EGR field from mixture distribution"
+    );
 
 #   include "setRootCase.H"
 #   include "createTime.H"
 #   include "createMesh.H"
+
+    const bool fullCycleInit = args.optionFound("fullCycleInit");
 
 {
 
@@ -159,7 +167,25 @@ int main(int argc, char *argv[])
         ),
         T
     );
-
+    
+    //- Create EGR field
+    word egrFieldName(tableGenDict.lookupOrDefault<word>("egrFieldName", "transpEGR"));
+    
+    volScalarField EGR
+    (
+        IOobject
+        (
+            egrFieldName,
+            runTime.timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    );
+    // - - - - - -
 
     if(args.options().found("phi"))
     {
@@ -188,7 +214,7 @@ int main(int argc, char *argv[])
         Z.write();
     }
 
-    if(args.options().found("scaleZ"))
+    if(args.options().found("scaleP"))
     {
         Info << "pre scale, p max = " << max(p).value() << ", p min = " << min(p).value() << endl;
         scalar pScaleFactor = readScalar(IStringStream(args.options()["scaleP"])());
@@ -199,6 +225,11 @@ int main(int argc, char *argv[])
         p.correctBoundaryConditions();
         Info << "post scale, p max = " << max(p).value() << ", p min = " << min(p).value() << endl;
         p.write();
+    }
+    
+    if(fullCycleInit)
+    { 
+        #include "fullCycleInit.H"
     }
 
     if(args.options().found("scaleT"))

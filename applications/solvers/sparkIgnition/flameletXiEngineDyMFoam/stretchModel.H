@@ -63,14 +63,14 @@
                         << ", Herweg Maly flame thickness = " << flameThicknessHM << endl;
                 */
 
-                //stretch.value() = 1.0 / (1.0 + 2.0 * 12. * deltaLTherm.weightedAverage(mesh.V()).value() / flameRadius);
+                //stretch.value() = 1.0 / (1.0 + 2.0 * 12. * chamberVolumeAverage(deltaLTherm, mesh, cylCells) / flameRadius);
 
-                //stretch.value() = 1.0 - 12. * deltaLTherm.weightedAverage(mesh.V()).value() / sqr(flameRadius);
+                //stretch.value() = 1.0 - 12. * chamberVolumeAverage(deltaLTherm, mesh, cylCells) / sqr(flameRadius);
                 //stretch.value() = max(stretch.value(), 0.01);
 
                 
                 scalar Markstein = 12.0;
-                scalar num = Markstein * deltaLTherm.weightedAverage(mesh.V()).value() * drdt/flameRadius;
+                scalar num = Markstein * chamberVolumeAverage(deltaLTherm, mesh, cylCells) * drdt/flameRadius;
                 scalar den = SuForIgnition[0];
 
                 stretch.value() = 1.0 - num/den;

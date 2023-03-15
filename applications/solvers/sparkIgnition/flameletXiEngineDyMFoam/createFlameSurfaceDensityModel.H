@@ -5,7 +5,7 @@ autoPtr<laminarFlameSpeed> unstrainedLaminarFlameSpeed
     laminarFlameSpeed::New(Tu, p, Z)
 );
 
-Info<< "Reading strained laminar flame speed field Su\n" << endl;
+Info<< "Reading strained laminar flame speed field Su" << endl;
 volScalarField Su
 (
     IOobject
@@ -20,6 +20,7 @@ volScalarField Su
     dimensionedScalar("zero", dimVelocity, 0.0),
     zeroGradientFvPatchScalarField::typeName
 );
+Info << "READ Su, max = " << max(Su).value() << ", min = " << min(Su).value() << "\n" << endl;
 
 volScalarField I0
 (
@@ -44,6 +45,12 @@ Info << "created I0, max = " << max(I0).value() << ", min = " << min(I0).value()
 
 dimensionedScalar XiIgnition("one", dimless, 1.0);
 
+//- Initialize XiIgnition as the wrinklingFactor, in case of restart
+if(ignitionVariablesDict.found("wrinklingFactor"))
+{
+    XiIgnition.value() = readScalar(ignitionVariablesDict.lookup("wrinklingFactor"));
+}
+
 ignition ign(combustionProperties, runTime, mesh);
 
 scalar cVol = 2.0;
@@ -60,7 +67,6 @@ if(combustionProperties.found("cTrans"))
 {
     cTrans = readScalar(combustionProperties.lookup("cTrans"));
 }
-
 
 volScalarField Eqvr
 (
@@ -91,6 +97,8 @@ volScalarField actualEGR
     dimensionedScalar("zero", dimless, 0.0),
     zeroGradientFvPatchScalarField::typeName
 );
+
+
 
 label o2Index = -1;
 label co2Index = -1;
@@ -145,7 +153,7 @@ volScalarField XiEqStar
         "XiEqStar",
         runTime.timeName(),
         mesh,
-        IOobject::NO_READ,
+        IOobject::READ_IF_PRESENT,
         IOobject::AUTO_WRITE
     ),
     mesh,
@@ -464,7 +472,12 @@ volScalarField flameRegime
     zeroGradientFvPatchScalarField::typeName
 );
 
-scalar wrinklingFactor = 0.0;
+
+scalar wrinklingFactor(ignitionVariablesDict.lookupOrDefault("wrinklingFactor", 0.0));
+if (ignitionVariablesDict.found("wrinklingFactor"))
+{
+    Info << " --> Read wrinklingFactor = " << wrinklingFactor << endl; 
+}
 
 Switch includeMixtureFractionVarianceOnSu(false);
 if(combustionProperties.found("includeMixtureFractionVarianceOnSu"))

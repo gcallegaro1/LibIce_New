@@ -6,22 +6,39 @@ forAll(Eqvr, celli)
     scalar actualAFRatio = 1.0 / (Z[celli] + SMALL) - 1.0;
     scalar stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
     Eqvr[celli] = stoichAFRatio/(actualAFRatio+SMALL);
-    actualEGR[celli] =
-                        1.0
-                        -
-                            (Ytracers[fuelIndex][celli]+Ytracers[o2Index][celli]*(1.0 + .766/.233))
-                            /
-                            (Ytracers[fuelIndex][celli]+Ytracers[o2Index][celli]+Ytracers[n2Index][celli]+Ytracers[co2Index][celli]+Ytracers[h2oIndex][celli]);
+    
+    if(solveEGRTransport)
+    {
+        actualEGR[celli] =  min(max(transpEGR[celli], 0.0), 1.0);
+    }
+    else
+    {
+        actualEGR[celli] =
+                            1.0
+                            -
+                                (Ytracers[fuelIndex][celli]+Ytracers[o2Index][celli]*(1.0 + .766/.233))
+                                /
+                                (Ytracers[fuelIndex][celli]+Ytracers[o2Index][celli]+Ytracers[n2Index][celli]+Ytracers[co2Index][celli]+Ytracers[h2oIndex][celli]);
+    }
 }
 
 Eqvr.correctBoundaryConditions();
 actualEGR.correctBoundaryConditions();
 
+if(solveEGRTransport)
+{
+    Info << "Actual EGR value imposed equal to tranported EGR" << endl;
+}
+
 Info << "Eqvr max = " << max(Eqvr).value() << ", min = " << min(Eqvr).value() << endl;
 Info << "EGR max = " << max(actualEGR).value() << ", min = " << min(actualEGR).value() << endl;
 
-dimensionedScalar SuMin = 0.01*Su.average();
-dimensionedScalar SuMax = 4*Su.average();
+dimensionedScalar SuMin = 0.01*Su.average();                        //OLD implementation (kept for dimensional reasons)
+dimensionedScalar SuMax = 4*Su.average();                           //OLD implementation (kept for dimensional reasons)
+SuMin.value() = 0.01*chamberVolumeAverage(Su, mesh, cylCells);      //NEW implementation (general)
+SuMax.value() = 4*chamberVolumeAverage(Su, mesh, cylCells);         //NEW implementation (general)
+
+Info << "SuMax = " << SuMax.value() << " [m/s], SuMin = " << SuMin.value() << " [m/s]" << endl;
 
 // Calculate the unstrained laminar flame speed
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -137,7 +154,6 @@ if (ign.ignited())
     nfVec /= (mag(nfVec) + dMgb);
     surfaceScalarField nf((mesh.Sf() & nfVec));
     n /= mgb;
-
 
     // Calculate turbulent flame speed flux
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -412,7 +428,8 @@ if (ign.ignited())
         Info << "::pow(stretch.value(),0.5)  = " << ::pow(stretch.value(),0.5) << endl;
 
 #       include "checkFlameRegime.H"
-        scalar averagePressure = p.weightedAverage(mesh.V()).value();
+        //scalar averagePressure = p.weightedAverage(mesh.V()).value();     //OLD implementation
+        scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
 
 #       include "compute1DFlameKernel.H"
         Info << "Computed flame kernel" << endl;
@@ -503,7 +520,8 @@ if (ign.ignited())
         Info << "::pow(stretch.value(),0.5)  = " << ::pow(stretch.value(),0.5) << endl;
 
 #       include "checkFlameRegime.H"
-        scalar averagePressure = p.weightedAverage(mesh.V()).value();
+        //scalar averagePressure = p.weightedAverage(mesh.V()).value();     //OLD implementation
+        scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
 
 #       include "compute1DFlameKernel.H"
         Info << "Computed flame kernel" << endl;
@@ -667,8 +685,11 @@ if (ign.ignited())
             << abort(FatalError);
     }
 
+    //scalar outputNormC = (scalar(1) - b)().weightedAverage(mesh.V()).value(); //OLD implementation
+    scalar outputNormC = chamberVolumeAverage((scalar(1) - b), mesh, cylCells); //NEW implementation (general)   
+    
     Info<< "Combustion progress = "
-        << 100*(scalar(1) - b)().weightedAverage(mesh.V()).value() << "%"
+        << 100*outputNormC << "%"
         << endl;
 
 }

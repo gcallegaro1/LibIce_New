@@ -59,11 +59,14 @@ protected:
 
         const Time& runTime_;
         
-        const dictionary& dict_;	
+        const label kernelI_;                   //- Number of ignited kernel
+        const word kernelName_;                 //- Name of ignited kernel
+        
+        const dictionary& dict_;
+        dictionary& dictRestart_;               //- Dictionary to handle a simulation restart
 		const ignitionSite& ignSite_;           //- Ignition site features		
 		label nSubCycles_;                      //- N. of sub-iterations
 		scalar tIgnition_;                      //- Ignition time
-
 				
 		scalar flameRadius_;                    //- Flame kernel radius [m]
 		scalar flameRadiusOld_;                 //- Previous time-step flame kernel radius [m]
@@ -88,6 +91,8 @@ protected:
         const scalar& Su_;				        //- Unstrained laminar flame speed [m/s]
         const scalar& XiEqStar_;			    //- Fully-turbulent flame wrinkle
         
+        bool setTayIgnition_;                   //- Is the kernel radius greater than Taylor lenght scale? (previously setTIgnition)
+        
 
 public:
 
@@ -103,7 +108,9 @@ public:
             dictionary,
             (
                 const Time& runTime,
+                const label kernelI,
                 const dictionary& dict,
+                dictionary& dictRestart,
                 const ignitionSite& ignSite,
                 const scalar& deltaLTherm,
                 const scalar& Mac,
@@ -120,7 +127,7 @@ public:
                 const scalar& Su,
                 const scalar& XiEqStar
             ),
-            (runTime, dict, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar)
+            (runTime, kernelI, dict, dictRestart, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar)
         );
 
 
@@ -130,7 +137,9 @@ public:
         flameKernelModel
 		(
 		    const Time& runTime,
+		    const label kernelI,
         	const dictionary& dict,
+            dictionary& dictRestart,
             const ignitionSite& ignSite,
             const scalar& deltaLTherm,
             const scalar& Mac,
@@ -158,7 +167,9 @@ public:
         static autoPtr<flameKernelModel> New
         (
             const Time& runTime,
+            const label kernelI,
         	const dictionary& dict,
+            dictionary& dictRestart,
             const ignitionSite& ignSite,
             const scalar& deltaLTherm,
             const scalar& Mac,
@@ -194,6 +205,35 @@ public:
 			}
 
 		// Computation
+		
+		    //- Simulation restart handling
+		    
+		        //- Try to retrive generic property from restart dictionary
+                template<class Type>
+                void readKernelProperty
+                (
+                    const word& entryName, 
+                    Type& value
+                ) const;
+
+                //- Retrieve generic property from restart dictionary or default value
+                template<class Type>
+                Type getKernelProperty
+                (
+                    const word& entryName,
+                    const Type& defaultValue = pTraits<Type>::zero
+                ) const;
+                
+		        //- Add generic property to restart dictionary
+		        template<class Type>
+		        void writeKernelProperty
+		        (
+		            const word& entryName, 
+		            const Type& value
+	            );
+	            
+	            //- Write all properties to restart dictionary
+		        void writeKernelProperties();
 
 		    //- Evolve the 1D flame kernel model
 			virtual void evolve() = 0;

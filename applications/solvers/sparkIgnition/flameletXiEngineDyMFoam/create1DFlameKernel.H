@@ -16,7 +16,9 @@ forAll(monoDimFlameKernels, sparkI)
         	flameKernelModel::New
         	(
         		runTime,
+        		sparkI,
                 combustionProperties,
+                ignitionVariablesDict,
                 ign.sites()[sparkI],
                 deltaLThermMean,
                 Mac,

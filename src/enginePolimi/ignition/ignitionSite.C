@@ -86,7 +86,7 @@ void ignitionSite::findIgnitionCells(const fvMesh& mesh)
 
     if (cells_.size())
     {
-        Pout << "Found ignition cells:" << endl << cells_ << endl;
+        //Pout << "Found ignition cells:" << endl << cells_ << endl;
     }
 }
 
@@ -109,10 +109,12 @@ bool ignitionSite::igniting() const
 {
     scalar curTime = db_.value();
     scalar deltaT = db_.deltaT().value();
+    
+    scalar timeCorr = time_ - SMALL;
 
     return
     (
-        (curTime - deltaT >= time_)
+        (curTime - deltaT > timeCorr)
         &&
         (curTime - deltaT < time_ + max(duration_, deltaT) + SMALL)
     );
@@ -123,8 +125,10 @@ bool ignitionSite::ignited() const
 {
     scalar curTime = db_.value();
     scalar deltaT = db_.deltaT().value();
+    
+    scalar timeCorr = time_ - SMALL;
 
-    return(curTime - deltaT >= time_);
+    return(curTime - deltaT > timeCorr);
 }
 
 

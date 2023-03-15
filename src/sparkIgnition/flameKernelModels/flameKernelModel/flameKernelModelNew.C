@@ -34,7 +34,9 @@ License
 Foam::autoPtr<Foam::flameKernelModel> Foam::flameKernelModel::New
 (
 	const Time& runTime,
+	const label kernelI,
     const dictionary& dict,
+    dictionary& dictRestart,
     const ignitionSite& ignSite,
     const scalar& deltaLTherm,
     const scalar& Mac,
@@ -69,7 +71,7 @@ Foam::autoPtr<Foam::flameKernelModel> Foam::flameKernelModel::New
             << abort(FatalError);
     }
 
-    return autoPtr<flameKernelModel>(cstrIter()(runTime, dict, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar));
+    return autoPtr<flameKernelModel>(cstrIter()(runTime, kernelI, dict, dictRestart, ignSite, deltaLTherm, Mac, uprime, k, epsilon, lTurb, muu, rhou, rhob, Tu, Tb, flameKernelU, Su, XiEqStar));
 }
 
 

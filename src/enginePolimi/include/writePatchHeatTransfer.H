@@ -1,12 +1,12 @@
 
 #ifdef _localheatTransfer
 
-    Info << "local heat transfer" << endl;
+    //Info << "local heat transfer" << endl;
 
     if(writeHeatTransferFiles)
     {
 
-        Info << "writeHeatTransferFiles" << endl;
+        //Info << "writeHeatTransferFiles" << endl;
 
         bool writeHeatTransferNow = false;
 
@@ -36,7 +36,7 @@
 
         }
 
-        Info << "write now 0" << endl;
+        //Info << "write now 0" << endl;
 
         scalarField avgU(nWallPatches, 0);
         scalarField avgTKE(nWallPatches, 0);
@@ -52,7 +52,7 @@
         if(writeHeatTransferNow)
         {
 
-            Info << "write now 1" << endl;
+            //Info << "write now 1" << endl;
 
             typedef nutWallFunctionFvPatchScalarField
                 wallFunctionPatchField;
@@ -61,7 +61,7 @@
             const volScalarField& epsilon = turbulence->epsilon()();
             const volScalarField& nut = turbulence->nut()();
 
-            Info << "write now 2" << endl;
+            //Info << "write now 2" << endl;
 
             scalarField ht1(nWallPatches, 0);
 
@@ -103,7 +103,7 @@
                     }
                 }
 
-                Info << "write now 3" << endl;
+                //Info << "write now 3" << endl;
 
                 forAll(surfHeat, kk)
                 {
@@ -116,28 +116,28 @@
                 }
 
 
-                Info << "write now 4" << endl;
+                //Info << "write now 4" << endl;
 
                 for(label i = 0; i < nWallPatches; i++)
                 {
 
                     label curWallPatch = patchIndexesForHeatTransfer[i];
-                    Info << "curWallPatch = " << curWallPatch << endl;
+                    //Info << "curWallPatch = " << curWallPatch << endl;
 
                     vectorField Uw = U.boundaryField()[curWallPatch].patchInternalField()();
-                    Info << "Uw" << endl;
+                    //Info << "Uw" << endl;
                     scalarField Tw = T.boundaryField()[curWallPatch].patchInternalField()();
-                    Info << "Tw" << endl;
+                    //Info << "Tw" << endl;
 
                     const wallFunctionPatchField& nutPw =
                         dynamic_cast<const wallFunctionPatchField&>
                             (nut.boundaryField()[curWallPatch]);
 
-                    Info << "cast" << endl;
+                    //Info << "cast" << endl;
 
                     scalarField yp = nutPw.yPlus();
 
-                    Info << "yp" << endl;
+                    //Info << "yp" << endl;
 
                     forAll(mesh.boundary()[curWallPatch], facei)
                     {
@@ -174,7 +174,7 @@
 
                 }
 
-                Info << "write now 5" << endl;
+                //Info << "write now 5" << endl;
 
             }
 
@@ -283,8 +283,8 @@
 
                         label curProc = Pstream::myProcNo();
 
-                        const vector fc = mesh.boundary()[patchi].Cf()[facei];
-                        const scalar Sf = mesh.magSf().boundaryField()[patchi][facei];
+                        const vector& fc = mesh.boundary()[patchi].Cf()[facei];
+                        const scalar& Sf = mesh.magSf().boundaryField()[patchi][facei];
 
 
                         htwPatchData[curProc].setSize(nPatchPoints+1);
