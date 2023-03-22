@@ -193,8 +193,11 @@ void HanReitzWallFunctionFvPatchScalarField::updateCoeffs()
 
     scalarField rhoCell = turbModel.rho().boundaryField()[patchI].patchInternalField();
 
-    scalarField cpw = ttm.thermo().Cp()().boundaryField()[patchI];
-    scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();
+    //scalarField cpw = ttm.thermo().Cp()().boundaryField()[patchI];
+    //scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();
+
+
+    scalarField cpCell = ttm.thermo().Cp(ttm.thermo().T().boundaryField()[patchI].patchInternalField(),patchI);
 
     const fvPatchScalarField& Tw =
         ttm.thermo().T().boundaryField()[patchI];

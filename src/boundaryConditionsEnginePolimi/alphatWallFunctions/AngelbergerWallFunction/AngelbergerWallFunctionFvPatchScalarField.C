@@ -217,11 +217,14 @@ void AngelbergerWallFunctionFvPatchScalarField::updateCoeffs()
     const scalarField delT(Tw.patchInternalField() - Tw);
     const scalarField Tcell(Tw.patchInternalField());
 
-    scalarField cpw = ttm.thermo().Cp()().boundaryField()[patchI];
-    scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();
-    scalarField cvCell = ttm.thermo().Cv()().boundaryField()[patchI].patchInternalField();
+    //scalarField cpw = ttm.thermo().Cp()().boundaryField()[patchI];
+    //scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();
+    //scalarField cvCell = ttm.thermo().Cv()().boundaryField()[patchI].patchInternalField();
 
-    scalarField CpByCv = cpCell/cvCell;
+    scalarField cpCell = ttm.thermo().Cp(ttm.thermo().T().boundaryField()[patchI].patchInternalField(),patchI);
+    scalarField cvCell = ttm.thermo().Cv(ttm.thermo().T().boundaryField()[patchI].patchInternalField(),patchI);
+
+    //scalarField CpByCv = cpCell/cvCell;
 
     scalarField dh(delT.size(), 0.0);
     scalarField dT(delT.size(), 0.0);
