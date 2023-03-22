@@ -222,14 +222,24 @@ int main(int argc, char *argv[])
 
         }
 
+        Info << "writeBasicOutput.H" << endl;
+       
         #include "writeBasicLibICEOutput.H"
+
+        Info << "writeBasicSprayOutput.H" << endl;
+
         #include "writeBasicSprayOutput.H"
         //#include "writeLibICEFuelCheckOutput.H" 
 
+        Info << "writeHeatTransferOutput.H" << endl;
         #include "writeHeatTransferOutput.H"
+        Info << "writeLibICECombustionOutput.H" << endl;
         #include "writeLibICECombustionOutput.H"
+        Info << "writeLibICEFlameletCombustionOutput.H" << endl;
         #include "writeLibICEFlameletCombustionOutput.H"
+        Info << "writeLibICEMixingOutput.H" << endl;
         #include "writeLibICEMixingOutput.H"
+        Info << "rho = thermo.rho();" << endl;
 
         rho = thermo.rho();
 
