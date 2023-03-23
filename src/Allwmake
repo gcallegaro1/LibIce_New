@@ -61,6 +61,8 @@ wmake libso flameKernelModels
 
 cd $POLIMI_SRC
 
+wmake libso combustionPolimi
+
 wmake libso flameletCombustionModels
 
 #wmake libso finiteAreaPolimi

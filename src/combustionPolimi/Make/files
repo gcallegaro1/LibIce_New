@@ -1,0 +1,5 @@
+combustionTime/combustionTime/combustionTime.C
+combustionTime/combustionTime/combustionTimeNew.C
+combustionTime/constantVolume/constantVolume.C
+
+LIB = $(POLIMI_LIBBIN)/libcombustionPolimi

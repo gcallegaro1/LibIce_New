@@ -22,25 +22,41 @@ else
 }
 
 
-volScalarField transpEGR
-(
-    IOobject
+autoPtr<volScalarField> transpEGR(NULL);
+
+if(solveEGRTransport)
+{
+    transpEGR = 
+    new volScalarField
     (
-        "transpEGR",
-        runTime.timeName(),
-        mesh,
+        IOobject
         (
-            solveEGRTransport
-          ? IOobject::MUST_READ
-          : IOobject::NO_READ
+            "transpEGR",
+            runTime.timeName(),
+            mesh,
+            IOobject::MUST_READ,
+            IOobject::AUTO_WRITE
         ),
+        mesh
+    );
+
+    Info << "READ " << transpEGR().name() << " field, max = " << max(transpEGR()).value() << ", min = " << min(transpEGR()).value() << endl;
+}
+else
+{
+    transpEGR = 
+    new volScalarField
+    (
+        IOobject
         (
-            solveEGRTransport
-          ? IOobject::AUTO_WRITE
-          : IOobject::NO_WRITE
-        )
-    ),
-    mesh,
-    dimensionedScalar("zero", dimless, 0.0),
-    zeroGradientFvPatchScalarField::typeName
-);
+            "transpEGR",
+            runTime.timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    );
+}

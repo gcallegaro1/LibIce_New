@@ -1,12 +1,13 @@
-    
+{    
+    volScalarField& transpEGRRef = transpEGR();
     
     fvScalarMatrix EGREqn
     (
-        fvm::ddt(rho, transpEGR)
-      + mvConvection->fvmDiv(phi, transpEGR)
-      - fvm::laplacian((thermo.mu()+rSct * turbulence->mut()), transpEGR)
+        fvm::ddt(rho, transpEGRRef)
+      + mvConvection->fvmDiv(phi, transpEGRRef)
+      - fvm::laplacian((thermo.mu()+rSct * turbulence->mut()), transpEGRRef)
       ==
-        fvOptions(rho, transpEGR)
+        fvOptions(rho, transpEGRRef)
     );
    
     
@@ -14,11 +15,13 @@
     {
         EGREqn.solve("Yi");
         
-        transpEGR.max(0.0);
-        transpEGR.min(1.0);
+        transpEGRRef.max(0.0);
+        transpEGRRef.min(1.0);
         
-        transpEGR.correctBoundaryConditions(); 
+        transpEGRRef.correctBoundaryConditions(); 
 
-        Info << "EGR field transported: max = " << max(transpEGR).value()*100.0 << " [%], min = " << min(transpEGR).value()*100.0 << " [%]" << endl;
+        Info << "EGR field transported: max = " << max(transpEGRRef).value()*100.0 << " [%], min = " << min(transpEGRRef).value()*100.0 << " [%]" << endl;
     }
+    
+}
 

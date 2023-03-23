@@ -66,7 +66,7 @@ volScalarField wallHeatFlux
 
     forAll(avgHTFile, kk)
     {
-        avgHTFile[kk] = new OFstream(htwPath/"heatTransfer"/patchesForHeatTransfer[kk]+".Cyl");
+        avgHTFile[kk] = new OFstream(htwPath/"heatTransfer"/patchesForHeatTransfer[kk]+extension);
     }
 
 //    OFstream pointPatchHTW(path/"heatTransfer"/"pointPatchHTW.Cyl");
