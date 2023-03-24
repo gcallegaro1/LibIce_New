@@ -1,0 +1,3 @@
+makeWankelIntakeExhaust.C
+
+EXE = $(POLIMI_APPBIN)/makeWankelIntakeExhaust
