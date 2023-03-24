@@ -1,0 +1,3 @@
+createWankelEngineFullMesh.C
+
+EXE = $(POLIMI_APPBIN)/createWankelEngineFullMesh

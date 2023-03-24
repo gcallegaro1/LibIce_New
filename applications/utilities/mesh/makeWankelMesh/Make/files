@@ -1,0 +1,3 @@
+makeWankelMesh.C
+
+EXE = $(POLIMI_APPBIN)/makeWankelMesh
