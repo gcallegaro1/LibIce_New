@@ -9,7 +9,7 @@ forAll(Eqvr, celli)
     
     if(solveEGRTransport)
     {
-        actualEGR[celli] =  min(max(transpEGR[celli], 0.0), 1.0);
+        actualEGR[celli] =  min(max(transpEGR()[celli], 0.0), 1.0);
     }
     else
     {

@@ -5,6 +5,15 @@
 
     if(writeHeatTransferFiles)
     {
+        #ifdef _isEngineSolver
+            word curTimeN = "Crank";
+            scalar curTimeVal = runTime.theta();
+            scalar curDeltaTimeVal = runTime.deltaTheta();
+        #else
+            word curTimeN = "Time";
+            scalar curTimeVal = runTime.value();
+            scalar curDeltaTimeVal = runTime.deltaTValue();
+        #endif
 
         //Info << "writeHeatTransferFiles" << endl;
 
@@ -21,13 +30,13 @@
             {
                 if
                 (
-                    mag(timeStepValuesForHeatTransfer[i] - runTime.theta())
-                    < 0.5*runTime.deltaTheta()
+                    mag(timeStepValuesForHeatTransfer[i] - curTimeVal)
+                    < 0.5*curDeltaTimeVal
                 )
                 {
 
                     Info<< "Writing heat transfer data " << timeStepValuesForHeatTransfer[i]
-                            << " CA-deg." << endl;
+                            << runTime.unit() << endl;
 
                     writeHeatTransferNow = true;
                     break;
@@ -202,7 +211,7 @@
             forAll(avgU, patchi)
             {
 
-                *avgHTFile[patchi] << runTime.theta() << "\t"
+                *avgHTFile[patchi] << curTimeVal << "\t"
                     << avgU[patchi] << "\t"
                     << avgTKE[patchi] << "\t"
                     << avgEps[patchi] << "\t"
@@ -221,7 +230,7 @@
         if(writeHeatTransferTimeInterval > SMALL && writeHeatTransferNow)
         {
 
-            OFstream pointPatchHTW(path/"heatTransfer"/"pointPatchHTW"+".Cyl."+Foam::name(runTime.theta()));
+            OFstream pointPatchHTW(path/"heatTransfer"/"pointPatchHTW"+extension+"."+Foam::name(curTimeVal));
 
             const volSymmTensorField Reff(turbulence->devTau());
 
@@ -230,7 +239,7 @@
 
             if(Pstream::master())
             {
-                pointPatchHTW << "Crank" << "\t" << runTime.theta() << "\t" << "(DEG)" << endl;
+                pointPatchHTW << curTimeN << "\t" << curTimeVal << "\t" << "(" << runTime.unit() << " )" << endl;
                 pointPatchHTW << "Ave Gas Temperature" << "\t" << TMean << "\t" << "(K)" << endl;
                 pointPatchHTW << "Ave Gas Pressure" << "\t" << pMean/1e6 << "\t" << "(MPa)" << endl;
                 pointPatchHTW << "Total Wall Surface Area" << "\t" << sum(wallArea) << "\t" << "(m^2)" << endl;

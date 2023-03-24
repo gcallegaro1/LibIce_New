@@ -11,6 +11,11 @@
     word extensionSet = "Bomb.t";
 #endif
 
+#ifdef _isCombustionSolver
+    Switch opposedPiston = false;
+    word linerNameForChargeMotions(runTime.combDict().lookupOrDefault<word>("linerName", "liner"));
+#endif
+
 dictionary LibICEOutputSets
 (
     runTime.controlDict().subDict

@@ -1,3 +1,10 @@
+#ifdef _isEngineSolver
+    scalar curTimeVal = runTime.theta();
+#else
+    scalar curTimeVal = runTime.value();
+#endif
+
+
 if(startTimes.size() == 1)
 {
     curTimeLabel = 0; 
@@ -6,24 +13,24 @@ else
 {
     for(label i = 0; i < startTimes.size() - 1; i++)
     {    
-        if(runTime.theta() >= startTimes[i]  && runTime.theta() < (startTimes[i+1]))
+        if(curTimeVal >= startTimes[i]  && curTimeVal < (startTimes[i+1]))
         {
             curTimeLabel = i;
         }  
       
-        if(mag(runTime.theta() - startTimes[i]) < 1e-10)
+        if(mag(curTimeVal - startTimes[i]) < 1e-10)
         {
             curTimeLabel = i;
         }
     
-        if(mag(runTime.theta() - startTimes[i+1]) < 1e-10)
+        if(mag(curTimeVal - startTimes[i+1]) < 1e-10)
         {
             curTimeLabel = i+1;
         }
         
     }
 
-    if(runTime.theta() >= startTimes[startTimes.size() - 1])
+    if(curTimeVal >= startTimes[startTimes.size() - 1])
     {
         curTimeLabel = startTimes.size() - 1;
     }

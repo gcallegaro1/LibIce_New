@@ -2,10 +2,23 @@ Switch fixMeshFlux(false);
 wordList patchesToFix(0);
 labelList phiFixPatchIDs(0);
 
-if(runTime.engineDict().found("fixMeshFlux"))
+if
+(
+    #ifdef _isEngineSolver
+        runTime.engineDict().found("fixMeshFlux")
+    #else
+        combustionProperties.found("fixMeshFlux")
+    #endif
+)
 {
-    fixMeshFlux = Switch(runTime.engineDict().lookup("fixMeshFlux"));
-    patchesToFix = wordList(runTime.engineDict().lookup("patchesToFix"));
+    #ifdef _isEngineSolver
+        fixMeshFlux = Switch(runTime.engineDict().lookup("fixMeshFlux"));
+        patchesToFix = wordList(runTime.engineDict().lookup("patchesToFix"));
+    #else
+        fixMeshFlux = Switch(combustionProperties.lookup("fixMeshFlux"));
+        patchesToFix = wordList(combustionProperties.lookup("patchesToFix"));
+    #endif
+    
     phiFixPatchIDs.setSize(patchesToFix.size());
     
     forAll(phiFixPatchIDs, patchi)

@@ -1,0 +1,3 @@
+flameletXiFoam.C
+
+EXE = $(POLIMI_APPBIN)/flameletXiFoam

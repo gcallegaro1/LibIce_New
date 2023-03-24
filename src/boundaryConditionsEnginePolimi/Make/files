@@ -33,5 +33,7 @@ alphatWallFunctions/unburnedAngelbergerWallFunction/unburnedAngelbergerWallFunct
 alphatWallFunctions/unburnedHanReitzWallFunction/unburnedHanReitzWallFunctionFvPatchScalarField.C
 alphatWallFunctions/unburnedHuhChangWallFunction/unburnedHuhChangWallFunctionFvPatchScalarField.C
 
+uniformFixedValueAndGradient/uniformFixedValueAndGradientFvPatchFields.C
+
 
 LIB = $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi

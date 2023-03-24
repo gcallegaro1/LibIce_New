@@ -181,8 +181,8 @@ tmp<volScalarField> compositionLFS::Su0pTphi
 
         if(Su0[celli] < 0.0)
         {
-            Pout << "p[celli] = " << p[celli] << ", T[celli] = " << Tu[celli] << ", phi[celli] = " << phi[celli]
-            <<  ", egr[celli] = " << egr[celli] << endl;
+            //Pout << "p[celli] = " << p[celli] << ", T[celli] = " << Tu[celli] << ", phi[celli] = " << phi[celli]
+            //<<  ", egr[celli] = " << egr[celli] << endl;
 
             Su0Negative++;
         }
