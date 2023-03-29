@@ -232,7 +232,8 @@ int main(int argc, char *argv[])
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
-
+        #include "writeLibICESpeciesOutput.H"
+    
         rho = thermo.rho();
 
         meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
