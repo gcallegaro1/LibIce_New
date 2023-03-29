@@ -50,7 +50,7 @@ if(writeSpeciesData)
         {
             speciesMoles[si] 
                 << runTime.timeName() << "\t" << speciesMols[si]/totMoles << "\t" << speciesMols[si]/totMolesDry  << "\t" 
-                << runTime.timeName() << "\t" << speciesMols[si]/totMoles*1e6 << "\t" << speciesMols[si]/totMolesDry*1e6 
+                << speciesMols[si]/totMoles*1e6 << "\t" << speciesMols[si]/totMolesDry*1e6 
                 <<  endl;
         }            
 
