@@ -113,12 +113,17 @@ int main(int argc, char *argv[])
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
     #include "createLibICEMixingOutput.H"
+    #include "createLibICESpeciesOutput.H"
+
     
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"
     #include "writeLibICEMixingOutput.H"
+
+    #include "writeLibICESpeciesOutput.H"
+
     
     turbulence->validate();
 
