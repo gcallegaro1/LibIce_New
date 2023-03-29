@@ -6,7 +6,6 @@ Switch writeSpeciesData
     )
 );
 
-
 PtrList<OFstream> speciesMass(0);
 PtrList<OFstream> speciesMoles(0);
 
@@ -51,15 +50,18 @@ if(writeSpeciesData)
             {
                 outputFilesSpeciesIndex[so] = ns;    
             }
-        }
-        
+        }        
     }
+
     
     Switch writeMass(speciesDict.lookupOrDefault("writeMass", false));
     Switch writeMoles(speciesDict.lookupOrDefault("writeMoles", false));
     
     if(writeMass)
     {
+
+        speciesMass.setSize(speciesForOutput.size());
+    
         forAll(speciesForOutput, i)
         {
             speciesMass.set
@@ -72,6 +74,9 @@ if(writeSpeciesData)
     
     if(writeMoles)
     {
+
+        speciesMoles.setSize(speciesForOutput.size());
+
         forAll(speciesForOutput, i)
         {
             speciesMoles.set

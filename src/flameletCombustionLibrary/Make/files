@@ -25,7 +25,6 @@ pollutants/NOx/noNOxLibrary/noNOxLibrary.C
 pollutants/NOx/PSRNOxLibrary/PSRNOxLibrary.C
 pollutants/NOx/PSRPDFNOxLibrary/PSRPDFNOxLibrary.C
 
-pollutants/NOx/dualFuelNOxLibrary/dualFuelNOxLibrary.C
 
 dualFuelFlameletCombustionLibrary/dualFuelFlameletCombustionLibrary.C
 tripleFuelFlameletCombustionLibrary/tripleFuelFlameletCombustionLibrary.C
