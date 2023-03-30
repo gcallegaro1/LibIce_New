@@ -30,8 +30,7 @@ mkDir(path/"species");
     
 #endif
 
-
-#ifdef _tabulatedKinetics
+#if defined(_tabulatedKinetics) && !defined(_sparkIgnitionModel) 
     
     List<OFstream*> speciesMass(Youtput.size());
     List<OFstream*> speciesMol(Youtput.size());
