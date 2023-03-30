@@ -281,8 +281,34 @@ label outputSpeciesSize = 0;
     outputSpeciesSize = 1; //dummy value
 #endif
 
+#ifdef _tabulatedKinetics
+
+    scalar cylMass = fvc::domainIntegrate(rho).value();
+        
+    scalar totCylMolesDry = 0.0;
+    scalar totCylMoles = 0.0;
+
+    forAll(Y, ns)
+    {
+        totCylMoles += fvc::domainIntegrate(rho*Y[ns]/gasProperties[ns].W()).value();
+        if(Y[ns].name() != "H2O")
+        {
+             totCylMolesDry += fvc::domainIntegrate(rho*Y[ns]/gasProperties[ns].W()).value();
+        }
+    }
+
+    forAll(speciesMass, kk)
+    {
+        *speciesMass[kk] << runTime.theta() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/cylMass << endl;
+        *speciesMol[kk] << runTime.theta() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMoles << endl;
+        *speciesMolDry[kk] << runTime.theta() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMolesDry << endl;
+    }
+
+#endif
+
 
 #if defined(_flameletCombustionModel) || defined(_sparkIgnitionModel)
+
 
 if(!virtualFuel)
 {
@@ -303,7 +329,6 @@ if(!virtualFuel)
                 totMolDry += fvc::domainIntegrate(rho*Y[kk]).value()/gasProperties[kk].W();
             }
         }
-
 
         scalar cylMass = fvc::domainIntegrate(rho).value();
 

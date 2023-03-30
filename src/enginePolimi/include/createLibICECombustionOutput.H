@@ -31,6 +31,28 @@ mkDir(path/"species");
 #endif
 
 
+#ifdef _tabulatedKinetics
+    
+    List<OFstream*> speciesMass(Youtput.size());
+    List<OFstream*> speciesMol(Youtput.size());
+    List<OFstream*> speciesMolDry(Youtput.size());
+    
+    #ifdef _isEngineSolver
+    
+        OFstream pollNO(path+"/dryNO"+extension);
+        OFstream pollNOLib(path+"/dryNOLib"+extension);
+        OFstream pollNOMix(path+"/dryNOMix"+extension);
+
+        OFstream NOxRRAv(path+"/RRNOx"+extension);
+
+        OFstream pollNOWet(path+"/NOWet"+extension);
+        OFstream pollNOWetLib(path+"/NOWetLib"+extension);
+        OFstream pollNOWetMix(path+"/NOWetMix"+extension);
+    
+    #endif    
+        
+#endif
+
 #if defined(_flameletCombustionModel) || defined(_sparkIgnitionModel)
 
     List<OFstream*> speciesMass(outputSpecies.size());
@@ -92,7 +114,7 @@ mkDir(path/"species");
     #endif
 
 
-    #ifdef _sparkIgnitionModel
+    #if defined(_sparkIgnitionModel) || defined(_tabulatedKinetics)
         #ifdef _isEngineSolver
             OFstream pollNOLib(path+"/dryNOLib"+extension);
             OFstream pollNOMix(path+"/dryNOMix"+extension);
@@ -103,6 +125,8 @@ mkDir(path/"species");
     #endif
 
 #endif
+
+
 
 scalar pInit0 = p.weightedAverage(mesh.V()).value();
 scalar curPFromRif = pInit0;

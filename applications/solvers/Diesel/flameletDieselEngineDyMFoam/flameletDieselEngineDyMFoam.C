@@ -151,7 +151,7 @@ int main(int argc, char *argv[])
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
     #include "createLibICEMixingOutput.H"
-    #include "createNOxOutput.H"
+    //#include "createNOxOutput.H"
 
     turbulence->validate();       
     
