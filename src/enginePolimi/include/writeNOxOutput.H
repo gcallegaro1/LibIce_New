@@ -11,12 +11,13 @@ forAll(Y, ns)
     }
 }
 
+scalar ppmNO = fvc::domainIntegrate(rho*YNOPollutant/NOPoll.W()).value()*1e6;
+scalar ppmNOLib = fvc::domainIntegrate(rho*NOx/NOPoll.W()).value()*1e6;
+scalar ppmNOMix = fvc::domainIntegrate(rho*NOxMix/NOPoll.W()).value()*1e6;
+
 
 if(Pstream::master() || !Pstream::parRun())
 {
-    scalar ppmNO = fvc::domainIntegrate(rho*YNOPollutant/NOPoll.W()).value()*1e6;
-    scalar ppmNOLib = fvc::domainIntegrate(rho*NOx/NOPoll.W()).value()*1e6;
-    scalar ppmNOMix = fvc::domainIntegrate(rho*NOxMix/NOPoll.W()).value()*1e6;
 
     pollNO << runTime.value() << "\t" << ppmNO/totCylMolesDry << endl;
     pollNOLib << runTime.value() << "\t" << ppmNOLib/totCylMolesDry << endl;
