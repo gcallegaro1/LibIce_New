@@ -92,6 +92,7 @@ int main(int argc, char *argv[])
 
 	#define _withSpray
 	#define _tabulatedKinetics
+	#define _multipleKinTables
 
 	#include "postProcess.H"
 

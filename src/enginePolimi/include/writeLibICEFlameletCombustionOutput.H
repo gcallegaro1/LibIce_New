@@ -299,9 +299,16 @@ label outputSpeciesSize = 0;
 
     forAll(speciesMass, kk)
     {
-        *speciesMass[kk] << runTime.theta() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/cylMass << endl;
-        *speciesMol[kk] << runTime.theta() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMoles << endl;
-        *speciesMolDry[kk] << runTime.theta() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMolesDry << endl;
+        
+        *speciesMass[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/cylMass << endl;
+        
+        #ifdef _multipleKinTables    
+            *speciesMol[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets.outputSpeciesW()[kk])/totCylMoles << endl;
+            *speciesMolDry[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets.outputSpeciesW()[kk])/totCylMolesDry << endl;
+        #else
+            *speciesMol[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMoles << endl;
+            *speciesMolDry[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMolesDry << endl;
+        #endif
     }
 
 #endif
