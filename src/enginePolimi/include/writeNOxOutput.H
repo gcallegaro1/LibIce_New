@@ -19,10 +19,10 @@ scalar ppmNOMix = fvc::domainIntegrate(rho*NOxMix/NOPoll.W()).value()*1e6;
 if(Pstream::master() || !Pstream::parRun())
 {
 
-    pollNO << runTime.value() << "\t" << ppmNO/totCylMolesDry << endl;
-    pollNOLib << runTime.value() << "\t" << ppmNOLib/totCylMolesDry << endl;
-    pollNOWet << runTime.value() << "\t" << ppmNO/totCylMoles << endl;
-    pollNOWetLib << runTime.value() << "\t" << ppmNOLib/totCylMoles << endl;
-    pollNOMix << runTime.value() << "\t" << ppmNOMix/totCylMolesDry << endl;
-    pollNOWetMix << runTime.value() << "\t" << ppmNOMix/totCylMoles << endl;
+    pollNO << runTime.timeName() << "\t" << ppmNO/totCylMolesDry << endl;
+    pollNOLib << runTime.timeName() << "\t" << ppmNOLib/totCylMolesDry << endl;
+    pollNOWet << runTime.timeName() << "\t" << ppmNO/totCylMoles << endl;
+    pollNOWetLib << runTime.timeName() << "\t" << ppmNOLib/totCylMoles << endl;
+    pollNOMix << runTime.timeName() << "\t" << ppmNOMix/totCylMolesDry << endl;
+    pollNOWetMix << runTime.timeName() << "\t" << ppmNOMix/totCylMoles << endl;
 }
