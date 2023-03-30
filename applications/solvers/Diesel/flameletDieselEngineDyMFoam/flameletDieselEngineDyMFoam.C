@@ -165,7 +165,7 @@ int main(int argc, char *argv[])
     #include "writeHeatTransferOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"
     #include "writeLibICEMixingOutput.H"
-    #include "writeNOxOutput.H"
+    //#include "writeNOxOutput.H"
 
 
     #include "readTimeStepOptions.H"
@@ -370,7 +370,7 @@ int main(int argc, char *argv[])
         #include "writeLibICECombustionOutput.H"        
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
-        #include "writeNOxOutput.H"
+        //#include "writeNOxOutput.H"
 
         #include "spraySummary.H"
         
