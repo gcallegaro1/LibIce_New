@@ -92,12 +92,19 @@ int main(int argc, char *argv[])
         "fullCycleInit",
         "initialize also EGR field from mixture distribution"
     );
+    
+    argList::addBoolOption
+    (
+        "bImposed",
+        "initialize fields also on the basis of the regress variable distribution (for already ignited mixtures) - b field must be available"
+    );
 
 #   include "setRootCase.H"
 #   include "createTime.H"
 #   include "createMesh.H"
 
     const bool fullCycleInit = args.optionFound("fullCycleInit");
+    const bool bImposed = args.optionFound("bImposed");
 
 {
 
@@ -186,6 +193,10 @@ int main(int argc, char *argv[])
         zeroGradientFvPatchScalarField::typeName
     );
     // - - - - - -
+    
+    //- Read b field, if bImposed flag is specified
+    #include "createRegrVarField.H"
+    // - - - - - -
 
     if(args.options().found("phi"))
     {
@@ -258,16 +269,8 @@ int main(int argc, char *argv[])
         );
 
         c0.correctBoundaryConditions();
-
-        c = 0.0;
-        c.correctBoundaryConditions();
-        Info << "INIT max c = " << max(c).value() << ", max c0 = " << max(c0).value() << ", max cMax = " << max(cMax).value()
-            << ", min c = " << min(c).value() << ", min c0 = " << min(c0).value() << ", min cMax = " << min(cMax).value() << endl;
-
-        c.write();
-        c0.write();
-        cMax.write();
-
+        
+        //- Create normalized progress variable 
         volScalarField normalizedC
         (
             IOobject
@@ -282,6 +285,36 @@ int main(int argc, char *argv[])
             dimensionedScalar("zero", dimless, 0.0),
             zeroGradientFvPatchScalarField::typeName
         );
+
+        if(bImposed)
+        {
+            //- Initialize cMax
+            cMax = flamelets->cMax
+            (
+                runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+            );
+            
+            cMax.correctBoundaryConditions();
+            
+            //- Initialize normalized and not-normalized progress variable according to the imposed b field           
+            normalizedC = 1.0 - bImposedField();
+            c = (cMax - c0) * normalizedC;
+            normalizedC.correctBoundaryConditions();
+        }
+        else
+        {
+            //- Initialize normalized progress variable assuming unburned mixture only
+            c = 0.0;
+        }
+        
+        c.correctBoundaryConditions();
+        
+        Info << "INIT max c = " << max(c).value() << ", max c0 = " << max(c0).value() << ", max cMax = " << max(cMax).value()
+            << ", min c = " << min(c).value() << ", min c0 = " << min(c0).value() << ", min cMax = " << min(cMax).value() << endl;
+
+        c.write();
+        c0.write();
+        cMax.write();
 
     #   include "updateComposition.H"
 
@@ -358,17 +391,8 @@ int main(int argc, char *argv[])
     );
 
     c0.correctBoundaryConditions();
-
-    c = 0.0;
-    //c = c0;
-    c.correctBoundaryConditions();
-    Info << "INIT max c = " << max(c).value() << ", max c0 = " << max(c0).value() << ", max cMax = " << max(cMax).value()
-        << ", min c = " << min(c).value() << ", min c0 = " << min(c0).value() << ", min cMax = " << min(cMax).value() << endl;
-
-    c.write();
-    c0.write();
-    cMax.write();
-
+    
+    //- Create normalized progress variable 
     volScalarField normalizedC
     (
         IOobject
@@ -384,8 +408,39 @@ int main(int argc, char *argv[])
         zeroGradientFvPatchScalarField::typeName
     );
 
+    if(bImposed)
+    {
+        //- Initialize cMax
+        cMax = flamelets->cMax
+        (
+            runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+        );
+        
+        cMax.correctBoundaryConditions();
+        
+        //- Initialize normalized and not-normalized progress variable according to the imposed b field           
+        normalizedC = 1.0 - bImposedField();
+        c = (cMax - c0) * normalizedC;
+        normalizedC.correctBoundaryConditions();
+    }
+    else
+    {
+        //- Initialize normalized progress variable assuming unburned mixture only
+        c = 0.0;
+    }
+
+    //c = c0;
+    c.correctBoundaryConditions();
+    
+    Info << "INIT max c = " << max(c).value() << ", max c0 = " << max(c0).value() << ", max cMax = " << max(cMax).value()
+        << ", min c = " << min(c).value() << ", min c0 = " << min(c0).value() << ", min cMax = " << min(cMax).value() << endl;
+
+    c.write();
+    c0.write();
+    cMax.write();
 
     #include "updateComposition.H"
+    
     if(isDualFuel)
     {
         #include "setMultiComponentFuelSpecies.H"
