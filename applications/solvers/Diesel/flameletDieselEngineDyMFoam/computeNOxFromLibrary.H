@@ -263,7 +263,7 @@
       - fvm::laplacian(thermo.mu() + rSct * turbulence->mut(), NOx)
       ==
         RRNOxLib
-      + RRNOPollutantLibDestr
+      //+ RRNOPollutantLibDestr
       ,
         "c"
     );

@@ -37,6 +37,7 @@ License
 #include "NoInjection.H"
 #include "PatchInjection.H"
 #include "PatchFlowRateInjection.H"
+#include "ReactingConeInjection.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -52,8 +53,8 @@ License
     makeInjectionModelType(ManualInjection, CloudType);                        \
     makeInjectionModelType(NoInjection, CloudType);                            \
     makeInjectionModelType(PatchFlowRateInjection, CloudType);                 \
-    makeInjectionModelType(PatchInjection, CloudType);
-
+    makeInjectionModelType(PatchInjection, CloudType);                         \
+    makeInjectionModelType(ReactingConeInjection, CloudType);                  \
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

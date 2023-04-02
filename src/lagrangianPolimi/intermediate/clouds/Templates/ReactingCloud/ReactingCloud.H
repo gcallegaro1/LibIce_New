@@ -369,6 +369,24 @@ public:
             virtual void writeFields() const;
 
 
+            // returns the vapor penetration according to a certain field and
+            // percentage
+            scalar vaporPenetration
+            (
+                const volScalarField& Z,
+                const scalar prc
+            ) const;
+
+            // returns the vapor penetration according to a certain field and
+            // percentage for a certain nozzle
+            scalar vaporPenetration
+            (
+                label nozzlei,
+                const volScalarField& Z,
+                const scalar prc
+            ) const;
+
+
     // Member Operators
 
         //- Disallow default bitwise assignment

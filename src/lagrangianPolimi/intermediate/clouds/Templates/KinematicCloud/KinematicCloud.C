@@ -945,8 +945,7 @@ Foam::scalar Foam::KinematicCloud<CloudType>::vaporPenetration
     label holesNumber = this->injectors().size();
 
     if(holesNumber > 1)
-    { 
-       
+    {        
 
         const InjectionModel<KinematicCloud<CloudType>>& refInjectorPlume = this->injectors()[0];
         

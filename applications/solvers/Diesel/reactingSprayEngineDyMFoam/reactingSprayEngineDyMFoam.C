@@ -115,13 +115,18 @@ int main(int argc, char *argv[])
     #include "createLibICEMixingOutput.H"
     #include "createLibICESpeciesOutput.H"
 
-    
-    #include "writeBasicLibICEOutput.H"
-    #include "writeBasicSprayOutput.H"
-    #include "writeHeatTransferOutput.H"
-    #include "writeLibICEFlameletCombustionOutput.H"
-    #include "writeLibICEMixingOutput.H"
 
+    Info << "writeBasicLibICEOutput" << endl;    
+    #include "writeBasicLibICEOutput.H"
+    Info << "writeBasicSprayOutput" << endl;    
+    #include "writeBasicSprayOutput.H"
+    Info << "writeHeatTransferOutput" << endl;    
+    #include "writeHeatTransferOutput.H"
+    Info << "writeLibICEFlameletCombustionOutput" << endl;    
+    #include "writeLibICEFlameletCombustionOutput.H"
+    Info << "writeLibICEMixingOutput" << endl;    
+    #include "writeLibICEMixingOutput.H"
+    Info << "writeLibICESpeciesOutput" << endl;    
     #include "writeLibICESpeciesOutput.H"
 
     
@@ -225,15 +230,28 @@ int main(int argc, char *argv[])
             }
 
         }
-
+        
+        Info << "writeBasicLibICEOutput" << endl;
         #include "writeBasicLibICEOutput.H"
+
+        Info << "writeBasicSprayOutput" << endl;
         #include "writeBasicSprayOutput.H"
+
+        Info << "writeHeatTransferOutput" << endl;
         #include "writeHeatTransferOutput.H"
+
+        Info << "writeLibICECombustionOutput" << endl;
         #include "writeLibICECombustionOutput.H"
+
+        Info << "writeLibICEFlameletCombustionOutput" << endl;
         #include "writeLibICEFlameletCombustionOutput.H"
+
+        Info << "writeLibICEMixingOutput" << endl;
         #include "writeLibICEMixingOutput.H"
+
+        Info << "writeLibICESpeciesOutput" << endl;
         #include "writeLibICESpeciesOutput.H"
-    
+
         rho = thermo.rho();
 
         meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);

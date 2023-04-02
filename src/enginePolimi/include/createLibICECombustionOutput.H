@@ -35,6 +35,21 @@ mkDir(path/"species");
     List<OFstream*> speciesMass(Youtput.size());
     List<OFstream*> speciesMol(Youtput.size());
     List<OFstream*> speciesMolDry(Youtput.size());
+
+    mkDir(path/"species");
+
+    forAll(speciesMass, kk)
+    {
+        speciesMass[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".mass");
+    }
+    forAll(speciesMass, kk)
+    {
+        speciesMol[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".mol");
+    }
+    forAll(speciesMolDry, kk)
+    {
+        speciesMolDry[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".molDry");
+    }
     
     #ifdef _isEngineSolver
     

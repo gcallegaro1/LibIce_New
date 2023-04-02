@@ -27,6 +27,8 @@ License
 
 #include "CompositionModel.H"
 #include "PhaseChangeModel.H"
+#include "ConeInjection.H"
+#include "ReactingConeInjection.H"
 
 // * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
@@ -630,5 +632,303 @@ void Foam::ReactingCloud<CloudType>::writeFields() const
     }
 }
 
+template<class CloudType>
+Foam::scalar Foam::ReactingCloud<CloudType>::vaporPenetration
+(
+    const volScalarField& Z,
+    const scalar prc
+) const
+{
+
+    Info << "Vapor penetration, 1" << endl;
+       
+    typedef typename CloudType::kinematicCloudType kinematicCloudType;
+
+    label holesNumber = this->injectors().size();
+
+    scalar vapPen = 0.0;
+    scalar maxLiqPen = -GREAT;
+
+
+    if(holesNumber > 1)
+    {        
+
+        const InjectionModel<kinematicCloudType>& refInjectorPlume = this->injectors()[0];
+    
+        if(isA<ReactingConeInjection<kinematicCloudType>>(refInjectorPlume))
+        {
+
+            const ReactingConeInjection<kinematicCloudType>& refConeInjectorPlume =  dynamic_cast<const ReactingConeInjection<kinematicCloudType>&>(refInjectorPlume);           
+
+            vector dirPlume = normalised(refConeInjectorPlume.direction().value(0));
+           
+            vector injectorAxis(vector::zero);
+
+            for(label i=0; i < holesNumber; i++)
+            {
+                if(isA<ReactingConeInjection<kinematicCloudType>>(refInjectorPlume))
+                {
+                    //const InjectionModel<kinematicCloudType>& refInjectorDir = this->injectors()[i];
+                    const ReactingConeInjection<kinematicCloudType>& refConeInjectorPlumeDir =  dynamic_cast<const ReactingConeInjection<kinematicCloudType>&>(this->injectors()[i]);           
+                    injectorAxis += normalised(refConeInjectorPlumeDir.direction().value(0));
+                }
+            }
+
+
+            injectorAxis = injectorAxis/mag(injectorAxis);
+
+            scalar cosAngle = mag(injectorAxis & dirPlume);
+
+            scalar vapPen = 0.0;
+
+            scalar maxLiqPen = -GREAT;
+            scalar holePen = -GREAT;
+
+               
+            for(label i=0;i<holesNumber;i++)
+            {       
+
+                const InjectionModel<kinematicCloudType>& refInjector = this->injectors()[i];
+                    
+                if(isA<ReactingConeInjection<kinematicCloudType>>(refInjector))
+                {
+                             
+                    const ReactingConeInjection<kinematicCloudType>& refConeInjector =  dynamic_cast<const ReactingConeInjection<kinematicCloudType>&>(refInjectorPlume);           
+                                           
+                    vector posInjector = refConeInjector.position().value(0);
+                    vector dirInjection = normalised(refConeInjector.direction().value(0));
+
+                    forAll(Z, celli)
+                    {           
+                        vector posCells = (Z.mesh().cellCentres()[celli] - posInjector);
+
+                        if(mag(posCells/mag(posCells) & dirInjection/mag(dirInjection)) > 0.98)
+                        {
+                            if((mag(posCells) > maxLiqPen) && (Z[celli] > prc))
+                            {
+                                maxLiqPen = mag(posCells);
+                            }
+                        } 
+                    }   
+                       
+                    if(maxLiqPen > holePen)
+                    {
+                        holePen = maxLiqPen;   
+                    } 
+                        
+                }
+                    
+            }
+
+            reduce(holePen, maxOp<scalar>());
+
+            scalar outputMaxLiqPen = max(holePen, 0.0)*cosAngle;
+
+            return outputMaxLiqPen;
+
+        
+        }
+        else
+        {
+    
+
+            const InjectionModel<kinematicCloudType>& refInjectorPlume = this->injectors()[0];
+            
+            if(isA<ConeInjection<kinematicCloudType>>(refInjectorPlume))
+            {
+            
+                const ConeInjection<kinematicCloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<kinematicCloudType>&>(refInjectorPlume);           
+
+                vector dirPlume = normalised(refConeInjectorPlume.direction().value(0));
+               
+                vector injectorAxis(vector::zero);
+
+                for(label i=0; i < holesNumber; i++)
+                {
+                    if(isA<ConeInjection<kinematicCloudType>>(refInjectorPlume))
+                    {
+                        //const InjectionModel<kinematicCloudType>& refInjectorDir = this->injectors()[i];
+                        const ConeInjection<kinematicCloudType>& refConeInjectorPlumeDir =  dynamic_cast<const ConeInjection<kinematicCloudType>&>(this->injectors()[i]);           
+                        injectorAxis += normalised(refConeInjectorPlumeDir.direction().value(0));
+                    }
+                }
+
+
+                injectorAxis = injectorAxis/mag(injectorAxis);
+
+                scalar cosAngle = mag(injectorAxis & dirPlume);
+
+                scalar vapPen = 0.0;
+
+                scalar maxLiqPen = -GREAT;
+                scalar holePen = -GREAT;
+
+                   
+                for(label i=0;i<holesNumber;i++)
+                {       
+
+                    const InjectionModel<kinematicCloudType>& refInjector = this->injectors()[i];
+                        
+                    if(isA<ConeInjection<kinematicCloudType>>(refInjector))
+                    {
+                                 
+                        const ConeInjection<kinematicCloudType>& refConeInjector =  dynamic_cast<const ConeInjection<kinematicCloudType>&>(refInjectorPlume);           
+                                               
+                        vector posInjector = refConeInjector.position().value(0);
+                        vector dirInjection = normalised(refConeInjector.direction().value(0));
+
+                        forAll(Z, celli)
+                        {           
+                            vector posCells = (Z.mesh().cellCentres()[celli] - posInjector);
+
+                            if(mag(posCells/mag(posCells) & dirInjection/mag(dirInjection)) > 0.98)
+                            {
+                                if((mag(posCells) > maxLiqPen) && (Z[celli] > prc))
+                                {
+                                    maxLiqPen = mag(posCells);
+                                }
+                            } 
+                        }   
+                           
+                        if(maxLiqPen > holePen)
+                        {
+                            holePen = maxLiqPen;   
+                        } 
+                            
+                    }
+                        
+                }
+
+                reduce(holePen, maxOp<scalar>());
+
+                scalar outputMaxLiqPen = max(holePen, 0.0)*cosAngle;
+
+                return outputMaxLiqPen;
+               
+            }
+        
+        }
+
+    }
+    else
+    {   
+
+            
+        const InjectionModel<kinematicCloudType>& refInjector = this->injectors()[0];
+
+
+
+        if(isA<ReactingConeInjection<kinematicCloudType>>(refInjector))
+        {
+
+            const ReactingConeInjection<kinematicCloudType>& refConeInjector =  dynamic_cast<const ReactingConeInjection<kinematicCloudType>&>(refInjector);           
+
+            vector posInjector = refConeInjector.position().value(0);
+            vector dirInjection = normalised(refConeInjector.direction().value(0));
+
+
+            forAll(Z, celli)
+            {
+                vector posCells = (Z.mesh().cellCentres()[celli] - posInjector);
+
+                if(mag(posCells/mag(posCells) & dirInjection/mag(dirInjection)) > 0.98)
+                {
+                    if((mag(posCells) > maxLiqPen) && (Z[celli] > prc))
+                    {
+                         maxLiqPen = mag((posCells));
+                    }
+                }
+            }
+
+            reduce(maxLiqPen, maxOp<scalar>());
+        
+        }
+        else
+        {
+
+
+            if(isA<ConeInjection<kinematicCloudType>>(refInjector))
+            {
+
+                const ConeInjection<kinematicCloudType>& refConeInjector =  dynamic_cast<const ConeInjection<kinematicCloudType>&>(refInjector);           
+
+                vector posInjector = refConeInjector.position().value(0);
+                vector dirInjection = normalised(refConeInjector.direction().value(0));
+
+
+
+                forAll(Z, celli)
+                {
+                    vector posCells = (Z.mesh().cellCentres()[celli] - posInjector);
+
+                    if(mag(posCells/mag(posCells) & dirInjection/mag(dirInjection)) > 0.98)
+                    {
+                        if((mag(posCells) > maxLiqPen) && (Z[celli] > prc))
+                        {
+                             maxLiqPen = mag((posCells));
+                        }
+                    }
+                }
+
+                reduce(maxLiqPen, maxOp<scalar>());
+
+            }           
+
+        }
+
+    }
+
+
+    return max(maxLiqPen, 0);        
+}
+
+
+template<class CloudType>
+Foam::scalar Foam::ReactingCloud<CloudType>::vaporPenetration
+(
+    label nozzlei,
+    const volScalarField& Z,
+    const scalar prc
+) const
+{
+
+    typedef typename CloudType::kinematicCloudType kinematicCloudType;
+        
+    scalar vapPen = 0.0;
+
+    const InjectionModel<kinematicCloudType>& refInjector = this->injectors()[nozzlei];
+    
+    if(isA<ConeInjection<kinematicCloudType>>(refInjector))
+    {
+
+        const ConeInjection<kinematicCloudType>& refConeInjector =  dynamic_cast<const ConeInjection<kinematicCloudType>&>(refInjector);           
+
+        vector posInjector = refConeInjector.position().value(0);
+        vector dirInjection = normalised(refConeInjector.direction().value(0));
+
+        scalar maxVapPen = -GREAT;
+
+        forAll(Z, celli)
+        {
+            vector posCells = (Z.mesh().cellCentres()[celli] - posInjector);
+
+            if(mag(posCells/mag(posCells) & dirInjection/mag(dirInjection)) > 0.98)
+            {
+                if((mag(posCells) > maxVapPen) && (Z[celli] > prc))
+                {
+                    maxVapPen = mag((posCells));
+                }
+            }
+        }
+
+        reduce(maxVapPen, maxOp<scalar>());
+
+        return max(maxVapPen, 0);
+    }
+    
+    return 0;
+
+
+}
 
 // ************************************************************************* //

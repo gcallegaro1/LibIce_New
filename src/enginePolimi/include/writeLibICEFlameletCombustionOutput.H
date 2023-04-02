@@ -283,10 +283,14 @@ label outputSpeciesSize = 0;
 
 #ifdef _tabulatedKinetics
 
+    Info << "Tabulated" << endl;
+
     scalar cylMass = fvc::domainIntegrate(rho).value();
         
     scalar totCylMolesDry = 0.0;
     scalar totCylMoles = 0.0;
+
+    //Info << "Tabulated, Y start" << endl;
 
     forAll(Y, ns)
     {
@@ -297,6 +301,14 @@ label outputSpeciesSize = 0;
         }
     }
 
+    //Info << "Tabulated, Y end" << endl;
+
+    //Info << "Tabulated,size 1= " << speciesMass.size() << endl;
+    //Info << "Tabulated,size 2= " << speciesMol.size() << endl;
+    //Info << "Tabulated,size 3= " << speciesMolDry.size() << endl;
+    //Info << "Tabulated,outputSpeciesW = " << flamelets->outputSpeciesW().size() << endl;
+    
+    
     forAll(speciesMass, kk)
     {
         
@@ -310,11 +322,13 @@ label outputSpeciesSize = 0;
             *speciesMolDry[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMolesDry << endl;
         #endif
     }
+    
+    Info << "Tabulated, write" << endl;
 
 #endif
 
 
-#if defined(_flameletCombustionModel) || defined(_sparkIgnitionModel)
+#if (defined(_flameletCombustionModel) || defined(_sparkIgnitionModel)) 
 
 
 if(!virtualFuel)
