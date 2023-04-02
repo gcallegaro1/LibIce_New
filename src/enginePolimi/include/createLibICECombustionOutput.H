@@ -38,18 +38,38 @@ mkDir(path/"species");
 
     mkDir(path/"species");
 
-    forAll(speciesMass, kk)
-    {
-        speciesMass[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".mass");
-    }
-    forAll(speciesMass, kk)
-    {
-        speciesMol[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".mol");
-    }
-    forAll(speciesMolDry, kk)
-    {
-        speciesMolDry[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".molDry");
-    }
+    #ifndef _multipleKinTables
+        
+        forAll(speciesMass, kk)
+        {
+            speciesMass[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".mass");
+        }
+        forAll(speciesMass, kk)
+        {
+            speciesMol[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".mol");
+        }
+        forAll(speciesMolDry, kk)
+        {
+            speciesMolDry[kk] = new OFstream(path+"/species/"+flamelets().outputSpecies()[kk]+".molDry");
+        }
+    
+    #else
+    
+        forAll(speciesMass, kk)
+        {
+            speciesMass[kk] = new OFstream(path+"/species/"+flamelets.outputSpecies()[kk]+".mass");
+        }
+        forAll(speciesMass, kk)
+        {
+            speciesMol[kk] = new OFstream(path+"/species/"+flamelets.outputSpecies()[kk]+".mol");
+        }
+        forAll(speciesMolDry, kk)
+        {
+            speciesMolDry[kk] = new OFstream(path+"/species/"+flamelets.outputSpecies()[kk]+".molDry");
+        }
+    
+    #endif
+    
     
     #ifdef _isEngineSolver
     
