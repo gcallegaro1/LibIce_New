@@ -105,8 +105,7 @@ public:
         //- Evaluate the function and return the result
         scalar f(scalar, scalar T) const
         {
-	    scalar Tr = min(T, Tc_-0.5)/Tc_;
-            //Info << a_ * pow((1.0 - Tr), b_ + c_*Tr + d_*pow(Tr, 2.0) + e_*pow(Tr, 3.0)) << " " << Tc_ << endl;
+    	    scalar Tr = min(T, Tc_-0.5)/Tc_;
             return a_ * pow((1.0 - Tr), b_ + c_*Tr + d_*pow(Tr, 2.0) + e_*pow(Tr, 3.0));
         }
 

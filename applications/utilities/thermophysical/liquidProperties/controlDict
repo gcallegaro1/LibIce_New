@@ -17,7 +17,8 @@ FoamFile
 //Tmax 450;
 liquids
 {
-    CH3OH
+    NH3
+    //CH3OH
     //C6H6
     //vdiC10H20
     //vdiC7H14
