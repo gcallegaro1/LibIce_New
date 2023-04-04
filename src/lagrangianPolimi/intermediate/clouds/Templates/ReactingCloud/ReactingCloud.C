@@ -437,6 +437,34 @@ void Foam::ReactingCloud<CloudType>::setParcelThermoProperties
     CloudType::setParcelThermoProperties(parcel, lagrangianDt);
 
     parcel.Y() = composition().YMixture0();
+
+    typedef typename CloudType::kinematicCloudType kinematicCloudType;
+    
+    const InjectionModel<kinematicCloudType>& refInjectorPlume = this->injectors()[parcel.injector()];
+
+    if(isA<ReactingConeInjection<kinematicCloudType>>(refInjectorPlume))
+    {
+        const ReactingConeInjection<kinematicCloudType>& refConeInjectorPlume =  dynamic_cast<const ReactingConeInjection<kinematicCloudType>&>(refInjectorPlume);           
+
+        scalar Tinj = refConeInjectorPlume.T();
+        scalarField Y = refConeInjectorPlume.Y();
+        
+        parcel.Y() = Y;
+        parcel.T() = Tinj;
+
+        const liquidMixtureProperties& liquids = this->thermo().liquids();
+        
+        scalarField X = liquids.X(Y);
+        
+        scalar Cp = liquids.Cp(1e5, Tinj, X);
+        scalar rho = liquids.rho(1e5, Tinj, X);
+
+        parcel.Cp() = Cp;
+        parcel.rho() = rho;
+                        
+    }
+    
+        
 }
 
 

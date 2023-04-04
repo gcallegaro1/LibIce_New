@@ -270,6 +270,11 @@ private:
             
             scalar T_;
 
+            //- Global liquid properties data
+            //const liquidMixtureProperties& liquids_;
+            
+            
+
     // Private Member Functions
 
         //- Set the injection type

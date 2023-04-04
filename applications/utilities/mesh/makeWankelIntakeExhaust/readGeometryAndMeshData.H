@@ -93,13 +93,13 @@ scalar lExtrudeExhaust = 0;
 if(extrudeIntake)
 {
    nLayersExtrudeIntake =  readLabel(meshParametersDict.lookup("nLayersExtrudeIntake"));
-   lExtrudeIntake =  readLabel(meshParametersDict.lookup("lExtrudeIntake"));
+   lExtrudeIntake =  readScalar(meshParametersDict.lookup("lExtrudeIntake"));
 }
 
 if(extrudeExhaust)
 {
    nLayersExtrudeExhaust =  readLabel(meshParametersDict.lookup("nLayersExtrudeExhaust"));
-   lExtrudeExhaust =  readLabel(meshParametersDict.lookup("lExtrudeExhaust"));
+   lExtrudeExhaust =  readScalar(meshParametersDict.lookup("lExtrudeExhaust"));
 }
 
 

@@ -523,13 +523,16 @@ void Foam::InjectionModel<CloudType>::inject
                     parcelType* pPtr = new parcelType(mesh, pos, celli);
 
                     cloud.composition().setPhaseId(injectorI);
+
+                    pPtr->injector() = injectorI; 
+
                     // Check/set new parcel thermo properties
                     cloud.setParcelThermoProperties(*pPtr, dt);
 
+
                     // Assign new parcel properties in injection model
                     setProperties(parcelI, newParcels, timeInj, *pPtr);
-                    
-                    
+                                        
                     
                    // Info << "Injection model: setParcelThermoProperties " << (*pPtr).Y() << cloud.composition().componentNames(injectorI) << cloud.composition().YMixture0() << endl;
 

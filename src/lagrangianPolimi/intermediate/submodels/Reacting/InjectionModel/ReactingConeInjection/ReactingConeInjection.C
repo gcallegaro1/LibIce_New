@@ -31,6 +31,7 @@ License
 #include "phaseProperties.H"
 #include "Table.H"
 #include "linearInterpolationWeights.H"
+#include "liquidMixtureProperties.H"
 
 using namespace Foam::constant::mathematical;
 
@@ -323,7 +324,6 @@ Foam::ReactingConeInjection<CloudType>::ReactingConeInjection
     curVelocity_(im.curVelocity_),
     Y_(im.Y_),
     T_(im.T_)
-    
 {}
 
 
@@ -534,7 +534,7 @@ void Foam::ReactingConeInjection<CloudType>::setProperties
     typename CloudType::parcelType& parcel
 )
 {
-    
+   
     curVelocity_ = 0;
 
     Random& rndGen = this->owner().rndGen();
@@ -658,13 +658,19 @@ void Foam::ReactingConeInjection<CloudType>::setProperties
         curVelocity_ = mag(parcel.U());
     }
 
+
     //Pout << "CurVelocity = " << curVelocity_ << endl;
     // Set the particle diameter
     parcel.d() = sizeDistribution_->sample();
 
     parcel.T() = T();
-
     parcel.Y() = Y();
+
+    //typedef typename CloudType::reactingCloudType reactingCloudType;
+
+    //const liquidMixtureProperties& lmp = this->owner().thermo().liquids();    
+    //Pout << "post rho = " << parcel.rho() << endl;
+    
 
 }
 
