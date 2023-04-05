@@ -91,11 +91,13 @@ int main(int argc, char *argv[])
    // #include "createLibICEFuelCheckOutput.H" 
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
-    
+    #include "createLibICESpeciesOutput.H"
+        
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"
+    #include "writeLibICESpeciesOutput.H"
     
     #include "createDropletDistributionOutput.H"
     #include "createDropletCollisionOutput.H"
@@ -203,6 +205,7 @@ int main(int argc, char *argv[])
         #include "writeHeatTransferOutput.H"
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
+        #include "writeLibICESpeciesOutput.H"
 
         rho = thermo.rho();
         
