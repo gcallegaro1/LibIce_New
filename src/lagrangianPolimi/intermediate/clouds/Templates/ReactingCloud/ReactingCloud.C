@@ -444,6 +444,7 @@ void Foam::ReactingCloud<CloudType>::setParcelThermoProperties
 
     if(isA<ReactingConeInjection<kinematicCloudType>>(refInjectorPlume))
     {
+            
         const ReactingConeInjection<kinematicCloudType>& refConeInjectorPlume =  dynamic_cast<const ReactingConeInjection<kinematicCloudType>&>(refInjectorPlume);           
 
         scalar Tinj = refConeInjectorPlume.T();
@@ -451,7 +452,7 @@ void Foam::ReactingCloud<CloudType>::setParcelThermoProperties
         
         parcel.Y() = Y;
         parcel.T() = Tinj;
-
+        
         const liquidMixtureProperties& liquids = this->thermo().liquids();
         
         scalarField X = liquids.X(Y);

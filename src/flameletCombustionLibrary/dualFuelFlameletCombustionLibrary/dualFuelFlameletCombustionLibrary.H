@@ -248,11 +248,11 @@ TypeName("dualFuelFlameletCombustionLibrary");
 	
 	inline scalar ZMinForLibrary() const
 	{
-		return max(flameletsFuel1_->ZMinForLibrary(), flameletsFuel2_->ZMinForLibrary());
+		return min(flameletsFuel1_->ZMinForLibrary(), flameletsFuel2_->ZMinForLibrary());
 	}
 	inline scalar ZMaxForLibrary() const
 	{
-		return min(flameletsFuel1_->ZMaxForLibrary(), flameletsFuel2_->ZMaxForLibrary());
+		return max(flameletsFuel1_->ZMaxForLibrary(), flameletsFuel2_->ZMaxForLibrary());
 	}
 
 	const autoPtr<flameletCombustionLibrary>& flameletsFuel1()

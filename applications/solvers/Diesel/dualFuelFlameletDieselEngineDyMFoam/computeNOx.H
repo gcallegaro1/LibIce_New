@@ -92,12 +92,6 @@ if(foundAllNOxSpecies)
 
 		volScalarField cH = Youtput[pollHindex]  * rho / HPoll.W() / 1000.0;
 
-//        Info << "max cO2 = " << max(cO2) << ", min cO2 = " << min(cO2) << endl;
-//        Info << "max cN2 = " << max(cN2) << ", min cN2 = " << min(cN2) << endl;
-//        Info << "max cO = " << max(cO) << ", min cO = " << min(cO) << endl;
-//        Info << "max cOH = " << max(cOH) << ", min cOH = " << min(cOH) << endl;
-//        Info << "max cH = " << max(cH) << ", min cH = " << min(cH) << endl;
-
 		if(max(cN2).value() > SMALL)
 		{
 

@@ -136,7 +136,7 @@ int main(int argc, char *argv[])
     #include "readMeshFluxOptions.H"
 
 	#include "createDualFuelFlameletLibrary.H"
-	#include "createNOxLibrary.H"
+	#include "createNOxLibraryDualFuel.H"
 	
 	#include "createSoot.H"
 
@@ -154,6 +154,7 @@ int main(int argc, char *argv[])
 	#include "createHeatTransferOutput.H"
 	#include "createLibICECombustionOutput.H"
 	#include "createLibICEMixingOutput.H"
+// 	#include "createNOxOutput.H"
 
 	turbulence->validate();
 	
@@ -340,7 +341,7 @@ int main(int argc, char *argv[])
 		#include "computeNOx.H"
 
 		Info << "compute NOx post" << endl;
-		#include "computeNOxFromLibrary.H"
+		#include "computeNOxFromLibraryDualFuel.H"
 
 		meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);
 
@@ -367,6 +368,7 @@ int main(int argc, char *argv[])
 		#include "writeLibICECombustionOutput.H"
 		#include "writeLibICEFlameletCombustionOutput.H"
 		#include "writeLibICEMixingOutput.H"
+// 		#include "writeNOxOutput.H"
 
 		#include "spraySummary.H"
 

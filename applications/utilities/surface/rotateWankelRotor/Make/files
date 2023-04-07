@@ -1,0 +1,3 @@
+rotateWankelRotor.C
+
+EXE = $(POLIMI_APPBIN)/rotateWankelRotor
