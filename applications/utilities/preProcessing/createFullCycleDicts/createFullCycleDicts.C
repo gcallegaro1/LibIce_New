@@ -547,8 +547,7 @@ int main(int argc, char *argv[])
             
             //- Create the test mesh
             
-            #include "createMeshTest.H"
-            
+            #include "createMeshTest.H"       
             
             //- Create the topoSet check
             if(topoSetTest)

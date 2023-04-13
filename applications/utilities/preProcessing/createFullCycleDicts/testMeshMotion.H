@@ -28,6 +28,17 @@ cmd += " > "+caseName+"/createPatch.log";
 systemc(cmd,debug,writeOnlyCommands);
 
 
+//- Create the baffles for ports coupling
+if(intakePorts)
+{
+    //Create baffles only during intake and overlap, because intakePorts only are present
+    if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+    {
+        #include "createBaffles.H"    
+    }          
+}
+
+
 #include "createTime.H"
 
 Info<< "    ---> Searching for latest time mesh directory" << nl << endl;

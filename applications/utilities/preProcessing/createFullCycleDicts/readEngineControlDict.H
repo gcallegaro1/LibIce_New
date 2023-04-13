@@ -34,5 +34,9 @@ if(parallelRun)
 Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
 
 
+//- Are intakePorts present instead of intake valves?
+Switch intakePorts(engineCycles.engineDict().lookupOrDefault("intakePorts",false)); //- Are intakePorts present?
+
+
 //- What is the folder name of the initial "default" case?
 word initialCase = engineControlDict.lookup("initialCase");

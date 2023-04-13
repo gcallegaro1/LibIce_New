@@ -175,6 +175,8 @@ int main(int argc, char *argv[])
 
     Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
     
+    Switch intakePorts(engineCycles.engineDict().lookupOrDefault("intakePorts",false)); //- Are intakePorts present?
+    
     Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClose",false)); //REMOVE ASAP!!
     
     if(calcValvesOpenClose)

@@ -339,11 +339,22 @@ Info << "cmd = " << cmd << endl;
 systemc(cmd);
 */
 //NEW VERSION ------>
-cmd = "cp baseMesh/system/topoDict/topoSetDict_"
-    + word(enginePhaseName[currentPhase]);
-cmd += " baseMesh/system/topoSetDict #"+angle;
-Info << "cmd = " << cmd << endl;
-systemc(cmd);
+if(intakePorts)
+{
+    cmd = "cp baseMesh/system/topoDict/ports/topoSetDict_"
+        + word(enginePhaseName[currentPhase]);
+    cmd += " baseMesh/system/topoSetDict #"+angle;
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+}
+else
+{
+    cmd = "cp baseMesh/system/topoDict/topoSetDict_"
+        + word(enginePhaseName[currentPhase]);
+    cmd += " baseMesh/system/topoSetDict #"+angle;
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+}
 
 cmd = "topoSet -case baseMesh ";
 cmd += " -dict system/topoSetDict #"+angle;
@@ -370,6 +381,28 @@ cmd = "createPatch -overwrite -case baseMesh ";
 cmd += " -dict system/createPatchDict #"+angle;
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
+
+
+if(intakePorts)
+{
+    //Create baffles only during intake and overlap, because intakePorts only are present
+    if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+    {
+        //- Run topoSet
+        cmd = "topoSet -case baseMesh";
+        cmd += " -dict system/topoDict/ports/faceZones/topoSetDict_faceZones_"+ word(enginePhaseName[currentPhase]);
+        cmd += " #"+angle;
+        Info << "cmd = " << cmd << endl;
+        systemc(cmd);
+            
+        //- Run createBaffles
+        cmd = "createBaffles -case baseMesh";
+        cmd += " -overwrite";
+        cmd += " -dict system/bafflesDict/createBafflesDict_"+ word(enginePhaseName[currentPhase]);
+        cmd += " #"+angle;
+        systemc(cmd);
+    }          
+}
 //NEW VERSION <------  
  
 

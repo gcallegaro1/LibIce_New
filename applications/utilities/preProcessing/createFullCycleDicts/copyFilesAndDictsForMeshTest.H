@@ -72,9 +72,35 @@ cmd = "mv "+caseSystemFolder+"/include/createEngineSTLDict/createEngineSTLDict_"
 cmd += " "+caseSystemFolder+"/include";
 systemc(cmd,debug,writeOnlyCommands);
 //Position the topoSetDict
-cmd = "mv "+caseSystemFolder+"/include/topoSetDict/topoSetDict_"+currPhaseName;
-cmd += " "+caseSystemFolder+"/topoSetDict";
-systemc(cmd,debug,writeOnlyCommands);
+if(intakePorts)
+{
+    cmd = "mv "+caseSystemFolder+"/include/topoSetDict/ports/topoSetDict_"+currPhaseName;
+    cmd += " "+caseSystemFolder+"/topoSetDict";
+    systemc(cmd,debug,writeOnlyCommands);
+}
+else
+{
+    cmd = "mv "+caseSystemFolder+"/include/topoSetDict/topoSetDict_"+currPhaseName;
+    cmd += " "+caseSystemFolder+"/topoSetDict";
+    systemc(cmd,debug,writeOnlyCommands);
+}
+//Position the topoSetDict_faceZones and the createBafflesDict, if necessary
+if(intakePorts)
+{
+    //Position dictionaries only during intake and overlap, because intakePorts only are present
+    if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+    {
+        //Position topoSetDict_faceZones
+        cmd = "mv "+caseSystemFolder+"/include/topoSetDict/ports/faceZones/topoSetDict_faceZones_"+currPhaseName;
+        cmd += " "+caseSystemFolder+"/topoSetDict_faceZones";
+        systemc(cmd,debug,writeOnlyCommands);
+        
+        //Position createBafflesDict
+        cmd = "mv "+caseSystemFolder+"/include/createBafflesDict/createBafflesDict_"+currPhaseName;
+        cmd += " "+caseSystemFolder+"/createBafflesDict";
+        systemc(cmd,debug,writeOnlyCommands);
+    }
+}
 //Remove useless files
 cmd = "mv "+caseSystemFolder+"/include/createEngineSTLDict_"+currPhaseName+" ";
 cmd += caseSystemFolder;
