@@ -84,12 +84,17 @@ else
     cmd += " "+caseSystemFolder+"/topoSetDict";
     systemc(cmd,debug,writeOnlyCommands);
 }
-//Position the topoSetDict_faceZones and the createBafflesDict, if necessary
+//Position the createPatchDictForBaffles, the topoSetDict_faceZones and the createBafflesDict, if necessary
 if(intakePorts)
 {
     //Position dictionaries only during intake and overlap, because intakePorts only are present
     if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
     {
+        //Position createPatchDictForBaffles
+        cmd = "mv "+caseSystemFolder+"/include/createPatchDictForBaffles/createPatchDictForBaffles_"+currPhaseName;
+        cmd += " "+caseSystemFolder+"/createPatchDictForBaffles";
+        systemc(cmd,debug,writeOnlyCommands);
+        
         //Position topoSetDict_faceZones
         cmd = "mv "+caseSystemFolder+"/include/topoSetDict/ports/faceZones/topoSetDict_faceZones_"+currPhaseName;
         cmd += " "+caseSystemFolder+"/topoSetDict_faceZones";

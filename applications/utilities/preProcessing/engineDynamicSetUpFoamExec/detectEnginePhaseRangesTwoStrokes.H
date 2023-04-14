@@ -10,13 +10,35 @@ if(currentPhase == EXHAUST)
     }
     else
     {
-        maxCALimitCurrPhase = ordIVO;
+        if(intakePorts)
+        {
+            maxCALimitCurrPhase = ordEVC;
+        }
+        else
+        {
+            maxCALimitCurrPhase = ordIVO;
+        }
     }
 }
 else if(currentPhase == OVERLAP)
 {
     minCALimitCurrPhase = ordIVO;
-    maxCALimitCurrPhase = ordEVC;
+    
+    if(intakePorts)
+    {
+        if(ordEVC < ordIVC)
+        {
+            maxCALimitCurrPhase = ordEVC;
+        }
+        else
+        {
+            maxCALimitCurrPhase = ordIVC;
+        }
+    }
+    else
+    {
+        maxCALimitCurrPhase = ordEVC;
+    }
 }
 else if(currentPhase == NO_OVERLAP)
 {
@@ -38,7 +60,21 @@ else if(currentPhase == INTAKE)
 }
 else if(currentPhase == COMPRESSION)
 {
-    minCALimitCurrPhase = ordIVC;
+    if(intakePorts)
+    {
+        if(ordEVC < ordIVC)
+        {
+            minCALimitCurrPhase = ordIVC;
+        }
+        else
+        {
+            minCALimitCurrPhase = ordEVC;
+        }
+    }
+    else
+    {
+        minCALimitCurrPhase = ordIVC;
+    }
     
     if(twoStrokesEngine)
     {
@@ -81,13 +117,35 @@ if(twoStrokesEngine)
         }
         else
         {
-            maxCALimitCurrPhase2 = ordIVO2;
+            if(intakePorts)
+            {
+                maxCALimitCurrPhase2 = ordEVC2;
+            }
+            else
+            {
+                maxCALimitCurrPhase2 = ordIVO2;
+            }
         }
     }
     else if(currentPhase == OVERLAP)
     {
         minCALimitCurrPhase2 = ordIVO2;
-        maxCALimitCurrPhase2 = ordEVC2;
+        
+        if(intakePorts)
+        {
+            if(ordEVC2 < ordIVC2)
+            {
+                maxCALimitCurrPhase2 = ordEVC2;
+            }
+            else
+            {
+                maxCALimitCurrPhase2 = ordIVC2;
+            }
+        }
+        else
+        {
+            maxCALimitCurrPhase2 = ordEVC2;
+        }
     }
     else if(currentPhase == NO_OVERLAP)
     {
@@ -109,7 +167,22 @@ if(twoStrokesEngine)
     }
     else if(currentPhase == COMPRESSION)
     {
-        minCALimitCurrPhase2 = ordIVC2;
+        if(intakePorts)
+        {
+            if(ordEVC2 < ordIVC2)
+            {
+                minCALimitCurrPhase2 = ordIVC2;
+            }
+            else
+            {
+                minCALimitCurrPhase2 = ordEVC2;
+            }
+        }
+        else
+        {
+            minCALimitCurrPhase2 = ordIVC2;
+        }
+        
         maxCALimitCurrPhase2 = EVO+720;
     }
     else

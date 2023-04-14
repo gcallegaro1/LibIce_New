@@ -98,9 +98,32 @@ else
     }
     else
     {   
-        compPhase = true;
-        Info << "    Compression phase" << endl;
-        currentPhase = COMPRESSION;
+        if(intakePorts)
+        {
+            if
+            (
+                (ordFTime > (ordEVC-tol) && ordFTime < ordEVO2)
+                ||
+                (ordFTime > (ordEVC2-tol))
+            )
+            {
+                compPhase = true;
+                Info << "    Compression phase" << endl;
+                currentPhase = COMPRESSION;
+            }
+            else
+            {
+                exPhase = true;
+                Info << "    Exhaust phase" << endl;
+                currentPhase = EXHAUST;
+            }  
+        }
+        else
+        {
+            compPhase = true;
+            Info << "    Compression phase" << endl;
+            currentPhase = COMPRESSION;
+        }
     }
 }
 
