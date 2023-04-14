@@ -217,6 +217,25 @@ void Foam::fvMotionTwoStrokeEngineMesh::setBoundaryVelocity(volVectorField& U)
 
 }
 
+Foam::scalarField Foam::fvMotionTwoStrokeEngineMesh::maxValvesLift()
+{
+    scalarField maxLift(valves_.size());
+    forAll(maxLift, mi)
+    {
+        maxLift[mi] = valves_[mi].maxLift();
+    }
+    return maxLift;
+}
+
+Foam::scalarField Foam::fvMotionTwoStrokeEngineMesh::curValvesLift()
+{
+    scalarField curLift(valves_.size());
+    forAll(curLift, mi)
+    {
+        curLift[mi] = valves_[mi].curLift();
+    }
+    return curLift;
+}
 
 
 

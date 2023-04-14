@@ -244,6 +244,12 @@ int main(int argc, char *argv[])
         "use moveEngineTopoMesh to check the mesh motion"
     );
     
+    argList::addBoolOption
+    (
+        "createBafflesTest",
+        "check the generation of ACMI patches after the mesh generation process (available only for cases with intakePorts)"
+    );
+    
 
     
     #include "setRootCase.H"
@@ -258,6 +264,7 @@ int main(int argc, char *argv[])
     const bool testMeshMotion  = args.optionFound("testMeshMotion");
     const bool writeOnlyCommands  = args.optionFound("writeOnlyCommands");
     const bool moveEngineTopoMeshTMM  = args.optionFound("moveEngineTopoMesh");
+    const bool createBafflesTest  = args.optionFound("createBafflesTest");
     
     
     // need to immediately inizialize time-step and end time for mesh motion 
@@ -451,6 +458,21 @@ int main(int argc, char *argv[])
                 #include "testMeshMotion.H"
             }
             
+            //- Create the baffles for ports coupling
+            if(intakePorts && !createBafflesBeforeMeshMotion && createBafflesTest)
+            {
+                //Create baffles only during intake and overlap, because intakePorts only are present
+                if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+                {
+                    Info<< "--------------------------------" << endl;
+                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << endl;
+                    
+                    #include "createBaffles.H" 
+                    
+                    Info<< "--------------------------------" << endl;   
+                }          
+            }
+            
         }
         else if (args.optionReadIfPresent("enginePhase", enginePhSTL))
         {
@@ -558,6 +580,21 @@ int main(int argc, char *argv[])
             if(testMeshMotion)
             {
                 #include "testMeshMotion.H"
+            }
+            
+            //- Create the baffles for ports coupling
+            if(intakePorts && !createBafflesBeforeMeshMotion && createBafflesTest)
+            {
+                //Create baffles only during intake and overlap, because intakePorts only are present
+                if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+                {
+                    Info<< "--------------------------------" << endl;
+                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << endl;
+                    
+                    #include "createBaffles.H" 
+                    
+                    Info<< "--------------------------------" << endl;   
+                }          
             }
             
         }

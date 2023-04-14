@@ -177,6 +177,8 @@ int main(int argc, char *argv[])
     
     Switch intakePorts(engineCycles.engineDict().lookupOrDefault("intakePorts",false)); //- Are intakePorts present?
     
+    Switch createBafflesBeforeMeshMotion(engineControlDict.lookupOrDefault("createBafflesBeforeMeshMotion",false)); //- If intakePorts = true, do you want to create baffles before test mesh motion?
+    
     Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClose",false)); //REMOVE ASAP!!
     
     if(calcValvesOpenClose)
@@ -449,6 +451,15 @@ int main(int argc, char *argv[])
                         << "    is valid only until Crank Angle = " << iTime << nl << nl
                         << "    --> IMPROVE MESH at Crank Angle = " << iTime_old << nl << nl
                         << exit(FatalError);
+                }
+                
+                if(intakePorts && !createBafflesBeforeMeshMotion)
+                {
+                    //Create baffles only during intake and overlap, because intakePorts only are present
+                    if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+                    {
+                        #include "createBafflesAfter.H"
+                    }          
                 }
 
                 word angle = Foam::name(iTime + iCycle*720);

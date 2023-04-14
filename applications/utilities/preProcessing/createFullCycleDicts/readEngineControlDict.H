@@ -38,5 +38,9 @@ Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",fal
 Switch intakePorts(engineCycles.engineDict().lookupOrDefault("intakePorts",false)); //- Are intakePorts present?
 
 
+//- If intakePorts = true, do you want to create baffles before test mesh motion?
+Switch createBafflesBeforeMeshMotion(engineControlDict.lookupOrDefault("createBafflesBeforeMeshMotion",false));
+
+
 //- What is the folder name of the initial "default" case?
 word initialCase = engineControlDict.lookup("initialCase");

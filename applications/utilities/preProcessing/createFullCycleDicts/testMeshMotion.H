@@ -29,7 +29,7 @@ systemc(cmd,debug,writeOnlyCommands);
 
 
 //- Create the baffles for ports coupling
-if(intakePorts)
+if(intakePorts && createBafflesBeforeMeshMotion && createBafflesTest)
 {
     //Create baffles only during intake and overlap, because intakePorts only are present
     if((currentPhase == INTAKE) || (currentPhase == OVERLAP))

@@ -199,6 +199,11 @@ public:
 
         //- Generate the mesh from a series of square blocks
         void generateMesh(){};
+        
+        virtual scalarField maxValvesLift();
+
+        virtual scalarField curValvesLift();
+        
 };
 
 
