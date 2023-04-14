@@ -465,7 +465,7 @@ int main(int argc, char *argv[])
                 if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
                 {
                     Info<< "--------------------------------" << endl;
-                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << endl;
+                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << nl << endl;
                     
                     #include "createBaffles.H" 
                     
@@ -589,7 +589,7 @@ int main(int argc, char *argv[])
                 if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
                 {
                     Info<< "--------------------------------" << endl;
-                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << endl;
+                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << nl << endl;
                     
                     #include "createBaffles.H" 
                     
