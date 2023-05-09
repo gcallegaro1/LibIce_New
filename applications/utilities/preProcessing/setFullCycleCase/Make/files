@@ -1,0 +1,3 @@
+setFullCycleCase.C
+
+EXE = $(POLIMI_APPBIN)/setFullCycleCase
