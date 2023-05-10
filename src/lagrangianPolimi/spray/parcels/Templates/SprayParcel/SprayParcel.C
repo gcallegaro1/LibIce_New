@@ -314,11 +314,14 @@ void Foam::SprayParcel<ParcelType>::calcEffervescentBreakup
 )
 {
 
+    /*
     const typename TrackCloudType::parcelType& p =
         static_cast<const typename TrackCloudType::parcelType&>(*this);
+        
     typename TrackCloudType::parcelType::trackingData& ttd =
         static_cast<typename TrackCloudType::parcelType::trackingData&>(td);
-
+    */
+    
     // Average molecular weight of carrier mix - assumes perfect gas
     scalar Wc = td.rhoc()*RR*td.Tc()/td.pc();
     scalar R = RR/Wc;
@@ -406,7 +409,7 @@ void Foam::SprayParcel<ParcelType>::calcflashBoilingReduction
 
     scalar Tsat = composition.liquids().pvInvert(pc, X1);
 
-    const vector g = cloud.g().value();
+    //const vector g = cloud.g().value();
 
     scalar Db=2.64*thetac*pow((sigma/9.81/Delta),(0.5))*pow(rhoStar,0.9)/100000; //diametro di partenza bolla [m]
 
@@ -431,7 +434,7 @@ void Foam::SprayParcel<ParcelType>::calcflashBoilingReduction
         return;
     }
 
-    scalar reductionFactor = max(0,(VdotTot-VdotVap)/VdotTot);
+    //scalar reductionFactor = max(0,(VdotTot-VdotVap)/VdotTot);
 
     scalar VdotLiq = max(VdotTot-VdotVap, scalar(0)); //Portata volumetrica del liquido [m^3/s]
 

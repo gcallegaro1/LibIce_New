@@ -1,0 +1,3 @@
+flameStructureData.C
+
+EXE = $(POLIMI_APPBIN)/flameStructureData

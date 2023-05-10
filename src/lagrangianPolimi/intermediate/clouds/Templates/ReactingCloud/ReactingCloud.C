@@ -675,7 +675,7 @@ Foam::scalar Foam::ReactingCloud<CloudType>::vaporPenetration
 
     label holesNumber = this->injectors().size();
 
-    scalar vapPen = 0.0;
+    //scalar vapPen = 0.0;
     scalar maxLiqPen = -GREAT;
 
 
@@ -708,11 +708,10 @@ Foam::scalar Foam::ReactingCloud<CloudType>::vaporPenetration
 
             scalar cosAngle = mag(injectorAxis & dirPlume);
 
-            scalar vapPen = 0.0;
+            //scalar vapPen = 0.0;
 
             scalar maxLiqPen = -GREAT;
             scalar holePen = -GREAT;
-
                
             for(label i=0;i<holesNumber;i++)
             {       
@@ -787,7 +786,7 @@ Foam::scalar Foam::ReactingCloud<CloudType>::vaporPenetration
 
                 scalar cosAngle = mag(injectorAxis & dirPlume);
 
-                scalar vapPen = 0.0;
+                //scalar vapPen = 0.0;
 
                 scalar maxLiqPen = -GREAT;
                 scalar holePen = -GREAT;
@@ -923,7 +922,7 @@ Foam::scalar Foam::ReactingCloud<CloudType>::vaporPenetration
 
     typedef typename CloudType::kinematicCloudType kinematicCloudType;
         
-    scalar vapPen = 0.0;
+    //scalar vapPen = 0.0;
 
     const InjectionModel<kinematicCloudType>& refInjector = this->injectors()[nozzlei];
     
