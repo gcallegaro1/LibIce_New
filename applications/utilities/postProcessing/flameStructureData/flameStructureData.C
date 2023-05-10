@@ -143,16 +143,27 @@ int main(int argc, char *argv[])
 
         nSpeciesInOutput = outputSpeciesToGet.size();
 
-        forAll(Y, ns)
+        forAll(outputSpeciesToGet, kk)
         {
 
-            forAll(outputSpeciesToGet, kk)
+            forAll(Y, ns)
             {
-                if(outputSpeciesToGet[kk] == "OH")
+
+                if
+                (
+                    outputSpeciesToGet[kk] == "OH"
+                    &&
+                    Y[ns].name() == "OH"
+                )
                 {
                     OHindex = ns;
                 }
-                if(outputSpeciesToGet[kk] == "CH2O")
+                if
+                (
+                    outputSpeciesToGet[kk] == "CH2O"
+                    &&
+                    Y[ns].name() == "CH2O"
+                )
                 {
                     CH2Oindex = ns;
                 }
