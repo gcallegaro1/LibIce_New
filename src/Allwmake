@@ -85,3 +85,4 @@ wmake libso flameletCombustionModels
 wmake libso freePiston
 
 wmake libso splitCycle
+wmake libso PDFCombustionModels
