@@ -83,11 +83,11 @@ void Foam::mixedMEPDFTotalEnthalpyFvPatchScalarField::setFieldNames()
         YNames_[kk] = "MEPDF" + thermo.composition().Y()[kk].name() + Foam::name(sfIndex);
     }
 
-    Info << "CpName_ = " << CpName_ << endl;
-    Info << "TName_ = " << TName_<< endl;
-    Info << "YNames_ = " << YNames_ << endl;
-    Info << "NAME = " << this->internalField().name() << endl;
-    Info << "moment = " << isMoment_ << endl;
+    //Info << "CpName_ = " << CpName_ << endl;
+    //Info << "TName_ = " << TName_<< endl;
+    //Info << "YNames_ = " << YNames_ << endl;
+    //Info << "NAME = " << this->internalField().name() << endl;
+    //Info << "moment = " << isMoment_ << endl;
 
 }
 
