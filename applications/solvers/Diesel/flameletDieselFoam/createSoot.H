@@ -1,4 +1,4 @@
-  autoPtr<sootModel>  dieselSoot
+autoPtr<sootModel>  dieselSoot
 (
      sootModel::New
      (

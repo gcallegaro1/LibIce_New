@@ -12,14 +12,12 @@ EXE_INC = \
     -I$(LIB_SRC)/ThermophysicalTransportModels/lnInclude \
     -I$(LIB_SRC)/ThermophysicalTransportModels/psiReactionThermo/lnInclude \
     -I$(LIB_SRC)/lagrangian/basic/lnInclude \
-    -I$(LIB_SRC)/lagrangian/distributionModels/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/specie/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/thermophysicalProperties/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/chemistryModel/lnInclude \
-    -I$(LIB_SRC)/radiationModels/lnInclude \
     -I$(LIB_SRC)/ODE/lnInclude \
     -I$(LIB_SRC)/regionModels/regionModel/lnInclude \
     -I$(LIB_SRC)/regionModels/surfaceFilmModels/lnInclude \
@@ -31,6 +29,7 @@ EXE_INC = \
     -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude  \
     -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \
     
 
 EXE_LIBS = \
@@ -45,7 +44,6 @@ EXE_LIBS = \
     -lreactionThermophysicalModels \
     -lSLGThermo \
     -lchemistryModel \
-    -lradiationModels \
     -lODE \
     -lregionModels \
     -lsurfaceFilmModels \
@@ -59,6 +57,7 @@ EXE_LIBS = \
     $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
     $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
     $(POLIMI_LIBBIN)/libenginePolimi.so \
+    $(POLIMI_LIBBIN)/libsootModelPolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \

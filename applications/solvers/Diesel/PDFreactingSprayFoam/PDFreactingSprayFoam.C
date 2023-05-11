@@ -38,7 +38,6 @@ Description
 #include "basicSprayCloud.H"
 #include "psiReactionThermo.H"
 #include "CombustionModel.H"
-#include "radiationModel.H"
 #include "SLGThermo.H"
 #include "pimpleControl.H"
 #include "CorrectPhi.H"
@@ -55,6 +54,8 @@ Description
 #include "HuhChangWallFunctionFvPatchScalarField.H"
 
 #include "PDFCombustionModel.H"
+
+#include "sootModel.H"
 
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -86,6 +87,8 @@ int main(int argc, char *argv[])
     #include "createZZ2.H"
 
     #include "createPDFCombustionModel.H"
+
+    #include "createSoot.H"
 
     #include "check2DSprayCase.H"
     #include "createBasicLibICEOutput.H"
@@ -210,6 +213,8 @@ int main(int argc, char *argv[])
                 thermophysicalTransport->correct();
             }
         }
+
+        dieselSoot->calculate();
 
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
