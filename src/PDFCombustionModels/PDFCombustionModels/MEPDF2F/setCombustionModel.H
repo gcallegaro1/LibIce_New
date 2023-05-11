@@ -1,4 +1,5 @@
-
+    
+    /*
     {
         // check
 
@@ -14,6 +15,7 @@
         Info << "CHECK before, max rho = " << max(thermoAvg.rho()).value() << ", min T = " << min(thermoAvg.rho()).value() << endl;
 
     }
+    */
 
     PtrList<scalarField> Ytmp(thermoAvg.composition().Y().size());
     forAll(Ytmp, ns)
@@ -66,8 +68,8 @@
         }
         */
 
-        Info << "CHECK chemistryModel, max T = " << max(thermoAvg.T()).value() << ", min T = " << min(thermoAvg.T()).value() << endl;
-        Info << "CHECK chemistryModel, max rho = " << max(thermoAvg.rho()).value() << ", min T = " << min(thermoAvg.rho()).value() << endl;
+        //Info << "CHECK chemistryModel, max T = " << max(thermoAvg.T()).value() << ", min T = " << min(thermoAvg.T()).value() << endl;
+        //Info << "CHECK chemistryModel, max rho = " << max(thermoAvg.rho()).value() << ", min T = " << min(thermoAvg.rho()).value() << endl;
 
     }
 
@@ -121,6 +123,7 @@
 
     thermoAvg.correct();
 
+/*
     {
         // check
 
@@ -136,4 +139,4 @@
         Info << "CHECK after, max rho = " << max(thermoAvg.rho()).value() << ", min T = " << min(thermoAvg.rho()).value() << endl;
 
     }
-
+*/
