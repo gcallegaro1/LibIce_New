@@ -65,7 +65,7 @@ void Foam::fixedMEPDFTotalEnthalpyFvPatchScalarField::setFieldNames()
     CpName_ = "MEPDFh" + Foam::name(sfIndex);
 
     TName_ = "MEPDFT" + Foam::name(sfIndex);
-    momentName_ = "pMEPDFh" + Foam::name(sfIndex);
+    momentName_ = "pMEPDF" + Foam::name(sfIndex);
 
     const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
     (
