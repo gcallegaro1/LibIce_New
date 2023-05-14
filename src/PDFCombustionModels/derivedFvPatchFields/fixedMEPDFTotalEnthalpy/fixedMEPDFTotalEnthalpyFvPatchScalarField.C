@@ -231,11 +231,11 @@ void Foam::fixedMEPDFTotalEnthalpyFvPatchScalarField::updateCoeffs()
 
     if(isMoment_)
     {
-        operator==(hw);
+        operator==(pwMom*hw);
     }
     else
     {
-        operator==(pwMom*hw);
+        operator==(hw);
     }
 
     fixedValueFvPatchScalarField::updateCoeffs();
