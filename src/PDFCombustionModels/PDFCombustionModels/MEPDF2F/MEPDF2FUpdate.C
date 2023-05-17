@@ -238,7 +238,9 @@ void Foam::MEPDF2F::correct
             {
 
                 //Info << "Solving specie " << Y()[i].name() << " for Field : " << nf << endl;
-
+                
+                Info << "Specie " << Y()[i].name() << ", RR max = " << max(MEPDFFields()[nf].RR()[i]).value() << ", RR min = " << min(MEPDFFields()[nf].RR()[i]).value() << endl;                 
+                
                 volScalarField& pYi = MEPDFFields_[nf].pY()[i];
 
                 fvScalarMatrix YEqn
