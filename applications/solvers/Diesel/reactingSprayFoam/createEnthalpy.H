@@ -43,10 +43,21 @@
 
     forAll(h, celli)
     {
+        if(celli == 0)
+        {
+            Info << "celli = " << celli << endl;
+        }
+
         forAll(Y, ns)
         {
+        
             scalar Ha = gasProperties[ns].Ha(p[celli], T[celli]);
             h[celli] += Y[ns][celli] * Ha;
+            
+            if(celli == 0)
+            {
+                Info << "Ha = " << Ha << ", Y = " << Y[ns][celli] << endl;
+            }
         }
     }
 
@@ -55,10 +66,19 @@
     {
         forAll(hBoundary[patchi], facei)
         {
+            if(facei == 0)
+            {
+                Info << "facei = " << facei << endl;
+            }
+            
             forAll(Y, ns)
             {
                 scalar Ha = gasProperties[ns].Ha(p.boundaryField()[patchi][facei], T.boundaryField()[patchi][facei]);
                 hBoundary[patchi][facei] += Y[ns].boundaryField()[patchi][facei] * Ha;
+                if(facei == 0)
+                {
+                    Info << "Ha = " << Ha << ", Y = " << Y[ns].boundaryField()[patchi][facei] << endl;
+                }                    
             }
         }
     }
