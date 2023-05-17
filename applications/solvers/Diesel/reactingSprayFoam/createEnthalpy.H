@@ -56,7 +56,7 @@
             
             if(celli == 0)
             {
-                Info << "Ha = " << Ha << ", Y = " << Y[ns][celli] << endl;
+                Info << "Ha = " << Ha << ", Y = " << Y[ns][celli] << ", T = " << T[celli] << endl;
             }
         }
     }
@@ -77,7 +77,7 @@
                 hBoundary[patchi][facei] += Y[ns].boundaryField()[patchi][facei] * Ha;
                 if(facei == 0)
                 {
-                    Info << "Ha = " << Ha << ", Y = " << Y[ns].boundaryField()[patchi][facei] << endl;
+                    Info << "Ha = " << Ha << ", Y = " << Y[ns].boundaryField()[patchi][facei] << ", T = " << T.boundaryField()[patchi][facei] << endl;
                 }                    
             }
         }
