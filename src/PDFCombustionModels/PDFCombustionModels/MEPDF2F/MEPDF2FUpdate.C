@@ -337,34 +337,42 @@ void Foam::MEPDF2F::correct
         {
             if(nf == sprayField_)
             {
-                volScalarField ShMom
-                (
-                    IOobject
-                    (
-                        "ShMom",
-                        h().mesh().time().timeName(),
-                        h().mesh(),
-                        IOobject::NO_READ,
-                        IOobject::NO_WRITE
-                    ),
-                    h().mesh(),
-                    dimensionedScalar("zero", dimEnergy/dimVolume/dimTime, 0.0),
-                    zeroGradientFvPatchScalarField::typeName
-                );
-
-                volScalarField::Internal& ShMomI = ShMom;
-
-                //Info << "PRE ShMom, max = " << max(ShMom).value()  << ", min = " << min(ShMom).value() << endl;
-
-                forAll(Y(), i)
+                if(!includeSprayEvaporation_)
                 {
-                    //ShMomI += parcels.Srho(i)()*dimensionedScalar("Hs", dimEnergy/dimMass, gasProperties_[i].Hs(1e5, TFuel_));
-                    ShMomI += parcels.Srho(i)()*dimensionedScalar("Hs", dimEnergy/dimMass, gasProperties_[i].Ha(1e5, TFuel_));
+                    volScalarField ShMom
+                    (
+                        IOobject
+                        (
+                            "ShMom",
+                            h().mesh().time().timeName(),
+                            h().mesh(),
+                            IOobject::NO_READ,
+                            IOobject::NO_WRITE
+                        ),
+                        h().mesh(),
+                        dimensionedScalar("zero", dimEnergy/dimVolume/dimTime, 0.0),
+                        zeroGradientFvPatchScalarField::typeName
+                    );
+
+                    volScalarField::Internal& ShMomI = ShMom;
+
+                    //Info << "PRE ShMom, max = " << max(ShMom).value()  << ", min = " << min(ShMom).value() << endl;
+
+                    forAll(Y(), i)
+                    {
+                        //ShMomI += parcels.Srho(i)()*dimensionedScalar("Hs", dimEnergy/dimMass, gasProperties_[i].Hs(1e5, TFuel_));
+                        ShMomI += parcels.Srho(i)()*dimensionedScalar("Hs", dimEnergy/dimMass, gasProperties_[i].Ha(1e5, TFuel_));
+                    }
+
+                    //Info << "POST ShMom, max = " << max(ShMom).value()  << ", min = " << min(ShMom).value() << endl;
+
+                    EEqn -= ShMom;
+                    
                 }
-
-                //Info << "POST ShMom, max = " << max(ShMom).value()  << ", min = " << min(ShMom).value() << endl;
-
-                EEqn -= ShMom;
+                else
+                {
+                    EEqn -= parcels.STotEnthalpy();
+                }
 
             }
         }

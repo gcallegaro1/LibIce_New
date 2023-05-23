@@ -119,6 +119,8 @@ Foam::MEPDF2F::MEPDF2F
 
     includeSpray_(MEPDFDict_.lookup("includeSpray")),
 
+    includeSprayEvaporation_(MEPDFDict_.lookupOrDefault("includeSprayEvaporation", false)),
+
     chemistryPtr_
     (
         BasicChemistryModel<psiReactionThermo>::New(thermo)

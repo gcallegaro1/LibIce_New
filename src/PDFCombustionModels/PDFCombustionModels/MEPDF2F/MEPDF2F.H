@@ -86,6 +86,8 @@ private:
         volScalarField MEPDFZ2_;
 
         Switch includeSpray_;
+        Switch includeSprayEvaporation_;
+        
 
         autoPtr<BasicChemistryModel<psiReactionThermo>> chemistryPtr_;
 
