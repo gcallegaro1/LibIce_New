@@ -384,6 +384,10 @@ int main(int argc, char *argv[])
 
     }
 
+    // remove auxiliary pointsTheta files
+    string cmd1 = "rm " + args.caseName() + "/constant/pointsTheta*";
+    system(cmd1);
+
 
     Info<< "End\n" << endl;
 

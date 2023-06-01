@@ -425,6 +425,7 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutputSets.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
+        #include "writePatchHeatTransfer.H"
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"

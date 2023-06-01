@@ -36,6 +36,21 @@ wordList scalarFieldsToIntegrate
     )
 );
 
+Switch appendSuffix
+(
+    LibICEOutput.lookupOrDefault
+    (
+        "appendSuffixToOutputFiles",
+        false
+    )
+);
+
+if(appendSuffix)
+{
+    word suffixName = runTime.timeName(); 
+    extension += ".";
+    extension += suffixName;
+}
 
 //- Avoid averaging of fields handeled by default by spark-ignition solvers
 DynamicList<word> scalarFieldsToAverage;

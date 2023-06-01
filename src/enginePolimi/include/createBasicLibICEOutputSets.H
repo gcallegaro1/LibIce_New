@@ -11,6 +11,13 @@
     word extensionSet = "Bomb.t";
 #endif
 
+if(appendSuffix)
+{
+    word suffixName = runTime.timeName(); 
+    extensionSet += ".";
+    extensionSet += suffixName;
+}
+
 #ifdef _isCombustionSolver
     Switch opposedPiston = false;
     word linerNameForChargeMotions(runTime.combDict().lookupOrDefault<word>("linerName", "liner"));
@@ -68,6 +75,13 @@ wordList scalarFieldsToIntegrateInSets
     word extensionSets = "Bomb.t";
 #endif
 
+
+if(appendSuffix)
+{
+    word suffixName = runTime.timeName(); 
+    extensionSets += ".";
+    extensionSets += suffixName;
+}
 
 PtrList<OFstream> averageScalarFilesInSets(scalarFieldsToAverageInSets.size());
 

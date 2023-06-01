@@ -57,7 +57,7 @@ meshPointsFile1 << "(" << token::SPACE
 OFstream wankelBlocksFile1(path/"constant"/"wankelBlocks1");
 
 wankelBlocksFile1
-    << "hex (0 1 2 3 4 5 6 7) rotorCells (" << token::SPACE
+    << "hex (0 1 2 3 4 5 6 7) rotorCells1 (" << token::SPACE
     << Foam::name(Nx) << token::SPACE
     << Foam::name(Ny) << token::SPACE
     << Foam::name(Nz) << token::SPACE
