@@ -410,10 +410,17 @@
             logFileNames.append(meshMotionCase + ".move.log");
 
             label iRun5 = runCommand(moveEngineTopoMeshCmd, test);
-
-            string reconstructParMeshMotionCmd = "reconstructParMesh -case " + meshMotionCase
-                                                    + " -time " + Foam::name(IVC)
-                                                    +  " > " + meshMotionCase + ".reconstructForMove.log";
+        
+// CHANGED <======================================================================================================================================
+            string reconstructParMeshMotionCmd = "reconstructParMesh -case " + meshMotionCase + " -time " + Foam::name(IVC);
+            if (meshMotionDict.found("mergeTol"))
+            {
+                const scalar mergeTol(readScalar(meshMotionDict.lookup("mergeTol")));
+                Info << "mergeTol: " << Foam::name(mergeTol) << endl; 
+                reconstructParMeshMotionCmd += (" -mergeTol " + Foam::name(mergeTol));
+            }
+            reconstructParMeshMotionCmd += " > " + meshMotionCase + ".reconstructForMove.log";
+// CHANGED <======================================================================================================================================
 
             logFileNames.append(meshMotionCase + ".reconstructParMeshForMove.log");
 

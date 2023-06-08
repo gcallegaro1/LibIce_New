@@ -60,3 +60,36 @@ if(!writeFullOutputData)
     }
 */
 }
+
+if(runTime.controlDict().found("writeFields"))
+{
+    Info << "Reading controlDict -> writeFields dictionary:" << endl;    
+    
+    wordList writeFields
+    (
+        runTime.controlDict().lookup
+        (
+            "writeFields"
+        )
+    );
+    
+    for(word fieldNameI : writeFields)
+    {
+        if(mesh.foundObject<volScalarField>(fieldNameI))
+        {
+            volScalarField& fieldI =
+            const_cast<volScalarField&>
+            (
+                mesh.lookupObject<volScalarField>(fieldNameI)
+            );
+            
+            fieldI.writeOpt() = IOobject::AUTO_WRITE;
+            
+            Info << "   volScalarField " << fieldNameI << " FOUND and it will be written" << endl;
+        }
+        else
+        {
+            Info << "   volScalarField " << fieldNameI << " NOT FOUND!" << endl;
+        }
+    }
+}

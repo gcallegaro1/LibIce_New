@@ -35,8 +35,4 @@ alphatWallFunctions/unburnedHuhChangWallFunction/unburnedHuhChangWallFunctionFvP
 
 uniformFixedValueAndGradient/uniformFixedValueAndGradientFvPatchFields.C
 
-#fixedZonesValue/fixedZonesValue.C
-uniformFixedZonesValue/uniformFixedZonesValueFvPatchFields.C
-uniformZonesTotalPressure/uniformZonesTotalPressureFvPatchScalarField.C
-
 LIB = $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi

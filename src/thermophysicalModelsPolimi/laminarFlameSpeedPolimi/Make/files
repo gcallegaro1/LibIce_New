@@ -21,5 +21,10 @@ tabulatedLFS/tabulatedLFS.C
 tabulatedLFS/tabulatedLFSBetaPDF.C
 tabulatedLFS/tabulatedLFSInterpolate.C
 
+extendedDAdamoLFS/extendedDAdamoLFS.C
+extendedDAdamoLFS/extendedDAdamoLFSBetaPDF.C
+
+flameFrontInstabilityCorrection/correctedCorrelationLFS.C
+
 
 LIB = $(POLIMI_LIBBIN)/liblaminarFlameSpeedPolimi

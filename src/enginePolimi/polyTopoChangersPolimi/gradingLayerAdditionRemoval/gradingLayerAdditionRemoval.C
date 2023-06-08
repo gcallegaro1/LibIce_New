@@ -531,7 +531,7 @@ void Foam::gradingLayerAdditionRemoval::writeDict(Ostream& os) const
         << token::END_STATEMENT << nl
         << "    minLayerThickness " << minLayerThickness_
         << token::END_STATEMENT << nl
-        << "    maxMinLayerThickness " << minMaxLayerThickness_
+        << "    minMaxLayerThickness " << minMaxLayerThickness_
         << token::END_STATEMENT << nl
         << "    maxMaxLayerThickness " << maxMaxLayerThickness_
         << token::END_STATEMENT << nl

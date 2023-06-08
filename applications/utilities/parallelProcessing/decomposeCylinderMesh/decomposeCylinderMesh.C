@@ -31,6 +31,9 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "argList.H"
+
+#include "fvCFD.H"
+
 #include "engineTime.H"
 #include "crankConRod.H"
 #include "engineTopoChangerMesh.H"
@@ -42,6 +45,12 @@ Description
 #include "cyclicAMIPolyPatch.H"
 #include "SortableList.H"
 #include "timeSelector.H"
+
+#include "enginePiston.H"
+
+#include "auxFunctions.H"
+
+#include <tuple>
 
 using namespace Foam;
 
@@ -111,63 +120,84 @@ int main(int argc, char *argv[])
         }
 
         Info << "max processorIndexes = " << max(processorIndexing).value() << ", min processorIndexes = " << min(processorIndexing).value() << endl;
-
+        
         processorIndexes.write();
-
-
-
-        Info<< "Finised writing engineCylinderDecomposition in = " << runTime.elapsedCpuTime() << " s"
-            << "  ClockTime = " << runTime.elapsedClockTime() << " s"
-            << nl << endl;
-
-        return 0;
-
-    }
-
-    IOdictionary decompositionDict
-    (
-        IOobject
-        (
-            "decomposeParDict",
-            runTime.system(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        )
-    );
-
-    Switch preserveCyclics(decompositionDict.lookup("preserveCyclics"));
-
-    word pistonLayerFacesName
-    (
-        decompositionDict.lookup("pistonLayerFacesName")
-    );
-
-    wordList cellZonesToDecompose
-    (
-        decompositionDict.lookup("cellZonesToDecompose")
-    );
-
-    label nSubDomains = readLabel(decompositionDict.lookup("numberOfSubdomains"));
-
-    word methodOfDivision(decompositionDict.lookupOrDefault<word>("methodOfDivision", "concentric"));
-
-    if(methodOfDivision == "rays")
-    {
-        Info << "Selected rays decomposition method" << endl;
-        #include "decomposeRays.H"
-    }
-    else if(methodOfDivision == "concentricBalanced")
-    {
-        Info << "Selected concentric decomposition method" << endl;
-        #include "decomposeConcentricBalanced.H"
     }
     else
     {
-        Info << "Selected concentric decomposition method" << endl;
-        #include "decomposeConcentric.H"
+        IOdictionary decompositionDict
+        (
+            IOobject
+            (
+                "decomposeParDict",
+                 runTime.system(),
+                 mesh,
+                 IOobject::MUST_READ,
+                 IOobject::NO_WRITE
+            )
+        );
+        
+        Switch preserveCyclics(decompositionDict.lookup("preserveCyclics"));
+        
+        word pistonLayerFacesName
+        (
+            decompositionDict.lookup("pistonLayerFacesName")
+        );
+        
+        wordList cellZonesToDecompose
+        (
+            decompositionDict.lookup("cellZonesToDecompose")
+        );
+        
+        label nSubDomains = readLabel(decompositionDict.lookup("numberOfSubdomains"));
+        
+        word methodOfDivision(decompositionDict.lookupOrDefault<word>("methodOfDivision", "concentric"));
+        
+        if(methodOfDivision == "rays")
+        {
+            Info << "Selected rays decomposition method" << endl;
+            #include "decomposeRays.H"
+        }
+        else if(methodOfDivision == "concentricBalanced")
+        {
+            Info << "Selected concentric decomposition method" << endl;
+            #include "decomposeConcentricBalanced.H"
+        }
+        else
+        {
+            Info << "Selected concentric decomposition method" << endl;
+            #include "decomposeConcentric.H"
+        }
     }
-
+    
+    {
+        IOdictionary decompositionDict
+        (
+            IOobject
+            (
+                "decomposeParDict",
+                 runTime.system(),
+                 mesh,
+                 IOobject::MUST_READ,
+                 IOobject::NO_WRITE
+            )
+        );
+        
+        Switch correctLayeringFaces(decompositionDict.lookupOrDefault<Switch>("correctLayeringFaces", false));
+        
+        if (correctLayeringFaces)
+        {
+            word pistonLayerFacesName
+            (
+                decompositionDict.lookup("pistonLayerFacesName")
+            );
+            
+            Info << "Reallocating cell adressing to have consistent owner-neighbour pairs for face zone " << pistonLayerFacesName << endl;
+            
+            #include "correctLayeringFaces.H"
+        }
+    }
+    
     Info<< "Finised decomposition in = " << runTime.elapsedCpuTime() << " s"
         << "  ClockTime = " << runTime.elapsedClockTime() << " s"
         << nl << endl;
