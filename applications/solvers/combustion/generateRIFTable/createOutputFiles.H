@@ -8,37 +8,40 @@
 
         label curFileIndex = 0;
 
-        forAll(zInterval, iz)
+        if(writeOutputData)
         {
-            forAll(z2Interval, iz2)
+            forAll(zInterval, iz)
             {
+                forAll(z2Interval, iz2)
+                {
 
-                rifDataFiles.set
-                (
-                    curFileIndex,
-                    new OFstream
+                    rifDataFiles.set
                     (
-                        args.path()/"rifData"/
-                        "rifData.Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(p0) +
-                        "bar.T" + Foam::name(tInterval[it]) + "K.Z" +
-                        Foam::name(zInterval[iz])  + ".Z2" + Foam::name(z2Interval[iz2])
-                        + ".dat"
-                    )
-                );
+                        curFileIndex,
+                        new OFstream
+                        (
+                            args.path()/"rifData"/
+                            "rifData.Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(p0) +
+                            "bar.T" + Foam::name(tInterval[it]) + "K.Z" +
+                            Foam::name(zInterval[iz])  + ".Z2" + Foam::name(z2Interval[iz2])
+                            + ".dat"
+                        )
+                    );
 
-                rifTableFiles.set
-                (
-                    curFileIndex,
-                    new OFstream
+                    rifTableFiles.set
                     (
-                        args.path()/"tableData"/
-                        "tableData.Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(p0) +
-                        "bar.T" + Foam::name(tInterval[it]) + "K.Z" +
-                        Foam::name(zInterval[iz])  + ".Z2" + Foam::name(z2Interval[iz2])
-                        + ".dat"
-                    )
-                );
+                        curFileIndex,
+                        new OFstream
+                        (
+                            args.path()/"tableData"/
+                            "tableData.Chi" + Foam::name(ChiInterval[ic]) + ".p" + Foam::name(p0) +
+                            "bar.T" + Foam::name(tInterval[it]) + "K.Z" +
+                            Foam::name(zInterval[iz])  + ".Z2" + Foam::name(z2Interval[iz2])
+                            + ".dat"
+                        )
+                    );
 
-                curFileIndex++;
+                    curFileIndex++;
+                }
             }
         }
