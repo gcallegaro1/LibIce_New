@@ -337,7 +337,8 @@ bool Foam::flatLayerAR::update()
             {
                 p.z() +=
                     deltaZ
-                  * (deckHeight() - p.z())/(deckHeight() - pistonPosition());
+                  //* (deckHeight() - p.z())/(deckHeight() - pistonPosition());
+                  * (deckHeight() - p.z())/(deckHeight() - virtualPistonPosition());
             }
             else
             {

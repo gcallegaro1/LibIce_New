@@ -246,6 +246,8 @@ int main(int argc, char *argv[])
 
             //#include "pvSource.H"
 
+            #include "pvSource.H"
+
             if(!useNormalizedC)
             {
 

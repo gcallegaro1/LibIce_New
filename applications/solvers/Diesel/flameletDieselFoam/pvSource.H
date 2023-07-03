@@ -81,6 +81,15 @@
             pvS
         );
         */
-
-        
-        
+       
+        /*
+        const scalarField& rhoSource = parcels.Srho();
+        forAll(pvS, celli)
+        {
+            if(rhoSource[celli] > SMALL)
+            {
+                pvS[celli] = 0.0;
+            }
+              
+        }
+        */

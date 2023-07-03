@@ -935,7 +935,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
                             }
                             else
                             {
-                                scalar dtStar = (c1-pv0)/max(cDot, VSMALL);
+                                dtStar = (c1-pv0)/max(cDot, VSMALL);
                             }
 
 
