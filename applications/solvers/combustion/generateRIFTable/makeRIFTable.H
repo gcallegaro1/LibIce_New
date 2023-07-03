@@ -148,20 +148,23 @@
                             << interpolatedVirtualY[virtualIndexing::CO][kk] << token::TAB
                             << interpolatedVirtualY[virtualIndexing::H2][kk] << endl;
 */
-
-                rifTableFiles[curFileIndex]
-                            << timeAtCValues[kk] << token::TAB                                      //1
-                            << interpolatedC[kk] << token::TAB                                      //2
-                            << interpolatedVirtualY[virtualIndexing::fuel][kk]<< token::TAB         //3
-                            << interpolatedVirtualY[virtualIndexing::CO2][kk] << token::TAB         //4
-                            << interpolatedVirtualY[virtualIndexing::H2O][kk] << token::TAB         //5
-                            << interpolatedVirtualY[virtualIndexing::O2][kk] << token::TAB          //6
-                            << interpolatedVirtualY[virtualIndexing::N2][kk] << token::TAB          //7
-                            << interpolatedVirtualY[virtualIndexing::CO][kk] << token::TAB          //8
-                            << interpolatedVirtualY[virtualIndexing::H2][kk]  << token::TAB         //9
-                            << equilibriumC[zi][z2i] << token::TAB                                  //10
-                            << interpolatedC[kk] * maxC0[zi][z2i] << token::TAB                     //11
-                            << maxC0[zi][z2i] << endl;                                              //12
+                
+                if(writeOutputData)
+                {
+                    rifTableFiles[curFileIndex]
+                                << timeAtCValues[kk] << token::TAB                                      //1
+                                << interpolatedC[kk] << token::TAB                                      //2
+                                << interpolatedVirtualY[virtualIndexing::fuel][kk]<< token::TAB         //3
+                                << interpolatedVirtualY[virtualIndexing::CO2][kk] << token::TAB         //4
+                                << interpolatedVirtualY[virtualIndexing::H2O][kk] << token::TAB         //5
+                                << interpolatedVirtualY[virtualIndexing::O2][kk] << token::TAB          //6
+                                << interpolatedVirtualY[virtualIndexing::N2][kk] << token::TAB          //7
+                                << interpolatedVirtualY[virtualIndexing::CO][kk] << token::TAB          //8
+                                << interpolatedVirtualY[virtualIndexing::H2][kk]  << token::TAB         //9
+                                << equilibriumC[zi][z2i] << token::TAB                                  //10
+                                << interpolatedC[kk] * maxC0[zi][z2i] << token::TAB                     //11
+                                << maxC0[zi][z2i] << endl;                                              //12
+                }
             }
 
             Info << "rifTableFiles files done" << endl;
