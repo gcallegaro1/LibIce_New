@@ -21,6 +21,10 @@ tabulatedLFS/tabulatedLFS.C
 tabulatedLFS/tabulatedLFSBetaPDF.C
 tabulatedLFS/tabulatedLFSInterpolate.C
 
+tabulatedEGRLFS/tabulatedEGRLFS.C
+tabulatedEGRLFS/tabulatedEGRLFSBetaPDF.C
+tabulatedEGRLFS/tabulatedEGRLFSInterpolate.C
+
 extendedDAdamoLFS/extendedDAdamoLFS.C
 extendedDAdamoLFS/extendedDAdamoLFSBetaPDF.C
 
