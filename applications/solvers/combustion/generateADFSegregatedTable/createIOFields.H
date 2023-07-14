@@ -25,6 +25,9 @@ fileName tablePath(args.path());
 PtrList<scalarIOList> tableData(5+nVirtualSpecies+nOutputSpecies);
 
 {
+    
+    label cMaxIndex = -1;
+    label cMinIndex = -1;
 
     Info << "field = " << prefix+"ADFcDot" << endl;
 
@@ -63,6 +66,7 @@ PtrList<scalarIOList> tableData(5+nVirtualSpecies+nOutputSpecies);
             )
         )
     );
+    cMaxIndex = curLabel;
 
     curLabel++;
 
@@ -81,6 +85,9 @@ PtrList<scalarIOList> tableData(5+nVirtualSpecies+nOutputSpecies);
             )
         )
     );
+    cMinIndex = curLabel;
+
+    tableData[0] /= (tableData[cMaxIndex]-tableData[cMinIndex] + SMALL);
 
     curLabel++;
 
