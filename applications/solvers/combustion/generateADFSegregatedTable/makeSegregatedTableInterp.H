@@ -892,21 +892,31 @@ forAll(pInterval, ip)
                                                 1.0 / 3.0
                                                 *
                                                 (
-                                                    interpolatedValues[0] * pdfValues[0] * cMinus
+                                                    //interpolatedValues[0] * pdfValues[0] * cMinus
+                                                    //+
+                                                    //interpolatedValues[1] * pdfValues[1] * cMinus
+                                                    //+
+                                                    //interpolatedValues[2] * pdfValues[2] * cPlus
+                                                    interpolatedValues[0] * pdfValues[0] 
                                                     +
-                                                    interpolatedValues[1] * pdfValues[1] * cMinus
+                                                    interpolatedValues[1] * pdfValues[1] 
                                                     +
-                                                    interpolatedValues[2] * pdfValues[2] * cPlus
+                                                    interpolatedValues[2] * pdfValues[2] 
                                                 );
 
                                                 scalar meanHeight1OmegaCdot =
                                                 1.0 / 3.0 *
                                                 (
-                                                    interpolatedValues[0] * pdfValues[0] * cMinus
+                                                    //interpolatedValues[0] * pdfValues[0] * cMinus
+                                                    //+
+                                                    //interpolatedValues[2] * pdfValues[2] * cPlus
+                                                    //+
+                                                    //interpolatedValues[3] * pdfValues[3] * cPlus
+                                                    interpolatedValues[0] * pdfValues[0]
                                                     +
-                                                    interpolatedValues[2] * pdfValues[2] * cPlus
+                                                    interpolatedValues[2] * pdfValues[2]
                                                     +
-                                                    interpolatedValues[3] * pdfValues[3] * cPlus
+                                                    interpolatedValues[3] * pdfValues[3]
                                                 );
 
                                                 sumPDFCOmegaDot += areaTr * (meanHeight0OmegaCdot + meanHeight1OmegaCdot);
