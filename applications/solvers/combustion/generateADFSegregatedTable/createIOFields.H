@@ -87,7 +87,10 @@ PtrList<scalarIOList> tableData(5+nVirtualSpecies+nOutputSpecies);
     );
     cMinIndex = curLabel;
 
-    tableData[0] /= (tableData[cMaxIndex]-tableData[cMinIndex] + SMALL);
+    forAll(tableData[0], ti)
+    {
+        tableData[0][ti] /= max(SMALL, tableData[cMaxIndex][ti]-tableData[cMinIndex][ti]);
+    }   
 
     curLabel++;
 
