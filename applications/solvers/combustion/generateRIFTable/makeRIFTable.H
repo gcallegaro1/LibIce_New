@@ -190,7 +190,8 @@
             forAll(interpolatedCdot, i)
             {
 
-                tableData[0][fieldIndexInTable] = interpolatedCdotAbs[i];//interpolatedCdot[i];
+                //tableData[0][fieldIndexInTable] = interpolatedCdotAbs[i];//interpolatedCdot[i];
+                tableData[0][fieldIndexInTable] = interpolatedCdot[i];
                 tableData[1][fieldIndexInTable] = maxC0[zi][z2i];
                 tableData[2][fieldIndexInTable] = c0[zi][z2i];
                 {

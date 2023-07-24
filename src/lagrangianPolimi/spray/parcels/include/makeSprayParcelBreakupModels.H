@@ -33,6 +33,7 @@ License
 #include "ReitzDiwakar.H"
 #include "ReitzKHRT.H"
 #include "KHRT.H"
+#include "KHRTpoli.H"
 #include "eKHRT.H"
 #include "TAB.H"
 #include "ETAB.H"
@@ -48,6 +49,7 @@ License
     makeBreakupModelType(ReitzDiwakar, CloudType);                             \
     makeBreakupModelType(ReitzKHRT, CloudType);                                \
     makeBreakupModelType(KHRT, CloudType);                                     \
+    makeBreakupModelType(KHRTpoli, CloudType);                                     \
     makeBreakupModelType(eKHRT, CloudType);                                     \
     makeBreakupModelType(TAB, CloudType);                                      \
     makeBreakupModelType(ETAB, CloudType);                                     \
