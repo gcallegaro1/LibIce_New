@@ -194,6 +194,7 @@ Foam::ADFflameletLibrary::ADFflameletLibrary
             )
         );
         Info << tableData_[curLabel].name() << endl;
+        Info << "ADF: max pvDot = " << max(tableData_[curLabel]) << endl;
 
     }
 
