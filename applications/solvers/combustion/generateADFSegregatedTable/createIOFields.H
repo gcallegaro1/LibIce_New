@@ -87,11 +87,13 @@ PtrList<scalarIOList> tableData(5+nVirtualSpecies+nOutputSpecies);
     );
     cMinIndex = curLabel;
 
+    /*
     forAll(tableData[0], ti)
     {
         tableData[0][ti] /= max(SMALL, tableData[cMaxIndex][ti]-tableData[cMinIndex][ti]);
     }   
-
+    */
+    
     curLabel++;
 
     tableData.set
@@ -100,7 +102,8 @@ PtrList<scalarIOList> tableData(5+nVirtualSpecies+nOutputSpecies);
         new scalarIOList
         (
             IOobject
-            (
+            (   
+            
                 prefix+"ADFtableSh",
                 runTime.constant(),
                 runTime,
