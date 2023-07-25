@@ -966,23 +966,7 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
             {
                 pvDot[celli] = 0.0;
             }
-            /*
-            if(pvDot[celli] < minPVS)
-            {
-                minPVS = pvDot[celli];
-                cAtMinPVS = ci;
-                ZATMinPVS = zi;
-                TATMinPVS = Tui;
-            }
 
-            if(pvDot[celli] > maxPVS)
-            {
-                maxPVS = pvDot[celli];
-                cAtMaxPVS = ci;
-                ZATMaxPVS = zi;
-                TATMaxPVS = Tui;
-            }
-            */
         }
 
     }
