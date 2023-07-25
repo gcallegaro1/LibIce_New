@@ -8,12 +8,8 @@ scalar cSize = interpolatedC.size();
 scalar z2ADFSize = z2ValuesADF.size();
 
 
-
 scalar minZ = min(zInterval);
 scalar maxZ = max(zInterval);
-
-scalar minZ2 = min(z2ValuesADF);
-scalar maxZ2 = max(z2ValuesADF);
 
 scalar minP = min(pInterval);
 scalar maxP = max(pInterval);
@@ -26,6 +22,9 @@ scalar maxChi = max(ChiInterval);
 
 scalar minC = min(interpolatedC);
 scalar maxC = max(interpolatedC);
+
+scalar minZ2 = min(z2ValuesADF);
+scalar maxZ2 = max(z2ValuesADF);
 
 label curSegregatedLabel = 0;
 
@@ -328,6 +327,7 @@ forAll(pInterval, ip)
                                 cSize
                             );
 
+
                             scalar curCMin =  tableData[1][indexInTable];
                             scalar curCMax =  tableData[2][indexInTable];
 
@@ -356,20 +356,21 @@ forAll(pInterval, ip)
                             )
                             {
 
-
-                                //Info << "case 2" << endl;
-
+                                
+                                Info << "case 2" << endl;
+                                
                                 forAll(segregatedTableData, si)
                                 {
-
+                                    
                                     //Info << "si = " << si << ", segregatedcDotIndex = " << segregatedcDotIndex << endl;
                                     //Info << "cMinIndex = " << cMinIndex << ", cMaxIndex = " << cMaxIndex << ", indexInTable = " << indexInTable << endl;
-
+                                    
                                     if(si == segregatedcDotIndex)
                                     {
                                         scalar cMin0 = tableData[cMinIndex][indexInTable];
                                         scalar cMax0 = tableData[cMaxIndex][indexInTable];
                                         segregatedTableData[si][curSegregatedLabel] = (cMax0 - cMin0) * tableData[si][indexInTable];
+
                                     }
                                     else
                                     {
@@ -558,16 +559,6 @@ forAll(pInterval, ip)
                                 register scalarField sumPDFData(tableData.size(), 0.0);
                                 register scalar sumPDF = 0;
 
-                                /*
-                                Info << "PDF for Zi = " << zInterval[izi] << " Z2i = " << z2Interval[iz2i] << ", c = " << interpolatedC[ici] << endl;
-                                for(register label zvi = 0; zvi < zValuesAboveTol.size(); zvi++)
-                                {
-                                    Info << "Zi = " << zValuesAboveTol[zvi] << " pdf = " <<  pdfValuesZ[zvi]
-                                    << ", cDot = " << cConstantZData[segregatedcDotIndex ][zvi]<< endl;
-                                }
-                                */
-
-
                                 for(register label zvi = 0; zvi < zValuesAboveTol.size() - 1; zvi++)
                                 {
                                     /*
@@ -610,10 +601,9 @@ forAll(pInterval, ip)
 
                                     }
 
-                                    scalar dz = zPlus-zMinus;
+                                    sumPDF += 0.5*(curPDFPlus+curPDFMinus)*(zPlus-zMinus);
 
-                                    //sumPDF += 0.5*(curPDFPlus+curPDFMinus)*(zPlus-zMinus);
-                                    sumPDF += 0.5*(curPDFPlus+curPDFMinus)*dz;
+                                    scalar dz = zPlus-zMinus;
 
                                     forAll(sumPDFData, spdi)
                                     {
@@ -628,12 +618,6 @@ forAll(pInterval, ip)
                                             scalar deltaCMinus = cMaxMinus-cMinMinus;
                                             scalar deltaCPlus = cMaxPlus-cMinPlus;
 
-                                            if(zMinus > zMaxForRR)
-                                            {
-                                                deltaCMinus = 0.0;
-                                                deltaCPlus = 0.0;
-                                            }
-
                                             sumPDFData[spdi]
                                                             +=
                                                                 0.5
@@ -645,21 +629,7 @@ forAll(pInterval, ip)
                                                                 )
                                                                 *
                                                                 dz;
-                                            
-                                            
-                                            /*
-                                            sumPDFData[spdi]
-                                                            +=
-                                                                0.5
-                                                                *
-                                                                (
-                                                                    cConstantZData[spdi][zvi+1]*curPDFPlus
-                                                                    +
-                                                                    cConstantZData[spdi][zvi]*curPDFMinus
-                                                                )
-                                                                *
-                                                                dz;
-                                            */
+
                                         }
                                         else
                                         {
@@ -701,35 +671,13 @@ forAll(pInterval, ip)
                                                 << ", alphaZ = " << alphaZ << ", betaZ = " << betaZ << ", seg = " << z2Interval[iz2i] << endl;
                                     }
                                     */
-
-                                    /*
-                                    if(si == segregatedcDotIndex)
-                                    {
-                                        scalar cMin0 = tableData[cMinIndex][indexInTable];
-                                        scalar cMax0 = tableData[cMaxIndex][indexInTable];
-                                        //scalar cDotADF = (cMax0 - cMin0) * tableData[si][indexInTable];
-                                        scalar cDotADF = tableData[si][indexInTable];
-                                        scalar cDotSeg = segregatedTableData[si][curSegregatedLabel];
-                                        //Info << "cDot = " << cDotSeg << ", ADF cdot = " << cDotADF << endl;
-                                        if(cDotSeg > cDotADF)
-                                        {
-                                            Info    << "cDotSeg > cDotADF: "
-                                                    << "cDot = " << cDotSeg << ", ADF cdot = " << cDotADF
-                                                    << ", Z = " << zInterval[izi]
-                                                    << ", Z2 = " << z2Interval[iz2i]
-                                                    << ", c = " << interpolatedC[ici]
-                                                    << ", sumPDF = " << sumPDFData[si] << ", inv = " << invSumPDF
-                                                    << endl;
-                                        }
-                                    }
-                                    */
                                 }
 
                                 segregatedCOmegaDot[curSegregatedLabel] = curC * tableData[cDotIndex][indexInTable];
 
                                 meanError += abs(zErr);
 
-                                if(zErr > 1e-4)
+                                if(zErr > 1e-2)
                                 {
                                     Info << "zTest = " << zTest << ", curZ = " << curZ
                                             << ", err = " << zErr*100 << " %" << ", alphaZ = " << alphaZ
