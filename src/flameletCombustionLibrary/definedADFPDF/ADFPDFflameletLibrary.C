@@ -787,8 +787,6 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
             zi < ZMaxForLibrary_
             &&
             inTemperatureRange
-            &&
-            !extinguished            
         )
         {
             getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);

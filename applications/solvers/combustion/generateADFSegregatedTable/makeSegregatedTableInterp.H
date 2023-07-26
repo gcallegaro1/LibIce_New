@@ -370,7 +370,9 @@ forAll(pInterval, ip)
                                         scalar cMin0 = tableData[cMinIndex][indexInTable];
                                         scalar cMax0 = tableData[cMaxIndex][indexInTable];
                                         segregatedTableData[si][curSegregatedLabel] = (cMax0 - cMin0) * tableData[si][indexInTable];
-
+                                        
+                                        Info << "cDot = " << segregatedTableData[si][curSegregatedLabel] << endl;
+                                        
                                     }
                                     else
                                     {
@@ -671,6 +673,11 @@ forAll(pInterval, ip)
                                                 << ", alphaZ = " << alphaZ << ", betaZ = " << betaZ << ", seg = " << z2Interval[iz2i] << endl;
                                     }
                                     */
+                                    if(si == segregatedcDotIndex)
+                                    {
+                                        Info << "cDot = " << segregatedTableData[si][curSegregatedLabel] << endl;
+                                    }                                        
+
                                 }
 
                                 segregatedCOmegaDot[curSegregatedLabel] = curC * tableData[cDotIndex][indexInTable];
