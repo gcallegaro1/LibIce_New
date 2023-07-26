@@ -197,7 +197,7 @@ LeungLindstedtJones::LeungLindstedtJones
     mBeta_(coeffsDict_.lookupOrDefault("mBeta", dimensionedScalar("mBeta", dimless, 1))), // 1.0 unity
     TaBeta_(coeffsDict_.lookupOrDefault("TaBeta", dimensionedScalar("TaBeta", dimTemperature, 12100))),
     nBeta_(coeffsDict_.lookupOrDefault("nBeta", dimensionedScalar("nBeta", dimless, 0.5))), // 1.0 unity
-    Cbeta_(coeffsDict_.lookupOrDefault("nBeta", dimensionedScalar("Cbeta", dimless, 9.0))), // 1.0 unity
+    Cbeta_(coeffsDict_.lookupOrDefault("Cbeta", dimensionedScalar("Cbeta", dimless, 9.0))), // 1.0 unity
     Mp_(coeffsDict_.lookupOrDefault("Mp", dimensionedScalar("Mp", dimMass/dimMoles, 12.00))),        //1200-square
     bBeta_(coeffsDict_.lookupOrDefault("bBeta", dimensionedScalar("bBeta",dimensionSet(0, 0.5, -1, 0, 0, 0, 0), 6.0e3))),
 
