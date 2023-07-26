@@ -692,8 +692,8 @@ Foam::SprayParcel<ParcelType>::SprayParcel(const SprayParcel<ParcelType>& p)
     Ur_(p.Ur_),
     kbt_(p.kbt_),
     Vo_(0),
-    eta0_(0),
-    Ro0_(0)
+    eta0_(p.eta0_), //GGG
+    Ro0_(p.Ro0_) //GGG
 {}
 
 
@@ -723,8 +723,8 @@ Foam::SprayParcel<ParcelType>::SprayParcel
     Ur_(p.Ur_),
     kbt_(p.kbt_),
     Vo_(0),
-    eta0_(0),
-    Ro0_(0)
+    eta0_(p.eta0_), //GGG
+    Ro0_(p.Ro0_) //GGG
 {}
 
 

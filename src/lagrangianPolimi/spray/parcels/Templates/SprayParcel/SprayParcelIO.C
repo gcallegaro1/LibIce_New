@@ -64,7 +64,9 @@ Foam::SprayParcel<ParcelType>::SprayParcel
     tcEb_(0.0),
 	Ri0_(0.0),
 	Ur_(0.0, 0.0, 0.0),
-	kbt_(0.0)
+	kbt_(0.0),
+    eta0_(0.0), //GGG
+    Ro0_(0.0) //GGG
     
 {
     if (readFields)
@@ -89,7 +91,9 @@ Foam::SprayParcel<ParcelType>::SprayParcel
             tcEb_ = readScalar(is);
             Ri0_ = readScalar(is);
             is >> Ur_;
-            kbt_ = readScalar(is);            
+            kbt_ = readScalar(is);
+            eta0_ = readScalar(is); //GGG
+            Ro0_ = readScalar(is); //GGG
         }
         else
         {
@@ -253,6 +257,20 @@ void Foam::SprayParcel<ParcelType>::readFields
     );
     c.checkFieldIOobject(c, kbt);
 
+    IOField<scalar> eta0 //GGG
+    (
+        c.fieldIOobject("eta0", IOobject::MUST_READ),
+        write
+    );
+    c.checkFieldIOobject(c, eta0);
+
+    IOField<scalar> Ro0 //GGG
+    (
+        c.fieldIOobject("Ro0", IOobject::MUST_READ),
+        write
+    );
+    c.checkFieldIOobject(c, Ro0);
+
 
     label i = 0;
     forAllIter(typename Cloud<SprayParcel<ParcelType>>, c, iter)
@@ -277,6 +295,8 @@ void Foam::SprayParcel<ParcelType>::readFields
         p.Ri0_ = Ri0[i];
         p.Ur_ = Ur[i];
         p.kbt_ = kbt[i];
+        p.eta0_ = eta0[i]; //GGG
+        p.Ro0_ = Ro0[i]; //GGG
         i++;
     }
 }
@@ -349,6 +369,10 @@ void Foam::SprayParcel<ParcelType>::writeFields
 
     IOField<scalar> kbt(c.fieldIOobject("kbt", IOobject::NO_READ), np);
 
+    IOField<scalar> eta0(c.fieldIOobject("eta0", IOobject::NO_READ), np); //GGG
+
+    IOField<scalar> Ro0(c.fieldIOobject("Ro0", IOobject::NO_READ), np); //GGG
+
     label i = 0;
     forAllConstIter(typename Cloud<SprayParcel<ParcelType>>, c, iter)
     {
@@ -372,6 +396,8 @@ void Foam::SprayParcel<ParcelType>::writeFields
         Ri0[i] = p.Ri0_;
         Ur[i] = p.Ur_;
         kbt[i] = p.kbt_;
+        eta0[i] = p.eta0_; //GGG
+        Ro0[i] = p.Ro0_; //GGG
         i++;
     }
 
@@ -396,6 +422,8 @@ void Foam::SprayParcel<ParcelType>::writeFields
     Ri0.write(write);
     Ur.write(write);
     kbt.write(write);
+    eta0.write(write); //GGG
+    Ro0.write(write); //GGG
 
 }
 
@@ -431,7 +459,9 @@ Foam::Ostream& Foam::operator<<
         << token::SPACE << p.user()
         << token::SPACE << p.Ri0()
         << token::SPACE << p.Ur()
-        << token::SPACE << p.kbt();
+        << token::SPACE << p.kbt()
+        << token::SPACE << p.eta0() //GGG
+        << token::SPACE << p.Ro0(); //GGG
         
     }
     else

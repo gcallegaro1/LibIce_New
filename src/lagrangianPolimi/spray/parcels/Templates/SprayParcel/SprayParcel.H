@@ -265,7 +265,9 @@ public:
             const scalar tcEb,
 			const scalar Ri0,
 			const vector Ur,
-			const scalar kbt
+			const scalar kbt,
+            const scalar eta0, //GGG 
+            const scalar Ro0 //GGG 
         );
 
         //- Construct from Istream
@@ -384,6 +386,12 @@ public:
             //- Return const access
             inline scalar kbt() const;
 
+            //- Return const access
+            inline scalar eta0() const; //GGG
+
+            //- Return const access
+            inline scalar Ro0() const; //GGG
+
         // Edit
 
             //- Return access to initial droplet diameter
@@ -440,6 +448,12 @@ public:
 
             //- Return const access
             inline scalar& kbt();
+
+            //- Return const access
+            inline scalar& eta0(); //GGG
+
+            //- Return const access
+            inline scalar& Ro0(); //GGG
 
         // Main calculation loop
 

@@ -132,7 +132,9 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     tcEb_(0.0),
 	Ri0_(0.0),
 	Ur_(0.0, 0.0, 0.0),
-	kbt_(0.0)
+	kbt_(0.0),
+    eta0_(0.0), //GGG
+    Ro0_(0.0) //GGG
 {}
 
 
@@ -163,7 +165,9 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     tcEb_(0.0),
 	Ri0_(0.0),
 	Ur_(0.0, 0.0, 0.0),
-	kbt_(0.0)
+	kbt_(0.0),
+    eta0_(0.0), //GGG
+    Ro0_(0.0) //GGG
 {}
 
 
@@ -198,7 +202,9 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     const scalar tcEb,
 	const scalar Ri0,
 	const vector Ur,
-	const scalar kbt
+	const scalar kbt,
+    const scalar eta0, //GGG
+    const scalar Ro0 //GGG
 )
 :
     ParcelType
@@ -237,7 +243,9 @@ inline Foam::SprayParcel<ParcelType>::SprayParcel
     tcEb_(tcEb),
 	Ri0_(Ri0),
 	Ur_(Ur),
-	kbt_(kbt)
+	kbt_(kbt),
+    eta0_(eta0), //GGG
+    Ro0_(Ro0) //GGG
 {}
 
 
@@ -375,6 +383,18 @@ inline Foam::scalar Foam::SprayParcel<ParcelType>::Ri0() const
     return Ri0_;
 }
 
+template<class ParcelType> //GGG
+inline Foam::scalar Foam::SprayParcel<ParcelType>::eta0() const
+{
+    return eta0_;
+}
+
+template<class ParcelType> //GGG
+inline Foam::scalar Foam::SprayParcel<ParcelType>::Ro0() const
+{
+    return Ro0_;
+}
+
 template<class ParcelType>
 inline Foam::vector Foam::SprayParcel<ParcelType>::Ur() const
 {
@@ -497,10 +517,22 @@ inline Foam::scalar& Foam::SprayParcel<ParcelType>::user()
 }
 
 
-template<class ParcelType>
+template<class ParcelType> 
 inline Foam::scalar& Foam::SprayParcel<ParcelType>::Ri0()
 {
     return Ri0_;
+}
+
+template<class ParcelType> //GGG
+inline Foam::scalar& Foam::SprayParcel<ParcelType>::eta0()
+{
+    return eta0_;
+}
+
+template<class ParcelType> //GGG
+inline Foam::scalar& Foam::SprayParcel<ParcelType>::Ro0()
+{
+    return Ro0_;
 }
 
 template<class ParcelType>
