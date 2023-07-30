@@ -938,7 +938,11 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                     
                     if(nSteps > nMaxIter_)
                     {
+                        Info << "Warning: solution not converged for Z = " << zi << ", c = " << ci << ", Tu = " << Tui << ", Chi = " << Chii << ", p = " << pi << endl;
                         break;
+                        
+                        
+                        
                     }
 
                 }
