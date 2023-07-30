@@ -39,9 +39,9 @@
         psiReactionThermo_.T().mesh(),
         dimensionedScalar("molFrac", dimless, 0.0),
         zeroGradientFvPatchScalarField::typeName
-    );    
-    
-    
+    );
+
+
     forAll(Ni, i)
     {
 
@@ -198,7 +198,7 @@
                                 *
                                 pow
                                 (
-                                    6.0 * max(rhosFv_[celli],0.0) / rhos_.value(), 2.0/3.0
+                                    6.0 * max(rhosFv_[celli],0.0) / rhos_.value(), 1.0/3.0
                                 )
                                 ,
                                 nBeta_.value()
