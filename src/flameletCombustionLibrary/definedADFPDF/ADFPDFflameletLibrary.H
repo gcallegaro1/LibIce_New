@@ -139,6 +139,8 @@ private:
         
         scalar chiMaxForRR_;
         
+        label nMaxIter_;
+        
         //- Construct as copy (not implemented)
         ADFPDFflameletLibrary(const ADFPDFflameletLibrary&);
 

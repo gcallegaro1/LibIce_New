@@ -137,7 +137,9 @@ Foam::ADFPDFflameletLibrary::ADFPDFflameletLibrary
     
     minChiForTable_(min(ChiInterval_)),
     
-    chiMaxForRR_(libraryDict_.lookupOrDefault("chiMaxForRR",0.0))
+    chiMaxForRR_(libraryDict_.lookupOrDefault("chiMaxForRR",0.0)),
+    
+    nMaxIter_(libraryDict_.lookupOrDefault("nMaxIter", 10000))
 {
     
     if(libraryDict_.found("minChiForTable"))
@@ -725,6 +727,9 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
     scalar ZATMinPVS = 0;
     scalar TATMinPVS = 0;
     */
+    
+    
+    
     forAll(Z, celli)
     {
 
@@ -929,6 +934,11 @@ Foam::tmp<volScalarField> Foam::ADFPDFflameletLibrary::pvSource
                     {
                         scalar dtStar = (c1-pv0)/max(cDot, SMALL);
                         curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
+                    }
+                    
+                    if(nSteps > nMaxIter_)
+                    {
+                        break;
                     }
 
                 }
