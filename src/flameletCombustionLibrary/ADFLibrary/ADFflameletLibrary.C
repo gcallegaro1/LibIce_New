@@ -896,7 +896,7 @@ Foam::tmp<volScalarField> Foam::ADFflameletLibrary::pvSource
                     c0 *= (cMax - cMin);
                     c0 += cMin;
                     
-                    //cDot *= (cMax - cMin);
+                    cDot *= (cMax - cMin);
                     
                     scalar pv1Star = pv0 + cDot * curDt;
                     if(pv1Star > c1)
