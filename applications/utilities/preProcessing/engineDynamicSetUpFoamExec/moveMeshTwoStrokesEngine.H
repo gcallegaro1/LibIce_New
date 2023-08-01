@@ -53,24 +53,66 @@ if(parallelRun)
             }
             else
             {
-                if(ordIVO2 < ordEVC2)
+                if(intakePorts)
                 {
-                    endTime = IVO2;
+                    if(ordFTime < ordEVO2)
+                    {                     
+                        endTime = EVC;
+                    }
+                    else
+                    {
+                        if(ordFTime < ordIVC2)
+                        {
+                            if(ordIVO2 < ordEVC2)
+                            {
+                                endTime = IVO2;
+                            }
+                            else
+                            {
+                                endTime = EVC2;
+                            }
+                        }
+                        else
+                        {
+                            endTime = EVC2;
+                        }
+                    }
                 }
                 else
-                {
-                    endTime = EVC2;
+                {              
+                    if(ordIVO2 < ordEVC2)
+                    {
+                        endTime = IVO2;
+                    }
+                    else
+                    {
+                        endTime = EVC2;
+                    }
                 }
             }
             break;
         case OVERLAP:
             if(ordFTime < ordIVC)
             {
-                endTime = EVC;
+                if(intakePorts && (ordIVC < ordEVC))
+                {
+                    endTime = IVC;
+                }
+                else
+                {
+                    endTime = EVC;
+                }
             }
             else
             {
-                endTime = EVC2;
+                if(intakePorts && (ordIVC2 < ordEVC2))
+                {
+                    endTime = IVC2;
+                }
+                else
+                {
+                    endTime = EVC2;
+                }
             }
             break;
         case NO_OVERLAP:
