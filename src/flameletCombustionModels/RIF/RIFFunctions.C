@@ -116,7 +116,7 @@ void RIF::setInterpolationVectors()
         scalar nIntervals = NPdfInterp_;
 
         if(mag(nInterp_[i+1]-0.9) < SMALL && mag(nInterp_[i]-0.1) < SMALL)
-        {   
+        {
             nIntervals = MPdfInterp_;
         }
 
@@ -424,6 +424,14 @@ void RIF::setVirtualFuelIndexes(const wordList& allSpecies, const wordList& spec
         }
     }
 
+    if(fuelIndexCFD_ == h2IndexCFD_)
+    {
+        hydrogenVirtualFuel_ = true;
+        
+        Info << "Hydrogen fuel detected" << endl;
+        
+    }
+
     fuelIndex_ = -1;
     co2Index_ = -1;
     h2oIndex_ = -1;
@@ -571,14 +579,14 @@ void RIF::checkSpecies()
         const HashTable<List<specieElement>>& specComp =
             dynamicCast<const multiComponentMixture<gasHThermoPhysics>&>(thermo_)
            .specieComposition();
-        
+
         List<List<specieElement> > specieComp(Y_.size());
-        
+
         forAll(specieComp, i)
         {
             specieComp[i] = specComp[this->Y()[i].member()];
         }
-        
+
 
         wordList elementNames(4);
 
@@ -673,11 +681,6 @@ void RIF::checkSpecies()
             }
         }
     }
-
-
-
-
-
 
 }
 

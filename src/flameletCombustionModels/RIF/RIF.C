@@ -384,7 +384,9 @@ RIF::RIF
     coarseFuelInterpolation_(true),
 
     coeffZStoichForVirtualSpecies_(4.0),
-    useCpCvRatioInVirtualSpecies_(false)
+    useCpCvRatioInVirtualSpecies_(false),
+
+    hydrogenVirtualFuel_(false)
 
 {
 
@@ -857,7 +859,9 @@ RIF::RIF
     coarseFuelInterpolation_(true),
 
     coeffZStoichForVirtualSpecies_(4.0),
-    useCpCvRatioInVirtualSpecies_(false)
+    useCpCvRatioInVirtualSpecies_(false),
+
+    hydrogenVirtualFuel_(false)
 
 
 {

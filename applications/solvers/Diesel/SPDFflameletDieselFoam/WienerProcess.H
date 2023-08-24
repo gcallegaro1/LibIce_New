@@ -1,0 +1,232 @@
+
+if(dichotomicVectorsSym)
+{
+    #include "DichotomicVectorsSym.H"
+}
+else
+{
+    #include "DichotomicVectors.H"
+}
+
+volScalarField  gamma = turbulence->nut();
+volScalarField  alpha = thermophysicalTransport->alphaEff()()/rho;
+
+Info << "max gamma = " << max(gamma).value() << ", min gamma = " << min(gamma).value() << endl;
+Info << "max alpha = " << max(alpha).value() << ", min gamma = " << min(alpha).value() << endl;
+
+forAll(gamma, celli)
+{
+    gamma[celli] = max(gamma[celli], SMALL);
+    alpha[celli] = max(alpha[celli], SMALL);
+}
+
+volScalarField::Boundary& gammab = gamma.boundaryFieldRef();
+volScalarField::Boundary& alphab = alpha.boundaryFieldRef();
+
+
+forAll(gammab, patchi)
+{
+    forAll(gammab[patchi], facei)
+    {
+        gammab[patchi][facei] = max(SMALL, gammab[patchi][facei]);
+        alphab[patchi][facei] = max(SMALL, alphab[patchi][facei]);
+    }
+}
+
+volScalarField powGamma = pow(2*gamma,0.5);
+volScalarField powAlpha= pow(2*alpha,0.5);
+
+
+for(label nf = 0; nf <nStochasticFields; nf++)
+{
+
+    Info << "Computing Wiener process for field " << nf << endl;
+
+    volScalarField& Tthermo =  SPDFT[nf];
+    volScalarField& hi = SPDFh[nf];
+
+    volScalarField& Zi = SPDFZ[nf];
+    volScalarField& ci = SPDFc[nf];
+    volScalarField& SPDFTui = SPDFTu[nf];
+    volScalarField& SPDFTi = SPDFT[nf];
+
+// step : Wiener process
+
+    label inertIndex = -1;
+    volScalarField Yt(0.0*Y[0]);
+
+    dimensionedVector dW_sf   = eta_sf[nf]*sqrt(runTime.deltaT());
+
+    // mixture fraction
+    {
+        volScalarField&  Zi = SPDFZ[nf];
+
+        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+
+        forAll(Zi, celli)
+        {
+            if(Zi[celli] > 1e-10)
+            {
+                scalar minMag = min(mag(WienerTerm[celli]), mag(Zi[celli]));
+                WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
+            }
+        }
+
+        Zi += WienerTerm;
+
+        forAll(WienerTerm,icell)
+        {
+            if(Zi[icell] > 1) Zi[icell] = 1;
+            if(Zi[icell] < 0) Zi[icell] = 0;
+        }
+
+        Zi.correctBoundaryConditions();
+
+//        Info << "Max Z for field " << nf << " = " << max(Zi).value() << endl;
+
+    }
+
+    // progress variable
+    {
+        volScalarField&  ci = SPDFc[nf];
+
+        volScalarField WienerTerm = powGamma*( fvc::grad(ci) & dW_sf);
+
+        forAll(ci, celli)
+        {
+            if(ci[celli] > 1e-10)
+            {
+                scalar minMag = min(mag(WienerTerm[celli]), mag(ci[celli]));
+                WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
+            }
+        }
+
+        ci += WienerTerm;
+
+        forAll(WienerTerm,icell)
+        {
+            //if(ci[icell] > 1) ci[icell] = 1;
+            //if(ci[icell] < 0) ci[icell] = 0;
+        }
+
+        ci.correctBoundaryConditions();
+
+//        Info << "Max c for field " << nf << " = " << max(ci).value() << endl;
+
+    }
+
+    #include "updateSPDFComposition.H"
+
+    // for enthalpy
+    {
+        volScalarField&   hSF = SPDFh[nf];
+
+        volScalarField WienerTerm = powAlpha*( fvc::grad(hSF) & dW_sf);
+
+        forAll(hSF, celli)
+        {
+            {
+                scalar minMag = min(mag(WienerTerm[celli]), mag(hSF[celli]));
+                WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
+            }
+        }
+
+        hSF += WienerTerm;
+
+        /*
+        volScalarField MW = 0.*unityField*gasProperties[0].W();
+
+        for(label kk=0;kk<Y.size();kk++)
+        {
+            MW +=  SPDFY[nf][kk] / gasProperties[kk].W();
+        }
+
+        MW = 1./MW;
+        */
+
+        forAll(rho, icell)
+        {
+            gasHThermoPhysics mixture(0.0*gasProperties[0]);
+            //scalarField cs(Y.size(),0.);
+
+            //for(label kk = 0;kk < Y.size();kk++)
+            //{
+            //    cs[kk]   = SPDFY[nf][kk][icell]*MW[icell] / gasProperties[kk].W();
+            //}
+
+            //scalar cTot = sum(cs);
+
+            for(label kk = 0; kk < Y.size(); kk++)
+            {
+                mixture += SPDFY[nf][kk][icell]*gasProperties[kk];
+            }
+
+            hSF[icell]   = max(mixture.Ha(p[icell], 200.),hSF[icell]);
+            hSF[icell]   = min(mixture.Ha(p[icell], 4999.),hSF[icell]);
+        }
+
+        hSF.correctBoundaryConditions();
+
+    }
+
+
+    // for unburnt enthalpy
+    {
+        volScalarField&   huSF = SPDFhu[nf];
+
+        volScalarField WienerTerm = powAlpha*( fvc::grad(huSF) & dW_sf);
+
+        forAll(huSF, celli)
+        {
+            {
+                scalar minMag = min(mag(WienerTerm[celli]), mag(huSF[celli]));
+                WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
+            }
+        }
+
+
+        huSF += WienerTerm;
+
+        /*
+        volScalarField MW = 0.*unityField*gasProperties[0].W();
+
+        for(label kk=0;kk<Y.size();kk++)
+        {
+            MW +=  SPDFYtracers[nf][kk] / gasProperties[kk].W();
+        }
+
+        MW = 1./MW;
+        */
+
+        forAll(rho, icell)
+        {
+            gasHThermoPhysics mixture(0.0*gasProperties[0]);
+            //scalarField cs(Y.size(),0.);
+
+            //for(label kk = 0;kk<Y.size();kk++)
+            //{
+            //    cs[kk]   = SPDFYtracers[nf][kk][icell]*MW[icell] / gasProperties[kk].W();
+            //}
+            //scalar cTot = sum(cs);
+
+            for(label kk=0; kk < Y.size(); kk++)
+            {
+                mixture += SPDFYtracers[nf][kk][icell]*gasProperties[kk];
+            }
+            huSF[icell]   = max(mixture.Ha(p[icell], 200.),huSF[icell]);
+            huSF[icell]   = min(mixture.Ha(p[icell], 4999.),huSF[icell]);
+        }
+
+        huSF.correctBoundaryConditions();
+
+    }
+
+    Info << "Wiener process done for stochastic field " << nf << endl;
+
+    {
+        #include "computeTTu.H"
+    }
+
+//    Info <<"For SF: " << nf << " Wiener processes done " <<tab << eta_sf[nf] << tab << mean_eta << tab << nf <<endl;
+
+}

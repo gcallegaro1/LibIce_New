@@ -242,18 +242,16 @@ int main(int argc, char *argv[])
 			#include "mvConvection.H"
 
 
-//             Pout << "PRE: updating Chi with Zst = " << flamelets.stoichiometricMixtureFraction()  << ", Zst Chi = " << sdr->stoichiometricMixtureFraction() << endl;
+            if(totFuel > minFuelVap)
+            {
 
-//             if(totFuel > minFuelVap)
-//             {
-// 
-//                 if(flamelets->ChiNeeded())
-//                 {
-//                     updateAlphaAndBeta(alphaPDF, betaPDF, Z, Z2);
-//                     sdr->computeFz();
-//                     sdr->computeChiSt();
-//                 }
-//             }
+                if(flamelets.ChiNeeded())
+                {
+                    updateAlphaAndBeta(alphaPDF, betaPDF, Z, Z2);
+                    sdr->computeFz();
+                    sdr->computeChiSt();
+                }
+            }
 
 			#include "ZEqns.H"
 			#include "ZTracersEqn.H"

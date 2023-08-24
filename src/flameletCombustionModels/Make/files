@@ -14,6 +14,7 @@ RIF/RIFCalculateReactionRatesParallel.C
 RIF/RIFCalculateReactionRatesVirtualFuel.C
 RIF/RIFCalculateReactionRatesVirtualFuelParallel.C
 RIF/RIFGetVirtualSpeciesComposition.C
+RIF/RIFGetVirtualSpeciesCompositionH2.C
 RIF/RIFGetOutputData.C
 RIF/RIFFunctions.C
 RIF/RIFAccess.C

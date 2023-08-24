@@ -36,13 +36,22 @@ License
 
 void Foam::gradientSPDFTotalEnthalpyFvPatchScalarField::setFieldNames()
 {
+    
     label sfIndex = -1;
     bool found = false;
     while(!found)
     {
         sfIndex++;
         word curName = "spdfEnthalpysf" + Foam::name(sfIndex);
-        if(this->internalField().name() == curName)
+        word curNameOldTime = "spdfEnthalpysf" + Foam::name(sfIndex) + "_0";
+                        
+        if
+        (
+            this->internalField().name() == curName
+            ||
+            this->internalField().name() == curNameOldTime
+            
+        )
         {
             found = true;
         }
@@ -70,6 +79,7 @@ void Foam::gradientSPDFTotalEnthalpyFvPatchScalarField::setFieldNames()
     {
         YNames_[kk] = "spdf" + thermo.composition().Y()[kk].name() + "sf" + Foam::name(sfIndex);
     }
+
 
 }
 
@@ -143,6 +153,7 @@ Foam::gradientSPDFTotalEnthalpyFvPatchScalarField::gradientSPDFTotalEnthalpyFvPa
 
 void Foam::gradientSPDFTotalEnthalpyFvPatchScalarField::updateCoeffs()
 {
+
     if (updated())
     {
         return;
@@ -252,6 +263,7 @@ void Foam::gradientSPDFTotalEnthalpyFvPatchScalarField::updateCoeffs()
     );
 
     fixedGradientFvPatchScalarField::updateCoeffs();
+
 }
 
 

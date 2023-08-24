@@ -274,6 +274,16 @@ TypeName("dualFuelFlameletCombustionLibrary");
 		return fuelIndexes_;
 	}
 
+    bool ChiNeeded() const
+    {
+        return 
+        (
+            flameletsFuel1_->ChiNeeded() 
+            || 
+            flameletsFuel2_->ChiNeeded()
+        );
+    }   
+
 };
 
 

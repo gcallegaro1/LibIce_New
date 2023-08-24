@@ -332,6 +332,8 @@ private:
         scalar coeffZStoichForVirtualSpecies_;
         Switch useCpCvRatioInVirtualSpecies_;
 
+        Switch hydrogenVirtualFuel_;
+
         //
         void setParallelVectors();
 
@@ -608,55 +610,6 @@ public:
 
             );
 
-    
-            /*
-            virtual void MZUpdateChemicalCompositionVirtualFuel
-            (
-                const scalarField& Z,
-                const scalarField& Z2,
-                const scalarField& alpha,
-                const scalarField& beta,
-                label nActiveCells,
-                PtrList<scalarField>& YCFD,
-                PtrList<scalarField>& Youtput,
-                const volScalarField& XSt,
-                scalarField& sootCFD,
-                scalarField& nsoot,
-                scalarField& fv,
-                const wordList& speciesToIntegrate,
-                const word& fuelName,
-                const scalar& cFuel,
-                const scalar& hFuel,
-                const scalar& oFuel,
-                const scalar& nFuel,
-                const scalar& stoichiometricMixtureFraction
-            );
-            */
-    
-            /*
-            virtual void MZUpdateChemicalCompositionParallelVirtualFuel
-            (
-                const scalarField& Z,
-                const scalarField& Z2,
-                const scalarField& alpha,
-                const scalarField& beta,
-                label nActiveCells,
-                PtrList<scalarField>& YCFD,
-                PtrList<scalarField>& Youtput,
-                const volScalarField& XSt,
-                scalarField& sootCFD,
-                scalarField& nsoot,
-                scalarField& fv,
-                const wordList& speciesToIntegrate,
-                const word& fuelName,
-                const scalar& cFuel,
-                const scalar& hFuel,
-                const scalar& oFuel,
-                const scalar& nFuel,
-                const scalar& stoichiometricMixtureFraction
-            );
-            */
-
             scalarField computePureMixingSolution
             (
                 const scalar& Z,
@@ -743,7 +696,7 @@ public:
             {
                 return virtualH2Z_;
             }
-  
+
             // access fields for flameletList
 
             virtual label fuelIndexCFD() const;
@@ -1004,6 +957,15 @@ public:
         virtual void updateInterpolationVectors();
 
         virtual void getVirtualSpeciesComposition
+        (
+            scalar cFuel,
+            scalar hFuel,
+            scalar oFuel,
+            scalar nFuel,
+            scalar stoichiometricMixtureFraction
+        );
+
+        void getVirtualSpeciesCompositionH2
         (
             scalar cFuel,
             scalar hFuel,

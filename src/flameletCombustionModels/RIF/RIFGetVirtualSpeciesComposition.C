@@ -47,6 +47,18 @@ void RIF::getVirtualSpeciesComposition
 )
 {
 
+    if(hydrogenVirtualFuel_)
+    {
+        getVirtualSpeciesCompositionH2
+        (
+            cFuel,
+            hFuel,
+            oFuel,
+            nFuel,
+            stoichiometricMixtureFraction
+        );
+    }
+
     scalar maxFuelErr = 0;
     scalar maxCOErr = 0;
     scalar maxCO2Err = 0;
@@ -169,25 +181,6 @@ void RIF::getVirtualSpeciesComposition
             virtualFuelSystem[4][5] = 1.0; // co on sumY
             virtualFuelSystem[4][6] = 1.0; // h2 on sumY
 
-/*
-
-            virtualFuelSystem[4][0] = gasProperties_[fuelIndex_].W() * (gasProperties_[fuelIndex_].Cv(pi, Ti) - Cvi); // fuel
-            virtualFuelSystem[4][1] = gasProperties_[co2Index_].W() * (gasProperties_[co2Index_].Cv(pi, Ti) - Cvi); // co2
-            virtualFuelSystem[4][2] = gasProperties_[h2oIndex_].W() * (gasProperties_[h2oIndex_].Cv(pi, Ti) - Cvi); // h2o
-            virtualFuelSystem[4][3] = gasProperties_[o2Index_].W() * (gasProperties_[o2Index_].Cv(pi, Ti) - Cvi); // o2
-            virtualFuelSystem[4][4] = gasProperties_[n2Index_].W() * (gasProperties_[n2Index_].Cv(pi, Ti) - Cvi); // n2
-            virtualFuelSystem[4][5] = gasProperties_[coIndex_].W() * (gasProperties_[coIndex_].Cv(pi, Ti) - Cvi); // co
-            virtualFuelSystem[4][6] = gasProperties_[h2Index_].W() * (gasProperties_[h2Index_].Cv(pi, Ti) - Cvi); // h2
-
-            virtualFuelSystem[4][0] = gasProperties_[fuelIndex_].W() * (gasProperties_[fuelIndex_].G(pi, Ti) - Gi); // fuel
-            virtualFuelSystem[4][1] = gasProperties_[co2Index_].W() * (gasProperties_[co2Index_].G(pi, Ti) - Gi); // co2
-            virtualFuelSystem[4][2] = gasProperties_[h2oIndex_].W() * (gasProperties_[h2oIndex_].G(pi, Ti) - Gi); // h2o
-            virtualFuelSystem[4][3] = gasProperties_[o2Index_].W() * (gasProperties_[o2Index_].G(pi, Ti) - Gi); // o2
-            virtualFuelSystem[4][4] = gasProperties_[n2Index_].W() * (gasProperties_[n2Index_].G(pi, Ti) - Gi); // n2
-            virtualFuelSystem[4][5] = gasProperties_[coIndex_].W() * (gasProperties_[coIndex_].G(pi, Ti) - Gi); // co
-            virtualFuelSystem[4][6] = gasProperties_[h2Index_].W() * (gasProperties_[h2Index_].G(pi, Ti) - Gi); // h2
-*/
-
             virtualFuelSystem[5][0] = gasProperties_[fuelIndex_].W() * (gasProperties_[fuelIndex_].Ha(pi, Ti) - Hi); // fuel
             virtualFuelSystem[5][1] = gasProperties_[co2Index_].W() * (gasProperties_[co2Index_].Ha(pi, Ti) - Hi); // co2
             virtualFuelSystem[5][2] = gasProperties_[h2oIndex_].W() * (gasProperties_[h2oIndex_].Ha(pi, Ti) - Hi); // h2o
@@ -222,7 +215,6 @@ void RIF::getVirtualSpeciesComposition
             virtualFuelSystem.source()[2] = So;
             virtualFuelSystem.source()[3] = Sn;
             virtualFuelSystem.source()[4] = 1.0; // SumY = 1.0
-//            virtualFuelSystem.source()[4] = 0;
             virtualFuelSystem.source()[5] = 0;
             virtualFuelSystem.source()[6] = 0;
 
@@ -253,17 +245,6 @@ void RIF::getVirtualSpeciesComposition
             virtualCOZ_[RIFcelli] = virtualCOi*gasProperties_[coIndex_].W()/totMass;
             virtualH2Z_[RIFcelli] = virtualH2i*gasProperties_[h2Index_].W()/totMass;
 
-
-/*
-            Info << "\n" << endl;
-            Info << "virtualFuelZ = " << virtualFuelZ_[RIFcelli] << ", Y = " << Y_[fuelIndex_][RIFcelli] << endl;
-            Info << "virtualCO2Z = " << virtualCO2Z_[RIFcelli] << ", Y = " << Y_[co2Index_][RIFcelli] <<  endl;
-            Info << "virtualH2OZ = " << virtualH2OZ_[RIFcelli] << ", Y = " << Y_[h2oIndex_][RIFcelli] << endl;
-            Info << "virtualO2Z = " << virtualO2Z_[RIFcelli] << ", Y = " << Y_[o2Index_][RIFcelli] << endl;
-            Info << "virtualN2Z = " << virtualN2Z_[RIFcelli] << ", Y = " << Y_[n2Index_][RIFcelli] << endl;
-            Info << "virtualCOZ = " << virtualCOZ_[RIFcelli] << ", Y = " << Y_[coIndex_][RIFcelli] << endl;
-            Info << "virtualH2Z = " << virtualH2Z_[RIFcelli] << ", Y = " << Y_[h2Index_][RIFcelli] << endl;
-*/
         }
         else
         {
@@ -445,19 +426,11 @@ void RIF::getVirtualSpeciesComposition
 
             scalar Cpi = mixture.Cp(pi, Ti);
 
-            //scalar Cvi = mixture.Cv(pi, Ti);
-
-            //scalar newTi = mixture.THa(Hi, pi, 1000.);
-
-    //        Info << "Hi = " << Hi << ", HiFromSpecies = " << HiFromSpecies << endl;
-
             scalar zi = 0.0;
             if(rho_.mesh().boundaryMesh()[patchi].name() == fuelInletName_)
             {
                 zi = 1.0;
             }
-
-    //        Info << "Ti = " << Ti << ", Zi = " << zi << endl;
 
             if(zi < 4.0 * stoichiometricMixtureFraction)
             {
@@ -504,15 +477,6 @@ void RIF::getVirtualSpeciesComposition
                 virtualFuelSystem[4][5] = 1.0; // co on sumY
                 virtualFuelSystem[4][6] = 1.0; // h2 on sumY
 
-/*
-                virtualFuelSystem[4][0] = gasProperties_[fuelIndex_].W() * (gasProperties_[fuelIndex_].Cv(pi, Ti) - Cvi); // fuel
-                virtualFuelSystem[4][1] = gasProperties_[co2Index_].W() * (gasProperties_[co2Index_].Cv(pi, Ti) - Cvi); // co2
-                virtualFuelSystem[4][2] = gasProperties_[h2oIndex_].W() * (gasProperties_[h2oIndex_].Cv(pi, Ti) - Cvi); // h2o
-                virtualFuelSystem[4][3] = gasProperties_[o2Index_].W() * (gasProperties_[o2Index_].Cv(pi, Ti) - Cvi); // o2
-                virtualFuelSystem[4][4] = gasProperties_[n2Index_].W() * (gasProperties_[n2Index_].Cv(pi, Ti) - Cvi); // n2
-                virtualFuelSystem[4][5] = gasProperties_[coIndex_].W() * (gasProperties_[coIndex_].Cv(pi, Ti) - Cvi); // co
-                virtualFuelSystem[4][6] = gasProperties_[h2Index_].W() * (gasProperties_[h2Index_].Cv(pi, Ti) - Cvi); // h2
-*/
                 virtualFuelSystem[5][0] = gasProperties_[fuelIndex_].W() * (gasProperties_[fuelIndex_].Ha(pi, Ti) - Hi); // fuel
                 virtualFuelSystem[5][1] = gasProperties_[co2Index_].W() * (gasProperties_[co2Index_].Ha(pi, Ti) - Hi); // co2
                 virtualFuelSystem[5][2] = gasProperties_[h2oIndex_].W() * (gasProperties_[h2oIndex_].Ha(pi, Ti) - Hi); // h2o
@@ -534,7 +498,6 @@ void RIF::getVirtualSpeciesComposition
                 virtualFuelSystem.source()[2] = So;
                 virtualFuelSystem.source()[3] = Sn;
                 virtualFuelSystem.source()[4] = 1.0; // SumY = 1.0
-//                virtualFuelSystem.source()[4] = 0.0; // SumY = 1.0
                 virtualFuelSystem.source()[5] = 0;
                 virtualFuelSystem.source()[6] = 0;
 

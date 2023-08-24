@@ -224,6 +224,9 @@ Foam::volScalarField Foam::dualFuelFlameletCombustionLibrary::pvSource
 //     volScalarField Zc1 = ZFuel1/(ZFuel1 + A1 + SMALL); // CORRECTED MIXTURE FRACTION FOR FUEL 1
 //     volScalarField Zc2 = ZFuel2/(ZFuel2 + A2 + SMALL);
 	
+	
+	Info << "pvSource1" << endl;
+	
 	volScalarField pvSource1 =
 	flameletsFuel1_->pvSource
 	(
@@ -240,6 +243,9 @@ Foam::volScalarField Foam::dualFuelFlameletCombustionLibrary::pvSource
 		h,
 		Sh
 	);
+
+	Info << "pvSource1 done" << endl;
+	Info << "pvSource2" << endl;
 
 	volScalarField pvSource2 =
 	flameletsFuel2_->pvSource
@@ -258,7 +264,37 @@ Foam::volScalarField Foam::dualFuelFlameletCombustionLibrary::pvSource
 		Sh
 	);
 
-	volScalarField ZRatio = ZFuel1/(ZFuel1+ZFuel2+SMALL);
+	Info << "pvSource2 done" << endl;
+    
+    volScalarField ZRatio
+    (
+		IOobject
+		(       
+			"ZRatio",
+			Z().time().timeName(),
+			Z.mesh(),
+			IOobject::NO_READ,
+			IOobject::NO_WRITE
+		),
+		Z.mesh(),
+		dimensionedScalar("zero",dimless, 0.0),
+		zeroGradientFvPatchScalarField::typeName    
+    );
+
+	//volScalarField ZRatio = ZFuel1/(ZFuel1+ZFuel2+SMALL);
+    
+    //Pout << "max Z1 = " << max(ZFuel1.internalField()) << ", min Z1 = " << min(ZFuel1.internalField()) << endl;
+    //Pout << "max Z2 = " << max(ZFuel2.internalField()) << ", min Z2 = " << min(ZFuel2.internalField()) << endl;
+    
+    forAll(ZRatio, celli)
+    {
+        ZRatio[celli] = max(0.0, min(ZFuel1[celli],1.0)) / max(SMALL, ZFuel1[celli]+ZFuel2[celli]);        
+        //Pout << "Zratio = " << ZRatio[celli] << endl;
+    }
+
+    Info << "pre: max ZRatio = " << max(ZRatio).value() << ", min ZRatio = " << min(ZRatio).value() << endl;
+    
+    ZRatio.correctBoundaryConditions();
 
 	return ZRatio*pvSource1 + (1.0 - ZRatio)*pvSource2;
 

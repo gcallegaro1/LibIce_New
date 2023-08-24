@@ -619,10 +619,6 @@ void Foam::ADFflameletLibrary::updateComposition
        // Info << "Updating 10 " << endl;
         Y[i].correctBoundaryConditions();
     }
-    forAll(Youtput, i)
-    {
-        Info << "Youtput = " << Youtput[i].name() << ", max = " << max(Youtput[i]) << ", min = " << min(Youtput[i]) << endl;
-    }
 
 }
 

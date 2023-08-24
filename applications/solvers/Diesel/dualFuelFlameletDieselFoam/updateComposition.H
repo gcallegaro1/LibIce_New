@@ -336,6 +336,9 @@ Info << "Updating composition end" << endl;
 
 	if(!flamelets.assumeMixingLine())
 	{
+	    
+	    Info << "mixing line off" << endl;
+	    
 		flamelets.updateComposition
 		(
 			ZFuel1,
@@ -353,6 +356,9 @@ Info << "Updating composition end" << endl;
 	}
 	else
 	{
+
+	    Info << "mixing line on" << endl;
+
 		flamelets.updateComposition
 		(
 			0.0*ZFuel1,

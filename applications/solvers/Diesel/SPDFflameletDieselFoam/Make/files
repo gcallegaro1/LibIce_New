@@ -1,0 +1,3 @@
+SPDFflameletDieselFoam.C
+
+EXE = $(POLIMI_APPBIN)/SPDFflameletDieselFoam
