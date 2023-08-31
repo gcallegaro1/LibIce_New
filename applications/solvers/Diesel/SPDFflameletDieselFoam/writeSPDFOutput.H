@@ -51,6 +51,16 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
 maxSPDFC << endl;
 
+maxSPDFTOut << runTime.timeName();
+
+for(label nf = 0; nf < nStochasticFields; nf++)
+{
+    maxSPDFTOut << "\t" << max(SPDFT[nf]).value() ;
+}
+
+maxSPDFTOut << endl;
+
+
 PtrList<scalarField> spdfMass1(nStochasticFields);
 
 forAll(spdfMass1, nf)

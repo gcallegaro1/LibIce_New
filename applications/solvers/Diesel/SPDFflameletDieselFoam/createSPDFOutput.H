@@ -45,3 +45,6 @@ OFstream iterOut(path/"iterOut.Bomb");
 OFstream maxSPDFC(path/"spdfMaxC.Bomb");
 
 OFstream spdfRoHROut(path/"spdfRoHR.Bomb");
+
+OFstream maxSPDFTOut(path/"spdfMaxT.Bomb");
+
