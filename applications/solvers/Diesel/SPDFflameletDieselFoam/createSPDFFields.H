@@ -309,7 +309,9 @@ forAll(WienerWalkEachField_Out, nsf)
 WienerWalk_out << "# time " <<tab<< " x-direction "<<tab<< "y-direction"<<tab<<"z-direction"<< tab<<" mean " <<endl;
 Switch dichotomicVectorsSym(combustionProperties.lookupOrDefault(("dichotomicVectorsSym"), false));
 
-/*
+
+#ifdef _dualFuelDualTable
+
 volScalarField magGradRho
 (
     IOobject
@@ -323,4 +325,5 @@ volScalarField magGradRho
     mesh,
     dimensionedScalar("zero", dimDensity/dimLength, 0.0)
 );
-*/
+
+#endif
