@@ -1,3 +1,5 @@
+magGradRho = mag(fvc::grad(rho));
+
 Zav << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Z).value() << endl;
 SPDFZav << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*SPDFZMean).value() << endl;
 

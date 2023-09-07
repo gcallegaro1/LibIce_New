@@ -309,6 +309,7 @@ int main(int argc, char *argv[])
         dpdt = fvc::ddt(p);
         dpdtAv = dpdt.weightedAverage(mesh.V()).value();
 
+        magGradRho = mag(fvc::grad(rho));
 
         runTime.write();
 

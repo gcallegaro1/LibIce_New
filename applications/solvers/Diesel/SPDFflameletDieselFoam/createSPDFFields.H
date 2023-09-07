@@ -309,3 +309,17 @@ forAll(WienerWalkEachField_Out, nsf)
 WienerWalk_out << "# time " <<tab<< " x-direction "<<tab<< "y-direction"<<tab<<"z-direction"<< tab<<" mean " <<endl;
 Switch dichotomicVectorsSym(combustionProperties.lookupOrDefault(("dichotomicVectorsSym"), false));
 
+volScalarField magGradRho
+(
+    IOobject
+    (
+        "magGradRho",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimDensity/dimLength, 0.0)
+);
+

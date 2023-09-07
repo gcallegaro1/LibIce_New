@@ -328,4 +328,18 @@ dimensionedScalar rhoMin
     )
 );
 
+volScalarField magGradRho
+(
+    IOobject
+    (
+        "magGradRho",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimDensity/dimLength, 0.0)
+);
+
 
