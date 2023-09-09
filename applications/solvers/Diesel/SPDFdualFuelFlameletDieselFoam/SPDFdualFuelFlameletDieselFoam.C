@@ -317,17 +317,23 @@ int main(int argc, char *argv[])
 
             #include "ZEqns.H"
             #include "ZTracersEqn.H"
-
+            
             #include "advDiffReact.H"
 
             #include "computeSPDFCp.H"
-
-            #include "mixing.H"
-
+            
+            if(nStochasticFields > 1)
+            {
+                #include "mixing.H"
+            }
+            
             #include "computeSPDFCp.H"
 
-            #include "WienerProcess.H"
-
+            if(nStochasticFields > 1)
+            {
+                #include "WienerProcess.H"
+            }
+            
             Info << "pre updateHsY" << endl;
             {
                 #include "updateHsY.H"
