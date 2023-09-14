@@ -42,7 +42,13 @@ void Foam::gradientSPDFTotalUnburntEnthalpyFvPatchScalarField::setFieldNames()
     {
         sfIndex++;
         word curName = "spdfUnburntEnthalpysf" + Foam::name(sfIndex);
-        if(this->internalField().name() == curName)
+        word curNameOldTime = "spdfUnburntEnthalpysf" + Foam::name(sfIndex) + "_0";
+        if
+        (
+            this->internalField().name() == curName
+            ||
+            this->internalField().name() == curNameOldTime
+        )
         {
             found = true;
         }

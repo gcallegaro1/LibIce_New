@@ -43,7 +43,13 @@ void Foam::fixedSPDFTotalEnthalpyFvPatchScalarField::setFieldNames()
     {
         sfIndex++;
         word curName = "spdfEnthalpysf" + Foam::name(sfIndex);
-        if(this->internalField().name() == curName)
+        word curNameOldTime = "spdfEnthalpysf" + Foam::name(sfIndex) + "_0";
+        if
+        (
+            this->internalField().name() == curName
+            ||
+            this->internalField().name() == curNameOldTime
+        )
         {
             found = true;
         }
