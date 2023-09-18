@@ -223,26 +223,6 @@
     */
 
 
-    tmp<volScalarField> tnoC
-    (
-        new volScalarField
-        (
-            IOobject
-            (
-                "zeroPv",
-                runTime.timeName(),
-                mesh,
-                IOobject::NO_READ,
-                IOobject::AUTO_WRITE
-            ),
-            0.0 * c
-        )
-    );
-
-    volScalarField& noC = tnoC.ref();
-
-
-    PtrList<volScalarField> Yout(0);
 
     #ifdef _dualFuelDualTable
     if(!flamelets.assumeMixingLine())
@@ -250,6 +230,27 @@
     if(!flamelets->assumeMixingLine())
     #endif
     {
+
+        tmp<volScalarField> tnoC
+        (
+            new volScalarField
+            (
+                IOobject
+                (
+                    "zeroPv",
+                    runTime.timeName(),
+                    mesh,
+                    IOobject::NO_READ,
+                    IOobject::AUTO_WRITE
+                ),
+                0.0 * c
+            )
+        );
+
+        volScalarField& noC = tnoC.ref();
+
+        PtrList<volScalarField> Yout(0);
+
         #ifdef _dualFuelDualTable
         flamelets.updateComposition
         (
@@ -282,6 +283,10 @@
     }
     else
     {
+
+        // do nothing, no need to update composition for Z=0
+
+        /*
         #ifdef _dualFuelDualTable
         flamelets.updateComposition
         (
@@ -311,6 +316,7 @@
             p
         );
         #endif
+        */
     }
 
     {

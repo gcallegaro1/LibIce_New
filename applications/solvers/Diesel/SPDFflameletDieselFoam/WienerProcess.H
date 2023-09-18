@@ -23,7 +23,6 @@ forAll(gamma, celli)
 volScalarField::Boundary& gammab = gamma.boundaryFieldRef();
 volScalarField::Boundary& alphab = alpha.boundaryFieldRef();
 
-
 forAll(gammab, patchi)
 {
     forAll(gammab[patchi], facei)
@@ -33,11 +32,10 @@ forAll(gammab, patchi)
     }
 }
 
-volScalarField powGamma = pow(2*gamma,0.5);
-volScalarField powAlpha= pow(2*alpha,0.5);
+volScalarField powGamma = pow(2.0*gamma, 0.5);
+volScalarField powAlpha= pow(2.0*alpha, 0.5);
 
-
-for(label nf = 0; nf <nStochasticFields; nf++)
+for(label nf = 0; nf < nStochasticFields; nf++)
 {
 
     Info << "Computing Wiener process for field " << nf << endl;
@@ -55,7 +53,7 @@ for(label nf = 0; nf <nStochasticFields; nf++)
     label inertIndex = -1;
     volScalarField Yt(0.0*Y[0]);
 
-    dimensionedVector dW_sf   = eta_sf[nf]*sqrt(runTime.deltaT());
+    dimensionedVector dW_sf = eta_sf[nf]*sqrt(runTime.deltaT());
 
     // mixture fraction
     {
@@ -82,9 +80,65 @@ for(label nf = 0; nf <nStochasticFields; nf++)
 
         Zi.correctBoundaryConditions();
 
-//        Info << "Max Z for field " << nf << " = " << max(Zi).value() << endl;
+    }
+
+    #ifdef _dualFuelDualTable
+
+    // mixture fraction fuel 1
+    {
+        volScalarField&  Zi = SPDFZFuel1[nf];
+
+        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+
+        forAll(Zi, celli)
+        {
+            if(Zi[celli] > 1e-10)
+            {
+                scalar minMag = min(mag(WienerTerm[celli]), mag(Zi[celli]));
+                WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
+            }
+        }
+
+        Zi += WienerTerm;
+
+        forAll(WienerTerm,icell)
+        {
+            if(Zi[icell] > 1) Zi[icell] = 1;
+            if(Zi[icell] < 0) Zi[icell] = 0;
+        }
+
+        Zi.correctBoundaryConditions();
 
     }
+
+    // mixture fraction fuel 2
+    {
+        volScalarField&  Zi = SPDFZFuel2[nf];
+
+        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+
+        forAll(Zi, celli)
+        {
+            if(Zi[celli] > 1e-10)
+            {
+                scalar minMag = min(mag(WienerTerm[celli]), mag(Zi[celli]));
+                WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
+            }
+        }
+
+        Zi += WienerTerm;
+
+        forAll(WienerTerm,icell)
+        {
+            if(Zi[icell] > 1) Zi[icell] = 1;
+            if(Zi[icell] < 0) Zi[icell] = 0;
+        }
+
+        Zi.correctBoundaryConditions();
+
+    }
+
+    #endif
 
     // progress variable
     {
@@ -103,15 +157,7 @@ for(label nf = 0; nf <nStochasticFields; nf++)
 
         ci += WienerTerm;
 
-        forAll(WienerTerm,icell)
-        {
-            //if(ci[icell] > 1) ci[icell] = 1;
-            //if(ci[icell] < 0) ci[icell] = 0;
-        }
-
         ci.correctBoundaryConditions();
-
-//        Info << "Max c for field " << nf << " = " << max(ci).value() << endl;
 
     }
 
@@ -133,28 +179,9 @@ for(label nf = 0; nf <nStochasticFields; nf++)
 
         hSF += WienerTerm;
 
-        /*
-        volScalarField MW = 0.*unityField*gasProperties[0].W();
-
-        for(label kk=0;kk<Y.size();kk++)
-        {
-            MW +=  SPDFY[nf][kk] / gasProperties[kk].W();
-        }
-
-        MW = 1./MW;
-        */
-
         forAll(rho, icell)
         {
             gasHThermoPhysics mixture(0.0*gasProperties[0]);
-            //scalarField cs(Y.size(),0.);
-
-            //for(label kk = 0;kk < Y.size();kk++)
-            //{
-            //    cs[kk]   = SPDFY[nf][kk][icell]*MW[icell] / gasProperties[kk].W();
-            //}
-
-            //scalar cTot = sum(cs);
 
             for(label kk = 0; kk < Y.size(); kk++)
             {
@@ -187,27 +214,9 @@ for(label nf = 0; nf <nStochasticFields; nf++)
 
         huSF += WienerTerm;
 
-        /*
-        volScalarField MW = 0.*unityField*gasProperties[0].W();
-
-        for(label kk=0;kk<Y.size();kk++)
-        {
-            MW +=  SPDFYtracers[nf][kk] / gasProperties[kk].W();
-        }
-
-        MW = 1./MW;
-        */
-
         forAll(rho, icell)
         {
             gasHThermoPhysics mixture(0.0*gasProperties[0]);
-            //scalarField cs(Y.size(),0.);
-
-            //for(label kk = 0;kk<Y.size();kk++)
-            //{
-            //    cs[kk]   = SPDFYtracers[nf][kk][icell]*MW[icell] / gasProperties[kk].W();
-            //}
-            //scalar cTot = sum(cs);
 
             for(label kk=0; kk < Y.size(); kk++)
             {
