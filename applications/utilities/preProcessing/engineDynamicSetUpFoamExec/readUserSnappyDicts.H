@@ -6,19 +6,20 @@ if(debug)
 }
 
 word userDefSnappyDict = "snappyDict_"+currPhaseName;
-scalar lastSnappyTime = -1.0;      
+scalar lastSnappyTime = -1.0;   
+word userDefSnappyTime = "";   
 
 DIR *dir; 
 struct dirent *diread;
 
 
-if ((dir = opendir("system/meshControl/snappyHexMeshDict/")) != nullptr) 
+if ((dir = opendir(pathForSnappyDictsChar)) != nullptr) 
 {
     while ((diread = readdir(dir)) != nullptr) 
     {
         if(debug)
         {
-            Info << "    foundFile in system/meshControl/snappyHexMeshDict/: " << diread->d_name << endl;
+            Info << "    foundFile in " << pathForSnappyDicts << ": " << diread->d_name << endl;
         }
         
         //- Search for snappyDict files only
@@ -198,15 +199,17 @@ if ((dir = opendir("system/meshControl/snappyHexMeshDict/")) != nullptr)
                                 {                        
                                     word newSnappyName = "snappyDict_"+currPhaseName+"_"+stringUserCACorr;
                                     
-                                    cmd = "mv system/meshControl/snappyHexMeshDict/"+origSnappyName+" ";
-                                    cmd += "system/meshControl/snappyHexMeshDict/"+newSnappyName;
+                                    cmd = "mv "+pathForSnappyDicts+origSnappyName+" ";
+                                    cmd += pathForSnappyDicts+newSnappyName;
                                     systemc(cmd,debug,writeOnlyCommands);                                    
                                                                    
-                                    userDefSnappyDict = newSnappyName;                                    
+                                    userDefSnappyDict = newSnappyName;  
+                                    userDefSnappyTime = stringUserCACorr;
                                 }
                                 else
                                 {
-                                    userDefSnappyDict = origSnappyName;                  
+                                    userDefSnappyDict = origSnappyName;
+                                    userDefSnappyTime = stringUserCA;                 
                                 }
                                 
                                 lastSnappyTime = resUserCACorr;

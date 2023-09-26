@@ -87,6 +87,7 @@ int systemc(const std::string& command, bool funcDebug=false, bool writeOnly = f
 
     int res = -1;
 
+/*// REMOVED progress.txt file
     ofstream progress;
     if (exists(progressFile))
     {
@@ -113,8 +114,11 @@ int systemc(const std::string& command, bool funcDebug=false, bool writeOnly = f
     Info << endl;
 
     progress.open(progressFile.c_str(),std::fstream::app);
+*/
 
     res = system(command);
+
+/*// REMOVED progress.txt file
     if (res > 0 && !(mustGoOn))
     {
         progress.close();
@@ -128,6 +132,7 @@ int systemc(const std::string& command, bool funcDebug=false, bool writeOnly = f
     progress << "\n";
 
     progress.close();
+*/
 
     return res;
 }
@@ -152,6 +157,52 @@ scalar roundScalar(scalar x, label placesAfterComma, bool funcDebug=false)
 }
 
 
+bool emptyFile(std::ifstream& pFile)
+{
+    return pFile.peek() == std::ifstream::traits_type::eof();
+}
+    
+    
+bool identicalFiles(word filePathA, word filePathB, word basicFolderPath, bool funcDebug=false)
+{
+    //- Run "diff" command and print the output on a file
+    string cmd = "diff "+filePathA;
+    cmd += " "+filePathB;
+    cmd += " > "+basicFolderPath+"/filesDiff";
+    if(funcDebug)
+    {
+        Info << "cmd = " << cmd << endl;
+    }
+
+    mustGoOn = true;
+    systemc(cmd);
+    mustGoOn = false;
+      
+    //- Open the file and check if no differences are detected
+    std::ifstream fileOut(basicFolderPath+"/filesDiff");
+    bool isEmptyFile = emptyFile(fileOut);
+    
+    if(isEmptyFile)
+    {
+        Info << "    ---> Compared files are identical!" << nl << endl;
+    }
+    else
+    {
+        Info << "    ---> Compared files are different!" << nl << endl;
+    }
+    
+    //- Remove the written output file
+    cmd = "rm -rf "+basicFolderPath+"/filesDiff";
+    if(funcDebug)
+    {
+        Info << "cmd = " << cmd << endl;
+    }
+    systemc(cmd);
+    
+    return isEmptyFile;
+}
+
+
 int main(int argc, char *argv[])
 {
     #include "setRootCase.H"
@@ -173,6 +224,13 @@ int main(int argc, char *argv[])
     scalar minCALimitCurrPhase = -1.0;
     scalar maxCALimitCurrPhase = -1.0;
 
+    // * * Generic ports * * //
+    
+    Switch ports = false;       //- Are generic ports present? (for now NOT "intake" ones of 2-stroke engines)
+    #include "activatePorts.H"  //  -> Detected in "activatePorts.H" providing inside engineControlDict the "portsActivePhases" engine phase list      
+    
+    // * * * * //
+    
     Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
     
     Switch intakePorts(engineCycles.engineDict().lookupOrDefault("intakePorts",false)); //- Are intakePorts present?
@@ -314,10 +372,21 @@ int main(int argc, char *argv[])
                     //- Detect the max/min crank angles of current engine phase
                     #include "detectEnginePhaseRanges.H"
                 }
-
+                
                 word angleTime = angle;
 
                 #include "getCaseName.H"
+                
+                // * * Check if the mesh of the ports need to be created
+                
+                word lastPortsMeshName = "portsMesh"; 
+                
+                if(ports)
+                {
+                    #include "checkCreatePortsMesh.H"
+                }
+                
+                // * * * * //
 
                 string cmd = "cp -r " + initialCase + " case"+angle;
 
@@ -327,7 +396,7 @@ int main(int argc, char *argv[])
 
                 // create stl with createEngineSTL
                 #include "createStl.H"
-
+                
                 // create mesh with snappyHexMesh
                 #include "createMesh.H"
                 scalar uniformDuration = 0;
@@ -453,13 +522,46 @@ int main(int argc, char *argv[])
                         << exit(FatalError);
                 }
                 
-                if(intakePorts && !createBafflesBeforeMeshMotion)
-                {
-                    //Create baffles only during intake and overlap, because intakePorts only are present
-                    if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+                if(!createBafflesBeforeMeshMotion)
+                {                
+                    if(intakePorts)
                     {
-                        #include "createBafflesAfter.H"
-                    }          
+                        //Create baffles only during intake and overlap, because intakePorts only are present
+                        if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+                        {
+                            #include "createBafflesAfter.H"
+                        }          
+                    }
+                    else if(ports)
+                    {               
+                        //Create baffles only during user-defined phases
+                        bool activePort = false;
+                        word currPhaseName = word(enginePhaseName[currentPhase]);
+                        
+                        forAll(portsActivePhases, phaseI)
+                        {
+                            word userDefPhase = portsActivePhases[phaseI];
+                            if(userDefPhase == currPhaseName)
+                            {
+                                activePort = true;
+                                Info << "--> Ports are ACTIVE during " << userDefPhase << endl;
+                                break;
+                            }
+                        }
+                        
+                        if(activePort)
+                        {
+                            #include "createBafflesAfter.H"
+                        }  
+                        else
+                        {
+                            Info << "--> Ports are NOT ACTIVE during " << currPhaseName << endl;
+                        }    
+                    }
+                    else
+                    {
+                        // Do nothing
+                    }
                 }
 
                 word angle = Foam::name(iTime + iCycle*720);

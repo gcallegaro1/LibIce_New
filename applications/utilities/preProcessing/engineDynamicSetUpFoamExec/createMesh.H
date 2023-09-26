@@ -47,6 +47,9 @@ else
     bool debug = false; //REMOVE when embedded as terminal entry to the utility
     bool writeOnlyCommands = false; //REMOVE when embedded as terminal entry to the utility  
     
+    word pathForSnappyDicts = "system/meshControl/snappyHexMeshDict/";
+    const char *pathForSnappyDictsChar = "system/meshControl/snappyHexMeshDict/";
+    
     //- Read user-defined "snappyHexMeshDict", if available inside "system/meshControl/snappyHexMeshDict/" folder
     #include "readUserSnappyDicts.H"
     
@@ -301,6 +304,15 @@ else
     }
 }
 
+//- Merge portsMesh to main engine mesh
+if(ports)
+{
+    cmd = "mergeMeshes baseMesh";
+    cmd += " "+lastPortsMeshName+" -overwrite #"+angle;
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+}
+
 // monto: renumber
 cmd = "renumberMesh -overwrite -case baseMesh";
 cmd += " #" + angle;
@@ -339,7 +351,7 @@ Info << "cmd = " << cmd << endl;
 systemc(cmd);
 */
 //NEW VERSION ------>
-if(intakePorts)
+if(intakePorts || ports)
 {
     cmd = "cp baseMesh/system/topoDict/ports/topoSetDict_"
         + word(enginePhaseName[currentPhase]);
@@ -383,13 +395,46 @@ Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
 
-if(intakePorts && createBafflesBeforeMeshMotion)
-{
-    //Create baffles only during intake and overlap, because intakePorts only are present
-    if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+if(createBafflesBeforeMeshMotion)
+{                
+    if(intakePorts)
     {
-        #include "createBafflesBefore.H"
-    }          
+        //Create baffles only during intake and overlap, because intakePorts only are present
+        if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
+        {
+            #include "createBafflesBefore.H"
+        }          
+    }
+    else if(ports)
+    {               
+        //Create baffles only during user-defined phases
+        bool activePort = false;
+        word currPhaseName = word(enginePhaseName[currentPhase]);
+        
+        forAll(portsActivePhases, phaseI)
+        {
+            word userDefPhase = portsActivePhases[phaseI];
+            if(userDefPhase == currPhaseName)
+            {
+                activePort = true;
+                Info << "---> Ports are ACTIVE during " << userDefPhase << endl;
+                break;
+            }
+        }
+        
+        if(activePort)
+        {
+            #include "createBafflesBefore.H"
+        }   
+        else
+        {
+            Info << "--> Ports are NOT ACTIVE during " << currPhaseName << endl;
+        }    
+    }
+    else
+    {
+        // Do nothing
+    }
 }
 //NEW VERSION <------  
  

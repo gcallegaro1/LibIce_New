@@ -30,6 +30,12 @@ if(parallelRun)
 }
 
 
+//- Are generic ports present? (for now NOT "intake" ones of 2-stroke engines) 
+//  -> Detected in "activatePorts.H" providing inside engineControlDict the "portsActivePhases" engine phase list
+Switch ports = false;
+#include "activatePorts.H"
+
+
 //- Are you simulating a two strokes engine?
 Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
 

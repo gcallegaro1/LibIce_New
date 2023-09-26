@@ -72,7 +72,7 @@ cmd = "mv "+caseSystemFolder+"/include/createEngineSTLDict/createEngineSTLDict_"
 cmd += " "+caseSystemFolder+"/include";
 systemc(cmd,debug,writeOnlyCommands);
 //Position the topoSetDict
-if(intakePorts)
+if(intakePorts || ports)
 {
     cmd = "mv "+caseSystemFolder+"/include/topoSetDict/ports/topoSetDict_"+currPhaseName;
     cmd += " "+caseSystemFolder+"/topoSetDict";
@@ -90,21 +90,33 @@ if(intakePorts)
     //Position dictionaries only during intake and overlap, because intakePorts only are present
     if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
     {
-        //Position createPatchDictForBaffles
-        cmd = "mv "+caseSystemFolder+"/include/createPatchDictForBaffles/createPatchDictForBaffles_"+currPhaseName;
-        cmd += " "+caseSystemFolder+"/createPatchDictForBaffles";
-        systemc(cmd,debug,writeOnlyCommands);
-        
-        //Position topoSetDict_faceZones
-        cmd = "mv "+caseSystemFolder+"/include/topoSetDict/ports/faceZones/topoSetDict_faceZones_"+currPhaseName;
-        cmd += " "+caseSystemFolder+"/topoSetDict_faceZones";
-        systemc(cmd,debug,writeOnlyCommands);
-        
-        //Position createBafflesDict
-        cmd = "mv "+caseSystemFolder+"/include/createBafflesDict/createBafflesDict_"+currPhaseName;
-        cmd += " "+caseSystemFolder+"/createBafflesDict";
-        systemc(cmd,debug,writeOnlyCommands);
+        #include "copyDictsForBaffles.H"
     }
+}
+else if(ports)
+{               
+    //Detect user-defined engine phases in which the baffles are active
+    bool activePort = false;
+    
+    forAll(portsActivePhases, phaseI)
+    {
+        word userDefPhase = portsActivePhases[phaseI];
+        if(userDefPhase == currPhaseName)
+        {
+            activePort = true;
+            Info << "    ---> Ports are ACTIVE during " << userDefPhase << nl << endl;
+            break;
+        }
+    }
+    
+    if(activePort)
+    {
+        #include "copyDictsForBaffles.H"
+    }      
+}
+else
+{
+    // Do nothing
 }
 //Remove useless files
 cmd = "mv "+caseSystemFolder+"/include/createEngineSTLDict_"+currPhaseName+" ";
@@ -130,6 +142,8 @@ systemc(cmd,debug,writeOnlyCommands);
 
 
 //- --> Copy current phase "snappyHexMeshDict" and "surfaceFeaturesDict" for mesh control
+word pathForSnappyDicts = "system/meshControl/snappyHexMeshDict/";
+const char *pathForSnappyDictsChar = "system/meshControl/snappyHexMeshDict/";
 #include "readUserSnappyDicts.H"
 
 cmd = "cp system/meshControl/snappyHexMeshDict/"+userDefSnappyDict+" ";

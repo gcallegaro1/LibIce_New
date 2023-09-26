@@ -149,6 +149,50 @@ bool dirExist(word dirName)
 }
 
 
+bool emptyFile(std::ifstream& pFile)
+{
+    return pFile.peek() == std::ifstream::traits_type::eof();
+}
+    
+    
+bool identicalFiles(word filePathA, word filePathB, word basicFolderPath, bool funcDebug=false)
+{
+    //- Run "diff" command and print the output on a file
+    string cmd = "diff "+filePathA;
+    cmd += " "+filePathB;
+    cmd += " > "+basicFolderPath+"/filesDiff";
+    if(funcDebug)
+    {
+        Info << "cmd = " << cmd << endl;
+    }
+    systemc(cmd);
+      
+    //- Open the file and check if no differences are detected
+    std::ifstream fileOut(basicFolderPath+"/filesDiff");
+    bool isEmptyFile = emptyFile(fileOut);
+    
+    if(isEmptyFile)
+    {
+        Info << "    ---> Compared files are identical!" << nl << endl;
+    }
+    else
+    {
+        Info << "    ---> Compared files are different!" << nl << endl;
+    }
+    
+    //- Remove the written output file
+    cmd = "rm -rf "+basicFolderPath+"/filesDiff";
+    if(funcDebug)
+    {
+        Info << "cmd = " << cmd << endl;
+    }
+    systemc(cmd);
+    
+    return isEmptyFile;
+}
+
+
+
 
 int main(int argc, char *argv[])
 { 
@@ -250,6 +294,12 @@ int main(int argc, char *argv[])
         "check the generation of ACMI patches after the mesh generation process (available only for cases with intakePorts)"
     );
     
+    argList::addBoolOption
+    (
+        "preservePortsMesh",
+        "check if any portsMeshTest is already created and keep it if still valid (available only for cases with ports)"
+    );
+    
 
     
     #include "setRootCase.H"
@@ -265,6 +315,7 @@ int main(int argc, char *argv[])
     const bool writeOnlyCommands  = args.optionFound("writeOnlyCommands");
     const bool moveEngineTopoMeshTMM  = args.optionFound("moveEngineTopoMesh");
     const bool createBafflesTest  = args.optionFound("createBafflesTest");
+    const bool preservePortsMesh  = args.optionFound("preservePortsMesh");
     
     
     // need to immediately inizialize time-step and end time for mesh motion 
@@ -406,6 +457,16 @@ int main(int argc, char *argv[])
 
             #include "getCaseName.H"
             
+            
+            //- Check if the mesh of the ports needed to be created
+            
+            word lastPortsMeshName = "portsMeshTest";
+            
+            if(ports)
+            {
+                #include "checkCreatePortsMeshTest.H"
+            }
+            
             //- Define case name
             
             caseName = "meshTestCase"+angle;
@@ -436,7 +497,7 @@ int main(int argc, char *argv[])
             }
             else
             {
-                Info << "Directory " << caseName << " ALREADY exists! " << endl;
+                Info << "    Directory " << caseName << " ALREADY exists! " << endl;
                 
                 //- Clean from previous snappyHexMesh test
                 #include "cleanMeshTest.H"
@@ -446,6 +507,13 @@ int main(int argc, char *argv[])
             //- Create the test mesh
             
             #include "createMeshTest.H"
+            
+            //- Merge the mesh with the portsMesh
+            
+            if(ports)
+            {
+                #include "mergeMeshTestWithPortsMeshTest.H"
+            }
             
             //- Create the topoSet check
             if(topoSetTest)
@@ -459,18 +527,9 @@ int main(int argc, char *argv[])
             }
             
             //- Create the baffles for ports coupling
-            if(intakePorts && !createBafflesBeforeMeshMotion && createBafflesTest)
+            if(!createBafflesBeforeMeshMotion && createBafflesTest)
             {
-                //Create baffles only during intake and overlap, because intakePorts only are present
-                if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
-                {
-                    Info<< "--------------------------------" << endl;
-                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << nl << endl;
-                    
-                    #include "createBaffles.H" 
-                    
-                    Info<< "--------------------------------" << endl;   
-                }          
+                #include "checkCreateBaffles.H"
             }
             
         }
@@ -530,6 +589,15 @@ int main(int argc, char *argv[])
             }
             
             
+            //- Check if the mesh of the ports needed to be created
+            
+            word lastPortsMeshName = "portsMeshTest";
+            
+            if(ports)
+            {
+                #include "checkCreatePortsMeshTest.H"
+            }
+            
             //- Define case name
             
             caseName = "meshTestCase_"+enginePhSTL;
@@ -560,7 +628,7 @@ int main(int argc, char *argv[])
             }
             else
             {
-                Info << "Directory " << caseName << " ALREADY exists! " << endl;
+                Info << "    Directory " << caseName << " ALREADY exists! " << endl;
                 
                 //- Clean from previous snappyHexMesh test
                 #include "cleanMeshTest.H"
@@ -569,7 +637,14 @@ int main(int argc, char *argv[])
             
             //- Create the test mesh
             
-            #include "createMeshTest.H"       
+            #include "createMeshTest.H" 
+            
+            //- Merge the mesh with the portsMesh
+            
+            if(ports)
+            {
+                #include "mergeMeshTestWithPortsMeshTest.H"
+            }      
             
             //- Create the topoSet check
             if(topoSetTest)
@@ -581,20 +656,11 @@ int main(int argc, char *argv[])
             {
                 #include "testMeshMotion.H"
             }
-            
+
             //- Create the baffles for ports coupling
-            if(intakePorts && !createBafflesBeforeMeshMotion && createBafflesTest)
+            if(!createBafflesBeforeMeshMotion && createBafflesTest)
             {
-                //Create baffles only during intake and overlap, because intakePorts only are present
-                if((currentPhase == INTAKE) || (currentPhase == OVERLAP))
-                {
-                    Info<< "--------------------------------" << endl;
-                    Info<< "    Create baffles on final mesh to check the generation of ACMI patches" << nl << endl;
-                    
-                    #include "createBaffles.H" 
-                    
-                    Info<< "--------------------------------" << endl;   
-                }          
+                #include "checkCreateBaffles.H"
             }
             
         }
