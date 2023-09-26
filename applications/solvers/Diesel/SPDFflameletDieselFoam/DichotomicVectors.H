@@ -71,8 +71,8 @@ for(label nsf =0; nsf <nStochasticFields; nsf ++)
         OPstream sendStream(Pstream::commsTypes::blocking,iproc);
         sendStream   << eta_sf[nsf];
        }
-       WienerWalk_out << runTime.timeName() << tab << sum_eta.x() << tab << sum_eta.y() << tab << sum_eta.z() << tab << mean_eta << endl;
-       *WienerWalkEachField_Out[nsf]<< runTime.timeName() << tab << sum_eta_sf[nsf].x() << tab << sum_eta_sf[nsf].y() << tab << sum_eta_sf[nsf].z() << endl;
+       //WienerWalk_out << runTime.timeName() << tab << sum_eta.x() << tab << sum_eta.y() << tab << sum_eta.z() << tab << mean_eta << endl;
+       //*WienerWalkEachField_Out[nsf]<< runTime.timeName() << tab << sum_eta_sf[nsf].x() << tab << sum_eta_sf[nsf].y() << tab << sum_eta_sf[nsf].z() << endl;
     }
     else
     {

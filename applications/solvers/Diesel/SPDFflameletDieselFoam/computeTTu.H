@@ -204,3 +204,5 @@
     hui.correctBoundaryConditions();
     */
 
+    Info << "Field " << nf << ", T max = " << max(SPDFT[nf]).value() << ", T min = " << min(SPDFT[nf]).value() << endl;
+    Info << "Field " << nf << ", Tu max = " << max(SPDFTu[nf]).value() << ", Tu min = " << min(SPDFTu[nf]).value() << endl;    

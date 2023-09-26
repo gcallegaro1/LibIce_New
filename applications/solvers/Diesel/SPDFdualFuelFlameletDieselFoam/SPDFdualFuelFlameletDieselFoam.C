@@ -159,8 +159,33 @@ int main(int argc, char *argv[])
     turbulence->validate();
 
     scalar deltaP = 0;
+    
+    // * * * * * //
 
+    PtrList<volScalarField> spdfPvS(nStochasticFields);
 
+    forAll(spdfPvS, i)
+    {
+        spdfPvS.set
+        (
+            i,
+            new volScalarField
+            (
+                IOobject
+                (
+                    "spdfPvSsf" + Foam::name(i),
+                    mesh.time().timeName(),
+                    mesh,
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                mesh,
+                dimensionedScalar("zero", dimDensity/dimTime,0.0),
+                zeroGradientFvPatchScalarField::typeName
+            )
+        );
+    }
+    
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info<< "\nStarting time loop\n" << endl;
@@ -239,28 +264,10 @@ int main(int argc, char *argv[])
 
         scalar totFuel = fvc::domainIntegrate(rho*Z).value();
 
-        PtrList<volScalarField> spdfPvS(nStochasticFields);
+        //PtrList<volScalarField> spdfPvS(nStochasticFields);
 
         forAll(spdfPvS, i)
         {
-            spdfPvS.set
-            (
-                i,
-                new volScalarField
-                (
-                    IOobject
-                    (
-                        "spdfPvSsf" + Foam::name(i),
-                        mesh.time().timeName(),
-                        mesh,
-                        IOobject::NO_READ,
-                        IOobject::NO_WRITE
-                    ),
-                    mesh,
-                    dimensionedScalar("zero", dimDensity/dimTime,0.0),
-                    zeroGradientFvPatchScalarField::typeName
-                )
-            );
 
             volScalarField zeroField = 0.0 * spdfPvS[i];
 
@@ -291,8 +298,7 @@ int main(int argc, char *argv[])
                 );
             }
         }
-
-
+        
         #include "rhoEqn.H"
 
         // --- Pressure-velocity PIMPLE corrector loop
@@ -338,6 +344,7 @@ int main(int argc, char *argv[])
             {
                 #include "updateHsY.H"
             }
+            
 #           include "computeVariances.H"
 
 #           include "computeSPDFCp.H"

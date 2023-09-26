@@ -64,9 +64,9 @@ if (Pstream::myProcNo() == 0)
     OPstream sendStream(Pstream::commsTypes::blocking,iproc);
     sendStream   << eta_sf[nsf] << eta_sf[nsf+1];
    }
-   WienerWalk_out << runTime.timeName() << tab << sum_eta.x() << tab << sum_eta.y() << tab << sum_eta.z() << tab << mean_eta << endl;
-   *WienerWalkEachField_Out[nsf]<< runTime.timeName() << tab << sum_eta_sf[nsf].x() << tab << sum_eta_sf[nsf].y() << tab << sum_eta_sf[nsf].z() << endl;
-   *WienerWalkEachField_Out[nsf+1]<< runTime.timeName() << tab << sum_eta_sf[nsf+1].x() << tab << sum_eta_sf[nsf+1].y() << tab << sum_eta_sf[nsf+1].z() << endl;
+   //WienerWalk_out << runTime.timeName() << tab << sum_eta.x() << tab << sum_eta.y() << tab << sum_eta.z() << tab << mean_eta << endl;
+   //*WienerWalkEachField_Out[nsf]<< runTime.timeName() << tab << sum_eta_sf[nsf].x() << tab << sum_eta_sf[nsf].y() << tab << sum_eta_sf[nsf].z() << endl;
+   //*WienerWalkEachField_Out[nsf+1]<< runTime.timeName() << tab << sum_eta_sf[nsf+1].x() << tab << sum_eta_sf[nsf+1].y() << tab << sum_eta_sf[nsf+1].z() << endl;
 
 }
 else

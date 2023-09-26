@@ -295,6 +295,7 @@ forAll(sum_eta_sf,nsf) sum_eta_sf[nsf] = vector (0,0,0);
 scalar tot_eta = 0;
 scalar mean_eta =0;
 
+/*
 fileName XYpath = "XY"+args.globalCaseName();
 mkDir(XYpath);
 OFstream WienerWalk_out(XYpath+"/WienerWalkAllFields_"+runTime.timeName());
@@ -307,6 +308,7 @@ forAll(WienerWalkEachField_Out, nsf)
 }
 
 WienerWalk_out << "# time " <<tab<< " x-direction "<<tab<< "y-direction"<<tab<<"z-direction"<< tab<<" mean " <<endl;
+*/
 Switch dichotomicVectorsSym(combustionProperties.lookupOrDefault(("dichotomicVectorsSym"), false));
 
 
