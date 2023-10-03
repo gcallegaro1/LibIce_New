@@ -97,8 +97,11 @@ class fvMotionEngineMesh
         //- Cylinder head name
         word cylinderHeadName_;
 
-        //- Cylinder head name
+        //- Liner patch name
         word linerName_;
+        
+        //- Additional patches that needed to be hanlded as the liner
+        wordList addLinerNames_;
 
         //- PistonFaceSet
 //        word pistonAuxPoints_;
@@ -110,6 +113,9 @@ class fvMotionEngineMesh
         scalar deltaHead_;
 
         Switch moveLiner_;
+        
+        //- Are there ports active on liner patch?
+        Switch portsLiner_;
 
         scalar pistonOffset_;
         scalar linerOffset_;

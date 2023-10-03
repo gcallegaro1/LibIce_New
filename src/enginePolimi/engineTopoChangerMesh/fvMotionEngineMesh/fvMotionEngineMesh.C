@@ -105,10 +105,12 @@ Foam::fvMotionEngineMesh::fvMotionEngineMesh
     motionSolver_(*this, dynamicMeshDict_), //engTime().engineDict()),
     cylinderHeadName_(engTime().engineDict().lookup("cylinderHeadName")),
     linerName_(engTime().engineDict().lookup("linerName")),
+    addLinerNames_(0),
     headCellSetName_(engTime().engineDict().lookup("headCellSetName")),
     constrainCylinderDeformation_(false),
     deltaHead_(-GREAT),
     moveLiner_(false),
+    portsLiner_(false),
     pistonOffset_(0.0),
     linerOffset_(0.0),
     clearance_(engTime().engineDict().lookup("clearance")),
@@ -138,8 +140,17 @@ Foam::fvMotionEngineMesh::fvMotionEngineMesh
         moveLiner_ = Switch(engTime().engineDict().lookup("moveLiner"));
 
     }
+    
+    if(engTime().engineDict().found("portsLiner"))
+    {
+        portsLiner_ = Switch(engTime().engineDict().lookup("portsLiner"));
 
+    }
 
+    if(engTime().engineDict().found("addLinerNames"))
+    {
+        addLinerNames_ = wordList(engTime().engineDict().lookup("addLinerNames"));
+    }
 
     if(engTime().engineDict().found("movingPistonPatches"))
     {

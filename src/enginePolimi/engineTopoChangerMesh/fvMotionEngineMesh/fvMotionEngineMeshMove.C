@@ -103,6 +103,14 @@ bool Foam::fvMotionEngineMesh::update()
         //set to zero the motion U along the x and y directions
 
         newPoints = motionSolver_.curPoints();
+        
+        //- Impose points position on liner patch, if ports are active against the
+        //  liner.
+        if(portsLiner_)
+        {
+            #include "imposeMoveLinerAccordion.H" 
+        }
+        
         movePoints(newPoints);
         setVirtualPositions();
 
