@@ -163,3 +163,73 @@
 
         }
     }    
+    
+    //- Create pointZone for liner points and all patches that needed to be handled in the same way, if ports are present
+    if(portsLiner_)
+    {
+        DynamicList<word> linerPatchList(0);
+
+
+        //- The liner will be always handled
+        linerPatchList.append(linerName_);
+
+
+        //- Check if additional patches needed to be hanlded in the same way
+        if(engTime().engineDict().found("addLinerNames"))
+        {
+            linerPatchList.append(addLinerNames_);
+            
+            label totalLinerPatchList = linerPatchList.size();
+            
+            if(totalLinerPatchList > 1)
+            {
+            
+                Info << "--> For the following " << totalLinerPatchList-1 << " patches will be created pointZones." << endl;
+            }
+            else
+            {
+                Info << "--> 'addLinerNames' entry inside 'constant/engineGeometry' dictionary is empty!" << endl;
+            }
+        }
+
+        forAll(linerPatchList, pointSetI)
+        { 
+            IOobject fixedPointsHeader
+            (
+                linerPatchList[pointSetI]+"PointSet",
+                time().constant()+"/polyMesh/sets/",
+                *this,
+                IOobject::MUST_READ
+            );
+
+            if(!fixedPointsHeader.typeHeaderOk<pointSet>(true))
+            {
+                WarningIn
+                (
+                    "fvMotionEngineMesh::addZonesAndModifiers()"
+                )   << "pointSet called " << linerPatchList[pointSetI] << "PointSet"
+                    << " does not exist. Continuing mesh motion without " << linerPatchList[pointSetI] << " points" << endl;
+            }
+            else
+            {
+                pointSet fixedPointsSet(*this, linerPatchList[pointSetI]+"PointSet");
+
+                labelList pointLabels = fixedPointsSet.toc();
+
+                pz.append
+                (
+                    new pointZone
+                    (
+                        linerPatchList[pointSetI]+"Points",
+                        pointLabels,
+                        nPointZones,
+                        pointZones()
+                    )
+                );
+
+                nPointZones++;
+
+            }
+        }
+    }
+    

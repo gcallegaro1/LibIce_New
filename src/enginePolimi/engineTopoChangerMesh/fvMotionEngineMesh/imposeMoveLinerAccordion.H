@@ -32,17 +32,19 @@ forAll(linerPatchList, linerPatchI)
     word linerPatchName = linerPatchList[linerPatchI];
     
     Info << "Moving " << linerPatchName << " patch" << endl;
+    
+    //- pointZone is needed to properly detect points to move -> need to create poinSet called linerPatchList[i]+"PointSet"
+    label linerPointsID = pointZones().findZoneID(linerPatchName+"Points");
+    const pointZone& linerPoints = pointZones()[linerPointsID];
+    
 
+
+    //- Detect max and min liner Z position   
     label linerIndex = boundaryMesh().findPatchID(linerPatchName);
-
 
     scalarField linerPointsZ =
         boundary()[linerIndex].patch().
         localPoints().component(vector::Z);
-        
-    labelList linerPointsLabels =
-        boundary()[linerIndex].patch().
-        meshPoints();
 
     scalar maxLiner = max(linerPointsZ);
     scalar minLiner = min(linerPointsZ);
@@ -54,45 +56,41 @@ forAll(linerPatchList, linerPatchI)
 
     minLiner += linerOffset_;
 
-//      Pout << "minLiner = " << minLiner << endl;
-//      Pout << "maxLiner = " << maxLiner << endl;
 
-//      vectorField cellLinerVel = pistonVel * pos(maxLiner - linerFaceCentres) * (maxLiner - linerFaceCentres)/(maxLiner - minLiner);
-//      vectorField pointLinerVel = pistonVel * pos(maxLiner - linerPoints) *  (maxLiner - linerPoints)/(maxLiner - minLiner);
 
-//    vectorField cellLinerVel = pistonVel *  (maxLiner - linerFaceCentres)/(maxLiner - minLiner);
-//    vectorField pointLinerVel = pistonVel * (maxLiner - linerPoints)/(maxLiner - minLiner);
-
-    forAll(linerPointsLabels, kk)
-    {
-        label pointI = linerPointsLabels[kk];
-        
-        if(points()[pointI].z() < minLiner)
+    //- Detect points to move inside the previously evolved mesh and impose accordion motion
+    forAll(newPoints, ii)
+    {    
+        forAll(linerPoints, kk)
         {
-            //Info << "IN liner points, z= " << points()[pointI].z() << ", piston position = " << pistonPosition() << endl;
-            //pointLinerVel[kk] = pistonVel;
-            newPoints[pointI].z() = 
-                points()[pointI].z() 
-                + 
-                engTime().pistonDisplacement().value();
-        }
-        else if(points()[pointI].z() > maxLiner)
-        {           
-            //Info << "out liner points, z= " << points()[pointI].z() << ", piston position = " << pistonPosition() << endl;
-            //pointLinerVel[kk] = vector::zero;
-            newPoints[pointI].z() = 
-                points()[pointI].z() 
-                + 
-                0.0;
-        }
-        else
-        {
-            newPoints[pointI].z() = 
-                points()[pointI].z() 
-                + 
-                ( engTime().pistonDisplacement().value() * (maxLiner - points()[pointI].z())/(maxLiner - minLiner) );
+            label pointI = linerPoints[kk];
+            
+            if(ii == pointI)
+            {                
+                if(points()[pointI].z() < minLiner)
+                {
+                    newPoints[pointI].z() = 
+                        points()[pointI].z() 
+                        + 
+                        engTime().pistonDisplacement().value();
+                }
+                else if(points()[pointI].z() > maxLiner)
+                {           
+                    newPoints[pointI].z() = 
+                        points()[pointI].z() 
+                        + 
+                        0.0;
+                }
+                else
+                {
+                    newPoints[pointI].z() = 
+                        points()[pointI].z() 
+                        + 
+                        ( engTime().pistonDisplacement().value() * (maxLiner - points()[pointI].z())/(maxLiner - minLiner) );
+                }
+            }
         }
     }
-    
+   
 }
 

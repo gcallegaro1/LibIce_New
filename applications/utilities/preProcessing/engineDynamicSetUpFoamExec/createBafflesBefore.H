@@ -14,9 +14,14 @@ Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
 
-//- Run topoSet
+//- Copy and Run topoSet
+cmd = "cp baseMesh/system/topoDict/ports/faceZones/topoSetDict_faceZones_"+ word(enginePhaseName[currentPhase]);
+cmd += " baseMesh/system/topoSetDict_faceZones #"+angle;
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+
 cmd = "topoSet -case baseMesh";
-cmd += " -dict system/topoDict/ports/faceZones/topoSetDict_faceZones_"+ word(enginePhaseName[currentPhase]);
+cmd += " -dict system/topoSetDict_faceZones";
 cmd += " #"+angle;
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
@@ -26,4 +31,20 @@ cmd = "createBaffles -case baseMesh";
 cmd += " -overwrite";
 cmd += " -dict system/bafflesDict/createBafflesDict_"+ word(enginePhaseName[currentPhase]);
 cmd += " #"+angle;
+systemc(cmd);
+
+
+
+
+//- Move topoSetDict_faceZones to current mesh case
+cmd = "mv baseMesh/system/topoSetDict_faceZones";
+cmd += " case"+angle+"/system/.";
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+    
+    
+//- Copy createBafflesDict to current mesh case
+cmd = "cp system/include/createBafflesDict/createBafflesDict_"+ word(enginePhaseName[currentPhase]);
+cmd += " case"+angle+"/system/createBafflesDict";
+Info << "cmd = " << cmd << endl;
 systemc(cmd);
