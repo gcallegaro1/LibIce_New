@@ -1,0 +1,3 @@
+convertCanteraLaminarFlameSpeedTableEGR.C
+
+EXE = $(POLIMI_APPBIN)/convertCanteraLaminarFlameSpeedTableEGR

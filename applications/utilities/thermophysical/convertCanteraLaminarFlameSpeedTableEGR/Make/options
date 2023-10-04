@@ -1,0 +1,15 @@
+EXE_INC = \
+    -I../convertCanteraLaminarFlameSpeedTable \
+    -I$(POLIMI_SOL)/combustion/generateDefinedPSRTable \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/progressVariable/lnInclude \
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+
+EXE_LIBS = \
+    -lfiniteVolume \
+    -lmeshTools \    
+    $(POLIMI_LIBBIN)/libprogressVariable.so \
+    $(POLIMI_LIBBIN)/libscalarDissipationRate.so 
+
+

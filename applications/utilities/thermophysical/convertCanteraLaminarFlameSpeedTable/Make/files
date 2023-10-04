@@ -1,0 +1,3 @@
+convertCanteraLaminarFlameSpeedTable.C
+
+EXE = $(POLIMI_APPBIN)/convertCanteraLaminarFlameSpeedTable
