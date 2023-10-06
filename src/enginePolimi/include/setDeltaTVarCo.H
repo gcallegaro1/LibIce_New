@@ -5,6 +5,7 @@
     scalar curTimeVal = runTime.value();
 #endif
 
+curTimeLabelOld = curTimeLabel;
 
 if(startTimes.size() == 1)
 {
@@ -51,7 +52,7 @@ else
 
 if(curTimeLabel != curTimeLabelOld)
 {
-        
+
     changedTimeStep = true;
     maxCo = CoNums[curTimeLabel];
     maxDeltaT = maxDeltaTValues[curTimeLabel];
