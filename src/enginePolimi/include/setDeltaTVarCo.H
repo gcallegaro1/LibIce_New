@@ -69,6 +69,8 @@ else
 if (adjustTimeStep)
 {
     
+    Info << "curTimeLabel = " << curTimeLabel << endl;
+    
     Info << "Maximum Courant Number is : " << maxCo << endl;
 
     scalar maxDeltaTFact = maxCo/(CoNum + small);
