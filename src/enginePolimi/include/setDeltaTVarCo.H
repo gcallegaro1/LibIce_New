@@ -58,7 +58,7 @@ if(curTimeLabel != curTimeLabelOld)
     maxDeltaT = maxDeltaTValues[curTimeLabel];
     
     Info << "Setting maximum Courant Number to " << maxCo << endl;
-    Info << "Setting maximum delta T to " << maxCo << endl;    
+    Info << "Setting maximum delta T to " << maxDeltaT << endl;    
       
 }
 else
