@@ -12,6 +12,16 @@ if(startTimes.size() == 1)
 }
 else
 {
+    
+    for(label i = 0; i < startTimes.size() -1; i++)
+    {
+        if(curTimeVal > startTimes[i])
+        {
+            curTimeLabel = i;
+        }  
+    }
+    
+    /*    
     for(label i = 0; i < startTimes.size() - 1; i++)
     {    
         if(curTimeVal >= startTimes[i]  && curTimeVal < (startTimes[i+1]))
@@ -35,7 +45,7 @@ else
     {
         curTimeLabel = startTimes.size() - 1;
     }
-
+    */
 
 }
 
