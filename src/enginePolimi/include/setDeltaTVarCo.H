@@ -70,6 +70,9 @@ if (adjustTimeStep)
 {
     
     Info << "curTimeLabel = " << curTimeLabel << endl;
+
+    maxCo = CoNums[curTimeLabel];
+    maxDeltaT = maxDeltaTValues[curTimeLabel];
     
     Info << "Maximum Courant Number is : " << maxCo << endl;
 
