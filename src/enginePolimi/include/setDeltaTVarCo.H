@@ -16,7 +16,7 @@ else
     
     for(label i = 0; i < startTimes.size() -1; i++)
     {
-        if(curTimeVal > startTimes[i])
+        if(curTimeVal >= startTimes[i])
         {
             curTimeLabel = i;
         }  
