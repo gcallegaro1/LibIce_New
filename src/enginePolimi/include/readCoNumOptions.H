@@ -7,7 +7,7 @@ Switch variableCourantNumber = false;
 
 if(runTime.controlDict().found("variableCourantNumber"))
 {
-    variableCourantNumber = Switch(runTime.controlDict().lookup("multipleTimeSteps"));
+    variableCourantNumber = Switch(runTime.controlDict().lookup("variableCourantNumber"));
 }
 
 scalarField startTimes;
