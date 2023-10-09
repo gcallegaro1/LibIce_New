@@ -201,41 +201,98 @@ int main(int argc, char *argv[])
 	        fieldsToProcessVolume[fieldI] = new OFstream(path+"/"+runTime.timeName()+"/"+fieldsToProcess[fieldI]+"VolExtInCyl");
         }
         
-
+  
+        
+        //* * * Create labelList for cylinder cells * * *//
+        labelList cylinderOutputAddressing(0);
+        
+        
+        //-- Search for cylinderZoneID
         label cylinderZoneID = -1;
-
+        word cylinderZoneName("none");
+        
         if(mesh.cellZones().findZoneID("cylinderOutputCells") > -1)
         {
-            cylinderZoneID = mesh.cellZones().findZoneID("cylinderOutputCells");
+            cylinderZoneName = "cylinderOutputCells";
+            cylinderZoneID = mesh.cellZones().findZoneID(cylinderZoneName);
         }
-
-        word cylinderZoneName("none");
 
         if(cylinderZoneID < 0)
         {
             cylinderZoneName = word(runTime.engineDict().lookup("cylinderSetName"));
             cylinderZoneID =  mesh.cellZones().findZoneID(cylinderZoneName);
         }
-
-        if(cylinderZoneID > -1)
+        
+        
+        //-- Check if fullMeshAfterIVC is active after IVC.
+        //   If not, allocate cylinder cells to cylinderZoneID
+        if
+        (
+            args.optionFound("fullMeshAfterIVC") 
+            && 
+            runTime.value() > (IVC-1e-3)
+        )
         {
-
-            labelList cylinderOutputAddressing =
-            mesh.cellZones()[cylinderZoneID];
-
-            if
-            (
-                args.optionFound("fullMeshAfterIVC") 
-                && 
-                runTime.value() > (IVC-1e-3)
-            )
+            cylinderOutputAddressing.setSize(rho.size(), -1);
+            forAll(rho, celli)
             {
-                cylinderOutputAddressing.setSize(rho.size(), -1);
-                forAll(rho, celli)
+                cylinderOutputAddressing[celli] = celli;
+            }
+            
+            Info << "--> Full mesh is considered as cylinder ouput cells because runTime value = " << runTime.value() << " [CAD] is greater or equal to IVC = " << IVC << " [CAD]" << endl;
+        }
+        else
+        {
+            if(args.optionFound("fullMeshAfterIVC"))
+            {
+                if(cylinderZoneID > -1)
                 {
-                    cylinderOutputAddressing[celli] = celli;
+                    cylinderOutputAddressing = mesh.cellZones()[cylinderZoneID];
+                    
+                    Info << "--> Cylinder ouput cells are referred to '" << cylinderZoneName << "' cellZone, because runTime = " 
+                            << runTime.value()  << " [CAD] is before IVC = " << IVC << " [CAD]" << endl;
+                }
+                else
+                {
+                    FatalErrorIn
+                    (
+                        "inCylFlowData.C"
+                    )   << "    --> Cylinder ouput cells cellZone NOT FOUND!" << nl
+                        << "        Please create it, specifying its name in the entry called 'cylinderSetName' of " << runTime.engineDict().name() << " dictionary" << nl 
+                        << "        for ALL TIMES before IVC = " << IVC
+                        << abort(FatalError);
                 }
             }
+            else
+            {
+                if(cylinderZoneID > -1)
+                {
+                    cylinderOutputAddressing = mesh.cellZones()[cylinderZoneID];
+                    
+                    Info << "--> Cylinder ouput cells are referred to '" << cylinderZoneName << "' cellZone" << endl;
+                }
+                else
+                {
+                    FatalErrorIn
+                    (
+                        "inCylFlowData.C"
+                    )   << "    --> Cylinder ouput cells cellZone NOT FOUND!" << nl
+                        << "        Please create it, specifying its name in the entry called 'cylinderSetName' of " << runTime.engineDict().name() << " dictionary"
+                        << abort(FatalError);
+                }
+            }
+        }            
+                           
+        Info << "Cylinder output cells found, size = " << cylinderOutputAddressing.size() << endl;
+        Info << "Mesh size = " << rho.size() << endl;
+        
+
+        
+        //* * * Do post-processing operations * * *//
+        
+        //- 1st part
+        //if(cylinderZoneID > -1)
+        {
 
             scalar fuelTot = 0.0;
             scalar volTot = 0.0;
@@ -415,28 +472,12 @@ int main(int argc, char *argv[])
              
         }
         
-        if(cylinderZoneID > -1)
+        
+        //- 2nd part
+        //if(cylinderZoneID > -1)
         {
 
             chargeMotions << runTime.timeName() << "\t";
-
-
-            labelList cylinderOutputAddressing =
-            mesh.cellZones()[cylinderZoneID];
-            
-            if
-            (
-                args.optionFound("fullMeshAfterIVC") 
-                && 
-                runTime.value() > (IVC-1e-3)
-            )
-            {
-                cylinderOutputAddressing.setSize(rho.size(), -1);
-                forAll(rho, celli)
-                {
-                    cylinderOutputAddressing[celli] = celli;
-                }
-            }
  
             label linerIndex = mesh.boundaryMesh().findPatchID(linerName);
 
@@ -681,47 +722,10 @@ int main(int argc, char *argv[])
 
         scalarField isCylinderCell(rho.size(), 0);
         
-        if(cylinderZoneID > -1)
+        
+        //- 3rd part
+        //if(cylinderZoneID > -1)
         {
-
-
-            labelList cylinderOutputAddressing =
-            mesh.cellZones()[cylinderZoneID];
-
-            Info << "Cylinder output cells found, size PRE = " << cylinderOutputAddressing.size() << endl;
-                        
-            if
-            (
-                args.optionFound("fullMeshAfterIVC") 
-                && 
-                runTime.value() > (IVC-1e-3)
-            )
-            {
-                cylinderOutputAddressing.setSize(rho.size(), -1);
-                forAll(rho, celli)
-                {
-                    cylinderOutputAddressing[celli] = celli;
-                }
-                
-                Info << "--> Full mesh is considered as cylinder ouput cells because runTime value = " << runTime.value() << " [CAD] is greater or equal to IVC = " << IVC << " [CAD]" << endl;
-            }
-            else
-            {
-                if(args.optionFound("fullMeshAfterIVC"))
-                {
-                    Info << "--> Cylinder ouput cells WILL NOT CHANGE because runTime = " << runTime.value()  << " [CAD] is before IVC = " << IVC << " [CAD]" << endl;
-                }
-                else
-                {
-                    Info << "--> Cylinder ouput cells WILL NOT CHANGE because 'fullMeshAfterIVC' option is NOT USED!!" << endl;
-                }
-            }            
-                       
-            
-            Info << "Cylinder output cells found, size = " << cylinderOutputAddressing.size() << endl;
-            Info << "Mesh size = " << rho.size() << endl;
-             
-
 
             scalar p_ = 0.0;
             scalar T_ = 0.0;
