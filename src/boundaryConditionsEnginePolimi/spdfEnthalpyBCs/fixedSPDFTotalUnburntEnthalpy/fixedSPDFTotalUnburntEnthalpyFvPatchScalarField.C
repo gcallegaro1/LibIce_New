@@ -36,6 +36,8 @@ License
 void Foam::fixedSPDFTotalUnburntEnthalpyFvPatchScalarField::setFieldNames()
 {
 
+    Info << "name = " << this->internalField().name() << endl;
+    
     label sfIndex = -1;
     bool found = false;
     while(!found)
@@ -77,6 +79,8 @@ void Foam::fixedSPDFTotalUnburntEnthalpyFvPatchScalarField::setFieldNames()
         YNames_[kk] = "spdf" + thermo.composition().Y()[kk].name() + "tracersf" + Foam::name(sfIndex);
     }
 
+    Info << "names found" << endl;
+    
 //    Info << "CpName_ = " << CpName_ << endl;
 //    Info << "TName_ = " << TName_<< endl;
 //    Info << "YNames_ = " << YNames_ << endl;
