@@ -36,7 +36,7 @@ License
 void Foam::fixedSPDFTotalUnburntEnthalpyFvPatchScalarField::setFieldNames()
 {
 
-    Info << "name = " << this->internalField().name() << endl;
+    Info << "name unburnt = " << this->internalField().name() << endl;
     Pout << "name = " << this->internalField().name() << endl;
     
     label sfIndex = -1;
