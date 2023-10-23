@@ -146,7 +146,7 @@ Foam::fixedSPDFTotalEnthalpyFvPatchScalarField::fixedSPDFTotalEnthalpyFvPatchSca
 void Foam::fixedSPDFTotalEnthalpyFvPatchScalarField::updateCoeffs()
 {
 
-    Info << "UpdateCoeffs" << endl;
+    //Info << "UpdateCoeffs" << endl;
 
     if (updated())
     {
