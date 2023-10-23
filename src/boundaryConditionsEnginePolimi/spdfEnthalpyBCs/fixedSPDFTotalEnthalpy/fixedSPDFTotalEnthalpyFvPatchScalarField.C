@@ -35,7 +35,7 @@ License
 
 void Foam::fixedSPDFTotalEnthalpyFvPatchScalarField::setFieldNames()
 {
-    Info << "name = " << this->internalField().name() << endl;
+    //Info << "name = " << this->internalField().name() << endl;
 
     label sfIndex = -1;
     bool found = false;
@@ -83,7 +83,7 @@ void Foam::fixedSPDFTotalEnthalpyFvPatchScalarField::setFieldNames()
 //    Info << "TName_ = " << TName_<< endl;
 //    Info << "YNames_ = " << YNames_ << endl;
 
-    Info << "names found" << endl;
+    //Info << "names found" << endl;
 
 }
 
@@ -222,7 +222,7 @@ void Foam::fixedSPDFTotalEnthalpyFvPatchScalarField::updateCoeffs()
 
     operator==(hw);
 
-    Info << "UpdatedCoeffs" << endl;
+    //Info << "UpdatedCoeffs" << endl;
 
 }
 
