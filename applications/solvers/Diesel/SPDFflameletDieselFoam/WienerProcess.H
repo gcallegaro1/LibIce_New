@@ -79,7 +79,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&  Zi = SPDFZ[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+        //volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
         
         /*
         forAll(Zi, celli)
@@ -92,7 +92,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
         
-        Zi += WienerTerm;
+        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
         
         Zi.min(1.0);
         Zi.max(0.0);
@@ -119,7 +119,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&  Zi = SPDFZFuel1[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+        //volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
         
         /*
         forAll(Zi, celli)
@@ -132,7 +132,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        Zi += WienerTerm;
+        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
 
         Zi.min(1.0);
         Zi.max(0.0);
@@ -149,7 +149,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&  Zi = SPDFZFuel2[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+        //volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
 
         /*
         forAll(Zi, celli)
@@ -162,7 +162,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        Zi += WienerTerm;
+        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
 
         Zi.min(1.0);
         Zi.max(0.0);
@@ -181,7 +181,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&  ci = SPDFc[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(ci) & dW_sf);
+        //volScalarField WienerTerm = powGamma*( fvc::grad(ci) & dW_sf);
         
         /*
         forAll(ci, celli)
@@ -194,7 +194,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        ci += WienerTerm;
+        ci += powGamma*( fvc::grad(ci) & dW_sf);
 
         //ci.correctBoundaryConditions();
 
@@ -214,7 +214,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&   hSF = SPDFh[nf];
 
-        volScalarField WienerTerm = powAlpha*( fvc::grad(hSF) & dW_sf);
+        //volScalarField WienerTerm = powAlpha*( fvc::grad(hSF) & dW_sf);
         
         /*
         forAll(hSF, celli)
@@ -226,7 +226,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        hSF += WienerTerm;
+        hSF += powAlpha*( fvc::grad(hSF) & dW_sf);
 
         forAll(rho, icell)
         {
@@ -254,7 +254,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&   huSF = SPDFhu[nf];
 
-        volScalarField WienerTerm = powAlpha*( fvc::grad(huSF) & dW_sf);
+        //volScalarField WienerTerm = powAlpha*( fvc::grad(huSF) & dW_sf);
         
         /*
         forAll(huSF, celli)
@@ -266,7 +266,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        huSF += WienerTerm;
+        huSF += powAlpha*( fvc::grad(huSF) & dW_sf);
 
         forAll(rho, icell)
         {
