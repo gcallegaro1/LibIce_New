@@ -105,7 +105,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        Zi.correctBoundaryConditions();
+        //Zi.correctBoundaryConditions();
 
     }
 
@@ -137,7 +137,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         Zi.min(1.0);
         Zi.max(0.0);
 
-        Zi.correctBoundaryConditions();
+        //Zi.correctBoundaryConditions();
 
     }
 
@@ -167,7 +167,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         Zi.min(1.0);
         Zi.max(0.0);
 
-        Zi.correctBoundaryConditions();
+        //Zi.correctBoundaryConditions();
 
     }
 
@@ -196,7 +196,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
         ci += WienerTerm;
 
-        ci.correctBoundaryConditions();
+        //ci.correctBoundaryConditions();
 
     }
 
@@ -241,7 +241,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             hSF[icell]   = min(mixture.Ha(p[icell], 4999.),hSF[icell]);
         }
 
-        hSF.correctBoundaryConditions();
+        //hSF.correctBoundaryConditions();
 
     }
 
@@ -280,7 +280,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             huSF[icell]   = min(mixture.Ha(p[icell], 4999.),huSF[icell]);
         }
 
-        huSF.correctBoundaryConditions();
+        //huSF.correctBoundaryConditions();
 
     }
 
