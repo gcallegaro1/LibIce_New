@@ -80,7 +80,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         volScalarField&  Zi = SPDFZ[nf];
 
         volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
-
+        
+        /*
         forAll(Zi, celli)
         {
             if(Zi[celli] > 1e-10)
@@ -89,7 +90,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
-
+        */
+        
         Zi += WienerTerm;
         
         Zi.min(1.0);
@@ -118,7 +120,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         volScalarField&  Zi = SPDFZFuel1[nf];
 
         volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
-
+        
+        /*
         forAll(Zi, celli)
         {
             if(Zi[celli] > 1e-10)
@@ -127,6 +130,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
         Zi += WienerTerm;
 
@@ -147,6 +151,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
         volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
 
+        /*
         forAll(Zi, celli)
         {
             if(Zi[celli] > 1e-10)
@@ -155,6 +160,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
         Zi += WienerTerm;
 
@@ -176,7 +182,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         volScalarField&  ci = SPDFc[nf];
 
         volScalarField WienerTerm = powGamma*( fvc::grad(ci) & dW_sf);
-
+        
+        /*
         forAll(ci, celli)
         {
             if(ci[celli] > 1e-10)
@@ -185,6 +192,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
         ci += WienerTerm;
 
@@ -207,7 +215,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         volScalarField&   hSF = SPDFh[nf];
 
         volScalarField WienerTerm = powAlpha*( fvc::grad(hSF) & dW_sf);
-
+        
+        /*
         forAll(hSF, celli)
         {
             {
@@ -215,6 +224,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
         hSF += WienerTerm;
 
@@ -245,7 +255,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         volScalarField&   huSF = SPDFhu[nf];
 
         volScalarField WienerTerm = powAlpha*( fvc::grad(huSF) & dW_sf);
-
+        
+        /*
         forAll(huSF, celli)
         {
             {
@@ -253,7 +264,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
-
+        */
 
         huSF += WienerTerm;
 
