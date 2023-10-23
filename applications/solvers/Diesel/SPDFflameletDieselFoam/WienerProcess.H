@@ -91,12 +91,17 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
 
         Zi += WienerTerm;
-
+        
+        Zi.min(1.0);
+        Zi.max(0.0);
+        
+        /*
         forAll(WienerTerm,icell)
         {
             if(Zi[icell] > 1) Zi[icell] = 1;
             if(Zi[icell] < 0) Zi[icell] = 0;
         }
+        */
 
         Zi.correctBoundaryConditions();
 
@@ -125,11 +130,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
         Zi += WienerTerm;
 
-        forAll(WienerTerm,icell)
-        {
-            if(Zi[icell] > 1) Zi[icell] = 1;
-            if(Zi[icell] < 0) Zi[icell] = 0;
-        }
+        Zi.min(1.0);
+        Zi.max(0.0);
 
         Zi.correctBoundaryConditions();
 
@@ -156,11 +158,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
         Zi += WienerTerm;
 
-        forAll(WienerTerm,icell)
-        {
-            if(Zi[icell] > 1) Zi[icell] = 1;
-            if(Zi[icell] < 0) Zi[icell] = 0;
-        }
+        Zi.min(1.0);
+        Zi.max(0.0);
 
         Zi.correctBoundaryConditions();
 
