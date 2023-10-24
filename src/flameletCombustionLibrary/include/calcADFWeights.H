@@ -38,15 +38,20 @@
 
     forAll(activeCoord, i)
     {
+        
+        activeCoord[i]
+        ?
+            (totalVolume *= mag(dataIntervals_[i][fullIndexes[i][0]] - dataIntervals_[i][fullIndexes[i][1]]))
+            :
+            (totalVolume *= 1.0);
+
+        /*
         if(activeCoord[i])
         {
-
-  //         Info << "i = " << i << " is active" << endl;
 
             label prev = fullIndexes[i][0];
             label next = fullIndexes[i][1];
 
-    //        Info << "d0 = " << dataIntervals_[i][prev] << ", d1 = " << dataIntervals_[i][next] << endl;
             if(i == temperature && logTemperature_)
             {
                 totalVolume *= mag(log(dataIntervals_[i][prev]) - log(dataIntervals_[i][next]));
@@ -56,6 +61,7 @@
                 totalVolume *= mag(dataIntervals_[i][prev] - dataIntervals_[i][next]);
             }
         }
+        */
     }
 
  //   Info << "totalVolume = " << totalVolume << endl;

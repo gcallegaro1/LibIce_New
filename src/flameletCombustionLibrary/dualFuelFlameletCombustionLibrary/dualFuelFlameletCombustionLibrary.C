@@ -317,7 +317,7 @@ void Foam::dualFuelFlameletCombustionLibrary::updateComposition
 )
 {
 
-	Info << "In update composition" << endl;
+	//Info << "In update composition" << endl;
 
 
 	PtrList<volScalarField> YZ1(Y.size());
@@ -399,7 +399,7 @@ void Foam::dualFuelFlameletCombustionLibrary::updateComposition
 		}
 	}
 		
-	Info << "Exit update composition" << endl;
+	//Info << "Exit update composition" << endl;
 	
 }
 

@@ -1,12 +1,12 @@
 label tmpSolverPerfDebug = solverPerformance::debug;
 solverPerformance::debug = 0;
 
+volScalarField diffusionYi = thermo.mu() + rSct * turbulence->mut();
+
 for(label nf = 0; nf < nStochasticFields; nf++)
 {
 
     Info << "Solving advection, diffusion, reaction and mixing for field " << nf << endl;
-
-    volScalarField diffusionYi = thermo.mu() + rSct * turbulence->mut();
 
     volScalarField& rhoi = SPDFrho[nf];
     volScalarField& rhoui = SPDFrhou[nf];
@@ -28,9 +28,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
     Zi.max(0.0);
 
+
     #ifdef _dualFuelDualTable
-
-
 
     volScalarField::Internal SrhoFuel1
     (

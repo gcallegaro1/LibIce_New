@@ -8,17 +8,25 @@ else
     #include "DichotomicVectors.H"
 }
 
+//Info<< "Wiener 1: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//    << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//    << nl << endl;
+
 volScalarField  gamma = turbulence->nut();
 volScalarField  alpha = thermophysicalTransport->alphaEff()()/rho;
 
-Info << "max gamma = " << max(gamma).value() << ", min gamma = " << min(gamma).value() << endl;
-Info << "max alpha = " << max(alpha).value() << ", min gamma = " << min(alpha).value() << endl;
+//Info << "max gamma = " << max(gamma).value() << ", min gamma = " << min(gamma).value() << endl;
+//Info << "max alpha = " << max(alpha).value() << ", min gamma = " << min(alpha).value() << endl;
 
 forAll(gamma, celli)
 {
     gamma[celli] = max(gamma[celli], SMALL);
     alpha[celli] = max(alpha[celli], SMALL);
 }
+
+//Info<< "Wiener 2: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//    << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//    << nl << endl;
 
 volScalarField::Boundary& gammab = gamma.boundaryFieldRef();
 volScalarField::Boundary& alphab = alpha.boundaryFieldRef();
@@ -32,8 +40,16 @@ forAll(gammab, patchi)
     }
 }
 
+//Info<< "Wiener 3: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//    << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//    << nl << endl;
+
 volScalarField powGamma = pow(2.0*gamma, 0.5);
 volScalarField powAlpha= pow(2.0*alpha, 0.5);
+
+//Info<< "Wiener 4: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//    << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//    << nl << endl;
 
 for(label nf = 0; nf < nStochasticFields; nf++)
 {
@@ -55,12 +71,17 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
     dimensionedVector dW_sf = eta_sf[nf]*sqrt(runTime.deltaT());
 
+//    Info<< "Wiener 5: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
+
     // mixture fraction
     {
         volScalarField&  Zi = SPDFZ[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
-
+        //volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+        
+        /*
         forAll(Zi, celli)
         {
             if(Zi[celli] > 1e-10)
@@ -69,18 +90,28 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
-
-        Zi += WienerTerm;
-
+        */
+        
+        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
+        
+        Zi.min(1.0);
+        Zi.max(0.0);
+        
+        /*
         forAll(WienerTerm,icell)
         {
             if(Zi[icell] > 1) Zi[icell] = 1;
             if(Zi[icell] < 0) Zi[icell] = 0;
         }
+        */
 
-        Zi.correctBoundaryConditions();
+        //Zi.correctBoundaryConditions();
 
     }
+
+//    Info<< "Wiener 6: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
 
     #ifdef _dualFuelDualTable
 
@@ -88,8 +119,9 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&  Zi = SPDFZFuel1[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
-
+        //volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+        
+        /*
         forAll(Zi, celli)
         {
             if(Zi[celli] > 1e-10)
@@ -98,25 +130,28 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
-        Zi += WienerTerm;
+        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
 
-        forAll(WienerTerm,icell)
-        {
-            if(Zi[icell] > 1) Zi[icell] = 1;
-            if(Zi[icell] < 0) Zi[icell] = 0;
-        }
+        Zi.min(1.0);
+        Zi.max(0.0);
 
-        Zi.correctBoundaryConditions();
+        //Zi.correctBoundaryConditions();
 
     }
+
+//    Info<< "Wiener 7: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
 
     // mixture fraction fuel 2
     {
         volScalarField&  Zi = SPDFZFuel2[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
+        //volScalarField WienerTerm = powGamma*( fvc::grad(Zi) & dW_sf);
 
+        /*
         forAll(Zi, celli)
         {
             if(Zi[celli] > 1e-10)
@@ -125,18 +160,20 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
-        Zi += WienerTerm;
+        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
 
-        forAll(WienerTerm,icell)
-        {
-            if(Zi[icell] > 1) Zi[icell] = 1;
-            if(Zi[icell] < 0) Zi[icell] = 0;
-        }
+        Zi.min(1.0);
+        Zi.max(0.0);
 
-        Zi.correctBoundaryConditions();
+        //Zi.correctBoundaryConditions();
 
     }
+
+//    Info<< "Wiener 8: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
 
     #endif
 
@@ -144,8 +181,9 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     {
         volScalarField&  ci = SPDFc[nf];
 
-        volScalarField WienerTerm = powGamma*( fvc::grad(ci) & dW_sf);
-
+        //volScalarField WienerTerm = powGamma*( fvc::grad(ci) & dW_sf);
+        
+        /*
         forAll(ci, celli)
         {
             if(ci[celli] > 1e-10)
@@ -154,21 +192,31 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
-        ci += WienerTerm;
+        ci += powGamma*( fvc::grad(ci) & dW_sf);
 
-        ci.correctBoundaryConditions();
+        //ci.correctBoundaryConditions();
 
     }
 
+//    Info<< "Wiener 9: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
+
     #include "updateSPDFComposition.H"
+
+//    Info<< "Wiener 10: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
 
     // for enthalpy
     {
         volScalarField&   hSF = SPDFh[nf];
 
-        volScalarField WienerTerm = powAlpha*( fvc::grad(hSF) & dW_sf);
-
+        //volScalarField WienerTerm = powAlpha*( fvc::grad(hSF) & dW_sf);
+        
+        /*
         forAll(hSF, celli)
         {
             {
@@ -176,9 +224,11 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
-        hSF += WienerTerm;
+        hSF += powAlpha*( fvc::grad(hSF) & dW_sf);
 
+        /*
         forAll(rho, icell)
         {
             gasHThermoPhysics mixture(0.0*gasProperties[0]);
@@ -191,18 +241,24 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             hSF[icell]   = max(mixture.Ha(p[icell], 200.),hSF[icell]);
             hSF[icell]   = min(mixture.Ha(p[icell], 4999.),hSF[icell]);
         }
-
-        hSF.correctBoundaryConditions();
+        */
+        
+        //hSF.correctBoundaryConditions();
 
     }
+
+//    Info<< "Wiener 11: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
 
 
     // for unburnt enthalpy
     {
         volScalarField&   huSF = SPDFhu[nf];
 
-        volScalarField WienerTerm = powAlpha*( fvc::grad(huSF) & dW_sf);
-
+        //volScalarField WienerTerm = powAlpha*( fvc::grad(huSF) & dW_sf);
+        
+        /*
         forAll(huSF, celli)
         {
             {
@@ -210,10 +266,11 @@ for(label nf = 0; nf < nStochasticFields; nf++)
                 WienerTerm[celli] = WienerTerm[celli]/(mag(WienerTerm[celli]) + SMALL) * minMag;
             }
         }
+        */
 
-
-        huSF += WienerTerm;
-
+        huSF += powAlpha*( fvc::grad(huSF) & dW_sf);
+        
+        /*
         forAll(rho, icell)
         {
             gasHThermoPhysics mixture(0.0*gasProperties[0]);
@@ -225,16 +282,25 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             huSF[icell]   = max(mixture.Ha(p[icell], 200.),huSF[icell]);
             huSF[icell]   = min(mixture.Ha(p[icell], 4999.),huSF[icell]);
         }
-
-        huSF.correctBoundaryConditions();
+        */
+        
+        //huSF.correctBoundaryConditions();
 
     }
+
+//    Info<< "Wiener 12: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
 
     Info << "Wiener process done for stochastic field " << nf << endl;
 
     {
         #include "computeTTu.H"
     }
+
+//    Info<< "Wiener 13: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+//        << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+//        << nl << endl;
 
 //    Info <<"For SF: " << nf << " Wiener processes done " <<tab << eta_sf[nf] << tab << mean_eta << tab << nf <<endl;
 

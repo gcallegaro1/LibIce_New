@@ -10,9 +10,9 @@
         if(Y[ns].name() != inertSpecie)
         {
 
-            Y[ns] *= 0.0;
+            Y[ns] = SPDFY[0][ns];
 
-            for(label kk = 0; kk < nStochasticFields; kk++)
+            for(label kk = 1; kk < nStochasticFields; kk++)
             {
                 Y[ns] += SPDFY[kk][ns];
             }
@@ -46,9 +46,9 @@
         if(Y[ns].name() != inertSpecie)
         {
 
-            Ytracers[ns] *= 0.0;
+            Ytracers[ns] = SPDFYtracers[0][ns];
 
-            for(label kk = 0; kk < nStochasticFields; kk++)
+            for(label kk = 1; kk < nStochasticFields; kk++)
             {
                 Ytracers[ns] += SPDFYtracers[kk][ns];
             }
@@ -77,25 +77,25 @@
     forAll(Youtput, ns)
     {
 
-        Youtput[ns] *= 0.0;
+        Youtput[ns] = SPDFYoutput[0][ns];
 
-        for(label kk = 0; kk < nStochasticFields; kk++)
+        for(label kk = 1; kk < nStochasticFields; kk++)
         {
             Youtput[ns] += SPDFYoutput[kk][ns];
         }
 
         Youtput[ns] /= scalar(nStochasticFields);
-        Youtput[ns].max(0.0);
+        //Youtput[ns].max(0.0);
 
-        Info << Youtput[ns].name() << ", max = " << max( Youtput[ns] ).value()  << ", min = " << min( Youtput[ns] ).value() << endl;
+        //Info << Youtput[ns].name() << ", max = " << max( Youtput[ns] ).value()  << ", min = " << min( Youtput[ns] ).value() << endl;
 
-        Youtput[ns].correctBoundaryConditions();
+        //Youtput[ns].correctBoundaryConditions();
     }
     // progress variable
 
-    c *= 0.0;
+    c = SPDFc[0];
 
-    for(label kk = 0; kk < nStochasticFields; kk++)
+    for(label kk = 1; kk < nStochasticFields; kk++)
     {
         c += SPDFc[kk];
     }
@@ -104,9 +104,9 @@
 
     c.correctBoundaryConditions();
 
-    normalizedC *= 0.0;
+    normalizedC = SPDFnormalizedC[0];
 
-    for(label kk = 0; kk < nStochasticFields; kk++)
+    for(label kk = 1; kk < nStochasticFields; kk++)
     {
         normalizedC += SPDFnormalizedC[kk];
     }
@@ -116,9 +116,9 @@
     normalizedC.correctBoundaryConditions();
 
 
-    hu *= 0.0;
+    hu = SPDFhu[0];
 
-    for(label kk = 0; kk < nStochasticFields; kk++)
+    for(label kk = 1; kk < nStochasticFields; kk++)
     {
         hu += SPDFhu[kk];
     }
@@ -129,9 +129,9 @@
 
     // total enthalpy
 
-    h *= 0.0;
+    h = SPDFh[0];
 
-    for(label kk = 0; kk < nStochasticFields; kk++)
+    for(label kk = 1; kk < nStochasticFields; kk++)
     {
         h += SPDFh[kk];
     }
@@ -283,37 +283,35 @@
 
     // mean Z
 
-    SPDFZMean *= 0.0;
+    SPDFZMean = SPDFZ[0];
 
-    for(label kk = 0; kk < nStochasticFields; kk++)
+    for(label kk = 1; kk < nStochasticFields; kk++)
     {
         SPDFZMean += SPDFZ[kk];
     }
 
     SPDFZMean /= scalar(nStochasticFields);
-    SPDFZMean.correctBoundaryConditions();
 
     #ifdef _dualFuelDualTable
 
-    SPDFZFuel1Mean *= 0.0;
+    SPDFZFuel1Mean = SPDFZFuel1[0];
 
-    for(label kk = 0; kk < nStochasticFields; kk++)
+    for(label kk = 1; kk < nStochasticFields; kk++)
     {
         SPDFZFuel1Mean += SPDFZFuel1[kk];
     }
 
     SPDFZFuel1Mean /= scalar(nStochasticFields);
-    SPDFZFuel1Mean.correctBoundaryConditions();
 
-    SPDFZFuel2Mean *= 0.0;
 
-    for(label kk = 0; kk < nStochasticFields; kk++)
+    SPDFZFuel2Mean = SPDFZFuel2[0];
+
+    for(label kk = 1; kk < nStochasticFields; kk++)
     {
         SPDFZFuel2Mean += SPDFZFuel2[kk];
     }
 
     SPDFZFuel2Mean /= scalar(nStochasticFields);
-    SPDFZFuel2Mean.correctBoundaryConditions();
 
     #endif
 

@@ -198,7 +198,7 @@
         {
             volScalarField& Yi = SPDFY[nf][i];
 
-            Yi.correctBoundaryConditions();
+            //Yi.correctBoundaryConditions();
 
             if (Y[i].name() != inertSpecie)
             {
@@ -213,6 +213,7 @@
 
         SPDFY[nf][inertIndex] = scalar(1) - Yt;
         SPDFY[nf][inertIndex].max(0.0);
+        SPDFY[nf][inertIndex].correctBoundaryConditions();
     }
 
     /*
@@ -328,7 +329,7 @@
         {
             volScalarField& Yi = SPDFYtracers[nf][i];
 
-            Yi.correctBoundaryConditions();
+            //Yi.correctBoundaryConditions();
             if (Y[i].name() != inertSpecie)
             {
                 Yi.max(0.0);
@@ -342,5 +343,6 @@
 
         SPDFYtracers[nf][inertIndex] = scalar(1) - Yt;
         SPDFYtracers[nf][inertIndex].max(0.0);
+        SPDFYtracers[nf][inertIndex].correctBoundaryConditions();
     }
 
