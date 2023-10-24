@@ -198,7 +198,7 @@
         {
             volScalarField& Yi = SPDFY[nf][i];
 
-            Yi.correctBoundaryConditions();
+            //Yi.correctBoundaryConditions();
 
             if (Y[i].name() != inertSpecie)
             {
@@ -328,7 +328,7 @@
         {
             volScalarField& Yi = SPDFYtracers[nf][i];
 
-            Yi.correctBoundaryConditions();
+            //Yi.correctBoundaryConditions();
             if (Y[i].name() != inertSpecie)
             {
                 Yi.max(0.0);
