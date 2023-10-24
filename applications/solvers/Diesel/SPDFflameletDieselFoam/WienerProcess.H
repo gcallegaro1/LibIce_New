@@ -228,6 +228,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
         hSF += powAlpha*( fvc::grad(hSF) & dW_sf);
 
+        /*
         forAll(rho, icell)
         {
             gasHThermoPhysics mixture(0.0*gasProperties[0]);
@@ -240,7 +241,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             hSF[icell]   = max(mixture.Ha(p[icell], 200.),hSF[icell]);
             hSF[icell]   = min(mixture.Ha(p[icell], 4999.),hSF[icell]);
         }
-
+        */
+        
         //hSF.correctBoundaryConditions();
 
     }
@@ -267,7 +269,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         */
 
         huSF += powAlpha*( fvc::grad(huSF) & dW_sf);
-
+        
+        /*
         forAll(rho, icell)
         {
             gasHThermoPhysics mixture(0.0*gasProperties[0]);
@@ -279,7 +282,8 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             huSF[icell]   = max(mixture.Ha(p[icell], 200.),huSF[icell]);
             huSF[icell]   = min(mixture.Ha(p[icell], 4999.),huSF[icell]);
         }
-
+        */
+        
         //huSF.correctBoundaryConditions();
 
     }
