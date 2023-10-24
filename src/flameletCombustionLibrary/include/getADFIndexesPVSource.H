@@ -123,33 +123,39 @@
 
                             if(npCoordinates > 1)
                             {
-                                if(i == 0) oppositep = 1;
-                                if(i == 1) oppositep = 0;
+                                i==0?oppositep = 1:oppositep = 0;
+                                //if(i == 0) oppositep = 1;
+                                //if(i == 1) oppositep = 0;
                             }
                             if(ntCoordinates > 1)
                             {
-                                if(j == 0) oppositet = 1;
-                                if(j == 1) oppositet = 0;
+                                j==0?oppositet = 1:oppositet = 0;
+                                //if(j == 0) oppositet = 1;
+                                //if(j == 1) oppositet = 0;
                             }
                             if(nChiCoordinates > 1)
                             {
-                                if(k == 0) oppositeChi = 1;
-                                if(k == 1) oppositeChi = 0;
+                                k==0?oppositeChi = 1:oppositeChi = 0;
+                                //if(k == 0) oppositeChi = 1;
+                                //if(k == 1) oppositeChi = 0;
                             }
                             if(nzCoordinates > 1)
                             {
-                                if(l == 0) oppositez = 1;
-                                if(l == 1) oppositez = 0;
+                                l==0?oppositez = 1:oppositez = 0;
+                                //if(l == 0) oppositez = 1;
+                                //if(l == 1) oppositez = 0;
                             }
                             if(nz2Coordinates > 1)
                             {
-                                if(m == 0) oppositez2 = 1;
-                                if(m == 1) oppositez2 = 0;
+                                m==0?oppositez2 = 1:oppositez2 = 0;
+                                //if(m == 0) oppositez2 = 1;
+                                //if(m == 1) oppositez2 = 0;
                             }
                             if(ncCoordinates > 1)
                             {
-                                if(n == 0) oppositec = 1;
-                                if(n == 1) oppositec = 0;
+                                n==0?oppositec = 1:oppositec = 0;
+                                //if(n == 0) oppositec = 1;
+                                //if(n == 1) oppositec = 0;
                             }
 
                             oppositeIndexes[curTableLabel][pressure] = pCoordinate[oppositep];

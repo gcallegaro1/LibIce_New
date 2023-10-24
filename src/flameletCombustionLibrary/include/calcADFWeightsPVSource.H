@@ -34,6 +34,14 @@
 
     forAll(activeCoord, i)
     {
+
+        activeCoord[i]
+        ?
+            (totalVolume *= mag(dataIntervals_[i][fullIndexes[i][0]] - dataIntervals_[i][fullIndexes[i][1]]))
+            :
+            (totalVolume *= 1.0);
+
+        /*
         if(activeCoord[i])
         {
 
@@ -49,6 +57,6 @@
                 totalVolume *= mag(dataIntervals_[i][prev] - dataIntervals_[i][next]);
             }
             nActiveCoords++;
-
         }
+        */
     }

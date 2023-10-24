@@ -111,35 +111,42 @@
                             //label oppositez2 = 0; label oppositec2 = 0; label oppositechi = 0;
                             label oppositez2 = 0; label oppositechi = 0;
 
+
                             if(npCoordinates > 1)
                             {
-                                if(i == 0) oppositep = 1;
-                                if(i == 1) oppositep = 0;
+                                i==0?oppositep = 1:oppositep = 0;
+                                //if(i == 0) oppositep = 1;
+                                //if(i == 1) oppositep = 0;
                             }
                             if(ntCoordinates > 1)
                             {
-                                if(j == 0) oppositet = 1;
-                                if(j == 1) oppositet = 0;
+                                j==0?oppositet = 1:oppositet = 0;
+                                //if(j == 0) oppositet = 1;
+                                //if(j == 1) oppositet = 0;
                             }
                             if(nChiCoordinates > 1)
                             {
-                                if(ici == 0) oppositechi = 1;
-                                if(ici == 1) oppositechi = 0;
+                                ici==0?oppositechi = 1:oppositechi = 0;
+                                //if(ici == 0) oppositechi = 1;
+                                //if(ici == 1) oppositechi = 0;
                             }
                             if(nzCoordinates > 1)
                             {
-                                if(k == 0) oppositez = 1;
-                                if(k == 1) oppositez = 0;
+                                k==0?oppositez = 1:oppositez = 0;
+                                //if(k == 0) oppositez = 1;
+                                //if(k == 1) oppositez = 0;
                             }
                             if(ncCoordinates > 1)
                             {
-                                if(l == 0) oppositec = 1;
-                                if(l == 1) oppositec = 0;
+                                l==0?oppositec = 1:oppositec = 0;
+                                //if(l == 0) oppositec = 1;
+                                //if(l == 1) oppositec = 0;
                             }
                             if(nz2Coordinates > 1)
-                            {
-                                if(m == 0) oppositez2 = 1;
-                                if(m == 1) oppositez2 = 0;
+                            {   
+                                m == 0? oppositez2 = 1:oppositez2 = 0;
+                                //if(m == 0) oppositez2 = 1;
+                                //if(m == 1) oppositez2 = 0;
                             }
 
                             oppositeIndexes[curTableLabel][pressure] = pCoordinate[oppositep];

@@ -97,7 +97,6 @@
 
                     if(npCoordinates > 1)
                     {
-
                         i==0?oppositep = 1:oppositep = 0;
 //                        if(i == 0) oppositep = 1;
 //                        if(i == 1) oppositep = 0;

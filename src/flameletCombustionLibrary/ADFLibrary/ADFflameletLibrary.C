@@ -1429,8 +1429,6 @@ Foam::scalar Foam::ADFflameletLibrary::interpolateCDot
 ) const
 {
 
-//Info << "siamo nell'interpolatecDot" << endl;
-
     scalarField queryPoint(nDimensions_, 0);
 
     queryPoint[pressure] = p;
@@ -1438,7 +1436,6 @@ Foam::scalar Foam::ADFflameletLibrary::interpolateCDot
     queryPoint[temperature] = T;
     queryPoint[scalarDiss] = Chi;
     queryPoint[progressVariable] = c;
-//    queryPoint[segPV] = c2;
     queryPoint[segMF] = Z2;
 
     #include "getADFIndexes.H"
@@ -1452,6 +1449,46 @@ Foam::scalar Foam::ADFflameletLibrary::interpolateCDot
 
     #include "calcADFWeights.H"
 
+    scalarField weights(tableIndexes.size(), 1);
+//    scalarField valueAtDataIndex(tableIndexes.size());
+//    labelList valueIndexes(tableIndexes.size());
+    scalar interpolatedValue = 0;
+
+    forAll(weights, i)
+    {
+        forAll(activeCoord, j)
+        {
+
+            activeCoord[j]?
+                weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
+                :
+                weights[i] *= 1.0
+            ;
+
+        }
+
+        interpolatedValue +=
+                                weights[i]
+                                *
+                                dataField
+                                [
+                                    getTableFullIndex
+                                    (
+                                        tableIndexes[i][pressure],
+                                        tableIndexes[i][temperature],
+                                        tableIndexes[i][scalarDiss],
+                                        tableIndexes[i][mixtureFraction],
+                                        tableIndexes[i][segMF],
+                                        tableIndexes[i][progressVariable]
+                                    )
+                                ];
+
+    }
+
+    return interpolatedValue/totalVolume;
+
+
+    /*
     scalarField weights(tableIndexes.size(), 1);
     scalarField valueAtDataIndex(tableIndexes.size()); //,0.0); prima era così
 
@@ -1506,6 +1543,7 @@ Foam::scalar Foam::ADFflameletLibrary::interpolateCDot
     {
         return exp(sum(weights*valueAtDataIndex)/totalVolume);
     }
+    */
 
 }
 
@@ -1561,9 +1599,44 @@ Foam::scalar Foam::ADFflameletLibrary::multiLinearInterpolation
 
     scalarField weights(tableIndexes.size(), 1);
     scalarField valueAtDataIndex(tableIndexes.size());
+    scalar interpolatedValue = 0;
 
-    // Pout << "for c:pre weights" << endl;
+    forAll(weights, i)
+    {
+        forAll(activeCoord, j)
+        {
 
+            activeCoord[j]?
+                weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
+                :
+                weights[i] *= 1.0
+            ;
+        }
+
+
+        interpolatedValue +=
+                                weights[i]
+                                *
+                                dataField
+                                [
+                                    getTableFullIndex
+                                    (
+                                        tableIndexes[i][pressure],
+                                        tableIndexes[i][temperature],
+                                        tableIndexes[i][scalarDiss],
+                                        tableIndexes[i][mixtureFraction],
+                                        tableIndexes[i][segMF],
+                                        tableIndexes[i][progressVariable]
+                                    )
+                                ];
+
+    }
+
+
+    return interpolatedValue/totalVolume;
+
+
+    /*
     label nActiveCoords3 = 0;
 
     forAll(weights, i)
@@ -1592,17 +1665,13 @@ Foam::scalar Foam::ADFflameletLibrary::multiLinearInterpolation
             tableIndexes[i][mixtureFraction],
             tableIndexes[i][segMF],
             tableIndexes[i][progressVariable]
-//            tableIndexes[i][segPV]
         );
 
         valueAtDataIndex[i] = dataField[curIndexInTable];
     }
-    // Pout << "for c:post weights" << endl;
-
-    //scalar interpolatedValue = sum(weights*valueAtDataIndex)/totalVolume;
 
     return sum(weights*valueAtDataIndex)/totalVolume;
-
+    */
 }
 
 Foam::scalarField Foam::ADFflameletLibrary::multiLinearInterpolation
