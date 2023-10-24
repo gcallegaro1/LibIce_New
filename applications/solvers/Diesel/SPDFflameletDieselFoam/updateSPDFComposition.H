@@ -213,6 +213,7 @@
 
         SPDFY[nf][inertIndex] = scalar(1) - Yt;
         SPDFY[nf][inertIndex].max(0.0);
+        SPDFY[nf][inertIndex].correctBoundaryConditions();
     }
 
     /*
@@ -342,5 +343,6 @@
 
         SPDFYtracers[nf][inertIndex] = scalar(1) - Yt;
         SPDFYtracers[nf][inertIndex].max(0.0);
+        SPDFYtracers[nf][inertIndex].correctBoundaryConditions();
     }
 
