@@ -92,7 +92,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
         
-        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
+        Zi += powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
         
         Zi.min(1.0);
         Zi.max(0.0);
@@ -132,7 +132,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
+        Zi += powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
 
         Zi.min(1.0);
         Zi.max(0.0);
@@ -162,7 +162,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        Zi += powGamma*( fvc::grad(Zi) & dW_sf);
+        Zi += powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
 
         Zi.min(1.0);
         Zi.max(0.0);
@@ -194,7 +194,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        ci += powGamma*( fvc::grad(ci) & dW_sf);
+        ci += powGamma*( fvc::grad(ci, "grad(Wiener)") & dW_sf);
 
         //ci.correctBoundaryConditions();
 
@@ -226,7 +226,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        hSF += powAlpha*( fvc::grad(hSF) & dW_sf);
+        hSF += powAlpha*( fvc::grad(hSF, "grad(Wiener)") & dW_sf);
 
         /*
         forAll(rho, icell)
@@ -268,7 +268,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        huSF += powAlpha*( fvc::grad(huSF) & dW_sf);
+        huSF += powAlpha*( fvc::grad(huSF, "grad(Wiener)") & dW_sf);
         
         /*
         forAll(rho, icell)
