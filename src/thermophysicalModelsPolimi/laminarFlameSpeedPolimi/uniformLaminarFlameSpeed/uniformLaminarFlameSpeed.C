@@ -204,6 +204,31 @@ tmp<volScalarField> uniformLaminarFlameSpeed::deltaL() const
 }
 
 
+tmp<volScalarField> uniformLaminarFlameSpeed::alphaStoich() const
+{
+
+    tmp<volScalarField> tAlphaStoich
+    (
+        new volScalarField
+        (
+            IOobject
+            (
+                "alphaStoich",
+                psiReactionThermo_.p().time().timeName(),
+                psiReactionThermo_.p().db(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            psiReactionThermo_.p().mesh(),
+            dimensionedScalar("alphaStoich", dimless, 0.0)
+        )
+    );
+
+
+    return tAlphaStoich;
+}
+
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

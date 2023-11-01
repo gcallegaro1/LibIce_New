@@ -1,0 +1,3 @@
+dualFuelFlameletXiEngineDyMFoam.C
+
+EXE = $(POLIMI_APPBIN)/dualFuelFlameletXiEngineDyMFoam

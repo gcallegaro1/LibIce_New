@@ -24,8 +24,13 @@ mkDir(path/"species");
 
 
 #ifdef _sparkIgnitionModel
-    
-    wordList outputSpecies = flamelets().outputSpecies();        
+
+    #ifdef _multipleKinTables
+        wordList outputSpecies = flamelets.outputSpecies();
+    #else
+        wordList outputSpecies = flamelets().outputSpecies();
+    #endif
+       
     Switch virtualFuel = true;   
     
 #endif

@@ -110,6 +110,8 @@ public:
         }
 
         tmp<volScalarField> deltaL() const;
+        
+        tmp<volScalarField> alphaStoich() const;
 
 };
 

@@ -161,7 +161,11 @@ public:
             return Tu_;
         }
         
+        //- Return the laminar flame thickness [m]
         virtual tmp<volScalarField> deltaL() const = 0;
+        
+        //- Return the global stoichiometric air-fuel ratio [-]
+        virtual tmp<volScalarField> alphaStoich() const = 0;
 
 };
 

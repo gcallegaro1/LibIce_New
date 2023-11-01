@@ -155,6 +155,7 @@ int main(int argc, char *argv[])
 
     #include "createFlameletLibrary.H"
     #include "createZDualFuel.H"
+    #include "createZPureDualFuel.H"        //Needed for access to tables with ZFuelPure
         
     #include "createNOxLibrary.H"
                 
@@ -242,7 +243,7 @@ int main(int argc, char *argv[])
 
     while (pimple.run(runTime))
     {
-    
+
         #include "compressibleCourantNo.H"
         
         //scalar pAvOld = p.weightedAverage(mesh.V()).value();      //OLD implementation
@@ -252,10 +253,10 @@ int main(int argc, char *argv[])
         
         //deltaP = -p.weightedAverage(mesh.V()).value();  //<--- IS IT USEFUL??     //OLD implementation
         deltaP = -chamberVolumeAverage(p, mesh, cylCells);  //<--- IS IT USEFUL??   //NEW implementation (general)
-        
+      
         #include "readDyMControls.H"
         #include "computeht0.H"
-               
+            
         if(!multipleTimeSteps)
         {
             #include "setDeltaT.H"
@@ -405,7 +406,7 @@ int main(int argc, char *argv[])
 */
         if(foundPrechamber)
         {
-            #include "writePreMainChambersOutput.H"
+            #include "writePreMainChambersOutputDualFuel.H"
         }
 
         rho = thermo.rho();

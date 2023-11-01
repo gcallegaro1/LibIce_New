@@ -271,6 +271,31 @@ tmp<volScalarField> DAdamoLFS::deltaL() const
     return tDeltaL;
 }
 
+
+tmp<volScalarField> DAdamoLFS::alphaStoich() const
+{
+
+    tmp<volScalarField> tAlphaStoich
+    (
+        new volScalarField
+        (
+            IOobject
+            (
+                "alphaStoich",
+                p_.time().timeName(),
+                p_.db(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            p_.mesh(),
+            dimensionedScalar("alphaStoich", dimless, 0.0)
+        )
+    );
+
+
+    return tAlphaStoich;
+}
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

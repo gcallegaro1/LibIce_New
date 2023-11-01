@@ -588,7 +588,11 @@ else
                 #if defined(_flameletCombustionModel)
                     outputSpecieW = flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
                 #elif defined(_sparkIgnitionModel)
-                    outputSpecieW = flamelets->outputSpeciesW()[kk];
+                    #ifdef _multipleKinTables
+                        outputSpecieW = flamelets.outputSpeciesW()[kk];
+                    #else
+                        outputSpecieW = flamelets->outputSpeciesW()[kk];
+                    #endif
                 #endif
 
 

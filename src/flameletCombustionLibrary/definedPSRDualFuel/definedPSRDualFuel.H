@@ -260,7 +260,7 @@ private:
 public:
 
     //- Runtime type information
-    TypeName("DualFuel");
+    TypeName("definedPSRDualFuel");
 
     // Constructors
 
