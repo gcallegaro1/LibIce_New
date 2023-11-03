@@ -186,6 +186,7 @@ int main(int argc, char *argv[])
     #include "createNOxFields.H"
     #include "createDictForRestart.H"
     #include "createFlameSurfaceDensityModel.H"
+    #include "createAFRatioFields.H"
     #include "createAverageFreshMixture.H"
     #include "create1DFlameKernel.H"
     

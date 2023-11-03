@@ -4,48 +4,59 @@ const dimensionedScalar smallFT("smallFT", dimensionSet(0, 1, 0, 0, 0, 0, 0), SM
 //- Update EGR, ZFuelPure1, ZFuelPure2
 forAll(Eqvr, celli)
 {
-    //- Calculate EGR
-    if(solveEGRTransport)
+    if(imposedActualEGR)
     {
-        actualEGR[celli] =  min(max(transpEGR()[celli], 0.0), 1.0);
+        actualEGR[celli] = imposedEGRVal;
     }
     else
     {
-        //- Calculate YtracerFuel1TotCellI for the multi-component Fuel1
-        scalar YtracerFuel1TotCellI = 0.0;
+        //- Calculate EGR
+        if(solveEGRTransport)
+        {
+            actualEGR[celli] =  min(max(transpEGR()[celli], 0.0), 1.0);
+        }
+        else
+        {
+            //- Calculate YtracerFuel1TotCellI for the multi-component Fuel1
+            scalar YtracerFuel1TotCellI = 0.0;
 
-        forAll(fuel1Index, f1i)
-	    {
-	        label fuel1ComponentIndex = fuel1Index[f1i];
-	        YtracerFuel1TotCellI += Ytracers[fuel1ComponentIndex][celli];
-	    }
+            forAll(fuel1Index, f1i)
+	        {
+	            label fuel1ComponentIndex = fuel1Index[f1i];
+	            YtracerFuel1TotCellI += Ytracers[fuel1ComponentIndex][celli];
+	        }
+	        
+	        //- Calculate YtracerFuel2TotCellI for the multi-component Fuel2
+            scalar YtracerFuel2TotCellI = 0.0;
+
+            forAll(fuel2Index, f2i)
+	        {
+	            label fuel2ComponentIndex = fuel2Index[f2i];
+	            YtracerFuel2TotCellI += Ytracers[fuel2ComponentIndex][celli];
+	        }
 	    
-	    //- Calculate YtracerFuel2TotCellI for the multi-component Fuel2
-        scalar YtracerFuel2TotCellI = 0.0;
-
-        forAll(fuel2Index, f2i)
-	    {
-	        label fuel2ComponentIndex = fuel2Index[f2i];
-	        YtracerFuel2TotCellI += Ytracers[fuel2ComponentIndex][celli];
-	    }
-	
-	    //- Calculate the actualEGR
-        actualEGR[celli] =
-                            1.0
-                            -
-                                (YtracerFuel1TotCellI+YtracerFuel2TotCellI+Ytracers[o2Index][celli]*(1.0 + .766/.233))
-                                /
-                                (YtracerFuel1TotCellI+YtracerFuel2TotCellI+Ytracers[o2Index][celli]+Ytracers[n2Index][celli]+Ytracers[co2Index][celli]+Ytracers[h2oIndex][celli]);
-                                //- Maybe better to iterate over all Ytracers for denominator calculation?
+	        //- Calculate the actualEGR //OLD version EGR
+	        /*
+            actualEGR[celli] =
+                                1.0
+                                -
+                                    (YtracerFuel1TotCellI+YtracerFuel2TotCellI+Ytracers[o2Index][celli]*(1.0 + .766/.233))
+                                    /
+                                    (YtracerFuel1TotCellI+YtracerFuel2TotCellI+Ytracers[o2Index][celli]+Ytracers[n2Index][celli]+Ytracers[co2Index][celli]+Ytracers[h2oIndex][celli]);
+                                    //- Maybe better to iterate over all Ytracers for denominator calculation?
+            */
+                                            
+            actualEGR[celli] = 1.0 - (YtracerFuel1TotCellI+YtracerFuel2TotCellI+Ytracers[o2Index][celli]*(1.0 + .766/.233));
+        }
     }
     
     //- Calculate global air-fuel ratio
-    //scalar actualAFRatio = 1.0 / (Z[celli] + SMALL) - 1.0;        //OLD version without EGR
-    scalar actualAFRatio = (1.0 - Z[celli] - actualEGR[celli]) / (Z[celli] + SMALL);
+    //actualAFRatio[celli] = 1.0 / (Z[celli] + SMALL) - 1.0;        //OLD version without EGR
+    actualAFRatio[celli] = (1.0 - Z[celli] - actualEGR[celli]) / (Z[celli] + SMALL);
     
     //- Update ZFuelPure1 and ZFuelPure2 for tables access
-    ZFuelPure1[celli] = ZFuel1[celli] / ((Z[celli] * actualAFRatio) + SMALL);
-    ZFuelPure2[celli] = ZFuel2[celli] / ((Z[celli] * actualAFRatio) + SMALL);
+    ZFuelPure1[celli] = ZFuel1[celli] / ((Z[celli] * actualAFRatio[celli]) + SMALL);
+    ZFuelPure2[celli] = ZFuel2[celli] / ((Z[celli] * actualAFRatio[celli]) + SMALL);
 }
 
 actualEGR.correctBoundaryConditions();
@@ -53,18 +64,21 @@ ZFuelPure1.correctBoundaryConditions();
 ZFuelPure2.correctBoundaryConditions();
 
 //- Update stoichiometric global air-fuel ratio from LFS table
-volScalarField stoichAFRatio(unstrainedLaminarFlameSpeed->alphaStoich());
+//volScalarField stoichAFRatio(unstrainedLaminarFlameSpeed->alphaStoich());
+stoichAFRatio = unstrainedLaminarFlameSpeed->alphaStoich();
+
 Info << "stoichAFRatio max = " << max(stoichAFRatio).value() << ", min = " << min(stoichAFRatio).value() << endl;
+Info << "actualAFRatio max = " << max(actualAFRatio).value() << ", min = " << min(actualAFRatio).value() << endl;
 
 //- Calculate the global equivalence ratio
 forAll(Eqvr, celli)
 {
     //- Calculate global air-fuel ratio
     //scalar actualAFRatio = 1.0 / (Z[celli] + SMALL) - 1.0;        //OLD version without EGR
-    scalar actualAFRatio = (1.0 - Z[celli] - actualEGR[celli]) / (Z[celli] + SMALL);
+    //scalar actualAFRatio = (1.0 - Z[celli] - actualEGR[celli]) / (Z[celli] + SMALL);
     
     //- Calculate the global equivalence ratio
-    Eqvr[celli] = stoichAFRatio[celli]/(actualAFRatio+SMALL);
+    Eqvr[celli] = stoichAFRatio[celli]/(actualAFRatio[celli]+SMALL);
 }
 
 Eqvr.correctBoundaryConditions();
