@@ -54,9 +54,34 @@ forAll(Eqvr, celli)
     //actualAFRatio[celli] = 1.0 / (Z[celli] + SMALL) - 1.0;        //OLD version without EGR
     actualAFRatio[celli] = (1.0 - Z[celli] - actualEGR[celli]) / (Z[celli] + SMALL);
     
-    //- Update ZFuelPure1 and ZFuelPure2 for tables access
-    ZFuelPure1[celli] = ZFuel1[celli] / ((Z[celli] * actualAFRatio[celli]) + SMALL);
-    ZFuelPure2[celli] = ZFuel2[celli] / ((Z[celli] * actualAFRatio[celli]) + SMALL);
+    
+    // * * * *  Update ZFuelPure1 and ZFuelPure2 for tables access  * * * * //
+    
+    //- Calculate denominators for the correction coefficient of each fuel
+    scalar coeffDENForFuel1 = 1.0 - actualEGR[celli] - ZFuel2[celli];
+    scalar coeffDENForFuel2 = 1.0 - actualEGR[celli] - ZFuel1[celli];
+    
+    if(coeffDENForFuel1 < SMALL)
+    {
+        Pout << "--> WARNING! coeffDENForFuel1 = " << coeffDENForFuel1 << ", hence limited to " << SMALL << " value!" << endl;
+        coeffDENForFuel1 = SMALL;
+    }
+
+    if(coeffDENForFuel2 < SMALL)
+    {
+        Pout << "--> WARNING! coeffDENForFuel2 = " << coeffDENForFuel2 << ", hence limited to " << SMALL << " value!" << endl;
+        coeffDENForFuel2 = SMALL;
+    }
+    
+    //- Calculate the correction coefficient of each fuel
+    coeffForFuel1[celli] = (1.0 - actualEGR[celli]) / coeffDENForFuel1;
+    coeffForFuel2[celli] = (1.0 - actualEGR[celli]) / coeffDENForFuel2;
+    
+    //- Calculate the ZFuelPure1 and ZFuelPure2
+    ZFuelPure1[celli] = coeffForFuel1[celli] * ( ZFuel1[celli] / ((Z[celli] * ( 1.0 + actualAFRatio[celli]) ) + SMALL) );
+    ZFuelPure2[celli] = coeffForFuel2[celli] * ( ZFuel2[celli] / ((Z[celli] * ( 1.0 + actualAFRatio[celli]) ) + SMALL) );
+    
+    // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 }
 
 actualEGR.correctBoundaryConditions();
@@ -69,6 +94,8 @@ stoichAFRatio = unstrainedLaminarFlameSpeed->alphaStoich();
 
 Info << "stoichAFRatio max = " << max(stoichAFRatio).value() << ", min = " << min(stoichAFRatio).value() << endl;
 Info << "actualAFRatio max = " << max(actualAFRatio).value() << ", min = " << min(actualAFRatio).value() << endl;
+Info << "coeffForFuel1 max = " << max(coeffForFuel1).value() << ", min = " << min(coeffForFuel1).value() << endl;
+Info << "coeffForFuel2 max = " << max(coeffForFuel2).value() << ", min = " << min(coeffForFuel2).value() << endl;
 
 //- Calculate the global equivalence ratio
 forAll(Eqvr, celli)
