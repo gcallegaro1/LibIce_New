@@ -88,6 +88,14 @@ scalar preChamberMass = chamberMassIntegral(rho, oneField, mesh, preChamberCells
 scalar mainChamberMass = chamberMassIntegral(rho, oneField, mesh, chamberCells);
 
 
+//- Calculate total Fuel1 and Fuel2 mass in pre- and main-chambers CFD domain
+scalar preChamberFuel1Mass = chamberMassIntegral(rho, ZFuel1, mesh, preChamberCells);
+scalar mainChamberFuel1Mass = chamberMassIntegral(rho, ZFuel1, mesh, chamberCells);
+
+scalar preChamberFuel2Mass = chamberMassIntegral(rho, ZFuel2, mesh, preChamberCells);
+scalar mainChamberFuel2Mass = chamberMassIntegral(rho, ZFuel2, mesh, chamberCells);
+
+
 //- Calculate total volume of pre- and main-chambers CFD domain
 scalar preChamberCFDVolume = chamberMassIntegral(oneField, oneField, mesh, preChamberCells);
 scalar mainChamberCFDVolume = gSum(mesh.V()) - preChamberCFDVolume;
@@ -227,7 +235,7 @@ if(Pstream::master() || !Pstream::parRun())
     upPreChamberAv << runTime.timeName() << "\t" << preChamberUPrAv << endl;
     burntMassPreChamberAv << runTime.timeName() << "\t" << preChamberBurntMass * nSectors << "\t" << preChamberFullyBurntMass * nSectors << endl;
     burntFracPreChamberAv << runTime.timeName() << "\t" << preChamberBurntFrac << "\t" << preChamberFullyBurntFrac << endl;
-    massPreChamberAv << runTime.timeName() << "\t" << preChamberMass * nSectors << endl;
+    massPreChamberAv << runTime.timeName() << "\t" << preChamberMass * nSectors << "\t" << preChamberFuel1Mass * nSectors << "\t" << preChamberFuel2Mass * nSectors << endl;
     volPreChamberAv << runTime.timeName() << "\t" << preChamberCFDVolume * nSectors << endl;
 
     ZPreChamberAv  << runTime.timeName() << "\t" << zAvPre << "\t" << min(5.0, eqvrAvPre) << "\t" << zFuel1AvPre << "\t" << zFuel2AvPre << endl;
@@ -259,7 +267,7 @@ if(Pstream::master() || !Pstream::parRun())
     upMainChamberAv << runTime.timeName() << "\t" << mainChamberUPrAv << endl;
     burntMassMainChamberAv << runTime.timeName() << "\t" << mainChamberBurntMass * nSectors << "\t" << mainChamberFullyBurntMass * nSectors << endl;
     burntFracMainChamberAv << runTime.timeName() << "\t" << mainChamberBurntFrac << "\t" << mainChamberFullyBurntFrac << endl;
-    massMainChamberAv << runTime.timeName() << "\t" << mainChamberMass * nSectors << endl;
+    massMainChamberAv << runTime.timeName() << "\t" << mainChamberMass * nSectors << "\t" << mainChamberFuel1Mass * nSectors << "\t" << mainChamberFuel2Mass * nSectors << endl;
     volMainChamberAv << runTime.timeName() << "\t" << mainChamberCFDVolume * nSectors << endl;
 
     ZMainChamberAv  << runTime.timeName() << "\t" << zAvMain << "\t" << min(5.0, eqvrAvMain) << "\t" << zFuel1AvMain << "\t" << zFuel2AvMain << endl;
