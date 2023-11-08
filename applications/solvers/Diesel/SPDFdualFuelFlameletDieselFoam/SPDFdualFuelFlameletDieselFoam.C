@@ -274,8 +274,15 @@ int main(int argc, char *argv[])
 
         scalar totFuel = fvc::domainIntegrate(rho*Z).value();
 
-        //PtrList<volScalarField> spdfPvS(nStochasticFields);
-
+        if(runTime.value() < ignitionTime)
+        {
+            computePVS = false;
+        }
+        else
+        {
+            computePVS = true;
+        }
+        
         forAll(spdfPvS, i)
         {
 

@@ -178,6 +178,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
     #endif
 
     // progress variable
+
     {
         volScalarField&  ci = SPDFc[nf];
 

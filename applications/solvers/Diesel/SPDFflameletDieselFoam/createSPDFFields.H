@@ -329,3 +329,10 @@ volScalarField magGradRho
 );
 
 #endif
+
+scalar ignitionTime(runTime.value());
+
+if(combustionProperties.found("ignitionTime"))
+{
+    ignitionTime = readScalar(combustionProperties.lookup("ignitionTime"));
+}
