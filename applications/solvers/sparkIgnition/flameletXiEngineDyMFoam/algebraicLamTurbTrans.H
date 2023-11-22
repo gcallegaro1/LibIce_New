@@ -4,6 +4,9 @@
 
     scalar tfd = CSIgn*(runTime.value() - ignSite.time());
 
+    //- Store the previous time-step wrinkling factor value to avoid a non-physical reduction of the laminar-to-turbulent transition process
+    scalar wrinklingFactorOld = wrinklingFactor;
+    
     wrinklingFactor = 0.0;
 
     if(tfd > SMALL)
@@ -48,17 +51,26 @@
                         0.5
                     );
 
-//        wrinklingFactor = t1*t2;
         wrinklingFactor = t1*t2;
 
         //Info << "tfd = " << tfd << ", tTurbForIgnition[0] = " << tTurbForIgnition[0] << endl;
         //wrinklingFactor = ::sqrt(1-::exp(-(tfd+tDelay)/(CSIgn*tTurbForIgnition[0])));
 
-        Info    << "wrinklingFactor = " << wrinklingFactor
+        Info    << "Estimated wrinklingFactor = " << wrinklingFactor
                 << ", tTurbForIgnition = " << CSIgn*tTurbForIgnition[0]
                 << ", ratio = " <<  (tfd+tDelay)/(CSIgn*tTurbForIgnition[0])
                 << ", tfd = " << tfd+tDelay << endl;
 
     }
+    
+    if(wrinklingFactor < wrinklingFactorOld)
+    {
+        Info    << "-->> Estimated wrinklingFactor LOWER than previous time-step wrinklingFactor!" << endl;
+        Info    << "     Its value will be limited to previous time-step one. " << endl;
+        
+        wrinklingFactor = wrinklingFactorOld;
+        
+        Info    << "     wrinklingFactor = " << wrinklingFactor << endl;
+    }
 
-//    Info << "wrinklingFactor  = " << wrinklingFactor << endl;
+
