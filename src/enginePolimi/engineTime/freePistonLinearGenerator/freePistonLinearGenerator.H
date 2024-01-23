@@ -233,6 +233,12 @@ public:
                 return p0Gas_;
             } 
         
+            // reference to initial gas spring pressure (with engine piston at "assumed BDC")
+            scalar& p0Gas() 
+            {
+                return p0Gas_;
+            } 
+
             // initial gas spring pressure (with engine piston at "assumed BDC")
             scalar pGasSpring() const
             {
@@ -275,38 +281,38 @@ public:
                 return pistonVel_;            
             }
 
-	    // Electric Force
-	    scalar Felectric() const
+	        // Electric Force
+	        scalar Felectric() const
             {
                 return Fel_;            
             }
 
-	    // Output Current
-	    scalar I() const
+	        // Output Current
+	        scalar I() const
             {
                 return i_;            
             }
 
-	    // Output Voltage 
-	    scalar V1() const
+	        // Output Voltage 
+	        scalar V1() const
             {
                 return e1_;            
             }
             
             // Output Voltage 
-	    scalar V2() const
+    	    scalar V2() const
             {
                 return e2_;            
             }
             
             // Output Voltage 
-	    scalar V3() const
+    	    scalar V3() const
             {
                 return e3_;            
             }
             
             // Output instant power
-	    scalar Power() const
+    	    scalar Power() const
             {
                 return p_;            
             }

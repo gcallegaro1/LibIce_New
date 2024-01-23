@@ -426,7 +426,11 @@ bool Foam::opposedPistonLayer::update()
     scalar minLayerThickness1 = piston1Layers.minLayerThickness();
     scalar minLayerThickness2 = piston2Layers.minLayerThickness();
 
+    Info << "pre change mesh" << endl;
+
     autoPtr<mapPolyMesh> topoChangeMap = topoChanger_.changeMesh(false);
+
+    Info << "post change mesh" << endl;
 
     pointField newPoints = points();
 
@@ -531,111 +535,111 @@ bool Foam::opposedPistonLayer::update()
     if (simplePistonEngineMesh)
     {
         forAll (newPoints, pointi)
-	{
-	    point& p = newPoints[pointi];
-	    scalar xDist = mag(p.x() - xCylCentreCoord_);
-	    scalar yDist = mag(p.y() - yCylCentreCoord_);
-	    scalar rCalc = sqrt(sqr(xDist) + sqr(yDist));
-	    	  
-	    if (rCalc <= radius_)	  
 	    {
-	        //- SimplePistonEngineMesh, work only on cylinder points    
-	        if (!frozenTopMovement && !frozenBottomMovement && !frozenFullMovement)
+	        point& p = newPoints[pointi];
+	        scalar xDist = mag(p.x() - xCylCentreCoord_);
+	        scalar yDist = mag(p.y() - yCylCentreCoord_);
+	        scalar rCalc = sqrt(sqr(xDist) + sqr(yDist));
+	        	  
+	        if (rCalc <= radius_)	  
 	        {
-	            if (p.z() < piston1Position())          // In piston1 bowl
+	            //- SimplePistonEngineMesh, work only on cylinder points    
+	            if (!frozenTopMovement && !frozenBottomMovement && !frozenFullMovement)
 	            {
-	                p.z() += deltaZ1;
-	            }
-	            else if (p.z() < deckHeight_)           // In liner1 region
+	                if (p.z() < piston1Position())          // In piston1 bowl
+	                {
+	                    p.z() += deltaZ1;
+	                }
+	                else if (p.z() < deckHeight_)           // In liner1 region
+	                {
+	                    p.z() += 
+		                 deltaZ1
+                               * (deckHeight_ - p.z())/(deckHeight_ - piston1Position());
+	                }
+	                else if (p.z() < piston2Position())     // In liner2 region
+	                {
+	                    p.z() += 
+		                 deltaZ2
+                               * (p.z() - deckHeight_)/(piston2Position() - deckHeight_);
+	                }
+	                else                                    // In piston2 bowl
+	                {
+	                    p.z() += deltaZ2;
+	                }
+	            }    
+	            //- FrozenTopMovement, work only on cylinder points    
+	            else if (frozenTopMovement && !frozenBottomMovement && !frozenFullMovement)
 	            {
-	                p.z() += 
-		             deltaZ1
-                           * (deckHeight_ - p.z())/(deckHeight_ - piston1Position());
-	            }
-	            else if (p.z() < piston2Position())     // In liner2 region
+	                if (p.z() < piston1Position())          // In piston1 bowl
+	                {
+	                    p.z() += deltaZ1;
+	                }
+	                else if (p.z() < deckHeight_)           // In liner1 region
+	                {
+	                    p.z() += 
+		                 deltaZ1
+                               * (deckHeight_ - p.z())/(deckHeight_ - piston1Position());
+	                }
+	                else if (p.z() < (piston2Position() - frozenTopThres_))       // In liner2 region
+	                {
+	                    p.z() += 
+		                 deltaZ2
+                               * (p.z() - deckHeight_)/((piston2Position() - frozenTopThres_) - deckHeight_);
+	                }
+	                else                                    // In piston2 bowl
+	                {
+	                    p.z() += deltaZ2;
+	                }
+	            }  
+	            //- FrozenBottomMovement, work only on cylinder points  
+	            else if (!frozenTopMovement && frozenBottomMovement && !frozenFullMovement)
 	            {
-	                p.z() += 
-		             deltaZ2
-                           * (p.z() - deckHeight_)/(piston2Position() - deckHeight_);
-	            }
-	            else                                    // In piston2 bowl
+	                if (p.z() < (piston1Position() + frozenBottomThres_))          // In piston1 bowl
+	                {
+	                    p.z() += deltaZ1;
+	                }
+	                else if (p.z() < deckHeight_)            // In liner1 region
+	                {
+	                    p.z() += 
+		                 deltaZ1
+                               * (deckHeight_ - p.z())/(deckHeight_ - (piston1Position() + frozenBottomThres_));
+	                }
+	                else if (p.z() < piston2Position())      // In liner2 region
+	                {
+	                    p.z() += 
+		                 deltaZ2
+                               * (p.z() - deckHeight_)/(piston2Position() - deckHeight_);
+	                }
+	                else                                     // In piston2 bowl
+	                {
+	                    p.z() += deltaZ2;
+	                }
+	            }    
+	            //- FrozenFullMovement, work only on cylinder points
+	            else if (frozenFullMovement)
 	            {
-	                p.z() += deltaZ2;
-	            }
-	        }    
-	        //- FrozenTopMovement, work only on cylinder points    
-	        else if (frozenTopMovement && !frozenBottomMovement && !frozenFullMovement)
-	        {
-	            if (p.z() < piston1Position())          // In piston1 bowl
-	            {
-	                p.z() += deltaZ1;
-	            }
-	            else if (p.z() < deckHeight_)           // In liner1 region
-	            {
-	                p.z() += 
-		             deltaZ1
-                           * (deckHeight_ - p.z())/(deckHeight_ - piston1Position());
-	            }
-	            else if (p.z() < (piston2Position() - frozenTopThres_))       // In liner2 region
-	            {
-	                p.z() += 
-		             deltaZ2
-                           * (p.z() - deckHeight_)/((piston2Position() - frozenTopThres_) - deckHeight_);
-	            }
-	            else                                    // In piston2 bowl
-	            {
-	                p.z() += deltaZ2;
-	            }
-	        }  
-	        //- FrozenBottomMovement, work only on cylinder points  
-	        else if (!frozenTopMovement && frozenBottomMovement && !frozenFullMovement)
-	        {
-	            if (p.z() < (piston1Position() + frozenBottomThres_))          // In piston1 bowl
-	            {
-	                p.z() += deltaZ1;
-	            }
-	            else if (p.z() < deckHeight_)            // In liner1 region
-	            {
-	                p.z() += 
-		             deltaZ1
-                           * (deckHeight_ - p.z())/(deckHeight_ - (piston1Position() + frozenBottomThres_));
-	            }
-	            else if (p.z() < piston2Position())      // In liner2 region
-	            {
-	                p.z() += 
-		             deltaZ2
-                           * (p.z() - deckHeight_)/(piston2Position() - deckHeight_);
-	            }
-	            else                                     // In piston2 bowl
-	            {
-	                p.z() += deltaZ2;
-	            }
-	        }    
-	        //- FrozenFullMovement, work only on cylinder points
-	        else if (frozenFullMovement)
-	        {
-	            if (p.z() < (piston1Position() + frozenBottomThres_))          // In piston1 bowl
-	            {
-	                p.z() += deltaZ1;
-	            }
-	            else if (p.z() < deckHeight_)            // In liner1 region
-	            {
-	                p.z() += 
-		             deltaZ1
-                           * (deckHeight_ - p.z())/(deckHeight_ - (piston1Position() + frozenBottomThres_));
-	            }
-	            else if (p.z() < (piston2Position() - frozenTopThres_))       // In liner2 region
-	            {
-	                p.z() += 
-		             deltaZ2
-                           * (p.z() - deckHeight_)/((piston2Position() - frozenTopThres_) - deckHeight_);
-	            }
-	            else                                    // In piston2 bowl
-	            {
-	                p.z() += deltaZ2;
-	            }
-	        }    
-	    }               
+	                if (p.z() < (piston1Position() + frozenBottomThres_))          // In piston1 bowl
+	                {
+	                    p.z() += deltaZ1;
+	                }
+	                else if (p.z() < deckHeight_)            // In liner1 region
+	                {
+	                    p.z() += 
+		                 deltaZ1
+                               * (deckHeight_ - p.z())/(deckHeight_ - (piston1Position() + frozenBottomThres_));
+	                }
+	                else if (p.z() < (piston2Position() - frozenTopThres_))       // In liner2 region
+	                {
+	                    p.z() += 
+		                 deltaZ2
+                               * (p.z() - deckHeight_)/((piston2Position() - frozenTopThres_) - deckHeight_);
+	                }
+	                else                                    // In piston2 bowl
+	                {
+	                    p.z() += deltaZ2;
+	                }
+	            }    
+	        }               
         }
     }    
     else if (realDeformation && scalePoints_)

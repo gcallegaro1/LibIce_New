@@ -29,4 +29,6 @@ splitCycleFunctions/splitCycleFunctions.C
 
 gasExchange/fuelInjector/fuelInjector.C
 
+PIDController/PIDController.C
+
 LIB = $(POLIMI_LIBBIN)/libfreePiston

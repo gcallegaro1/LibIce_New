@@ -62,6 +62,10 @@ Foam::opposedFreePiston::opposedFreePiston
     piston2PositionTime_
     (
         Function1<scalar>::New("piston2PositionTime", dict_)
+    ),
+    rpm_
+    (
+        dimensionedScalar("rpm", dimless/dimTime, 1.0/6.0)
     )
 {}
 

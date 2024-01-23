@@ -171,6 +171,9 @@ int main(int argc, char *argv[])
     }
     
     {
+        
+        Info << "setting decompositionDict" << endl;
+        
         IOdictionary decompositionDict
         (
             IOobject

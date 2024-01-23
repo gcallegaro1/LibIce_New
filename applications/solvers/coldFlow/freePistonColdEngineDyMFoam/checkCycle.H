@@ -34,7 +34,9 @@
             
             vGSMin = runTime.VGasSpring();
 
-            Info << "Compression ratio = " << vCylMax/vCylMin <<  endl;
+            scalar CR = vCylMax/vCylMin;
+
+            Info << "Compression ratio = " << CR <<  endl;
             Info << "Gas Spring Compression ratio = " << vGSMax/vGSMin <<  endl;
 
             
@@ -42,7 +44,7 @@
             << cycleTime << "\t"                            // 2    Cycle Duration
             << 1.0 / cycleTime << "\t"                      // 3    Frequency
             <<  60.0 / cycleTime << "\t"                    // 4    Equivalent RPM
-            << vCylMax/vCylMin << "\t"                      // 5    Engine Compression Ratio
+            << CR << "\t"                                   // 5    Engine Compression Ratio
             << vGSMax/vGSMin << "\t"                        // 6    Gas Spring CR
             <<  cycleWork/volFrac << "\t"                   // 7    Engine Work
             <<  cycleWork/volFrac/cycleTime << "\t"         // 8    Engine Power
@@ -79,6 +81,25 @@
             << trapAirMass/(pumpAirMass+SMALL) << endl;     // 8
                         
             pumpAirMass = 0.0;
+            
+            label pistonPatchID = mesh.boundaryMesh().findPatchID("piston");
+            scalar pistonPosition = -GREAT;
+            scalar deckHeight = GREAT;
+
+            if (pistonPatchID != -1)
+            {
+                if (mesh.boundary()[pistonPatchID].patch().localPoints().size())
+                {
+                    pistonPosition =
+                        max(mesh.boundary()[pistonPatchID].patch().localPoints()).z();
+                }
+            }
+            reduce(pistonPosition, maxOp<scalar>());
+            
+            gasRebPID.setControlValue(runTime.p0Gas(), pistonPosition);            
+
+            Info << "CR = " << CR << ", vCylMax = " << vCylMax << ", vCylMin = " << vCylMin << endl;
+            compRatioPID.setControlValue(ignitionH, CR);            
                                    
         }
         

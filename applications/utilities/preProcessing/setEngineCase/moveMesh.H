@@ -286,6 +286,11 @@
 
         scalar endMeshMotionTime = startTDC+360;
         endMeshMotionTime = max(endMeshMotionTime, IVC);
+        
+        if(meshMotionDict.found("endMeshMotionTime"))
+        {
+            endMeshMotionTime = readScalar(meshMotionDict.lookup("endMeshMotionTime"));        
+        }
 
         if(IVC < startTDC && IVC > endMeshMotionTime)
         {

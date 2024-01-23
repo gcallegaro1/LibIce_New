@@ -204,8 +204,7 @@ int main(int argc, char *argv[])
         pVals = initp;
         p.correctBoundaryConditions();
         p.write();
-
-
+        
         scalar initT = readScalar(IStringStream(args.options()["T0IVC"])());
 
         volScalarField T
@@ -229,14 +228,37 @@ int main(int argc, char *argv[])
         label pistonIndex = mesh.boundaryMesh().findPatchID("piston");
         label linerIndex = mesh.boundaryMesh().findPatchID("liner");
         label cylinderHeadIndex = mesh.boundaryMesh().findPatchID("cylinderHead");
+        
+        if(pistonIndex < 0)
+        {
+            WarningIn("Patch called piston") << "not found" << endl;
+        }
+        else
+        {
+            scalar tPiston = readScalar(IStringStream(args.options()["TPiston"])());
+            T.boundaryFieldRef()[pistonIndex] == tPiston;        
+        }
 
-        scalar tPiston = readScalar(IStringStream(args.options()["TPiston"])());
-        scalar tLiner = readScalar(IStringStream(args.options()["TLiner"])());
-        scalar tCylinderHead = readScalar(IStringStream(args.options()["TCylinderHead"])());
+        if(linerIndex < 0)
+        {
+            WarningIn("Patch called liner") << "not found" << endl;
+        }
+        else
+        {
+            scalar tLiner = readScalar(IStringStream(args.options()["TLiner"])());
+            T.boundaryFieldRef()[linerIndex] == tLiner;
+        }
 
-        T.boundaryFieldRef()[pistonIndex] == tPiston;
-        T.boundaryFieldRef()[linerIndex] == tLiner;
-        T.boundaryFieldRef()[cylinderHeadIndex] == tCylinderHead;
+
+        if(cylinderHeadIndex < 0)
+        {
+            WarningIn("Patch called cylinderHead") << "not found" << endl;
+        }
+        else
+        {
+            scalar tCylinderHead = readScalar(IStringStream(args.options()["TCylinderHead"])());
+            T.boundaryFieldRef()[cylinderHeadIndex] == tCylinderHead;
+        }      
 
         if(args.optionFound("otherBoundaries"))
         {

@@ -55,6 +55,7 @@ Description
 
 #include "LibICECFD.H"
 #include "engineTimes.H"
+#include "PIDController.H"
 
 
 //#include "freePiston.H"

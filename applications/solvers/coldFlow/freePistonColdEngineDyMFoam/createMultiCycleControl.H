@@ -12,6 +12,9 @@ scalar timeAtStartCycle = runTime.value();
 scalar vCylMin = GREAT;
 scalar vCylMax = -GREAT;
 
+scalar strCylMin = GREAT;
+scalar strCylMax = -GREAT;
+
 scalar vGSMin = 0;
 scalar vGSMax = 0;
 

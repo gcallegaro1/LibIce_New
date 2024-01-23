@@ -13,6 +13,8 @@
     scalar deltaTheta(readScalar(rayDivisionSubDict.lookup("deltaTheta")));
 
     deltaTheta *= constant::mathematical::pi/180.0;
+    
+    Info << "deltaTheta = " << deltaTheta << endl;
 
     label nAvCells = (mesh.V().size())/(nSubDomains);
 
@@ -196,6 +198,8 @@
         nCoresInCylinder -= 1;
     }
 
+    Info << "meshAxis = " << meshAxis << endl;
+
     Info << "Cylinder zone will be decomposed into " << nCoresInCylinder << " domains" << endl;
 
     label nIter = 0;
@@ -234,7 +238,6 @@
 
         }
 
-
         nIter++;
 
     }while(cellsInCores[curProc] < nCylinderAvCells);
@@ -242,6 +245,7 @@
     Info << "central core, found " << cellsInCores[curProc]  << ", av cells = " << nCylinderAvCells << endl;
 
     curProc++;
+    
     Info << "curProc = " << curProc << endl;
 
     scalar sectorForProc = angleOfSector/(nCoresInCylinder-1);
@@ -254,6 +258,7 @@
         startAngle = -angleOfSector/2.0;
     }
 
+    
     forAll(sectorStart, si)
     {
         sectorStart[si] = startAngle + scalar(si)*sectorForProc;
@@ -264,20 +269,12 @@
         processorInSector[si] = curProc+si;
     }
 
-//    Info << "startAngle = " << startAngle << endl;
-
-//    Info << "sectorStart = " << sectorStart << endl;
-//    Info << "processorInSector = " << processorInSector << endl;
-
     scalar curAngle = startAngle;
-
+    
     for(label i = 0; i < 2.0*constant::mathematical::pi/deltaTheta; i++)
     {
         scalar localSectorStart = curAngle;
         scalar localSectorEnd = curAngle + deltaTheta;
-
-        //Info << "computing for Angle = " << curAngle << "processor is " << curProc << endl;
-
 
         forAll(mesh.C(), celli)
         {
@@ -287,6 +284,7 @@
 
             scalar curAngle = 0;
             scalar dist = ::sqrt(sqr(relX)+sqr(relY));
+            dist = max(dist, SMALL);            
 
             // angle between 0 and pi
             scalar cosAngle = relX/dist;
@@ -336,8 +334,7 @@
     }
 
     Info << "max cellsToProc = " << max(cellsToProc) << ", min cellsToProc = " << min(cellsToProc) << endl;
-
-
+    
     label localProc = 0;
 
     curProc = max(processorInSector);
@@ -631,6 +628,32 @@
         }                
     }    
     */
+    
+    forAll(mesh.C(), celli)
+    {
+        if(cellsToProc[celli] < 0)
+        {
+            Info << "mesh.C = " << mesh.C()[celli] << ", r = " << ::sqrt(sqr(mesh.C()[celli].x()) + sqr(mesh.C()[celli].y())) << endl;
+            
+            labelList cn = mesh.cellCells()[celli];
+            
+            label maxC2p = -1;
+            
+            forAll(cn, ici)
+            {
+                if(cellsToProc[cn[ici]] > maxC2p)
+                {
+                    maxC2p = cellsToProc[cn[ici]];
+                }
+
+            }            
+                
+            cellsToProc[celli] = maxC2p; 
+                         
+        }     
+                         
+    }
+    
     cellsInCores = 0;
 
     forAll(cellsToProc, celli)
@@ -698,6 +721,8 @@
                 << ", avCells = " << nAvCells << ", diff = " << mag(cellsInCores[ci]-scalar(nAvCells))/scalar(nAvCells) * 100 << "%" << endl;
 
     }
+
+    Info << "Finished Rays decomposition" << endl;
 
 /*
     forAll(cellsForEachProc, i)

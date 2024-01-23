@@ -16,4 +16,6 @@
     freePistonLinearGenerator& runTime = static_cast<freePistonLinearGenerator&>(runTimePtr());
 
     crankConRod& cCR = static_cast<crankConRod&>(runTimePtr());
-
+    
+    PIDController gasRebPID(runTime.engineDict(), "reboundPressure");
+    PIDController compRatioPID(runTime.engineDict(), "compressionRatio");    

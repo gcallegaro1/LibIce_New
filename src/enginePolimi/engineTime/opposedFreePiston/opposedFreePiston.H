@@ -86,6 +86,7 @@ class opposedFreePiston
 
         autoPtr<Function1<scalar>> piston1PositionTime_;
         autoPtr<Function1<scalar>> piston2PositionTime_;
+        dimensionedScalar rpm_;
 
 public:
 
@@ -139,7 +140,10 @@ public:
 
             const dimensionedScalar& rpm() const
             {
-                return GREAT;
+                Info << "rpm function" << endl;
+                return rpm_;
+                //return GREAT;
+                //return dimensionedScalar("speed", dimless/dimTime, 1.0/6.0);
             }
     
     // Member Operators
