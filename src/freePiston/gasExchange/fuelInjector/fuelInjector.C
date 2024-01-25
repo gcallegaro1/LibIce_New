@@ -53,7 +53,9 @@ Foam::fuelInjector::fuelInjector
     thermo_(thermo),    
 
     gasProperties_( thermo_.composition().Y().size() ),
-    cellZoneName_(word(dict.lookup("cellZoneName")))
+    cellZoneName_(word(dict.lookup("cellZoneName"))),
+    imposeAFRatio_(Switch(dict.lookup("imposeAFRatio"))),
+    targetAF_(readScalar(dict.lookup("targetAF")))
 
 {
 
@@ -179,7 +181,14 @@ void Foam::fuelInjector::setInjection(scalar tStart)
 {
 
     tStart_ = tStart;
-
+    
+    if(imposeAFRatio_)
+    {
+        scalar airMass = (fvc::domainIntegrate(thermo_.rho()*thermo_.composition().Y("air"))).value(); 
+        mass_ = airMass/targetAF_;
+        mfr_ = mass_/timeDuration_;
+    }
+    
     mfrTime_.setSize(0);
     mfrVal_.setSize(0);
 
@@ -206,9 +215,7 @@ void Foam::fuelInjector::update(gasExchangeSystem& gExh)
     if(cellZoneIndex > -1)
     {
 
-
         {
-
 
             scalar vZone = 0;
 

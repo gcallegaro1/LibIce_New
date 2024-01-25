@@ -84,6 +84,8 @@ class fuelInjector
         label fuelIndex_;
         scalar hFuel_;
         scalar mfr_;
+        Switch imposeAFRatio_;
+        scalar targetAF_;
 
 
 
