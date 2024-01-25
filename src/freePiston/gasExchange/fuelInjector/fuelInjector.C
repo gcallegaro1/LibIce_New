@@ -186,6 +186,7 @@ void Foam::fuelInjector::setInjection(scalar tStart)
     {
         scalar airMass = (fvc::domainIntegrate(thermo_.rho()*thermo_.composition().Y("air"))).value(); 
         mass_ = airMass/targetAF_;
+        Info << "setting Air/fuel ratio, fuel mass = " << mass_ << endl;
         mfr_ = mass_/timeDuration_;
     }
     
