@@ -1,10 +1,10 @@
 {
     volScalarField& he = thermo.he();
-
+    
     fvScalarMatrix EEqn
     (
         fvm::ddt(rho, he) + mvConvection->fvmDiv(phi, he)
-      //+ fvc::ddt(rho, K) + fvc::div(phi, K)
+        + fvc::ddt(rho, K) + fvc::div(phi, K)
       + (
             he.name() == "e"
           ? fvc::div
@@ -13,23 +13,18 @@
                 p,
                 "div(phiv,p)"
             )
-          //: -dpdt
-          : -DpDt
+          : -dpdt
         )
+      
       + thermophysicalTransport->divq(he)
      ==
-        rho*(U&g)
+    fvOptions(rho, he)
     #ifdef _withSpray        
       + parcels.Sh(he)
     #endif      
+    + rho*(U&g)
       //+ radiation->Sh(thermo, he)
-      + fvOptions(rho, he)
     );
-
-    if(solveTotalEnergy)
-    {
-        EEqn += fvc::ddt(rho, K) + fvc::div(phi, K);
-    }
 
     EEqn.relax();
 

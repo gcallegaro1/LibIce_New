@@ -16,7 +16,9 @@
 
     ZEqn.solve("Yi");
 
-    Chi = Cchi*turbulence->epsilon()/turbulence->k()*Z2;
+    dimensionedScalar smallK("smallK", turbulence->k()().dimensions(), SMALL);
+
+    Chi = Cchi*turbulence->epsilon()/(turbulence->k() + smallK)*Z2;
     Chi.correctBoundaryConditions();
 
     //#ifndef _withSpray
@@ -28,7 +30,7 @@
       - fvm::laplacian(thermo.mu() + rScZ2 * turbulence->mut(), Z2)
       ==
       + 2.0 * turbulence->muEff() * rScZ2 *sqr(mag(fvc::grad(Z)))
-      - fvm::Sp(Cchi*rho*turbulence->epsilon()/turbulence->k(), Z2)
+      - fvm::Sp(Cchi*rho*turbulence->epsilon()/(turbulence->k() + smallK), Z2)
     );
 
     Z2Eqn.solve("Yi");

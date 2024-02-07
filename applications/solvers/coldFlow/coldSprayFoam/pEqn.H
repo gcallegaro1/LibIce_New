@@ -37,9 +37,11 @@ if (pimple.transonic())
             fvm::ddt(psi, p)
           + fvm::div(phid, p)
           - fvm::laplacian(rhorAUf, p)
-         ==
-            parcels.Srho()
-          + fvOptions(psi, p, rho.name())
+          ==
+          fvOptions(psi, p, rho.name())
+          #ifdef _withSpray
+          + parcels.Srho()
+          #endif
         );
 
         pEqn.solve();
@@ -72,9 +74,11 @@ else
             fvm::ddt(psi, p)
           + fvc::div(phiHbyA)
           - fvm::laplacian(rhorAUf, p)
-         ==
-            parcels.Srho()
-          + fvOptions(psi, p, rho.name())
+          ==
+          fvOptions(psi, p, rho.name())
+          #ifdef _withSpray
+          + parcels.Srho()
+          #endif
         );
 
         pEqn.solve();
@@ -85,6 +89,8 @@ else
         }
     }
 }
+
+pressureControl.limit(p);
 
 #include "rhoEqn.H"
 #include "compressibleContinuityErrs.H"

@@ -33,8 +33,26 @@ if (pimple.transonic())
     //fvc::makeRelative(phid, psi, U);
     //MRF.makeRelative(fvc::interpolate(psi), phid);
 
-
-    surfaceScalarField meshFlux = fvc::interpolate(psi)*fvc::meshPhi(psi, U);
+    //Changed to handle fixed piston mesh
+    surfaceScalarField meshFlux
+    (
+        IOobject
+        (
+            "meshFlux",
+             runTime.timeName(),
+             mesh,
+             IOobject::NO_READ,
+             IOobject::NO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("phid", phid.dimensions(), 0)
+    );
+    
+    if(mesh.moving())
+    {
+        meshFlux = fvc::interpolate(psi)*fvc::meshPhi(psi, U);
+    }
+    // <--
 
     surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
     forAll(phiFixPatchIDs, patchi)
@@ -114,7 +132,26 @@ else
 
     //fvc::makeRelative(phiHbyA, rho, U);
 
-    surfaceScalarField meshFlux = fvc::meshPhi(rho, U);
+    //Changed to handle fixed piston mesh
+    surfaceScalarField meshFlux
+    (
+        IOobject
+        (
+            "meshFlux",
+            runTime.timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("phiHbyA", phiHbyA.dimensions(), 0)
+    );
+    
+    if(mesh.moving())
+    {
+        meshFlux = fvc::meshPhi(rho, U);
+    }
+    // <--
 
     surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
     forAll(phiFixPatchIDs, patchi)
@@ -190,6 +227,8 @@ if(fixLinerVelocity)
         }
     }
 }
+
+pressureControl.limit(p);
 
 #include "rhoEqn.H"
 #include "compressibleContinuityErrs.H"

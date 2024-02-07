@@ -3,21 +3,20 @@
 
     fvScalarMatrix hEqn
     (
-        fvm::ddt(rho, h)
-      + mvConvection->fvmDiv(phi, h)
+        fvm::ddt(rho, h) + mvConvection->fvmDiv(phi, h)
+        + fvc::ddt(rho, K) + fvc::div(phi, K)
+        - dpdt
+        
+        + thermophysicalTransport->divq(h)
 //      - fvm::laplacian(thermophysicalTransport->alphaEff(), h) // alphaEff = mu_t / Pr
-      + thermophysicalTransport->divq(h)
-     ==
-        DpDt
-     #ifdef _withSpray
-      + parcels.STotEnthalpy()
-     #endif  
+        ==
+        fvOptions(rho, h)
+        #ifdef _withSpray        
+        + parcels.STotEnthalpy(h)
+        #endif      
+        + rho*(U&g)
+        //+ radiation->Sh(thermo, he)
     );
-
-    if(solveStagnationEnthalpy)
-    {
-        hEqn += (fvc::ddt(rho, K) + fvc::div(phi, K));
-    } 
        
     hEqn.relax();
     hEqn.solve();

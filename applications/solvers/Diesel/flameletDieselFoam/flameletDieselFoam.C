@@ -47,6 +47,7 @@ Description
 #include "psiReactionThermo.H"
 #include "SLGThermo.H"
 #include "pimpleControl.H"
+#include "pressureControl.H"
 #include "CorrectPhi.H"
 #include "fvOptions.H"
 #include "thermoPhysicsTypes.H"

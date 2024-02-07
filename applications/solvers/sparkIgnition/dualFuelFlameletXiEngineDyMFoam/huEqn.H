@@ -142,22 +142,21 @@
 
         fvScalarMatrix huEqn
         (
-            fvm::ddt(rho, hu)
-          + mvConvection->fvmDiv(phi, hu)
-          - fvm::laplacian(alphaTu, hu)
+            fvm::ddt(rho, hu) + mvConvection->fvmDiv(phi, hu)
+            + fvc::ddt(rho, K) + fvc::div(phi, K)
+            - (rho/rhou)*dpdt
+            
+            - fvm::laplacian(alphaTu, hu)
 //          - fvm::laplacian(alphaHu, hu)
 //          - fvm::laplacian(turbulence->alphaEff(), hu)
-         ==
-            (rho/rhou * DpDt)
-         #ifdef _withSpray
-          + evapForHu //rho/rhou * dieselSpray.heatTransferSourceForTotalEnthalpy()
-         #endif           
+            ==
+            fvOptions(rho, hu)
+            #ifdef _withSpray        
+            + evapForHu //rho/rhou * dieselSpray.heatTransferSourceForTotalEnthalpy()
+            #endif      
+            + rho*(U&g)
+            //+ radiation->Sh(thermo, he)
         );
-
-        if(solveStagnationEnthalpy)
-        {
-            huEqn += rho/rhou*(fvc::ddt(rho, K) + fvc::div(phi, K));
-        }    
        
         huEqn.solve();
 
@@ -201,22 +200,21 @@
 
         fvScalarMatrix huEqn
         (
-            fvm::ddt(rho, hu)
-          + mvConvection->fvmDiv(phi, hu)
-          - fvm::laplacian(alphaTu, hu)
-//          - fvm::laplacian(alphaHu, hu)
-//          - fvm::laplacian(turbulence->alphaEff(), hu)
-         ==
-            (rho/rhou * DpDt)
-          #ifdef _withSpray
-          + fvm::Sp(parcels.Srho(), hu)
-          #endif
-        );
-
-        if(solveStagnationEnthalpy)
-        {
-            huEqn += rho/rhou*(fvc::ddt(rho, K) + fvc::div(phi, K));
-        }    
+            fvm::ddt(rho, hu) + mvConvection->fvmDiv(phi, hu)
+            + fvc::ddt(rho, K) + fvc::div(phi, K)
+            - (rho/rhou)*dpdt
+            
+            - fvm::laplacian(alphaTu, hu)
+            //          - fvm::laplacian(alphaHu, hu)
+            //          - fvm::laplacian(turbulence->alphaEff(), hu)
+            ==
+            fvOptions(rho, hu)
+            #ifdef _withSpray        
+            + fvm::Sp(parcels.Srho(), hu)
+            #endif      
+            + rho*(U&g)
+            //+ radiation->Sh(thermo, he)
+        );   
         
         huEqn.solve();
         
