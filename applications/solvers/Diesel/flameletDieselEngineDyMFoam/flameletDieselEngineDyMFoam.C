@@ -153,6 +153,7 @@ int main(int argc, char *argv[])
     #include "createLibICECombustionOutput.H"
     #include "createLibICEMixingOutput.H"
     //#include "createNOxOutput.H"
+    #include "createJetJetInteractionData.H"
 
     turbulence->validate();       
     
@@ -167,6 +168,7 @@ int main(int argc, char *argv[])
     #include "writeLibICEFlameletCombustionOutput.H"
     #include "writeLibICEMixingOutput.H"
     //#include "writeNOxOutput.H"
+    #include "writeJetJetInteractionData.H"
 
 
     #include "readTimeStepOptions.H"
@@ -372,6 +374,7 @@ int main(int argc, char *argv[])
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
         //#include "writeNOxOutput.H"
+        #include "writeJetJetInteractionData.H"
 
         #include "spraySummary.H"
         

@@ -131,6 +131,8 @@ int main(int argc, char *argv[])
 	#include "createHeatTransferOutput.H"
 	#include "createLibICECombustionOutput.H"
 	#include "createLibICEMixingOutput.H"
+    #include "createJetJetInteractionData.H"
+
 
 	#include "check2DSprayCase.H"
 	#include "setInitialFlameletDomainAverageData.H"
@@ -142,6 +144,7 @@ int main(int argc, char *argv[])
 	#include "writeHeatTransferOutput.H"
 	#include "writeLibICEFlameletCombustionOutput.H"
 	#include "writeLibICEMixingOutput.H"
+    #include "writeJetJetInteractionData.H"
 
 	turbulence->validate();
 
@@ -292,6 +295,7 @@ int main(int argc, char *argv[])
 		#include "writeLibICECombustionOutput.H"
 		#include "writeLibICEFlameletCombustionOutput.H"
 		#include "writeLibICEMixingOutput.H"
+        #include "writeJetJetInteractionData.H"
 
 // #       include "limitEpsilon.H"
 

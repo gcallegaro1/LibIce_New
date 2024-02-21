@@ -125,6 +125,7 @@ int main(int argc, char *argv[])
     #include "createBasicSprayOutput.H"
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
+    #include "createJetJetInteractionData.H"
 
     #include "check2DSprayCase.H"
     #include "setInitialFlameletDomainAverageData.H"
@@ -135,6 +136,7 @@ int main(int argc, char *argv[])
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"
+    #include "writeJetJetInteractionData.H"
 
     #include "setOutputControls.H"
 
@@ -277,6 +279,7 @@ int main(int argc, char *argv[])
         #include "writeHeatTransferOutput.H"
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
+        #include "writeJetJetInteractionData.H"
 
         #include "spraySummary.H"
 

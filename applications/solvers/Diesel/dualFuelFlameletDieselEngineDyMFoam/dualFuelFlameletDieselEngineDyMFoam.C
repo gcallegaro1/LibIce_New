@@ -156,6 +156,7 @@ int main(int argc, char *argv[])
 	#include "createLibICECombustionOutput.H"
 	#include "createLibICEMixingOutput.H"
 // 	#include "createNOxOutput.H"
+    #include "createJetJetInteractionData.H"
 
 	turbulence->validate();
 	
@@ -174,7 +175,8 @@ int main(int argc, char *argv[])
 	#include "writeHeatTransferOutput.H"
 	#include "writeLibICEFlameletCombustionOutput.H"
 	#include "writeLibICEMixingOutput.H"
-
+    #include "writeJetJetInteractionData.H"
+    
 	#include "readTimeStepOptions.H"
 	
 	if(multipleTimeSteps)
@@ -371,6 +373,8 @@ int main(int argc, char *argv[])
 		#include "writeLibICEMixingOutput.H"
 // 		#include "writeNOxOutput.H"
 
+        #include "writeJetJetInteractionData.H"
+        
 		#include "spraySummary.H"
 
 		Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
