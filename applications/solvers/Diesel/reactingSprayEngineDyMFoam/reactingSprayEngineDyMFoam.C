@@ -225,9 +225,12 @@ int main(int argc, char *argv[])
             }
 
             if (pimple.turbCorr())
-            {
+            {   
+                Info << "Correct turbulence" << endl;
                 turbulence->correct();
+                Info << "Correct TTransport" << endl;
                 thermophysicalTransport->correct();
+                Info << "Corrected TTransport" << endl;
             }
 
         }

@@ -51,6 +51,100 @@ volScalarField powAlpha= pow(2.0*alpha, 0.5);
 //    << "  ClockTime = " << runTime.elapsedClockTime() << " s"
 //    << nl << endl;
 
+volScalarField WcZ
+(
+    IOobject
+    (
+        "WCZ",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimless, 0.0),
+    zeroGradientFvPatchScalarField::typeName        
+);
+
+volScalarField WcC
+(
+    IOobject
+    (
+        "WcC",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimless, 0.0),
+    zeroGradientFvPatchScalarField::typeName        
+);
+
+volScalarField WcH
+(
+    IOobject
+    (
+        "WcH",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimEnergy/dimMass, 0.0),
+    zeroGradientFvPatchScalarField::typeName        
+);
+
+volScalarField WcHu
+(
+    IOobject
+    (
+        "WcHu",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimEnergy/dimMass, 0.0),
+    zeroGradientFvPatchScalarField::typeName        
+);
+
+#ifdef _dualFuelDualTable
+
+volScalarField WcZFuel1
+(
+    IOobject
+    (
+        "WCZ1",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimless, 0.0),
+    zeroGradientFvPatchScalarField::typeName        
+);
+
+volScalarField WcZFuel2
+(
+    IOobject
+    (
+        "WCZ2",
+        mesh.time().timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimless, 0.0),
+    zeroGradientFvPatchScalarField::typeName        
+);
+
+#endif
+
 for(label nf = 0; nf < nStochasticFields; nf++)
 {
 
@@ -91,8 +185,15 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             }
         }
         */
+
+        volScalarField dZi = powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
+        WcZ += dZi;
+        Zi += dZi;
         
-        Zi += powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
+        if(enforceMassConservation && (nf == (nStochasticFields -1)))
+        {
+            Zi -= 1.0/nStochasticFields * WcZ;
+        }                
         
         Zi.min(1.0);
         Zi.max(0.0);
@@ -131,8 +232,16 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             }
         }
         */
+        
+        volScalarField dZi1 = powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
+        WcZFuel1 += dZi1;
+        Zi += dZi1
 
-        Zi += powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
+        if(enforceMassConservation && (nf == (nStochasticFields -1)))
+        {
+            Zi -= 1.0/nStochasticFields * WcZFuel1;
+        }                
+
 
         Zi.min(1.0);
         Zi.max(0.0);
@@ -162,7 +271,14 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        Zi += powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
+        volScalarField dZi2 = powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
+        WcZFuel2 += dZi2;
+        Zi += dZi2
+
+        if(enforceMassConservation && (nf == (nStochasticFields -1)))
+        {
+            Zi -= 1.0/nStochasticFields * WcZFuel2;
+        }                
 
         Zi.min(1.0);
         Zi.max(0.0);
@@ -195,7 +311,17 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        ci += powGamma*( fvc::grad(ci, "grad(Wiener)") & dW_sf);
+
+        volScalarField dCi = powGamma*( fvc::grad(ci, "grad(Wiener)") & dW_sf);
+        WcC += dCi;
+        ci += dCi;
+
+        if(enforceMassConservation && (nf == (nStochasticFields -1)))
+        {
+            ci -= 1.0/nStochasticFields * WcC;
+        }                
+
+        //ci += powGamma*( fvc::grad(ci, "grad(Wiener)") & dW_sf);
 
         //ci.correctBoundaryConditions();
 
@@ -227,7 +353,17 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        hSF += powAlpha*( fvc::grad(hSF, "grad(Wiener)") & dW_sf);
+        //hSF += powAlpha*( fvc::grad(hSF, "grad(Wiener)") & dW_sf);
+
+        volScalarField dhSf = powAlpha*( fvc::grad(hSF, "grad(Wiener)") & dW_sf);
+        WcH += dhSf;
+        hSF += dhSf;
+        
+        if(enforceMassConservation && (nf == (nStochasticFields -1)))
+        {
+            hSF -= 1.0/nStochasticFields * WcH;
+        }                
+
 
         /*
         forAll(rho, icell)
@@ -269,7 +405,17 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         }
         */
 
-        huSF += powAlpha*( fvc::grad(huSF, "grad(Wiener)") & dW_sf);
+        //huSF += powAlpha*( fvc::grad(huSF, "grad(Wiener)") & dW_sf);
+
+
+        volScalarField dhuSf = powAlpha*( fvc::grad(huSF, "grad(Wiener)") & dW_sf);
+        WcHu += dhuSf;
+        huSF += dhuSf;
+        
+        if(enforceMassConservation && (nf == (nStochasticFields -1)))
+        {
+            huSF -= 1.0/nStochasticFields * WcHu;
+        }                
         
         /*
         forAll(rho, icell)

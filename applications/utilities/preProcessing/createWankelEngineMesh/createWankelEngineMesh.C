@@ -95,6 +95,12 @@ int main(int argc, char *argv[])
         "clean existing directories before running mesh generation"
     );
 
+    argList::addBoolOption
+    (
+        "startTimeOnly",
+        "generate mesh only for start time"
+    );
+
 
     #include "addTimeOptions.H"
 
@@ -104,6 +110,7 @@ int main(int argc, char *argv[])
     const bool parRun = args.optionFound("parallel");
     const bool cleanGrids = args.optionFound("clean");
 
+    const bool startTimeOnly = args.optionFound("startTimeOnly");
 
     #include "createTime.H"
 
@@ -259,6 +266,11 @@ int main(int argc, char *argv[])
         
     }
 
+
+    if(startTimeOnly)
+    {
+        thetaAngles.setSize(1);
+    }
 
     forAll(thetaAngles, thetai)
     {

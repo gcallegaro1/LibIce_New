@@ -188,16 +188,17 @@ void HuhChangWallFunctionFvPatchScalarField::updateCoeffs()
         ttm.momentumTransport();
         
     volScalarField DpDt = fvc::ddt(ttm.thermo().p()); 
-
-    
-
+   
     const scalar Cmu25 = pow025(Cmu_);
 
     const scalarField& y = turbModel.y()[patchI];
 
-    const scalarField& muw = turbModel.mu()().boundaryField()[patchI];
+    //const scalarField& muw = turbModel.mu()().boundaryField()[patchI];
+    //const scalarField& alphaw = ttm.thermo().alpha().boundaryField()[patchI];
 
-    const scalarField& alphaw = ttm.thermo().alpha().boundaryField()[patchI];
+    const scalarField& muw = turbModel.mu(patchI);
+    const scalarField& alphaw = ttm.thermo().alpha(patchI);
+
     scalarField& alphatw = *this;
 
     const tmp<volScalarField> tk = turbModel.k();
@@ -207,18 +208,21 @@ void HuhChangWallFunctionFvPatchScalarField::updateCoeffs()
 
     scalarField rhoCell = turbModel.rho().boundaryField()[patchI].patchInternalField();
 
-//    const fvPatchScalarField& hw =
-//        turbModel.thermo().h().boundaryField()[patchI];
-
     const fvPatchScalarField& Tw =
         ttm.thermo().T().boundaryField()[patchI];
 
-//    const fvPatchScalarField& cpw =
-//        turbModel.thermo().Cp()().boundaryField()[patchI];
+    //scalarField cpw = ttm.thermo().Cp()().boundaryField()[patchI];    
+
+    scalarField cpw = ttm.thermo().Cp(Tw, patchI);    
+
+    const scalarField Tpatch =
+        ttm.thermo().T().boundaryField()[patchI].patchInternalField();  
+
+    scalarField cpCell = ttm.thermo().Cp(Tpatch, patchI);    
+
+    //scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();    
 
 
-    scalarField cpw = ttm.thermo().Cp()().boundaryField()[patchI];    
-    scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();    
     const scalarField delT(Tw - Tw.patchInternalField());
     const scalarField Tcell(Tw.patchInternalField());
 

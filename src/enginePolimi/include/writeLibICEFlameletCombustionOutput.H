@@ -380,6 +380,7 @@ if(!virtualFuel)
         }
 
         #ifdef _isEngineSolver
+            #ifndef _spdfSolver
             //- pollNO
             scalar totNO = fvc::domainIntegrate(rho*YNOPollutant).value();
             scalar totMolNO = totNO/NOPoll.W();
@@ -453,6 +454,7 @@ if(!virtualFuel)
                                                             << "\t" << pollNOCFDRifSFracFuel
                                                             << endl;
             }
+            #endif
         #endif
     #endif
 }
@@ -831,7 +833,7 @@ if(procToWrite)
 #ifdef _tabulatedKinetics
 
     #ifdef _isEngineSolver
-
+    
     forAll(Y, ns)
     {
         totCylMoles += fvc::domainIntegrate(rho*Y[ns]/gasProperties[ns].W()).value();
@@ -840,7 +842,8 @@ if(procToWrite)
              totCylMolesDry += fvc::domainIntegrate(rho*Y[ns]/gasProperties[ns].W()).value();
         }
     }
-
+    
+    #ifndef _spdfSolver
     scalar ppmNO = fvc::domainIntegrate(rho*YNOPollutant/NOPoll.W()).value()*1e6;
     scalar ppmNOLib = fvc::domainIntegrate(rho*NOx/NOPoll.W()).value()*1e6;
     scalar ppmNOMix = fvc::domainIntegrate(rho*NOxMix/NOPoll.W()).value()*1e6;
@@ -856,7 +859,8 @@ if(procToWrite)
         pollNOMix << runTime.timeName() << "\t" << ppmNOMix/totCylMolesDry << endl;
         pollNOWetMix << runTime.timeName() << "\t" << ppmNOMix/totCylMoles << endl;
     }
-    
+    #endif    
+
     #endif
     
 #endif

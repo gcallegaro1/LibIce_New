@@ -197,6 +197,9 @@ void AngelbergerWallFunctionFvPatchScalarField::updateCoeffs()
 
     const scalarField& mutw = turbModel.mut()().boundaryField()[patchI];
 
+    const scalarField Tcell =
+        ttm.thermo().T().boundaryField()[patchI].patchInternalField();  
+
     const scalarField& alphaw = ttm.thermo().alpha().boundaryField()[patchI];
     scalarField alphaCell = ttm.thermo().alpha().boundaryField()[patchI].patchInternalField();
 
@@ -214,17 +217,18 @@ void AngelbergerWallFunctionFvPatchScalarField::updateCoeffs()
     const fvPatchScalarField& Tw =
         ttm.thermo().T().boundaryField()[patchI];
 
-    const scalarField delT(Tw.patchInternalField() - Tw);
-    const scalarField Tcell(Tw.patchInternalField());
+    const scalarField delT(Tcell - Tw);
 
     //scalarField cpw = ttm.thermo().Cp()().boundaryField()[patchI];
-    scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();
+    //scalarField cpCell = ttm.thermo().Cp()().boundaryField()[patchI].patchInternalField();
     //scalarField cvCell = ttm.thermo().Cv()().boundaryField()[patchI].patchInternalField();
 
     //scalarField cpCell = ttm.thermo().Cp(Tw.patchInternalField(),patchI);
     //scalarField cvCell = ttm.thermo().Cv(Tw.patchInternalField(),patchI);
 
     //scalarField CpByCv = cpCell/cvCell;
+
+    scalarField cpCell = ttm.thermo().Cp(Tcell, patchI);    
 
     scalarField dh(delT.size(), 0.0);
     scalarField dT(delT.size(), 0.0);

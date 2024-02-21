@@ -81,6 +81,8 @@ int main(int argc, char *argv[])
     #include "createLibICEMixingOutput.H"
     #include "createGasJetPenetrationData.H"
 
+    #include "createJetJetInteractionData.H"
+
 
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"

@@ -552,7 +552,9 @@ Foam::scalar Foam::gradingLayerAdditionRemoval::maxLayerThickness() const
             refCast<const crankConRod>(engTime_);
 
         scalar thetaRad = degToRad(ccr.theta());
-        scalar maxThickness =  minMaxLayerThickness_ + (maxMaxLayerThickness_ - minMaxLayerThickness_) * mag(::sin(thetaRad));
+        //scalar maxThickness =  minMaxLayerThickness_ + (maxMaxLayerThickness_ - minMaxLayerThickness_) * mag(::sin(thetaRad));
+        scalar func = .5  * (1.0 - ::cos(-2.0*thetaRad));
+        scalar maxThickness =  minMaxLayerThickness_ + (maxMaxLayerThickness_ - minMaxLayerThickness_) * func;
         return max(maxThickness, 1.1 * minLayerThickness_);
     }
     else

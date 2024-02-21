@@ -50,7 +50,7 @@ volVectorField U
 
 #include "compressibleCreatePhi.H"
 
-pressureControl pressureControl
+pressureControl pControl
 (
     p,
     rho,

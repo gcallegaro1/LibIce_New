@@ -113,6 +113,19 @@ if(nStochasticFields == 1)
     CPhi = 0.0;
 }
 
+Switch enforceMassConservation(false);
+if(combustionProperties.found("enforceMassConservation"))
+{
+    enforceMassConservation = Switch(combustionProperties.lookup("enforceMassConservation"));
+}
+
+Switch EMCFC2(false);
+if(combustionProperties.found("EMCFC2"))
+{
+    EMCFC2 = Switch(combustionProperties.lookup("EMCFC2"));
+}
+
+
 Switch fullRandom(false);
 
 if(combustionProperties.found("fullRandom"))

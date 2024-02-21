@@ -90,7 +90,7 @@ else
     }
 }
 
-pressureControl.limit(p);
+pControl.limit(p);
 
 #include "rhoEqn.H"
 #include "compressibleContinuityErrs.H"

@@ -57,9 +57,7 @@ int main(int argc, char *argv[])
 
     #include "createAddressing.H"
 
-    #include "createIntake.H"
-        
-    
+    #include "createIntake.H"            
     #include "createExhaust.H"
     #include "createSparks.H"
 
