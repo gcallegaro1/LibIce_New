@@ -235,7 +235,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
         
         volScalarField dZi1 = powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
         WcZFuel1 += dZi1;
-        Zi += dZi1
+        Zi += dZi1;
 
         if(enforceMassConservation && (nf == (nStochasticFields -1)))
         {
@@ -273,7 +273,7 @@ for(label nf = 0; nf < nStochasticFields; nf++)
 
         volScalarField dZi2 = powGamma*( fvc::grad(Zi, "grad(Wiener)") & dW_sf);
         WcZFuel2 += dZi2;
-        Zi += dZi2
+        Zi += dZi2;
 
         if(enforceMassConservation && (nf == (nStochasticFields -1)))
         {
