@@ -164,6 +164,8 @@ void Foam::mixedMEPDFTotalEnthalpyFvPatchScalarField::updateCoeffs()
         return;
     }
 
+    setFieldNames();
+
     const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
     (
         "thermophysicalProperties"

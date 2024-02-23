@@ -41,7 +41,7 @@ void Foam::mixedMomentEnthalpyFvPatchScalarField::setFieldNames()
     while(!found)
     {
         momIndex++;
-        word curName = "spdfHssf" + Foam::name(momIndex);
+        word curName = "pMomPhs" + Foam::name(momIndex);
         if(this->internalField().name() == curName)
         {
             found = true;
@@ -72,6 +72,7 @@ void Foam::mixedMomentEnthalpyFvPatchScalarField::setFieldNames()
     {
         YNames_[kk] = "pMom" + thermo.composition().Y()[kk].name() + "M" + Foam::name(momIndex);
     }
+
 }
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -152,6 +153,10 @@ void Foam::mixedMomentEnthalpyFvPatchScalarField::updateCoeffs()
     {
         return;
     }
+    
+    Info << "setFieldNames pre" << endl;
+    setFieldNames();
+    Info << "setFieldNames POST" << endl;
 
     const basicThermo& bthermo = db().lookupObject<basicThermo>
     (
@@ -167,9 +172,11 @@ void Foam::mixedMomentEnthalpyFvPatchScalarField::updateCoeffs()
 
     const scalarField& pw = thermo.p().boundaryField()[patchi];
     const volScalarField& p = thermo.p();
-
+    
+    Info << "T name" << endl;
     const volScalarField& Tsf = db().lookupObject<volScalarField>(TName_);
 
+    Info << "Cp name" << endl;
     const volScalarField& Cpw = db().lookupObject<volScalarField>(CpName_);
 
     mixedFvPatchScalarField& Tw = refCast<mixedFvPatchScalarField>

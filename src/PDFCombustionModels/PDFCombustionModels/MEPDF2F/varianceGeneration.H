@@ -45,7 +45,7 @@
                     )
                     *
                     (
-                        fvc::grad(MEPDFFields()[nf].Y()[ns]) & fvc::grad(MEPDFFields()[nf].Y()[ns])
+                        fvc::grad(MEPDFFields()[nf].Y()[ns], "grad(MEPDF)") & fvc::grad(MEPDFFields()[nf].Y()[ns], "grad(MEPDF)")
                     )
                 )
             );
@@ -66,7 +66,7 @@
                 )
                 *
                 (
-                    fvc::grad(MEPDFFields()[nf].Z()) & fvc::grad(MEPDFFields()[nf].Z())
+                    fvc::grad(MEPDFFields()[nf].Z(), "grad(MEPDF)") & fvc::grad(MEPDFFields()[nf].Z(), "grad(MEPDF)")
                 )
             )
         );
@@ -87,7 +87,7 @@
                 )
                 *
                 (
-                    fvc::grad(MEPDFFields()[nf].h()) & fvc::grad(MEPDFFields()[nf].h())
+                    fvc::grad(MEPDFFields()[nf].h(), "grad(MEPDF)") & fvc::grad(MEPDFFields()[nf].h(), "grad(MEPDF)")
                 )
             )
         );
@@ -105,18 +105,18 @@
             {
                 forAll(ca[nf], ns)
                 {
-                    ca[nf][ns] = nut * fvc::grad(MEPDFFields()[nf].Y()[ns]) & fvc::grad(MEPDFFields()[nf].Y()[ns]);
+                    ca[nf][ns] = nut * fvc::grad(MEPDFFields()[nf].Y()[ns], "grad(MEPDF)") & fvc::grad(MEPDFFields()[nf].Y()[ns], "grad(MEPDF)");
                 }
             }
 
             forAll(caZ, nf)
             {
-                caZ[nf] = nut * fvc::grad(MEPDFFields()[nf].Z()) & fvc::grad(MEPDFFields()[nf].Z());
+                caZ[nf] = nut * fvc::grad(MEPDFFields()[nf].Z(), "grad(MEPDF)") & fvc::grad(MEPDFFields()[nf].Z(), "grad(MEPDF)");
             }
 
             forAll(cah, nf)
             {
-                cah[nf] = nut * fvc::grad(MEPDFFields()[nf].h()) & fvc::grad(MEPDFFields()[nf].h());
+                cah[nf] = nut * fvc::grad(MEPDFFields()[nf].h(), "grad(MEPDF)") & fvc::grad(MEPDFFields()[nf].h(), "grad(MEPDF)");
             }
         }
 
@@ -194,8 +194,14 @@
             pZi += ba1Z*dtVar;
 
             pZi = pi*Z() + (pZi - pi*Z()) * exp(timeRatio);
-
-            Zi = pZi / pi;
+            
+            forAll(Zi, celli)
+            {
+                if(pi[celli] > SMALL)
+                {
+                    Zi[celli] = pZi[celli] / pi[celli];
+                }
+            }   
 
             /*
             Info << "Field " << nf << ", updated ba Z, max = " << max(Zi).value() << ", min = " << min(Zi).value()
@@ -318,7 +324,16 @@
                 pYi += deltaBa;
                 pYi = pi*Y()[i] + (pYi - pi*Y()[i]) * exp(timeRatio);
 
-                Yi = pYi / pi;
+                //Yi = pYi / pi;
+
+                forAll(Zi, celli)
+                {
+                    if(pi[celli] > SMALL)
+                    {
+                        Yi[celli] = pYi[celli] / pi[celli];
+                    }
+                }   
+
 
                 sumPY += pYi;
                 
@@ -465,7 +480,16 @@
 
             pMhi = pi*hForMix + (pMhi - pi*hForMix) * exp(timeRatio);
 
-            hi = pMhi / pi;
+            //hi = pMhi / pi;
+
+            forAll(hi, celli)
+            {
+                if(pi[celli] > SMALL)
+                {
+                    hi[celli] = pMhi[celli] / pi[celli];
+                }
+            }   
+
             
             /*
             Info << "Field " << nf << ", updated ba h, max = " << max(hi).value() << ", min = " << min(hi).value()

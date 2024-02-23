@@ -31,6 +31,7 @@ License
 #include "fixedMEPDFTotalEnthalpyFvPatchScalarField.H"
 #include "gradientMEPDFTotalEnthalpyFvPatchScalarField.H"
 #include "mixedMEPDFTotalEnthalpyFvPatchScalarField.H"
+#include "inletOutletFvPatchFields.H"
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
@@ -59,8 +60,36 @@ void Foam::MEPDFstochasticField::initialize()
         );
     }
 
+
     forAll(Y, ns)
     {
+        
+        wordList MEPDFBoundaryTypes(Y[ns].boundaryField().size());
+
+        const volScalarField::Boundary& Ybf = Y[ns].boundaryField();
+
+        MEPDFBoundaryTypes = Ybf.types();
+
+        forAll(Ybf, patchi)
+        {
+            if (isA<fixedValueFvPatchScalarField>(Ybf[patchi]))
+            {
+                MEPDFBoundaryTypes[patchi] = fixedValueFvPatchScalarField::typeName;
+            }
+            else if
+            (
+                isA<zeroGradientFvPatchScalarField>(Ybf[patchi])
+            )
+            {
+                MEPDFBoundaryTypes[patchi] = zeroGradientFvPatchScalarField::typeName;
+            }
+            else if (isA<inletOutletFvPatchScalarField>(Ybf[patchi]))
+            {
+                MEPDFBoundaryTypes[patchi] = inletOutletFvPatchScalarField::typeName;
+            }
+        }
+
+    
         pMEPDFY_.set
         (
             ns,
@@ -75,9 +104,51 @@ void Foam::MEPDFstochasticField::initialize()
                     IOobject::AUTO_WRITE
                 ),
                 Y[ns]*pMEPDF_,
-                zeroGradientFvPatchScalarField::typeName // replace with MEPDFYBoundaryTypes to be implemented
+                MEPDFBoundaryTypes
             )
         );
+
+        volScalarField::Boundary& MYbf = pMEPDFY_[ns].boundaryFieldRef();
+
+        forAll(Ybf, patchi)
+        {
+            if (isA<fixedValueFvPatchScalarField>(Ybf[patchi]))
+            {
+                MYbf[patchi] = Y[ns].boundaryField()[patchi]*pMEPDF_.boundaryField()[patchi];
+            }
+            else if (isA<inletOutletFvPatchScalarField>(Ybf[patchi]))
+            {
+                //MEPDFBoundaryTypes[patchi] = inletOutletFvPatchScalarField::typeName;
+
+                inletOutletFvPatchScalarField& MYb = refCast<inletOutletFvPatchScalarField>
+                (
+                    const_cast<fvPatchScalarField&>(MYbf[patchi])
+                );
+
+                const inletOutletFvPatchScalarField& Yb = refCast<inletOutletFvPatchScalarField>
+                (
+                    const_cast<fvPatchScalarField&>(Y[ns].boundaryField()[patchi])
+                );
+
+                const inletOutletFvPatchScalarField& pb = refCast<inletOutletFvPatchScalarField>
+                (
+                    const_cast<fvPatchScalarField&>(pMEPDF_.boundaryField()[patchi])
+                );
+                
+                MYb.refValue() = Yb.refValue() * pb.refValue();                
+                
+                if(MYb.refValue().size() > 0)
+                {
+                    Pout << "Y = " << pMEPDFY_[ns].name() << ", refValue = " << MYb.refValue() << ", Yb.refValue() = " << Yb.refValue() << ", pb.refValue() = " << pb.refValue() << endl;
+                }
+            }
+            
+        }
+        
+        pMEPDFY_[ns].correctBoundaryConditions();
+        
+        
+
     }
 
     forAll(Y, ns)

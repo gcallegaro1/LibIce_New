@@ -113,6 +113,9 @@ int main(int argc, char *argv[])
     #include "createDropletDistributionOutput.H"
     #include "createDropletCollisionOutput.H"
 
+    #include "readCoNumOptions.H"
+
+
     turbulence->validate();
     scalar deltaP = 0;
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -143,7 +146,15 @@ int main(int argc, char *argv[])
         }
 
         #include "compressibleCourantNo.H"
-        #include "setDeltaT.H"
+
+        if(variableCourantNumber)
+        {
+            #include "setDeltaTVarCo.H" 
+        }
+        else
+        {
+            #include "setDeltaT.H"
+        }
 
         runTime++;
 

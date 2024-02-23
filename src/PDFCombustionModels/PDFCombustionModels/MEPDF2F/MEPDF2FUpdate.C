@@ -97,11 +97,15 @@ void Foam::MEPDF2F::correct
             pi.max(0.0);
 
             pMEPDFt += pi;
+            
+            Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
 
         }
         else
         {
             pi = 1.0 - pMEPDFt;
+            Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
+
         }
 
     }
@@ -283,13 +287,10 @@ void Foam::MEPDF2F::correct
         pY[inertIndex()] = pi - pYt;
         pY[inertIndex()].max(0.0);
 
-        //Info << "Field " << nf << ", specie: " << Y[inertIndex].name() << ", max = " << max(MEPDFY[nf][inertIndex]).value() << ", min = " << min(MEPDFY[nf][inertIndex]).value() << endl;
-
-        // update composition
+        Info << "Field " << nf << ", updating composition" << endl;
 
         forAll(rho(), celli)
         {
-
             {
                 scalar Yt = 0.0;
 
@@ -297,7 +298,10 @@ void Foam::MEPDF2F::correct
                 {
                     if(i != inertIndex())
                     {
-                        Yf[i][celli] = pY[i][celli] / MEPDFFields()[nf].p()[celli];
+                        if( MEPDFFields()[nf].p()[celli] > SMALL)
+                        {
+                            Yf[i][celli] = pY[i][celli] / MEPDFFields()[nf].p()[celli];
+                        }
                         Yt += Yf[i][celli];
                     }
                 }
@@ -306,9 +310,10 @@ void Foam::MEPDF2F::correct
             }
         }
 
+        Info << "Field " << nf << ", updated composition" << endl;
+
         forAll(Yf, i)
         {
-            //Info << "Field " << nf << ", updated " << Y()[i].name() << ", max = " << max(Yf[i]).value() << ", min = " << min(Yf[i]).value() << endl;
             Yf[i].correctBoundaryConditions();
             pY[i].correctBoundaryConditions();
         }
@@ -316,9 +321,6 @@ void Foam::MEPDF2F::correct
         volScalarField& pMhi = MEPDFFields()[nf].ph();
         volScalarField& hi = MEPDFFields()[nf].h();
 
-        //Info << "Field : " << nf << ", max pMEPDF = " << max(hi).value() << ", min pMEPDF = " << min(hi).value() << endl;
-
-        //Info << "Solving h for Field : " << nf << endl;
 
         fvScalarMatrix EEqn
         (
@@ -385,6 +387,7 @@ void Foam::MEPDF2F::correct
 
         forAll(rho(), celli)
         {
+            if( pi[celli] > SMALL)
             {
                 hi[celli] = pMhi[celli] / pi[celli];
             }
