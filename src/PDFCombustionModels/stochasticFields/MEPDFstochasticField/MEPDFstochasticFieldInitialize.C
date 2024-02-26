@@ -42,22 +42,96 @@ void Foam::MEPDFstochasticField::initialize()
 
     forAll(Y, ns)
     {
-        MEPDFY_.set
+
+        IOobject MEPDFYHeader
         (
-            ns,
-            new volScalarField
-            (
-                IOobject
-                (
-                    "MEPDF" + Y[ns].name() + Foam::name(fieldIndex_),
-                    mesh_.time().timeName(),
-                    mesh_,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                Y[ns]
-            )
+             "MEPDF" + Y[ns].name() + Foam::name(fieldIndex_),
+            mesh_.time().timeName(),
+            mesh_,
+            IOobject::MUST_READ
         );
+        
+        if(MEPDFYHeader.typeHeaderOk<volScalarField>(true))
+        {
+                        
+            MEPDFY_.set
+            (
+                ns,
+                new volScalarField
+                (
+                    IOobject
+                    (
+                        "MEPDF" + Y[ns].name() + Foam::name(fieldIndex_),
+                        mesh_.time().timeName(),
+                        mesh_,
+                        IOobject::READ_IF_PRESENT,
+                        IOobject::AUTO_WRITE
+                    ),
+                    Y[ns].mesh()
+                )
+            );
+        }
+        else
+        {
+
+            IOobject MEPDFYdefaultHeader
+            (
+                 "MEPDFYdefault" + Foam::name(fieldIndex_),
+                mesh_.time().timeName(),
+                mesh_,
+                IOobject::MUST_READ
+            );
+            
+            if(MEPDFYHeader.typeHeaderOk<volScalarField>(true))
+            {   
+            
+                Info << "Initializing MEPDF" << Y[ns].name() << " with " <<  "MEPDFYdefault" + Foam::name(fieldIndex_) << endl;
+
+                volScalarField MEPDFYdefault
+                (
+                    IOobject(MEPDFYHeader),
+                    Y[ns].mesh()
+                );
+                
+                MEPDFY_.set
+                (
+                    ns,
+                    new volScalarField
+                    (
+                        IOobject
+                        (
+                            "MEPDF" + Y[ns].name() + Foam::name(fieldIndex_),
+                            mesh_.time().timeName(),
+                            mesh_,
+                            IOobject::READ_IF_PRESENT,
+                            IOobject::AUTO_WRITE
+                        ),
+                        MEPDFYdefault
+                    )
+                );                    
+
+            }
+            else
+            {
+                MEPDFY_.set
+                (
+                    ns,
+                    new volScalarField
+                    (
+                        IOobject
+                        (
+                            "MEPDF" + Y[ns].name() + Foam::name(fieldIndex_),
+                            mesh_.time().timeName(),
+                            mesh_,
+                            IOobject::READ_IF_PRESENT,
+                            IOobject::AUTO_WRITE
+                        ),
+                        Y[ns]
+                    )
+                );                    
+            }        
+        }
+                    
     }
 
 
@@ -164,7 +238,7 @@ void Foam::MEPDFstochasticField::initialize()
                     mesh_.time().timeName(),
                     mesh_,
                     IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
+                    IOobject::NO_WRITE
                 ),
                 mesh_,
                 dimensionedScalar("zero", dimDensity/dimTime, 0.0),

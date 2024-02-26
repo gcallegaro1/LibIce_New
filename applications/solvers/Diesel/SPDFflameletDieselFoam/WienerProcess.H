@@ -310,12 +310,11 @@ for(label nf = 0; nf < nStochasticFields; nf++)
             }
         }
         */
-
-
+        
         volScalarField dCi = powGamma*( fvc::grad(ci, "grad(Wiener)") & dW_sf);
         WcC += dCi;
         ci += dCi;
-
+        
         if(enforceMassConservation && (nf == (nStochasticFields -1)))
         {
             ci -= 1.0/nStochasticFields * WcC;

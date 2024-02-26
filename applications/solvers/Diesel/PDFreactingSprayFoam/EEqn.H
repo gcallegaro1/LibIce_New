@@ -60,7 +60,8 @@ Info<< "Update total enthalpy for output files " << endl;
             h[celli] += Y[ns][celli] * gasProperties[ns].Hf();
         }
     }
-
+    
+    /*
     volScalarField::Boundary& hBoundary = h.boundaryFieldRef();
     volScalarField::Boundary& hsBoundary = hs.boundaryFieldRef();
     forAll(hBoundary, patchi)
@@ -98,7 +99,7 @@ Info<< "Update total enthalpy for output files " << endl;
     }
 
     h.correctBoundaryConditions();
-
+    
     scalarField Tfromh(rho.size());
 
     forAll(Tfromh, celli)
@@ -113,6 +114,7 @@ Info<< "Update total enthalpy for output files " << endl;
         Tfromh[celli] = mixture.THa(h[celli], p[celli], 800.0);
 
     }
+    */
 
     //Pout << "max T = " << max(T).value() << ", min T = " << min(T).value() << endl;
     //Pout << "max Tfromh = " << max(Tfromh) << ", min Tfromh = " << min(Tfromh) << endl;

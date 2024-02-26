@@ -91,6 +91,8 @@ Description
 #include "mixedSPDFTotalEnthalpyFvPatchScalarField.H"
 #include "mixedSPDFTotalUnburntEnthalpyFvPatchScalarField.H"
 
+#include "mtRandom.H"
+
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -98,6 +100,7 @@ int main(int argc, char *argv[])
 {
     #define _withSpray
     #define _tabulatedKinetics
+    #define _useRandomPolimi
 
     #include "postProcess.H"
 

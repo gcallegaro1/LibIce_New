@@ -11,9 +11,12 @@ if (Pstream::myProcNo() == 0)
     cur_eta ++;
     tot_eta ++;
 
-//    scalar kisi_0=rndGen.GaussNormal();
+    #ifdef _useRandomPolimi
+    scalar kisi_0=mtRndGen.scalar01();
+    #else
     scalar kisi_0 = parcels.rndGen().sample01<scalar>();
-
+    #endif
+    
     if(kisi_0 < 0.5)
     {
      kisi_0=-1;
@@ -25,9 +28,12 @@ if (Pstream::myProcNo() == 0)
     cur_eta ++;
     tot_eta ++;
 
-//  scalar kisi_1=rndGen.GaussNormal();
+    #ifdef _useRandomPolimi
+    scalar kisi_1=mtRndGen.scalar01();
+    #else
     scalar kisi_1 = parcels.rndGen().sample01<scalar>();
-
+    #endif
+    
     if(kisi_1 < 0.5)
     {
      kisi_1=-1;
@@ -39,9 +45,12 @@ if (Pstream::myProcNo() == 0)
     cur_eta ++;
     tot_eta ++;
 
-//  scalar kisi_2=rndGen.GaussNormal();
+    #ifdef _useRandomPolimi
+    scalar kisi_2=mtRndGen.scalar01();
+    #else
     scalar kisi_2 = parcels.rndGen().sample01<scalar>();
-
+    #endif
+    
     if(kisi_2 < 0.5)
     {
      kisi_2=-1;

@@ -349,3 +349,7 @@ if(combustionProperties.found("ignitionTime"))
 {
     ignitionTime = readScalar(combustionProperties.lookup("ignitionTime"));
 }
+
+#ifdef _useRandomPolimi
+mtRandom mtRndGen(label(0));
+#endif
