@@ -10,6 +10,8 @@ cd lagrangianPolimi
 
 cd $POLIMI_SRC
 
+wmake libso randomPolimi
+
 wmake libso flameletCombustionLibrary
 
 cd thermophysicalModelsPolimi
