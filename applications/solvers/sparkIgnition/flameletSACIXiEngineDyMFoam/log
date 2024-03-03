@@ -1,0 +1,219 @@
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/include -I/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam -I/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam -I/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam -I/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include -I/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/include -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/applications/solvers/compressible/rhoPimpleFoam -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/finiteVolume/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/sampling/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/momentumTransportModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/compressible/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/psiReactionThermo/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/lagrangian/basic/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/lagrangian/distributionModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/specie/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/basic/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/thermophysicalProperties/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/reactionThermo/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/SLGThermo/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/chemistryModel/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/radiationModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/ODE/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/regionModels/regionModel/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/regionModels/surfaceFilmModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/combustionModels/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/fvOptions/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/dynamicMesh/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/dynamicFvMesh/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/lagrangianPolimi/spray/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/thermoPhysicsTypesPolimi/include -I/home/tlucch/OpenFOAM/LibICE-8/src/boundaryConditionsEnginePolimi/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/progressVariable/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/flameletCombustionLibrary/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/laminarFlameSpeedPolimi/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude -I/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LewisNumberNew/LewisNumberNew -I/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LeFunctions  -IlnInclude -I. -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude -I/home/tlucch/OpenFOAM/OpenFOAM-8.x/src/OSspecific/POSIX/lnInclude   -fPIC -c flameletSACIXiEngineDyMFoam.C -o Make/linux64Gcc82DPInt32Opt/flameletSACIXiEngineDyMFoam.o
+In file included from flameletSACIXiEngineDyMFoam.C:105:
+/home/tlucch/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude/flameKernelModel.H:196:4: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+    const scalar flameRadius()
+    ^~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude/flameKernelModel.H:202:4: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+    const scalar drdt()
+    ^~~~~
+In file included from /home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/engineTimes.H:2,
+                 from flameletSACIXiEngineDyMFoam.C:110:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude/freePiston.H: In member function ‘virtual const dimensionedScalar& Foam::freePiston::rpm() const’:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude/freePiston.H:140:24: warning: returning reference to temporary [-Wreturn-local-addr]
+                 return GREAT;
+                        ^~~~~
+In file included from /home/tlucch/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/postProcess.H:89,
+                 from flameletSACIXiEngineDyMFoam.C:126:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/createEngineDynamicMesh.H: In function ‘int main(int, char**)’:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/createEngineDynamicMesh.H:37:12: warning: variable ‘checkEngineMesh’ set but not used [-Wunused-but-set-variable]
+     Switch checkEngineMesh =
+            ^~~~~~~~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:178:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:49:4: error: ‘ignitionVariablesDict’ was not declared in this scope
+ if(ignitionVariablesDict.found("wrinklingFactor"))
+    ^~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:49:4: note: suggested alternative: ‘progressVariableDict’
+ if(ignitionVariablesDict.found("wrinklingFactor"))
+    ^~~~~~~~~~~~~~~~~~~~~
+    progressVariableDict
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:476:24: error: ‘ignitionVariablesDict’ was not declared in this scope
+ scalar wrinklingFactor(ignitionVariablesDict.lookupOrDefault("wrinklingFactor", 0.0));
+                        ^~~~~~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:476:24: note: suggested alternative: ‘progressVariableDict’
+ scalar wrinklingFactor(ignitionVariablesDict.lookupOrDefault("wrinklingFactor", 0.0));
+                        ^~~~~~~~~~~~~~~~~~~~~
+                        progressVariableDict
+In file included from flameletSACIXiEngineDyMFoam.C:209:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutput.H:106:20: warning: unused variable ‘curField’ [-Wunused-variable]
+             scalar curField = avgData[fieldi];
+                    ^~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:212:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:73:16: warning: unused variable ‘gamma0’ [-Wunused-variable]
+         scalar gamma0 = 0;
+                ^~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:74:16: warning: unused variable ‘gamma1’ [-Wunused-variable]
+         scalar gamma1 = 0;
+                ^~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:213:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:168:12: warning: unused variable ‘gamma0’ [-Wunused-variable]
+     scalar gamma0 = 0;
+            ^~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:169:12: warning: unused variable ‘gamma1’ [-Wunused-variable]
+     scalar gamma1 = 0;
+            ^~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:213:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:636:16: warning: unused variable ‘ppmNOMass’ [-Wunused-variable]
+         scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
+                ^~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:214:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEMixingOutput.H:260:12: warning: unused variable ‘uPrimeFromKMassAveraged’ [-Wunused-variable]
+     scalar uPrimeFromKMassAveraged = ::sqrt(2.0/3.0*kMassAveraged);
+            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:218:
+writeSACIOutput.H:5:12: warning: unused variable ‘ZAtMaxYI’ [-Wunused-variable]
+     scalar ZAtMaxYI = 0;
+            ^~~~~~~~
+In file included from /home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/bEqn.H:206,
+                 from /home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/cEqn.H:91,
+                 from flameletSACIXiEngineDyMFoam.C:370:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/igniteb.H:72:28: warning: unused variable ‘curDist’ [-Wunused-variable]
+                     scalar curDist = mag(ignSite.location() - mesh.C()[icelli]);
+                            ^~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/igniteb.H:74:27: warning: unused variable ‘ignCell’ [-Wunused-variable]
+                     label ignCell = ignSite.cells()[icelli];
+                           ^~~~~~~
+In file included from /home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/cEqn.H:91,
+                 from flameletSACIXiEngineDyMFoam.C:370:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/bEqn.H:432:16: warning: unused variable ‘averagePressure’ [-Wunused-variable]
+         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
+                ^~~~~~~~~~~~~~~
+In file included from /home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/cEqn.H:91,
+                 from flameletSACIXiEngineDyMFoam.C:370:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/bEqn.H:524:16: warning: unused variable ‘averagePressure’ [-Wunused-variable]
+         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
+                ^~~~~~~~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:370:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/cEqn.H:1:12: warning: unused variable ‘dt’ [-Wunused-variable]
+     scalar dt = runTime.deltaTValue();
+            ^~
+In file included from flameletSACIXiEngineDyMFoam.C:373:
+updateCompositionSACI.H:20:21: warning: unused variable ‘TuMax’ [-Wunused-variable]
+     volScalarField& TuMax = tTuMax.ref();
+                     ^~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:399:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:114:24: warning: unused variable ‘kiiir’ [-Wunused-variable]
+                 scalar kiiir = 2e14 * ::exp(-23650/T[celli]);
+                        ^~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:69:12: warning: unused variable ‘maxRRNO’ [-Wunused-variable]
+     scalar maxRRNO = -GREAT;
+            ^~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:70:12: warning: unused variable ‘TatMaxRRNO’ [-Wunused-variable]
+     scalar TatMaxRRNO = 0;
+            ^~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:71:12: warning: unused variable ‘O2atMaxRRNO’ [-Wunused-variable]
+     scalar O2atMaxRRNO = 0;
+            ^~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:72:12: warning: unused variable ‘N2atMaxRRNO’ [-Wunused-variable]
+     scalar N2atMaxRRNO = 0;
+            ^~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:73:12: warning: unused variable ‘numFormAtMaxRRNO’ [-Wunused-variable]
+     scalar numFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:74:12: warning: unused variable ‘denFormAtMaxRRNO’ [-Wunused-variable]
+     scalar denFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:75:12: warning: unused variable ‘prodFormAtMaxRRNO’ [-Wunused-variable]
+     scalar prodFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:76:12: warning: unused variable ‘ZAtMaxRRNO’ [-Wunused-variable]
+     scalar ZAtMaxRRNO = 0;
+            ^~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:77:12: warning: unused variable ‘NOAtMaxRRNO’ [-Wunused-variable]
+     scalar NOAtMaxRRNO = 0;
+            ^~~~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:408:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutput.H:106:20: warning: unused variable ‘curField’ [-Wunused-variable]
+             scalar curField = avgData[fieldi];
+                    ^~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:410:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writePatchHeatTransfer.H:70:35: warning: unused variable ‘epsilon’ [-Wunused-variable]
+             const volScalarField& epsilon = turbulence->epsilon()();
+                                   ^~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:412:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:73:16: warning: unused variable ‘gamma0’ [-Wunused-variable]
+         scalar gamma0 = 0;
+                ^~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:74:16: warning: unused variable ‘gamma1’ [-Wunused-variable]
+         scalar gamma1 = 0;
+                ^~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:413:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:168:12: warning: unused variable ‘gamma0’ [-Wunused-variable]
+     scalar gamma0 = 0;
+            ^~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:169:12: warning: unused variable ‘gamma1’ [-Wunused-variable]
+     scalar gamma1 = 0;
+            ^~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:413:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:636:16: warning: unused variable ‘ppmNOMass’ [-Wunused-variable]
+         scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
+                ^~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:414:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEMixingOutput.H:260:12: warning: unused variable ‘uPrimeFromKMassAveraged’ [-Wunused-variable]
+     scalar uPrimeFromKMassAveraged = ::sqrt(2.0/3.0*kMassAveraged);
+            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:420:
+writeSACIOutput.H:5:12: warning: unused variable ‘ZAtMaxYI’ [-Wunused-variable]
+     scalar ZAtMaxYI = 0;
+            ^~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:413:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:58:8: warning: unused variable ‘totDomainMass’ [-Wunused-variable]
+ scalar totDomainMass = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:59:8: warning: unused variable ‘totDomainVolume’ [-Wunused-variable]
+ scalar totDomainVolume = gSum(mesh.V());
+        ^~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:144:8: warning: unused variable ‘massRho1’ [-Wunused-variable]
+ scalar massRho1 = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:145:8: warning: unused variable ‘massRhoZ1’ [-Wunused-variable]
+ scalar massRhoZ1 = fvc::domainIntegrate(rho*Z).value();
+        ^~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:130:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/userOptionsCheck.H:3:12: warning: unused variable ‘withSpray’ [-Wunused-variable]
+ const bool withSpray  = args.optionFound("withSpray");
+            ^~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:139:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam/createFieldRefs.H:3:13: warning: unused variable ‘inertIndex’ [-Wunused-variable]
+ const label inertIndex(composition.species()[inertSpecie]);
+             ^~~~~~~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:153:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:336:12: warning: unused variable ‘tFuelMixingLine’ [-Wunused-variable]
+     scalar tFuelMixingLine = 0;
+            ^~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:337:12: warning: unused variable ‘tAirMixingLine’ [-Wunused-variable]
+     scalar tAirMixingLine = T.weightedAverage(mesh.V()).value();
+            ^~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:342:12: warning: unused variable ‘initN2’ [-Wunused-variable]
+     scalar initN2 = 1.0 - initO2 - initCO2 - initH2O;
+            ^~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:447:12: warning: unused variable ‘pAv’ [-Wunused-variable]
+     scalar pAv = p.weightedAverage(mesh.V()).value();
+            ^~~
+In file included from flameletSACIXiEngineDyMFoam.C:175:
+/home/tlucch/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createScalarDissipationRate.H:126:8: warning: unused variable ‘fuelHl’ [-Wunused-variable]
+ scalar fuelHl = 0;
+        ^~~~~~
+In file included from initializeProgressVariable.H:94,
+                 from flameletSACIXiEngineDyMFoam.C:187:
+updateCompositionSACI.H:20:21: warning: unused variable ‘TuMax’ [-Wunused-variable]
+     volScalarField& TuMax = tTuMax.ref();
+                     ^~~~~
+In file included from flameletSACIXiEngineDyMFoam.C:187:
+initializeProgressVariable.H:215:31: warning: unused variable ‘bp’ [-Wunused-variable]
+     volScalarField::Boundary& bp = p.boundaryFieldRef();
+                               ^~
+In file included from flameletSACIXiEngineDyMFoam.C:213:
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:58:8: warning: unused variable ‘totDomainMass’ [-Wunused-variable]
+ scalar totDomainMass = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:59:8: warning: unused variable ‘totDomainVolume’ [-Wunused-variable]
+ scalar totDomainVolume = gSum(mesh.V());
+        ^~~~~~~~~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:144:8: warning: unused variable ‘massRho1’ [-Wunused-variable]
+ scalar massRho1 = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~
+/home/tlucch/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:145:8: warning: unused variable ‘massRhoZ1’ [-Wunused-variable]
+ scalar massRhoZ1 = fvc::domainIntegrate(rho*Z).value();
+        ^~~~~~~~~
+/home/tlucch/OpenFOAM/OpenFOAM-8.x/wmake/rules/General/transform:25: recipe for target 'Make/linux64Gcc82DPInt32Opt/flameletSACIXiEngineDyMFoam.o' failed
+make: *** [Make/linux64Gcc82DPInt32Opt/flameletSACIXiEngineDyMFoam.o] Error 1

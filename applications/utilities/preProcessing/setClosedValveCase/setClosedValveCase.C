@@ -75,10 +75,13 @@ int main(int argc, char *argv[])
 
     if(initializeCase)
     {
+        
+        Info << "initialize case" << endl;
+        
         scalar initO2 = readScalar(IStringStream(args.options()["O2"])());
         scalar initCO2 = readScalar(IStringStream(args.options()["CO2"])());
         scalar initH2O = readScalar(IStringStream(args.options()["H2O"])());
-
+                
         volScalarField O2
         (
             IOobject
@@ -86,7 +89,7 @@ int main(int argc, char *argv[])
                 "O2",
                 runTime.timeName(),
                 mesh,
-                IOobject::NO_READ,
+                IOobject::READ_IF_PRESENT,
                 IOobject::NO_WRITE
             ),
             mesh,
@@ -103,7 +106,7 @@ int main(int argc, char *argv[])
                 "CO2",
                 runTime.timeName(),
                 mesh,
-                IOobject::NO_READ,
+                IOobject::READ_IF_PRESENT,
                 IOobject::NO_WRITE
             ),
             mesh,
@@ -120,7 +123,7 @@ int main(int argc, char *argv[])
                 "H2O",
                 runTime.timeName(),
                 mesh,
-                IOobject::NO_READ,
+                IOobject::READ_IF_PRESENT,
                 IOobject::NO_WRITE
             ),
             mesh,
@@ -151,7 +154,7 @@ int main(int argc, char *argv[])
                             otherSpeciesNames[os],
                             runTime.timeName(),
                             mesh,
-                            IOobject::NO_READ,
+                            IOobject::READ_IF_PRESENT,
                             IOobject::NO_WRITE
                         ),
                         mesh,
@@ -173,7 +176,7 @@ int main(int argc, char *argv[])
                 "N2",
                 runTime.timeName(),
                 mesh,
-                IOobject::NO_READ,
+                IOobject::READ_IF_PRESENT,
                 IOobject::NO_WRITE
             ),
             mesh,
@@ -184,6 +187,7 @@ int main(int argc, char *argv[])
         N2.write();
 
         scalar initp = readScalar(IStringStream(args.options()["p0IVC"])());
+        
 
         volScalarField p
         (
@@ -204,7 +208,7 @@ int main(int argc, char *argv[])
         pVals = initp;
         p.correctBoundaryConditions();
         p.write();
-        
+
         scalar initT = readScalar(IStringStream(args.options()["T0IVC"])());
 
         volScalarField T
@@ -284,12 +288,10 @@ int main(int argc, char *argv[])
 
         T.write();
 
-
     }
 
     if(args.optionFound("heatTransferModel"))
     {
-
         word heatTransferModelType = IStringStream(args.options()["heatTransferModel"])();
         heatTransferModelType += "WallFunction";
 

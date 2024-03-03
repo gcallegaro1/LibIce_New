@@ -47,6 +47,20 @@ forAll(gammab, patchi)
 volScalarField powGamma = pow(2.0*gamma, 0.5);
 volScalarField powAlpha= pow(2.0*alpha, 0.5);
 
+forAll(powGamma.boundaryField(), patchi)
+{
+    if(isA<wallFvPatch>(mesh.boundary()[patchi]))
+    {
+        const labelList& faceCells = mesh.boundary()[patchi].faceCells();
+        
+        forAll(faceCells, fci)
+        {
+            powGamma[faceCells[fci]] = 0.0;
+            powAlpha[faceCells[fci]] = 0.0;            
+        }
+    }
+}
+
 //Info<< "Wiener 4: ExecutionTime = " << runTime.elapsedCpuTime() << " s"
 //    << "  ClockTime = " << runTime.elapsedClockTime() << " s"
 //    << nl << endl;
