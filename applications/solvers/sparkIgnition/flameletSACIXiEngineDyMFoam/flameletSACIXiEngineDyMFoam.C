@@ -124,6 +124,8 @@ int main(int argc, char *argv[])
     #define _splitHeatTransfer
     #define _localheatTransfer
     #include "postProcess.H"
+
+    #include "addTimeStepControlOptions.H"
     
     #include "userOptions.H"
     #include "setRootCaseLists.H"
@@ -139,6 +141,7 @@ int main(int argc, char *argv[])
     #include "createFieldRefs.H"
     #include "compressibleCourantNo.H"
     #include "setInitialDeltaT.H"
+    #include "setLibICEDeltaTOptions.H"
     #include "initContinuityErrs.H"
     #include "createRhoUfIfPresent.H"
     
@@ -173,6 +176,7 @@ int main(int argc, char *argv[])
     #include "createYu.H"
     
     #include "createScalarDissipationRate.H"
+    #include "createTransportedEGR.H"
     #include "createDictForRestart.H"
        
     #include "createNOxFields.H"
@@ -183,7 +187,6 @@ int main(int argc, char *argv[])
         
     //#include "createhbTb.H"
     #include "createhhuF.H"
-    #include "createTransportedEGR.H"
 
     #include "initializeProgressVariable.H"
 
@@ -223,6 +226,7 @@ int main(int argc, char *argv[])
     #include "createJetFields.H"
 
 
+    #include "readTimeStepList.H"
     #include "readTimeStepOptions.H"
     #include "createVariableTimeStep.H"    
     
