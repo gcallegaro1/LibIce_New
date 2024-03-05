@@ -192,6 +192,8 @@ int main(int argc, char *argv[])
 
 
     #include "createBasicLibICEOutput.H"   
+    #include "createBasicLibICEOutputSets.H"
+    #include "createChargeMotionsLibICEOutput.H"
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
     #include "createLibICESIOutput.H" 
@@ -212,6 +214,7 @@ int main(int argc, char *argv[])
     
     #include "writeBasicLibICEOutput.H"
     #include "writeHeatTransferOutput.H"
+    #include "writeBasicLibICEOutputSets.H"
     #include "writeLibICESIOutput.H"
     #include "writeLibICECombustionOutput.H"
     #include "writeLibICEFlameletCombustionOutput.H"   
@@ -411,6 +414,7 @@ int main(int argc, char *argv[])
         #endif
         
         #include "writeBasicLibICEOutput.H"
+        #include "writeBasicLibICEOutputSets.H"
         #include "writeHeatTransferOutput.H"
         #include "writePatchHeatTransfer.H"
         #include "writeLibICESIOutput.H"
