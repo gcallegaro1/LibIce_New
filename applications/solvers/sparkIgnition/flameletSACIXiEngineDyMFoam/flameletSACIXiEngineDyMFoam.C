@@ -415,6 +415,7 @@ int main(int argc, char *argv[])
         
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicLibICEOutputSets.H"
+        #include "writeChargeMotionsLibICEOutput.H"
         #include "writeHeatTransferOutput.H"
         #include "writePatchHeatTransfer.H"
         #include "writeLibICESIOutput.H"
@@ -442,10 +443,13 @@ int main(int argc, char *argv[])
         }
 
         rho = thermo.rho();
+        #include "updateFieldsAfterPLoop.H"
 
 //        #include "calculateSprayFields.H"  //<----- TO BE PORTED??
 
         phi += meshFlux;
+
+        #include "checkTimeStepList.H"
 
         if (runTime.write())
         {
