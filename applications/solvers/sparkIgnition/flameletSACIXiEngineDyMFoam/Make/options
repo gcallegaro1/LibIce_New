@@ -42,6 +42,7 @@ EXE_INC = \
     -I$(POLIMI_SRC)/sparkIgnition/flameKernelModels/lnInclude \
     -I$(POLIMI_SOL)/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LewisNumberNew/LewisNumberNew \
     -I$(POLIMI_SOL)/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LeFunctions \
+    -I$(POLIMI_SRC)/momentumTransportModelsPolimi/lnInclude \
 
     
 EXE_LIBS = \
@@ -80,4 +81,5 @@ EXE_LIBS = \
     $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
     $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \
+    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
 
