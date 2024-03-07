@@ -1,9 +1,17 @@
 
+
 Info<< "Creating the unstrained laminar flame speed\n" << endl;
+#ifdef _SACISolver
+autoPtr<laminarFlameSpeed> unstrainedLaminarFlameSpeed
+(
+    laminarFlameSpeed::New(TuFresh, p, Z)
+);
+#else
 autoPtr<laminarFlameSpeed> unstrainedLaminarFlameSpeed
 (
     laminarFlameSpeed::New(Tu, p, Z)
 );
+#endif
 
 Info<< "Reading strained laminar flame speed field Su" << endl;
 volScalarField Su

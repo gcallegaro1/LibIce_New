@@ -123,6 +123,8 @@ int main(int argc, char *argv[])
     #define _sparkIgnitionModel
     #define _splitHeatTransfer
     #define _localheatTransfer
+    #define _SACISolver
+    
     #include "postProcess.H"
 
     #include "addTimeStepControlOptions.H"
@@ -180,13 +182,13 @@ int main(int argc, char *argv[])
     #include "createDictForRestart.H"
        
     #include "createNOxFields.H"
+    #include "createhhuF.H"
     #include "createFlameSurfaceDensityModel.H"
     #include "createAverageFreshMixture.H"
     #include "create1DFlameKernel.H"
     
         
     //#include "createhbTb.H"
-    #include "createhhuF.H"
 
     #include "initializeProgressVariable.H"
 
