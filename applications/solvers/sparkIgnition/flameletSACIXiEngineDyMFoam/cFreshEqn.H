@@ -29,8 +29,9 @@
         muC = thermo.mu()+rScc * turbulence->mut();
 
         Info << "pre c Fresh Eqn, max = " << max(c).value() << ", min = " << min(c).value() << endl;
+        
 
-        solve
+        fvScalarMatrix cFreshEqn
         (
             fvm::ddt(rho, cFresh)
           + mvConvection->fvmDiv(phi, cFresh)
@@ -38,6 +39,23 @@
           ==
             b*pvS
         );
+
+        labelList burnedCells(0);
+        scalarField burnedCFreshValue(0);
+
+        forAll(cFresh, celli)
+        {
+            if(b[celli] < 1e-2)
+            {
+                burnedCells.append(celli);
+                burnedCFreshValue.append(0);                
+            }
+        }        
+        
+        cFreshEqn.setValues(burnedCells, burnedCFreshValue);
+                 
+        cFreshEqn.solve();                
+        
         	
     }
     
