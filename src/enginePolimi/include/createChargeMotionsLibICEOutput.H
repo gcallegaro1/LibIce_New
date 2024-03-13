@@ -27,3 +27,14 @@ if(!isA<crankConRod>(runTime))
 {
     noConRodRPM = readScalar(LibICEOutputSets.lookup("noConRodRPM"));
 }
+
+Switch usePistonCenter(false);
+scalar pistonCMCx = 0;
+scalar pistonCMCy = 0;
+
+if(LibICEOutputSets.found("usePistonCenter"))
+{
+    usePistonCenter = Switch(LibICEOutputSets.lookup("usePistonCenter"));
+    pistonCMCx = readScalar(LibICEOutputSets.lookup("pistonCenterX"));
+    pistonCMCy = readScalar(LibICEOutputSets.lookup("pistonCenterY"));
+}

@@ -52,8 +52,12 @@ if(layering && writeChargeMotionsData)
 
     Info << "liner center is : " << linerCenter << endl;
 
-    vector tumbleCenter(pistonCenter.x(), pistonCenter.x(), linerCenter.z());
-
+    vector tumbleCenter(pistonCenter.x(), pistonCenter.y(), linerCenter.z());
+    
+    if(usePistonCenter)
+    {
+        tumbleCenter = vector(pistonCMCx, pistonCMCy, linerCenter.z());
+    }
     Info << "tumble center is : " << tumbleCenter << endl;
 
     vector chargeMotionComponents(vector::zero);
