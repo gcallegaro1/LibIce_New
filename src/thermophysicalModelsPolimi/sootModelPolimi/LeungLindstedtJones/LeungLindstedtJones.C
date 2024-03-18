@@ -268,8 +268,10 @@ LeungLindstedtJones::LeungLindstedtJones
             i,
             new gasHThermoPhysics
             (
+                psiReactionThermo_.subDict(psiReactionThermo_.composition().Y()[i].name())                /*
                 dynamic_cast<const multiComponentMixture<gasHThermoPhysics>&>
                     (psiReactionThermo_).specieThermos()[i]
+                */                    
             )
         );
     }

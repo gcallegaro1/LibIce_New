@@ -42,6 +42,7 @@ col1 = ['bo-', 'ro-', 'go-', 'co-', 'mo-', 'yo-', 'ko-', 'bs-', 'rs-', 'gs-', 'c
 #fuelNames = ["C16H34"]
 #fuelNames = ["vdiNC11H24"]
 fuelNames = ["R5D"]
+fuelNames = ["sazhinDiesel", "CH3OH"]
 
 fileNames = []
 for name in fuelNames:

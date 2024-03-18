@@ -84,7 +84,11 @@
             else
             {
                 Info << "he.name() = hs" << endl;
-                tAverage = mixture.THs(totEnergy/cylMass, pAveraged, 1000.0);
+                #ifdef _haNative
+                tAverage = mixture.THa(totEnergy/cylMass, pAveraged, 1000.0);
+                #else
+                tAverage = mixture.THs(totEnergy/cylMass, pAveraged, 1000.0);                
+                #endif
             }
 
             avgData[fieldi] = tAverage;

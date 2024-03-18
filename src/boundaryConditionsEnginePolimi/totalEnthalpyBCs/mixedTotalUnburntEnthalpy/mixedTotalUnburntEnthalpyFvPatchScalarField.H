@@ -53,6 +53,10 @@ class mixedTotalUnburntEnthalpyFvPatchScalarField
     public mixedFvPatchScalarField
 {
 
+private:
+
+    PtrList<gasHThermoPhysics> gasProperties_;
+
 public:
 
     //- Runtime type information

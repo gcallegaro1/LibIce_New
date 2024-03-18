@@ -53,6 +53,10 @@ class gradientTotalUnburntEnthalpyFvPatchScalarField
     public fixedGradientFvPatchScalarField
 {
 
+private:
+
+    PtrList<gasHThermoPhysics> gasProperties_;
+
 public:
 
     //- Runtime type information

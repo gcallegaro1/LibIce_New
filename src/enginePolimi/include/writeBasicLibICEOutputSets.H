@@ -158,7 +158,11 @@ if(layering)
             }
             else
             {
+                #ifdef _haNative
+                tAverage = mixture.THa(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                #else
                 tAverage = mixture.THs(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                #endif
             }
 
             fAv[fieldi] =  tAverage;
@@ -204,7 +208,11 @@ if(layering)
                 }
                 else
                 {
+                    #ifdef _haNative
+                    tAverage = mixture.THa(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                    #else
                     tAverage = mixture.THs(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                    #endif
                 }
 
                 averageScalarFilesInSets[fieldi] << runTime.timeName();
@@ -372,7 +380,11 @@ else if(outputZoneIndex > -1)
             }
             else
             {
+                #ifdef _haNative
+                tAverage = mixture.THa(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                #else
                 tAverage = mixture.THs(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                #endif
             }
 
             fAv[fieldi] =  tAverage;
@@ -418,7 +430,11 @@ else if(outputZoneIndex > -1)
                 }
                 else
                 {
+                    #ifdef _haNative
+                    tAverage = mixture.THa(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                    #else
                     tAverage = mixture.THs(zoneEnergy/zoneMass, pAveraged, 1000.0);
+                    #endif
                 }
 
                 averageScalarFilesInSets[fieldi] << runTime.timeName();

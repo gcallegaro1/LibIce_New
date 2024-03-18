@@ -1,0 +1,5 @@
+
+psiReactionThermo/psiReactionThermosPolimi.C
+
+
+LIB = $(POLIMI_LIBBIN)/libreactionThermophysicalModelsPolimi

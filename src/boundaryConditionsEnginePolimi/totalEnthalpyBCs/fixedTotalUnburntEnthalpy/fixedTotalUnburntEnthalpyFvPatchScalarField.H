@@ -53,6 +53,11 @@ class fixedTotalUnburntEnthalpyFvPatchScalarField
     public fixedValueFvPatchScalarField
 {
 
+private:
+
+    PtrList<gasHThermoPhysics> gasProperties_;
+
+
 public:
 
     //- Runtime type information

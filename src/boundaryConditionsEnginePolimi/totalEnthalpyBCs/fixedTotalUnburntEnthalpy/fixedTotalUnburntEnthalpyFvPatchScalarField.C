@@ -40,7 +40,29 @@ Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPa
 )
 :
     fixedValueFvPatchScalarField(p, iF)
-{}
+{
+
+    const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
+    (
+        "thermophysicalProperties"
+    );
+
+    gasProperties_.setSize(thermo.composition().Y().size());
+
+    forAll(gasProperties_, i)
+    {
+        gasProperties_.set
+        (
+            i,
+            new gasHThermoPhysics
+            (
+                thermo.subDict(thermo.composition().Y()[i].name())
+            )
+        );
+    }
+
+
+}
 
 
 Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPatchScalarField
@@ -52,7 +74,28 @@ Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPa
 )
 :
     fixedValueFvPatchScalarField(ptf, p, iF, mapper)
-{}
+{
+
+    const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
+    (
+        "thermophysicalProperties"
+    );
+
+    gasProperties_.setSize(thermo.composition().Y().size());
+
+    forAll(gasProperties_, i)
+    {
+        gasProperties_.set
+        (
+            i,
+            new gasHThermoPhysics
+            (
+                thermo.subDict(thermo.composition().Y()[i].name())
+            )
+        );
+    }
+
+}
 
 
 Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPatchScalarField
@@ -63,7 +106,29 @@ Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPa
 )
 :
     fixedValueFvPatchScalarField(p, iF, dict)
-{}
+{
+
+
+    const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
+    (
+        "thermophysicalProperties"
+    );
+
+    gasProperties_.setSize(thermo.composition().Y().size());
+
+    forAll(gasProperties_, i)
+    {
+        gasProperties_.set
+        (
+            i,
+            new gasHThermoPhysics
+            (
+                thermo.subDict(thermo.composition().Y()[i].name())
+            )
+        );
+    }
+
+}
 
 
 Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPatchScalarField
@@ -72,7 +137,28 @@ Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPa
 )
 :
     fixedValueFvPatchScalarField(tppsf)
-{}
+{
+
+    const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
+    (
+        "thermophysicalProperties"
+    );
+
+    gasProperties_.setSize(thermo.composition().Y().size());
+
+    forAll(gasProperties_, i)
+    {
+        gasProperties_.set
+        (
+            i,
+            new gasHThermoPhysics
+            (
+                thermo.subDict(thermo.composition().Y()[i].name())
+            )
+        );
+    }
+
+}
 
 
 Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPatchScalarField
@@ -82,7 +168,28 @@ Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::fixedTotalUnburntEnthalpyFvPa
 )
 :
     fixedValueFvPatchScalarField(tppsf, iF)
-{}
+{
+
+    const psiReactionThermo& thermo = db().lookupObject<psiReactionThermo>
+    (
+        "thermophysicalProperties"
+    );
+
+    gasProperties_.setSize(thermo.composition().Y().size());
+
+    forAll(gasProperties_, i)
+    {
+        gasProperties_.set
+        (
+            i,
+            new gasHThermoPhysics
+            (
+                thermo.subDict(thermo.composition().Y()[i].name())
+            )
+        );
+    }
+
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -147,7 +254,8 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
     }
 
     //Pout << "Yunburnt" << endl;
-
+    
+    /*
     PtrList<gasHThermoPhysics> gasProperties(Y.size());
 
     forAll(gasProperties, i)
@@ -162,6 +270,7 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
             )
         );
     }
+    */
 
     //Pout << "htotw" << endl;
 
@@ -170,10 +279,10 @@ void Foam::fixedTotalUnburntEnthalpyFvPatchScalarField::updateCoeffs()
 
     forAll(htotw, facei)
     {
-        gasHThermoPhysics mixture = 0.0 * gasProperties[0];
+        gasHThermoPhysics mixture = 0.0 * gasProperties_[0];
         forAll(Y, ns)
         {
-            mixture += Yunburnt[ns].boundaryField()[patchi][facei] * gasProperties[ns];
+            mixture += Yunburnt[ns].boundaryField()[patchi][facei] * gasProperties_[ns];
         }
         htotw[facei] = mixture.Hs(pw[facei], Tw[facei]) + mixture.Hf();
     }

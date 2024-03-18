@@ -1,6 +1,11 @@
+Info << "rho p Eqn" << endl;
+
 rho = thermo.rho();
 rho = max(rho, rhoMin);
 rho = min(rho, rhoMax);
+
+Info << "rho min/max" << endl;
+
 rho.relax();
 
 volScalarField rAU(1.0/UEqn.A());
@@ -65,11 +70,16 @@ if (pimple.transonic())
 
     }
     
+    Info << "pre mesh flux" << endl;
+    
     phid -= meshFlux;
 
+    Info << "post mesh flux" << endl;
 
     surfaceScalarField::Boundary& phidb =  phid.boundaryFieldRef();
     surfaceScalarField::Boundary& phib =  phi.boundaryFieldRef();
+
+    Info << "fixLinerVelocity" << endl;
 
     if(fixLinerVelocity)
     {
@@ -84,6 +94,8 @@ if (pimple.transonic())
             }
         }
     }
+
+    Info << "fixLinerVelocity end" << endl;
 
     while (pimple.correctNonOrthogonal())
     {
@@ -123,6 +135,9 @@ if (pimple.transonic())
 }
 else
 {
+    
+    Info << "phiHbyA" << endl;
+
     surfaceScalarField phiHbyA
     (
         "phiHbyA",
@@ -132,6 +147,7 @@ else
 
     //fvc::makeRelative(phiHbyA, rho, U);
 
+    Info << "meshFlux" << endl;
     //Changed to handle fixed piston mesh
     surfaceScalarField meshFlux
     (
@@ -144,15 +160,17 @@ else
             IOobject::NO_WRITE
         ),
         mesh,
-        dimensionedScalar("phiHbyA", phiHbyA.dimensions(), 0)
+        dimensionedScalar("phiHbyA", phiHbyA.dimensions()/dimDensity, 0)
     );
     
+    Info << "mesh.moving()" << endl;
     if(mesh.moving())
     {
         meshFlux = fvc::meshPhi(rho, U);
     }
     // <--
 
+    Info << "bMeshFlux" << endl;
     surfaceScalarField::Boundary& bMeshFlux = meshFlux.boundaryFieldRef();
     forAll(phiFixPatchIDs, patchi)
     {
@@ -164,8 +182,9 @@ else
 
     }
 
+    Info << "pre mesh flux" << endl;
     phiHbyA -= fvc::interpolate(rho)*meshFlux;
-
+    Info << "post mesh flux" << endl;
 
     //MRF.makeRelative(fvc::interpolate(rho), phiHbyA);
 
@@ -174,6 +193,8 @@ else
 
     surfaceScalarField::Boundary& phiHbyAb =  phiHbyA.boundaryFieldRef();
 
+
+    Info << "fixLinerVelocity " << endl;
 
     if(fixLinerVelocity)
     {
@@ -188,6 +209,8 @@ else
             }
         }
     }
+
+    Info << "fixLinerVelocity end" << endl;
 
     while (pimple.correctNonOrthogonal())
     {

@@ -1,0 +1,3 @@
+RIFsprayFoam.C
+
+EXE = $(POLIMI_APPBIN)/RIFsprayFoam

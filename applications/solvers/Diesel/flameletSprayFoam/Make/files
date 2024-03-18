@@ -1,0 +1,3 @@
+flameletSprayFoam.C
+
+EXE = $(POLIMI_APPBIN)/flameletSprayFoam

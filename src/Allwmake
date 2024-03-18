@@ -1,6 +1,7 @@
 
 
 cd thermophysicalModelsPolimi
+wmake libso reactionThermoPolimi
 wmake libso progressVariable
 
 cd $POLIMI_SRC

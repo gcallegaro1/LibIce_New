@@ -14,7 +14,13 @@ forAll(pTot, celli)
 
     scalar hTot = hs[celli] + 0.5*::sqr(mag(U[celli]));
 
+
+    #ifdef _haNative
+    scalar Ttot = mixture.THa(hTot, p[celli] , T[celli]);
+    #else
     scalar Ttot = mixture.THs(hTot, p[celli] , T[celli]);
+    #endif
+
 
     scalar pt = p[celli] * ::pow(Ttot/T[celli], gamma/(gamma-1.0));
 

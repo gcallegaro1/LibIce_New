@@ -8,8 +8,7 @@
             i,
             new gasHThermoPhysics
             (
-                dynamic_cast<const reactingMixture<gasHThermoPhysics>&>
-                    (thermo).speciesData()[i]
+                thermo.subDict(composition.Y()[i].name())
             )
         );
     }

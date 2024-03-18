@@ -72,6 +72,25 @@ namespace Foam
     > gasHThermoPhysics;
 
 /*
+
+//  original
+
+    typedef
+    sutherlandTransport
+    <
+        species::thermo
+        <
+            janafThermo
+            <
+                perfectGas<specie>
+            >,
+            sensibleEnthalpy
+        >
+    > gasHThermoPhysics;
+
+*/
+
+/*
 typedef species::thermo<janafThermo<perfectGas<specie>>, sensibleEnthalpy>
     gasHThermoPhysics;
 */

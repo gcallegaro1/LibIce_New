@@ -1,3 +1,7 @@
+#ifdef _haNative
+const volScalarField& h = thermo.he();
+#endif
+
 bool procToWrite
 (
     !Pstream::parRun()

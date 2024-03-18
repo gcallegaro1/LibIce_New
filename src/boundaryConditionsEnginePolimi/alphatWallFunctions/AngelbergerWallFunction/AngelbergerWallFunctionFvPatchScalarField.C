@@ -245,6 +245,15 @@ void AngelbergerWallFunctionFvPatchScalarField::updateCoeffs()
         dh = hw.snGrad();
         dT = Tw.snGrad();
     }
+    else if(db().foundObject<volScalarField>("ha"))
+    {
+        const volScalarField& hs = db().lookupObject<volScalarField>("ha");
+
+        const fvPatchScalarField& hw = hs.boundaryField()[patchI];
+        const scalarField& hCell = hs.boundaryField()[patchI].patchInternalField();
+        dh = hw.snGrad();
+        dT = Tw.snGrad();
+    }
     else
     {
         const volScalarField& h = db().lookupObject<volScalarField>("h");

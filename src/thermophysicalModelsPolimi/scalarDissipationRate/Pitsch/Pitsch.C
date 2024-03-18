@@ -415,7 +415,7 @@ Foam::scalarField Foam::scalarDissipationRateModels::Pitsch::ChiZ(const Foam::sc
     maxZ_ = max(maxZ_, 1.02*stoichiometricMixtureFraction_);
     
 
-    Info << "Pitsch::ChiZ, maxZ = " << maxZ_ << ", zst = " << stoichiometricMixtureFraction_ << endl;
+    //Info << "Pitsch::ChiZ, maxZ = " << maxZ_ << ", zst = " << stoichiometricMixtureFraction_ << endl;
 
     scalarField chiz(Z.size(), 0.0);
 
@@ -443,7 +443,7 @@ Foam::scalarField Foam::scalarDissipationRateModels::Pitsch::ChiZ(const Foam::sc
         }
     }
 
-    Pout << "Pitsch::ChiZ, chiz max = " << max(chiz) << endl;
+    //Pout << "Pitsch::ChiZ, chiz max = " << max(chiz) << endl;
 
     return chiz;
 }

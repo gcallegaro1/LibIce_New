@@ -50,7 +50,7 @@
 
             chemistry_.solve(regionMesh().time().deltaT().value());
 
-            Info << "pChemistry_->solve(time, halfDeltaT)" << endl;
+            //Info << "pChemistry_->solve(time, halfDeltaT)" << endl;
 
     //      step 2, solve diffusion problem in the entire time-step starting from the new compositions
 

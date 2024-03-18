@@ -22,5 +22,5 @@ LIB_LIBS = \
     -lthermophysicalTransportModels \
     -lpsiReactionThermophysicalTransportModels \
     -ldistributionModels \
-    -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include 
+    $(POLIMI_LIBBIN)/libreactionThermophysicalModelsPolimi.so    
 
