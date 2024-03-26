@@ -42,9 +42,31 @@ void ignitionSite::findIgnitionCells(const fvMesh& mesh)
     const volVectorField& centres = mesh.C();
     const scalarField& vols = mesh.V();
 
+    bool foundIgnCell = false;
+    label nIgnCells = 0;
+    
     label ignCell = mesh.findCell(location_);
 
-    if (ignCell == -1)
+    //- Ignite cell including ignition location
+    if (ignCell > -1)
+    {
+        foundIgnCell = true;
+        nIgnCells = 1;
+        
+        cells_.setSize(1);
+        cellVolumes_.setSize(1);
+
+        cells_[0] = ignCell;
+        cellVolumes_[0] = vols[ignCell];
+    }
+    
+    
+    //- If ignition location outside of the global domain, do not ignite.
+    //  Otherwise, allow ignition of cells also if ignition location
+    //  outside of local mesh domain (for multi-processors handling)
+    reduce(foundIgnCell, orOp<bool>());
+    
+    if (!foundIgnCell)
     {
         return;
     }
@@ -52,26 +74,19 @@ void ignitionSite::findIgnitionCells(const fvMesh& mesh)
 
     scalar radius = diameter_/2.0;
 
-    cells_.setSize(1);
-    cellVolumes_.setSize(1);
-
-    cells_[0] = ignCell;
-    cellVolumes_[0] = vols[ignCell];
-
-    scalar minDist = GREAT;
-    label nearestCell = 0;
-    label nIgnCells = 1;
+    //scalar minDist = GREAT;
+    //label nearestCell = 0;
 
     forAll(centres, celli)
     {
         scalar dist = mag(centres[celli] - location_);
-
+        /*
         if (dist < minDist)
         {
             nearestCell = celli;
             minDist = dist;
         }
-
+        */
         if (dist < radius && celli != ignCell)
         {
             cells_.setSize(nIgnCells+1);
