@@ -7,6 +7,7 @@ psiReactionThermo& thermo = pThermo();
 Info << "pre validate" << endl;
 thermo.validate(args.executable(), "ha", "ea");
 Info << "post validate" << endl;
+volScalarField& hea = thermo.he();
 
 
 SLGThermo slgThermo(mesh, thermo);
@@ -309,4 +310,6 @@ if(thermo.found("solveStagnationEnthalpy"))
 
 //#include "createRadiationModel.H"
 #include "createFvOptions.H"
+
+fields.add(hs);
 

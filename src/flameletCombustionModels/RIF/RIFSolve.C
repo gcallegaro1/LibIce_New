@@ -60,13 +60,12 @@ void RIF::updateMixingFieldDistribution(const scalar& avgChiSt, const scalar& ma
 
     scalarField& ichi = chiF;
 
-
     forAll(z, celli)
     {
         z[celli] = regionMesh().C()[celli].x();
     }
 
-    Info << "Updating Chi, average is " << avgChiSt  << ", max Z = " << maxZ_  << ", efficiency is " << chiEff_ << endl;
+    //Info << "Updating Chi, average is " << avgChiSt  << ", max Z = " << maxZ_  << ", efficiency is " << chiEff_ << endl;
 
     if(avgChiSt > SMALL)
     {
@@ -80,15 +79,10 @@ void RIF::updateMixingFieldDistribution(const scalar& avgChiSt, const scalar& ma
         }
     }
 
-//    Chi_.boundaryField()[fuelInletIndex_] = SMALL;
-//    Chi_.boundaryField()[airInletIndex_] = SMALL;
-
     Chi_.boundaryFieldRef()[fuelInletIndex_] = 0;
     Chi_.boundaryFieldRef()[airInletIndex_] = 0;
 
-    Info << "Updated Chi, max = " << max(Chi_).value() << ", min = " << min(Chi_).value() << endl;
-
-//    Pout << "Updated Chi, max = " << max(Chi_.internalField()) << ", min = " << min(Chi_.internalField()) << endl;
+    Info << "Updated Chi, max = " << max(Chi_).value() << ", min = " << min(Chi_).value() << ", average = " << avgChiSt << ", efficiency = " << chiEff_ << endl;
 
     if(solveUpToMaxZ_)
     {
@@ -106,8 +100,7 @@ void RIF::updateMixingFieldDistribution(const scalar& avgChiSt, const scalar& ma
 void RIF::evolveRegion()
 {
 
-    Info << "RIF::evolveRegion()" << endl;
-
+    Info << "Solving flamelet " << index() << endl;
 
     volScalarField dpdt = fvc::ddt(p_);
 
@@ -115,7 +108,7 @@ void RIF::evolveRegion()
     {
         scalar x = regionMesh().C()[celli].x();
 
-        dpdt[celli] = dpdt[celli] * (1- x);
+        dpdt[celli] = dpdt[celli] * (1 - x);
        
     }
 
@@ -130,6 +123,9 @@ void RIF::evolveRegion()
     dimensionedScalar flowTime = timeFraction * deltaT;
     dimensionedScalar chemTime = 0.5 * timeFraction * deltaT;
 
+    volScalarField Cp = thermo().Cp();
+    
+    /*
     volScalarField TcorrEvap = thermo_.T();
     volScalarField Cp = thermo().Cp();
 
@@ -154,15 +150,15 @@ void RIF::evolveRegion()
         Info << "fuel evaporation included, max T = " << maxTCorrEvap
                << " K, min T = " << minTCorrEvap << " K, fuel Hl = " << fuelHl_ << " kJ/kg" << endl;
     }
-
+    */
+    
     #include "solveInOneStep.H"
 
-    rho_  = thermo_.rho();
+    //rho_  = thermo_.rho();
 
     computedVirtualSpeciesDistribution_ = false;
 
-    Info << "Finished evolving RIF region" << endl;
-
+    Info << "Solved flamelet " << index() << endl;
 }
 
 void RIF::updateTemperatureField()

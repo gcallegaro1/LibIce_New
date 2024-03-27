@@ -1,5 +1,4 @@
 {
-    volScalarField& hea = thermo.he();
 
     fvScalarMatrix EaEqn
     (

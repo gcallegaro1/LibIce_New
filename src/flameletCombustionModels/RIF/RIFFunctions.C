@@ -87,48 +87,249 @@ void RIF::limitAlphaBeta(scalar& alpha, scalar& beta) const
 void RIF::setInterpolationVectors()
 {
 
-    nInterp_.setSize(2*nInterpolationLevels_);
 
-    for(label i = 0; i < nInterpolationLevels_; i++)
+    if(interpolationMethod_ == "graded")
     {
 
-        nInterp_[i] = epsilonPdfInterp_ * pow(10.0, scalar(i));
-        //Info << "i = " << i << ", nInterp = " << nInterp_[i] << endl;
-    }
+        nInterp_.setSize(2*nInterpolationLevels_);
 
-    label reverseIndex = 0;
-    for(label i = 2*nInterpolationLevels_-1; i >= nInterpolationLevels_; i--)
-    {
-        nInterp_[i] = 1.0 - nInterp_[reverseIndex];
-
-        //Info << "i = " << i << ", nInterp = " << nInterp_[i] << endl;
-
-        reverseIndex++;
-    }
-
-    //Info << "nInterp = " << nInterp_ << endl;
-
-    scalarField deltaInterp(nInterp_.size()-1);
-
-    for(label i = 0; i < nInterp_.size()-1; i++)
-    {
-
-        scalar nIntervals = NPdfInterp_;
-
-        if(mag(nInterp_[i+1]-0.9) < SMALL && mag(nInterp_[i]-0.1) < SMALL)
+        for(label i = 0; i < nInterpolationLevels_; i++)
         {
-            nIntervals = MPdfInterp_;
+
+            nInterp_[i] = epsilonPdfInterp_ * pow(10.0, scalar(i));
+            //Info << "i = " << i << ", nInterp = " << nInterp_[i] << endl;
         }
 
-        if(coarseFuelInterpolation_)
+        label reverseIndex = 0;
+        for(label i = 2*nInterpolationLevels_-1; i >= nInterpolationLevels_; i--)
         {
-            if(nInterp_[i+1] > 0.9)
+            nInterp_[i] = 1.0 - nInterp_[reverseIndex];
+
+            //Info << "i = " << i << ", nInterp = " << nInterp_[i] << endl;
+
+            reverseIndex++;
+        }
+
+        //Info << "nInterp = " << nInterp_ << endl;
+
+        scalarField deltaInterp(nInterp_.size()-1);
+
+        for(label i = 0; i < nInterp_.size()-1; i++)
+        {
+
+            scalar nIntervals = NPdfInterp_;
+
+            if(mag(nInterp_[i+1]-0.9) < SMALL && mag(nInterp_[i]-0.1) < SMALL)
             {
-                nIntervals = 1;
+                nIntervals = MPdfInterp_;
             }
+
+            if(coarseFuelInterpolation_)
+            {
+                if(nInterp_[i+1] > 0.9)
+                {
+                    nIntervals = 1;
+                }
+            }
+
+            deltaInterp[i] = (nInterp_[i+1]-nInterp_[i])/nIntervals;
+
         }
 
-        deltaInterp[i] = (nInterp_[i+1]-nInterp_[i])/nIntervals;
+        /*
+        label nProc = Pstream::nProcs();
+        labelList curSize(nProc, 0);
+
+        label globalZMeshSize = T_.size();
+
+        label localZMeshSize = T_.size();
+        curSize[Pstream::myProcNo()] = localZMeshSize;
+
+        forAll(curSize, kk)
+        {
+            reduce(curSize[kk], sumOp<label>());
+        }
+
+        reduce(globalZMeshSize, sumOp<scalar>());
+        */
+
+        scalar curZIndex = 1;
+
+        zArrayInterp_.setSize(curZIndex);
+        zArrayInterp_[0] = epsilonPdfInterp_;
+
+        for(label i = 0; i < deltaInterp.size(); i++)
+        {
+
+            scalar curDelta = deltaInterp[i];
+            label nIntervals = NPdfInterp_;
+
+            if
+            (
+                (nInterp_[i+1] > 0.9 - SMALL)
+                &&
+                (nInterp_[i+1] < 0.9 + SMALL)
+
+            )
+            {
+                nIntervals = MPdfInterp_;
+            }
+
+            if(coarseFuelInterpolation_)
+            {
+                if(nInterp_[i+1] > 0.9 + SMALL)
+                {
+                    nIntervals = 1;
+                }
+            }
+
+            for(label kk = 0; kk < nIntervals; kk++)
+            {
+                zArrayInterp_.setSize(curZIndex+1);
+                zArrayInterp_[curZIndex] = zArrayInterp_[curZIndex-1] + curDelta;
+                //Info << "Z interp = " << zArrayInterp_[curZIndex] << endl;
+                curZIndex++;
+            }
+
+        }
+
+        //Info << "Interpolation array size is : " << zArrayInterp_.size() << ", flamelet mesh size is " << Zpar_.size() << endl;
+        deltaZArrayInterp_.setSize(zArrayInterp_.size() - 1);
+
+        forAll(deltaZArrayInterp_, i)
+        {
+            deltaZArrayInterp_[i] = zArrayInterp_[i+1] - zArrayInterp_[i];
+        }
+    }
+    else if(interpolationMethod_ == "uniform")
+    {
+
+        // UNIFORM INTERPOLATION GRID
+
+        zArrayInterp_.setSize(nUniformIntervals_+1);
+        zArrayInterp_[0] = 0;
+        scalar deltaZUniform = 1.0 / scalar(nUniformIntervals_);
+        for(label deltai = 1; deltai < zArrayInterp_.size(); deltai++)
+        {
+            zArrayInterp_[deltai] = zArrayInterp_[deltai-1] + deltaZUniform;
+        }
+
+        zArrayInterp_[0] = 1e-12;
+        zArrayInterp_[zArrayInterp_.size()-1] = 1.0 - zArrayInterp_[0];
+
+        /*
+        nInterp_.setSize(2*nInterpolationLevels_);
+
+        for(label i = 0; i < nInterpolationLevels_; i++)
+        {
+
+            nInterp_[i] = epsilonPdfInterp_ * pow(10.0, scalar(i));
+            //Info << "i = " << i << ", nInterp = " << nInterp_[i] << endl;
+        }
+
+        label reverseIndex = 0;
+        for(label i = 2*nInterpolationLevels_-1; i >= nInterpolationLevels_; i--)
+        {
+            nInterp_[i] = 1.0 - nInterp_[reverseIndex];
+
+            //Info << "i = " << i << ", nInterp = " << nInterp_[i] << endl;
+
+            reverseIndex++;
+        }
+
+        //Info << "nInterp = " << nInterp_ << endl;
+
+        scalarField deltaInterp(nInterp_.size()-1);
+
+        for(label i = 0; i < nInterp_.size()-1; i++)
+        {
+
+            scalar nIntervals = NPdfInterp_;
+
+            if(mag(nInterp_[i+1]-0.9) < SMALL && mag(nInterp_[i]-0.1) < SMALL)
+            {
+                nIntervals = MPdfInterp_;
+            }
+
+            if(coarseFuelInterpolation_)
+            {
+                if(nInterp_[i+1] > 0.9)
+                {
+                    nIntervals = 1;
+                }
+            }
+
+            deltaInterp[i] = (nInterp_[i+1]-nInterp_[i])/nIntervals;
+
+        }
+
+        label nProc = Pstream::nProcs();
+        labelList curSize(nProc, 0);
+
+        label globalZMeshSize = T_.size();
+
+        label localZMeshSize = T_.size();
+        curSize[Pstream::myProcNo()] = localZMeshSize;
+
+        forAll(curSize, kk)
+        {
+            reduce(curSize[kk], sumOp<label>());
+        }
+
+        reduce(globalZMeshSize, sumOp<scalar>());
+
+        scalar curZIndex = 1;
+
+        zArrayInterp_.setSize(curZIndex);
+        zArrayInterp_[0] = epsilonPdfInterp_;
+
+        for(label i = 0; i < deltaInterp.size(); i++)
+        {
+
+            scalar curDelta = deltaInterp[i];
+            label nIntervals = NPdfInterp_;
+
+            if
+            (
+                (nInterp_[i+1] > 0.9 - SMALL)
+                &&
+                (nInterp_[i+1] < 0.9 + SMALL)
+
+            )
+            {
+                nIntervals = MPdfInterp_;
+            }
+
+            if(coarseFuelInterpolation_)
+            {
+                if(nInterp_[i+1] > 0.9 + SMALL)
+                {
+                    nIntervals = 1;
+                }
+            }
+
+            for(label kk = 0; kk < nIntervals; kk++)
+            {
+                zArrayInterp_.setSize(curZIndex+1);
+                zArrayInterp_[curZIndex] = zArrayInterp_[curZIndex-1] + curDelta;
+                //Info << "Z interp = " << zArrayInterp_[curZIndex] << endl;
+                curZIndex++;
+            }
+
+        }
+
+        //Info << "Interpolation array size is : " << zArrayInterp_.size() << ", flamelet mesh size is " << Zpar_.size() << endl;
+
+        */
+
+        deltaZArrayInterp_.setSize(zArrayInterp_.size() - 1);
+
+        forAll(deltaZArrayInterp_, i)
+        {
+            deltaZArrayInterp_[i] = zArrayInterp_[i+1] - zArrayInterp_[i];
+        }
+        
+        Info << "uniform interpolation" << zArrayInterp_ << endl;
 
     }
 
@@ -146,55 +347,6 @@ void RIF::setInterpolationVectors()
     }
 
     reduce(globalZMeshSize, sumOp<scalar>());
-
-    scalar curZIndex = 1;
-
-    zArrayInterp_.setSize(curZIndex);
-    zArrayInterp_[0] = epsilonPdfInterp_;
-
-    for(label i = 0; i < deltaInterp.size(); i++)
-    {
-
-        scalar curDelta = deltaInterp[i];
-        label nIntervals = NPdfInterp_;
-
-        if
-        (
-            (nInterp_[i+1] > 0.9 - SMALL)
-            &&
-            (nInterp_[i+1] < 0.9 + SMALL)
-
-        )
-        {
-            nIntervals = MPdfInterp_;
-        }
-
-        if(coarseFuelInterpolation_)
-        {
-            if(nInterp_[i+1] > 0.9 + SMALL)
-            {
-                nIntervals = 1;
-            }
-        }
-
-        for(label kk = 0; kk < nIntervals; kk++)
-        {
-            zArrayInterp_.setSize(curZIndex+1);
-            zArrayInterp_[curZIndex] = zArrayInterp_[curZIndex-1] + curDelta;
-            //Info << "Z interp = " << zArrayInterp_[curZIndex] << endl;
-            curZIndex++;
-        }
-
-    }
-
-    //Info << "Interpolation array size is : " << zArrayInterp_.size() << ", flamelet mesh size is " << Zpar_.size() << endl;
-
-    deltaZArrayInterp_.setSize(zArrayInterp_.size() - 1);
-
-    forAll(deltaZArrayInterp_, i)
-    {
-        deltaZArrayInterp_[i] = zArrayInterp_[i+1] - zArrayInterp_[i];
-    }
 
     SortableList<scalar> Zsort_(Zpar_);
 
@@ -427,9 +579,9 @@ void RIF::setVirtualFuelIndexes(const wordList& allSpecies, const wordList& spec
     if(fuelIndexCFD_ == h2IndexCFD_)
     {
         hydrogenVirtualFuel_ = true;
-        
+
         Info << "Hydrogen fuel detected" << endl;
-        
+
     }
 
     fuelIndex_ = -1;
@@ -1517,14 +1669,6 @@ void RIF::updateInterpolationVectors()
     }
 
     Info << "zArrayInterp_.size() = " << zArrayInterp_.size() << ", Z = 0  : " <<  zArrayInterp_[0] << ", Z = 1  : " <<  zArrayInterp_[zArrayInterp_.size() - 1] << endl;
-
-/*
-    forAll(RRSpeciesPar_, kk)
-    {
-        Info << "species updated RRSpeciesPDF, max: " << max(RRSpeciesForPDF_[kk]) << ", min: " << min(RRSpeciesForPDF_[kk]) << endl;
-        Info << "species updated RRSpeciesInterp, max: " << max(RRSpeciesInterp_[kk]) << ", min: " << min(RRSpeciesInterp_[kk]) << endl;
-    }
-*/
 
 }
 

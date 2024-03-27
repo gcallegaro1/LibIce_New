@@ -371,12 +371,16 @@ RIF::RIF
     useInterpolationForBetaPDFIntegration_(chemistry_.lookupOrDefault("useInterpolationForBetaPDFIntegration", false)),
     correctMeshError_(chemistry_.lookupOrDefault("correctMeshError", true)),
 
+    interpolationMethod_("graded"),
+    nUniformIntervals_(1),
     nInterpolationLevels_(10),
     epsilonPdfInterp_(pow(10.0, -nInterpolationLevels_)),
     NPdfInterp_(20),
     MPdfInterp_(50),
     maxMeshError_(1e-3),
     zArrayInterp_(0),
+
+    pdfIntegrationMethod_("trapezoid"),
 
     segZ2Min_(1e-4),
     segZ2Max_(1.0),
@@ -519,6 +523,46 @@ RIF::RIF
         MPdfInterp_ = readLabel(chemistry_.lookup("MPdfInterp"));
     }
 
+    if(chemistry_.found("interpolationMethod"))
+    {
+        interpolationMethod_ = word(chemistry_.lookup("interpolationMethod"));
+        if(interpolationMethod_ == "uniform")
+        {
+            nUniformIntervals_ = readLabel(chemistry_.lookup("nUniformIntervals"));
+        }
+
+        if(interpolationMethod_ == "uniform")
+        {
+            Info << "selecting " <<  interpolationMethod_ << " interpolation method" << endl;
+        }
+        else if(interpolationMethod_ == "graded")
+        {
+            Info << "selecting " <<  interpolationMethod_ << " interpolation method" << endl;
+        }
+        else
+        {
+            FatalErrorIn("unknown interpolation method ") << interpolationMethod_ << abort(FatalError) << endl;
+        }
+    }
+
+
+    if(chemistry_.found("pdfIntegrationMethod"))
+    {
+        pdfIntegrationMethod_ = word(chemistry_.lookup("pdfIntegrationMethod"));
+
+        if(pdfIntegrationMethod_ == "trapeziod")
+        {
+            Info << "selecting " <<  pdfIntegrationMethod_ << " interpolation method" << endl;
+        }
+        else if(pdfIntegrationMethod_ == "Simpson")
+        {
+            Info << "selecting " <<  pdfIntegrationMethod_ << " interpolation method" << endl;
+        }
+        else
+        {
+            FatalErrorIn("unknown integrationMethod method ") << pdfIntegrationMethod_ << abort(FatalError) << endl;
+        }
+    }
     setParallelVectors();
     setInterpolationVectors();
 
@@ -845,6 +889,9 @@ RIF::RIF
     useInterpolationForBetaPDFIntegration_(chemistry_.lookupOrDefault("useInterpolationForBetaPDFIntegration", false)),
     correctMeshError_(chemistry_.lookupOrDefault("correctMeshError", true)),
 
+
+    interpolationMethod_("graded"),
+    nUniformIntervals_(1),
     nInterpolationLevels_(10),
     epsilonPdfInterp_(pow(1.0, -nInterpolationLevels_)),
 
@@ -852,6 +899,8 @@ RIF::RIF
     MPdfInterp_(50),
     maxMeshError_(1e-3),
     zArrayInterp_(0),
+
+    pdfIntegrationMethod_("trapezoid"),
 
     segZ2Min_(1e-4),
     segZ2Max_(1.0),
@@ -997,12 +1046,75 @@ RIF::RIF
         MPdfInterp_ = readLabel(chemistry_.lookup("MPdfInterp"));
     }
 
+    if(chemistry_.found("interpolationMethod"))
+    {
+        interpolationMethod_ = word(chemistry_.lookup("interpolationMethod"));
+        if(interpolationMethod_ == "uniform")
+        {
+            nUniformIntervals_ = readLabel(chemistry_.lookup("interpolationMethod"));
+        }
+
+        if(interpolationMethod_ == "uniform")
+        {
+            Info << "selecting " <<  interpolationMethod_ << " interpolation method" << endl;
+        }
+        else if(interpolationMethod_ == "graded")
+        {
+            Info << "selecting " <<  interpolationMethod_ << " interpolation method" << endl;
+        }
+        else
+        {
+            FatalErrorIn("unknown interpolation method ") << interpolationMethod_ << abort(FatalError) << endl;
+        }
+    }
+
+    if(chemistry_.found("pdfIntegrationMethod"))
+    {
+        pdfIntegrationMethod_ = word(chemistry_.lookup("pdfIntegrationMethod"));
+
+        if(pdfIntegrationMethod_ == "trapeziod")
+        {
+            Info << "selecting " <<  pdfIntegrationMethod_ << " interpolation method" << endl;
+        }
+        else if(pdfIntegrationMethod_ == "Simpson")
+        {
+            Info << "selecting " <<  pdfIntegrationMethod_ << " interpolation method" << endl;
+        }
+        else
+        {
+            FatalErrorIn("unknown integrationMethod method ") << pdfIntegrationMethod_ << abort(FatalError) << endl;
+        }
+    }
+
     Info << "end constructor RIF" << endl;
 
     setParallelVectors();
     setInterpolationVectors();
 
     Info << "Max T flamelet : " << max(T_).value() << endl;;
+
+    forAll(RR_, i)
+    {
+        RR_.set
+        (
+            i,
+            new volScalarField
+            (
+                IOobject
+                (
+                    "RRi"+Y()[i].name(),
+                    regionMesh().time().timeName(),
+                    regionMesh(),
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                regionMesh(),
+                dimensionedScalar("zero", dimDensity/dimTime, 0.0),
+                zeroGradientFvPatchScalarField::typeName
+            )
+        );
+    }
+
 
     Info << "end constructor RIF" << endl;
 

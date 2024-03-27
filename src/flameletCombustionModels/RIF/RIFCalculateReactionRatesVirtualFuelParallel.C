@@ -298,7 +298,14 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
             }
             else
             {
-                #include "correctCompositionWithInterpolation.H"
+                if(pdfIntegrationMethod_ == "trapeziod")
+                {
+                    #include "correctCompositionWithInterpolation.H"
+                }
+                else if(pdfIntegrationMethod_ == "Simpson")
+                {
+                    #include "correctCompositionWithInterpolationSimpson.H"
+                }
             }
 
             bool success = true;
@@ -363,7 +370,14 @@ void RIF::updateChemicalCompositionParallelVirtualFuel
                     nsootCFD[CFDcelli] = 0.0;
                     fvCFD[CFDcelli] = 0.0;
 
-                    #include "correctCompositionWithInterpolation.H"
+                    if(pdfIntegrationMethod_ == "trapeziod")
+                    {
+                        #include "correctCompositionWithInterpolation.H"
+                    }
+                    else if(pdfIntegrationMethod_ == "Simpson")
+                    {
+                        #include "correctCompositionWithInterpolationSimpson.H"
+                    }
 
                     invPdfIntegral = 1.0/(pdfIntegral+VSMALL);
 

@@ -231,6 +231,9 @@ private:
         Switch useInterpolationForBetaPDFIntegration_;
         Switch correctMeshError_;
 
+        word interpolationMethod_;
+        label nUniformIntervals_;
+
         label nInterpolationLevels_;
         scalar epsilonPdfInterp_;
 
@@ -244,6 +247,8 @@ private:
 
         scalarField zArrayInterp_;
         scalarField deltaZArrayInterp_;
+        
+        word pdfIntegrationMethod_;
 
         // parallel vectors
 

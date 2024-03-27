@@ -1,6 +1,8 @@
         {
 
-            Info << "Updating boundary temperature" << endl;
+            label tmpSolverPerfDebug = solverPerformance::debug;
+            solverPerformance::debug = 0;
+
 
             if(regionMesh().foundObject<volScalarField>("T"))
             {
@@ -17,7 +19,9 @@
                     scalar& Tnew = bTt[airPatch][facei];
 
                     Tnew = Told + dpdtAv()/Cp.boundaryField()[airPatch][facei]/rho_.boundaryField()[airPatch][facei] * regionMesh().time().deltaT().value();
-                    Info << "Air temperature is = " << Tnew << endl;
+                    //Info << "Air temperature is = " << Tnew << endl;
+                    Info << "Flamelet " << index() <<  ", updating boundary temperature, T = " << Tnew << endl;
+
                 }
 
                 thermo_.correct();
@@ -44,18 +48,11 @@
                 zeroGradientFvPatchScalarField::typeName
             );
 
-            Info << "Step 2, mixing" << endl;
-
-    //      step 1, solve chemistry for half of the time step
 
             chemistry_.solve(regionMesh().time().deltaT().value());
 
-            //Info << "pChemistry_->solve(time, halfDeltaT)" << endl;
-
-    //      step 2, solve diffusion problem in the entire time-step starting from the new compositions
-
-            volScalarField T = thermo().T();
-            Cp = thermo().Cp();
+            //volScalarField T = thermo().T();
+            //Cp = thermo().Cp();
 
             // species equation
 
@@ -89,15 +86,16 @@
                 RRSpecies_[i] = 0.0;
                 RRSpecies_[i].correctBoundaryConditions();
             }
-
+            
+            Info << "Flamelet " << index() << ", solving species" << endl;
+            
             for (label i = 0; i < Y_.size(); i++)
             {
                 if (Y_[i].name() != inertSpecie_)
                 {
                     volScalarField& Yi = Y_[i];
-
-                    volScalarField laplacianY = fvc::laplacian(Yi);
-
+                    
+                    /*
                     volScalarField RRi
                     (
                         IOobject
@@ -112,9 +110,9 @@
                         dimensionedScalar("zero", dimDensity/dimTime, 0.0),
                         zeroGradientFvPatchScalarField::typeName
                     );
+                    */
 
-
-                    volScalarField::Internal& RRiF = RRi;
+                    volScalarField::Internal& RRiF = RR_[i];
                     scalarField& RRiFf = RRiF;
                     RRiFf = chemistry_.RR(i);
 
@@ -129,7 +127,7 @@
                         {
                             if(z[celli] > maxZ_)
                             {
-                                RRi[celli] = 0.0;
+                                RR_[i][celli] = 0.0;
                             }
                         }
                     }
@@ -140,39 +138,23 @@
                       - fvm::laplacian(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0), Yi)
                       + (fvc::grad(Yi) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
                         ==
-                        RRi/rho_,
+                        RR_[i]/rho_,
                         "YiRIF"
                     );
-
-/*
-                    solve
-                    (
-                        fvm::ddt(Yi)
-                      - 0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0) * fvm::laplacian(Yi)
-                        ==
-                        RRi/rho_,
-                        "YiRIF"
-                    );
-
-*/
 
                     Yi.max(0.0);
                     Yi.correctBoundaryConditions();
 
                     Yt += Yi;
 
-
                     if
                     (
                         Yi.name() == "NO"
                     )
                     {
-                        /*
-                        RRNO_ += RR_[i];
-                        */
                         forAll(RRNO_, celli)
                         {
-                            RRNO_[celli] = RRi[celli];
+                            RRNO_[celli] = RR_[i][celli];
                         }
                     }
 
@@ -181,12 +163,10 @@
                         Yi.name() == "NO2"
                     )
                     {
-                        //RRNO2_ += RR_[i];
                         forAll(RRNO2_, celli)
                         {
-                            RRNO2_[celli] = RRi[celli];
-                        }
-                        
+                            RRNO2_[celli] = RR_[i][celli];
+                        }                        
                     }
 
                     if
@@ -194,10 +174,9 @@
                         Yi.name() == "N2O"
                     )
                     {
-                        //RRN2O_ += RR_[i];
                         forAll(RRN2O_, celli)
                         {
-                            RRN2O_[celli] = RRi[celli];
+                            RRN2O_[celli] = RR_[i][celli];
                         }
                     }
 
@@ -242,6 +221,8 @@
             {
                 dpdtCoef = 0;
             }
+
+            Info << "Flamelet " << index() << ", solving energy" << endl;
             
             solve
             (
@@ -267,9 +248,10 @@
 
             hs.correctBoundaryConditions();
             thermo_.correct();
-
             rho_  = thermo_.rho();
 
+            solverPerformance::debug = tmpSolverPerfDebug;
+    
         }
 
 

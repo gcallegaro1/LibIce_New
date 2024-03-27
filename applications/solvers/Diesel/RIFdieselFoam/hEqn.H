@@ -1,6 +1,5 @@
 {
 
-    Info << "max DpDt = " << max(DpDt).value() << ", min DpDt = " << max(DpDt).value() << ", integrated = " << fvc::domainIntegrate(DpDt).value() <<  endl;
 
     Info << "Entering h equation" << endl;
 
@@ -26,10 +25,12 @@
      + parcels.STotEnthalpy()
     );
 
+    /*
     if(solveStagnationEnthalpy)
     {
         hEqn += (fvc::ddt(rho, K) + fvc::div(phi, K));
     }
+    */
 
     hEqn.solve();
 
