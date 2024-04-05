@@ -147,6 +147,9 @@
     Info << "Total cells to be decomposed = " << mesh.V().size() - nCellsInCyclics << endl;
     Info << "Average number of cells on remainder processors = " << (mesh.V().size() - nCellsInCyclics)/(nSubDomains-curProc) << endl;
     label nAvCells = (mesh.V().size() - nCellsInCyclics)/(nSubDomains-curProc);
+    label nCellsUpdated = mesh.V().size() - nCellsInCyclics;
+    label nAvCellsUpdated = nAvCells; 
+    label nCoresUpdated = nSubDomains-curProc;
 
     forAll(cellZonesToDecompose, i)
     {
@@ -197,6 +200,8 @@
 
     Info << "number of cells in zones = " << nCellsInZones << endl;
     Info << "total number of cells in mesh = " << mesh.C().size() << endl;
+    
+    nCellsUpdated = nCellsUpdated - nCellsInZones;
 
     scalarField xRemainder(mesh.C().size() - nCellsInZones);
     scalarField yRemainder(mesh.C().size() - nCellsInZones);
@@ -249,7 +254,7 @@
 
             if
             (
-                cellsInProc <= (nAvCells + deltaCell)
+                cellsInProc <= (nAvCellsUpdated)
             )
             {
                 if(!cellsInPreservedPatches[curCellIndex])
@@ -275,8 +280,11 @@
                     )
                 )
                 {
+                    nCoresUpdated -= 1;
+                    nCellsUpdated -= cellsInProc;
+                    nAvCellsUpdated = nCellsUpdated/nCoresUpdated;
                     curProc++;
-                    Info << "reset cells in proc, curProc = " << curProc << ", cellsInProc = " << cellsInProc << endl;
+                    Info << "reset cells in proc, curProc = " << curProc << ", cellsInProc = " << cellsInProc  << ", updated av cells = " << nAvCellsUpdated << endl;
                     cellsInProc = 0;
                     if(!cellsInPreservedPatches[curCellIndex])
                     {

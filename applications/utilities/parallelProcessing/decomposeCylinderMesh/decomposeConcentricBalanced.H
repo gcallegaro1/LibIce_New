@@ -147,6 +147,9 @@
     Info << "Total cells to be decomposed = " << mesh.V().size() - nCellsInCyclics << endl;
     Info << "Average number of cells on remainder processors = " << (mesh.V().size() - nCellsInCyclics)/(nSubDomains-curProc) << endl;
     label nAvCells = (mesh.V().size() - nCellsInCyclics)/(nSubDomains-curProc);
+    label nCellsUpdated = mesh.V().size() - nCellsInCyclics;
+    label nAvCellsUpdated = nAvCells; 
+    label nCoresUpdated = nSubDomains-curProc;
 
     /*****************/
 
@@ -181,46 +184,53 @@
         {
             forAll(mesh.C(), celli)
             {
-                scalar distance =
-                                    ::sqrt
-                                    (
-                                        ::sqr
-                                        (
-                                            mesh.C()[celli].x() - meshAxis.x()
-                                        )
-                                        +
-                                        ::sqr
-                                        (
-                                            mesh.C()[celli].y() - meshAxis.y()
-                                        )
-                                    );
-
-
-                if(distance < curR && !decomposedCell[celli])
+                if(!decomposedCell[celli])
                 {
-                    /*
-                    Info<< "distance = " << distance
-                        << ", curR = " << curR
-                        << ", curProc = " << curProc
-                        << ", nCellsInCurProc = " << nCellsInCurProc
-                        << ", nAvCells = " << nAvCells
-                        << endl;
-                    */
-                    cellsToProc[celli] = curProc;
-                    decomposedCell[celli] = true;
-                    nCellsInCurProc++;
-                }
+                    scalar distance =
+                                        ::sqrt
+                                        (
+                                            ::sqr
+                                            (
+                                                mesh.C()[celli].x() - meshAxis.x()
+                                            )
+                                            +
+                                            ::sqr
+                                            (
+                                                mesh.C()[celli].y() - meshAxis.y()
+                                            )
+                                        );
 
+
+                    if(distance < curR)
+                    {
+                        /*
+                        Info<< "distance = " << distance
+                            << ", curR = " << curR
+                            << ", curProc = " << curProc
+                            << ", nCellsInCurProc = " << nCellsInCurProc
+                            << ", nAvCells = " << nAvCells
+                            << endl;
+                        */
+                        cellsToProc[celli] = curProc;
+                        decomposedCell[celli] = true;
+                        nCellsInCurProc++;
+                    }
+                }
             }
 
             curR += deltaR;
 
-        }while(nCellsInCurProc < nAvCells);
+        }while(nCellsInCurProc < nAvCellsUpdated);
+        
+        nCoresUpdated -= 1;
+        nCellsUpdated -= nCellsInCurProc;
+        nAvCellsUpdated = nCellsUpdated/nCoresUpdated;
 
         Info<< "curProc = " << curProc
-            << ", nCellsInCurProc = " << nCellsInCurProc
-            << ", nAvCells = " << nAvCells
-            << endl;
+        << ", nCellsInCurProc = " << nCellsInCurProc
+        << ", updated av cells = " << nAvCellsUpdated
+        << ", nAvCells = " << nAvCells
+        << endl;
 
         curProc++;
 

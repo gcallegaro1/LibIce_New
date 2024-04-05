@@ -78,8 +78,6 @@
 
     label nCylinderCells = mesh.V().size() - nPortCells;
 
-
-
     label nCyclics = 0;
 
     forAll(mesh.boundary(), patchI)
@@ -182,18 +180,21 @@
     Info << "Computed angle of sector is " << angleOfSector*180. / constant::mathematical::pi << endl;
 
     label nCoresInCylinder = nSubDomains - nCoresInPortsZones;
+
     if(preserveCyclics)
     {
         nCoresInCylinder -= 1;
     }
 
     Info << "nCoresInCylinder = " << nCoresInCylinder << endl;
-    Info << "nCoresInCylinder = " << nCoresInCylinder << endl;
     Info << "nCoresInPortsZones = " << nCoresInPortsZones << endl;
 
+    label nCylinderCellsUpdated = nCylinderCells;
     label nCylinderAvCells = (nCylinderCells-nCellsInCyclics)/nCoresInCylinder;
+    label nCylinderAvCellsUpdated = nCylinderAvCells; 
+    label nCoresInCylinderUpdated = nCoresInCylinder;
 
-    if(preserveCyclics)
+    if(preserveCyclics) 
     {
         nCoresInCylinder -= 1;
     }
@@ -243,6 +244,10 @@
     }while(cellsInCores[curProc] < nCylinderAvCells);
 
     Info << "central core, found " << cellsInCores[curProc]  << ", av cells = " << nCylinderAvCells << endl;
+    
+    nCoresInCylinderUpdated -= 1;
+    nCylinderCellsUpdated = nCylinderCells-nCellsInCyclics-cellsInCores[curProc];
+    nCylinderAvCellsUpdated = nCylinderCellsUpdated/nCoresInCylinderUpdated;
 
     curProc++;
     
@@ -278,55 +283,56 @@
 
         forAll(mesh.C(), celli)
         {
-
-            scalar relX = mesh.C()[celli].x() - meshAxis.x();
-            scalar relY = mesh.C()[celli].y() - meshAxis.y();
-
-            scalar curAngle = 0;
-            scalar dist = ::sqrt(sqr(relX)+sqr(relY));
-            dist = max(dist, SMALL);            
-
-            // angle between 0 and pi
-            scalar cosAngle = relX/dist;
-
-            if(relY >= 0)
+            if(!decomposedCell[celli])
             {
-                curAngle = ::acos(cosAngle);
-            }
-            else
-            {
-                if(!foundCyclics)
+                scalar relX = mesh.C()[celli].x() - meshAxis.x();
+                scalar relY = mesh.C()[celli].y() - meshAxis.y();
+
+                scalar curAngle = 0;
+                scalar dist = ::sqrt(sqr(relX)+sqr(relY));
+                dist = max(dist, SMALL);            
+
+                // angle between 0 and pi
+                scalar cosAngle = relX/dist;
+
+                if(relY >= 0)
                 {
-                    curAngle = 2.0 * constant::mathematical::pi - ::acos(cosAngle);
+                    curAngle = ::acos(cosAngle);
                 }
                 else
                 {
-                    curAngle = - ::acos(cosAngle);
+                    if(!foundCyclics)
+                    {
+                        curAngle = 2.0 * constant::mathematical::pi - ::acos(cosAngle);
+                    }
+                    else
+                    {
+                        curAngle = - ::acos(cosAngle);
+                    }
                 }
-            }
 
 
-            if
-            (
-                curAngle >= localSectorStart
-                &&
-                curAngle < localSectorEnd
-            )
-            {
-                if(!decomposedCell[celli])
+                if
+                (
+                    curAngle >= localSectorStart
+                    &&
+                    curAngle < localSectorEnd
+                )
                 {
                     cellsToProc[celli] = curProc;
                     decomposedCell[celli] = true;
                     cellsInCores[curProc]++;
                 }
-
             }
-
         }
 
-        if(cellsInCores[curProc] > nCylinderAvCells)
+        if(cellsInCores[curProc] > nCylinderAvCellsUpdated)
         {
             Info << "Cells in processor " << curProc << ": " << cellsInCores[curProc] << endl;
+            nCoresInCylinderUpdated -= 1;
+            nCylinderCellsUpdated -= cellsInCores[curProc];
+            nCylinderAvCellsUpdated = nCylinderCellsUpdated/nCoresInCylinderUpdated;
+            Info << "Updated av cells = " << nCylinderAvCellsUpdated << ", av cells = " << nCylinderAvCells << endl;
             curProc++;
         }
 

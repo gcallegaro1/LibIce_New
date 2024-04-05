@@ -163,6 +163,11 @@ int main(int argc, char *argv[])
             Info << "Selected concentric decomposition method" << endl;
             #include "decomposeConcentricBalanced.H"
         }
+        else if(methodOfDivision == "concentricAndRays")
+        {
+            Info << "Selected concentric and rays decomposition method" << endl;
+            #include "decomposeConcentricAndRays.H"
+        }
         else
         {
             Info << "Selected concentric decomposition method" << endl;
