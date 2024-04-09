@@ -34,7 +34,6 @@ License
 #include "ReitzKHRT.H"
 #include "KHRT.H"
 #include "KHRTpoli.H"
-#include "eKHRT.H"
 #include "TAB.H"
 #include "ETAB.H"
 #include "SHF.H"
@@ -50,7 +49,6 @@ License
     makeBreakupModelType(ReitzKHRT, CloudType);                                \
     makeBreakupModelType(KHRT, CloudType);                                     \
     makeBreakupModelType(KHRTpoli, CloudType);                                     \
-    makeBreakupModelType(eKHRT, CloudType);                                     \
     makeBreakupModelType(TAB, CloudType);                                      \
     makeBreakupModelType(ETAB, CloudType);                                     \
     makeBreakupModelType(SHF, CloudType);

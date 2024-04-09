@@ -28,7 +28,6 @@ License
 #include "AtomizationModel.H"
 #include "InjectionModel.H"
 #include "ConeInjection.H"
-#include "eKHRT.H"
 
 // * * * * * * * * * * *  Protected Member Functions * * * * * * * * * * * * //
 
@@ -467,13 +466,11 @@ void Foam::SprayParcel<ParcelType>::calcBreakup
     
     scalar dInj =  cloud.injectors()[this->injector()].diameter();
 
-    const BreakupModel<TrackCloudType>& refBreakupModel = cloud.breakup();    
+    //const BreakupModel<TrackCloudType>& refBreakupModel = cloud.breakup();    
 
     if 
     (
         cloud.breakup().solveOscillationEq()
-        ||
-        isA<eKHRT<TrackCloudType>>(refBreakupModel)
     )
     {
         solveTABEq(cloud, td, dt);
