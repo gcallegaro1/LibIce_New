@@ -174,6 +174,13 @@ int main(int argc, char *argv[])
 
         phi -= meshFlux;
         
+        /*
+        if (mesh.moving())
+        {
+            dpdt -= fvc::div(fvc::meshPhi(rho, U), p);
+        }
+        */
+        
         const volScalarField::Internal& rhoi = rho.internalField();
         
         Info << "max rhoi PRE = " << max(rhoi) << ", min rhoi PRE = " << min(rhoi) << ", mass = " << fvc::domainIntegrate(rho).value() << endl;
@@ -218,7 +225,14 @@ int main(int argc, char *argv[])
         #include "checkTimeStepList.H"
 
         phi += meshFlux;
-
+        
+        /*
+        if (mesh.moving())
+        {
+            dpdt += fvc::div(fvc::meshPhi(rho, U), p);
+        }
+        */
+        
         runTime.write();
 
         firstTimeStep = false;            

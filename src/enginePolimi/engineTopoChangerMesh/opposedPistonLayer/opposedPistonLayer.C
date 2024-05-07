@@ -471,6 +471,8 @@ bool Foam::opposedPistonLayer::update()
     label headPtsIndex = pZones.findZoneID("headPoints");
     label piston1PtsIndex = pZones.findZoneID("piston1Points");
     label piston2PtsIndex = pZones.findZoneID("piston2Points");
+    
+
     const labelList& piston1Points = pZones[piston1PtsIndex];
     const labelList& piston2Points = pZones[piston2PtsIndex];
     const labelList& headPoints = pZones[headPtsIndex];

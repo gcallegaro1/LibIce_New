@@ -1,0 +1,3 @@
+makeOp2sPorts.C
+
+EXE = $(POLIMI_APPBIN)/makeOp2sPorts

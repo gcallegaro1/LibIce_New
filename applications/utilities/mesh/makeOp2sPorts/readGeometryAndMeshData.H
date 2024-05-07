@@ -1,0 +1,36 @@
+IOdictionary engineGeometry
+(
+    IOobject
+    (
+        "engineGeometry",
+        runTime.constant(),
+        runTime,
+        IOobject::MUST_READ,
+        IOobject::NO_WRITE,
+        false
+    )
+);
+
+const label nPortsPoints = 56;
+
+dictionary meshParametersDict(engineGeometry.subDict("Op2sPortsParameters"));
+
+Switch meshPorts(meshParametersDict.lookup("meshPorts"));
+Switch meshCylinder(meshParametersDict.lookup("meshCylinder"));
+
+Switch createACMIBaffles(meshParametersDict.lookup("createACMIBaffles"));
+Switch createPistonLayerZones(meshParametersDict.lookup("createPistonLayerZones"));
+
+scalar bore(dimensionedScalar(engineGeometry.lookup("bore")).value());
+scalar stroke(dimensionedScalar(engineGeometry.lookup("stroke")).value());
+
+scalar boreTol(readScalar(meshParametersDict.lookup("boreTol")));
+
+word fullGeometryCaseName(meshParametersDict.lookup("fullGeometryCaseName"));
+
+fileName path = args.rootPath()+"/"+args.globalCaseName();
+
+
+
+
+
