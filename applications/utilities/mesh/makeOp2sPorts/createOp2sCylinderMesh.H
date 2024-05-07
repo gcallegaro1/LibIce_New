@@ -28,8 +28,8 @@ if(meshCylinder)
     OFstream piston2FacesFile(path/"constant"/"piston2Faces");
     OFstream linerFacesFile(path/"constant"/"linerFaces");
 
-    scalar cylArea = constant::mathematical::pi*sqr(bore);
-    scalar displ = cylArea*stroke/4.0;
+    scalar cylArea = constant::mathematical::pi*sqr(bore)/4; //GGG 
+    scalar displ = cylArea*stroke*2; //GGG 
     scalar Vmin = displ/(compressionRatio-1);
     scalar hTot = Vmin / cylArea;
 
@@ -41,7 +41,7 @@ if(meshCylinder)
     Info << "hTot = " << hTot  << ", sum = " << hLiner+2.0*hPistonLayer << endl;
 
     scalar hLF = hLiner/2.0;
-    scalar hPistMin = hLiner+hPistonLayer;
+    scalar hPistMin = hLF+hPistonLayer; //GGG
 
     vectorField points(8*4, vector::zero);
 
