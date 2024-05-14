@@ -132,6 +132,8 @@ int main(int argc, char *argv[])
 
     #include "createIntakePoints.H"
 
+    #include "createNozzles.H"
+
     #include "createOp2sCylinderMesh.H"
 
     #include "createAMIBaffles.H"

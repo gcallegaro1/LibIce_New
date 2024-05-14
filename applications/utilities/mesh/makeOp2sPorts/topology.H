@@ -116,3 +116,5 @@ inletPortFaces[19][0]=21;   inletPortFaces[19][1]=25;   inletPortFaces[19][2]=26
 inletPortFaces[20][0]=22;   inletPortFaces[20][1]=26;   inletPortFaces[20][2]=27;   inletPortFaces[20][3]=23;
 
 
+const label nNozzBlocks = 5;
+

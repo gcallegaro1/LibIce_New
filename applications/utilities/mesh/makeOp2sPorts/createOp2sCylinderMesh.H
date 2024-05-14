@@ -15,7 +15,7 @@ if(meshCylinder)
     OFstream arcFile(path/"constant"/"portsArcs");
     OFstream meshBlocksFile(path/"constant"/"portsBlocks");
     OFstream pointsProjectFile(path/"constant"/"pointsProject");
-
+    OFstream facesProjectFile(path/"constant"/"facesProject");
     OFstream inletFacesFile(path/"constant"/"inletFaces");
     OFstream inletWallFacesFile(path/"constant"/"inletWalls");
     OFstream inletPortFacesFile(path/"constant"/"inletPorts");
@@ -27,6 +27,10 @@ if(meshCylinder)
     OFstream piston1FacesFile(path/"constant"/"piston1Faces");
     OFstream piston2FacesFile(path/"constant"/"piston2Faces");
     OFstream linerFacesFile(path/"constant"/"linerFaces");
+
+    OFstream injectorInletFacesFile(path/"constant"/"injectorInletFaces");
+    OFstream injectorWallFacesFile(path/"constant"/"injectorWallFaces");
+    OFstream injectorPortFacesFile(path/"constant"/"injectorPortFaces");
 
     scalar cylArea = constant::mathematical::pi*sqr(bore)/4; //GGG 
     scalar displ = cylArea*stroke*2; //GGG 

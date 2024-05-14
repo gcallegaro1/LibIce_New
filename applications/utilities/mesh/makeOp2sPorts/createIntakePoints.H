@@ -1,24 +1,27 @@
 {
 
-    label nIntakePorts(readLabel(meshParametersDict.lookup("nPorts")));
+    const label nPortsPoints = 56;
 
-    scalarField intakePortAngles(meshParametersDict.lookup("portAngles"));
-    scalarField intakeSwirlAngles(meshParametersDict.lookup("swirlAngles"));
+    dictionary portsDict(meshParametersDict.subDict("ports"));
 
-    scalarField iTLengths(meshParametersDict.lookup("TLengths"));
-    scalarField iHLengths(meshParametersDict.lookup("HLengths"));
-    scalarField iLLengths(meshParametersDict.lookup("LLengths"));
-    scalarField iRadii(meshParametersDict.lookup("R"));
+    label nIntakePorts(readLabel(portsDict.lookup("nPorts")));
+    scalarField intakePortAngles(portsDict.lookup("portAngles"));
+    scalarField intakeSwirlAngles(portsDict.lookup("swirlAngles"));
 
-    scalarField zOffset(meshParametersDict.lookup("zOffset"));
+    scalarField iTLengths(portsDict.lookup("TLengths"));
+    scalarField iHLengths(portsDict.lookup("HLengths"));
+    scalarField iLLengths(portsDict.lookup("LLengths"));
+    scalarField iRadii(portsDict.lookup("R"));
 
-    labelList inSide(meshParametersDict.lookup("nSide"));
-    labelList inX(meshParametersDict.lookup("nX"));
-    labelList inY(meshParametersDict.lookup("nY"));
+    scalarField zOffset(portsDict.lookup("zOffset"));
 
-    labelList inL(meshParametersDict.lookup("nL"));
+    labelList inSide(portsDict.lookup("nSide"));
+    labelList inX(portsDict.lookup("nX"));
+    labelList inY(portsDict.lookup("nY"));
 
-    wordList portTypes(meshParametersDict.lookup("portTypes"));
+    labelList inL(portsDict.lookup("nL"));
+
+    wordList portTypes(portsDict.lookup("portTypes"));
 
     vectorField intakePoints(nPortsPoints*nIntakePorts);
 
@@ -38,7 +41,7 @@
         OFstream arcFile(path/"constant"/"portsArcs");
         OFstream meshBlocksFile(path/"constant"/"portsBlocks");
         OFstream pointsProjectFile(path/"constant"/"pointsProject");
-
+        OFstream facesProjectFile(path/"constant"/"facesProject");
         OFstream inletFacesFile(path/"constant"/"inletFaces");
         OFstream inletWallFacesFile(path/"constant"/"inletWalls");
         OFstream inletPortFacesFile(path/"constant"/"inletPorts");
@@ -50,6 +53,10 @@
         OFstream piston1FacesFile(path/"constant"/"piston1Faces");
         OFstream piston2FacesFile(path/"constant"/"piston2Faces");
         OFstream linerFacesFile(path/"constant"/"linerFaces");
+
+        OFstream injectorInletFacesFile(path/"constant"/"injectorInletFaces");
+        OFstream injectorWallFacesFile(path/"constant"/"injectorWallFaces");
+        OFstream injectorPortFacesFile(path/"constant"/"injectorPortFaces");
 
         scalar curLength = iTLengths[nip];
         scalar curRad = iRadii[nip];

@@ -83,6 +83,7 @@ void Foam::opposedPistonLayer::addMeshZones()
         pointSet headPointSet(*this, headPointsSetName_);
 
         Info << "Number of head points = " << headPointSet.size() << endl;
+        pz.setSize(nPointZones+1);
         pz[nPointZones] =
             new pointZone
             (
@@ -93,15 +94,18 @@ void Foam::opposedPistonLayer::addMeshZones()
             );
 
         nPointZones++;
-
+        
     }
 
     // Add piston 1 layer addition/removal
     if (piston1().patchID().active())
     {
+    
+        Info << "adding piston1 points" << endl;
 
         pointSet movingPiston1Points(*this, piston1().pistonPointSetName());
 
+        pz.setSize(nPointZones+1);
         pz[nPointZones] =
             new pointZone
             (
@@ -121,6 +125,7 @@ void Foam::opposedPistonLayer::addMeshZones()
 
         pointSet movingPiston2Points(*this, piston2().pistonPointSetName());
 
+        pz.setSize(nPointZones+1);
         pz[nPointZones] =
             new pointZone
             (

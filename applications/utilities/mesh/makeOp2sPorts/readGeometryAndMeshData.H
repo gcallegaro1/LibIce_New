@@ -11,12 +11,12 @@ IOdictionary engineGeometry
     )
 );
 
-const label nPortsPoints = 56;
 
 dictionary meshParametersDict(engineGeometry.subDict("Op2sPortsParameters"));
 
 Switch meshPorts(meshParametersDict.lookup("meshPorts"));
 Switch meshCylinder(meshParametersDict.lookup("meshCylinder"));
+Switch meshNozzles(meshParametersDict.lookup("meshNozzles"));
 
 Switch createACMIBaffles(meshParametersDict.lookup("createACMIBaffles"));
 Switch createPistonLayerZones(meshParametersDict.lookup("createPistonLayerZones"));
