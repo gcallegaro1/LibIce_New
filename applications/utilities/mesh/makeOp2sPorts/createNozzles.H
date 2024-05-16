@@ -1,3 +1,4 @@
+if(meshNozzles)
 {
     
     const label nPortsPoints = 16;
