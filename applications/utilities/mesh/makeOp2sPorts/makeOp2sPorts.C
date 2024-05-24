@@ -136,6 +136,8 @@ int main(int argc, char *argv[])
 
     #include "createOp2sCylinderMesh.H"
 
+    #include "refineMesh.H"
+
     #include "createAMIBaffles.H"
 
 

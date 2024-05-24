@@ -20,6 +20,7 @@ Switch meshNozzles(meshParametersDict.lookup("meshNozzles"));
 
 Switch createACMIBaffles(meshParametersDict.lookup("createACMIBaffles"));
 Switch createPistonLayerZones(meshParametersDict.lookup("createPistonLayerZones"));
+Switch refineMesh(meshParametersDict.lookup("refineMesh"));
 
 scalar bore(dimensionedScalar(engineGeometry.lookup("bore")).value());
 scalar stroke(dimensionedScalar(engineGeometry.lookup("stroke")).value());

@@ -472,7 +472,7 @@ if(meshCylinder)
 
     }
 
-    if(!meshPorts)
+    if(!meshPorts && !meshNozzles)
     {
         bool caseDirExists = dirExist(fullGeometryCaseName);
 
