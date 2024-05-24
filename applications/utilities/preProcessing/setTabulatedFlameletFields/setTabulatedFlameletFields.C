@@ -316,7 +316,7 @@ int main(int argc, char *argv[])
         c0.write();
         cMax.write();
 
-        Info << "Z max = " << max(Z).value() << ", Z min = " << min(Z).value() << endl;
+
 
     #   include "updateComposition.H"
 

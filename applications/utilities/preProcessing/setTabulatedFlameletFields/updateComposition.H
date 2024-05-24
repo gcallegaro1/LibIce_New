@@ -57,6 +57,8 @@
         }
     }
 
+    Info << "Z max = " << max(Z).value() << ", Z min = " << min(Z).value() << endl;
+    
     flamelets->updateComposition
     (
         Y,
