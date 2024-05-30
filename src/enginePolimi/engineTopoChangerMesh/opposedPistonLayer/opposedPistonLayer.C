@@ -452,12 +452,12 @@ bool Foam::opposedPistonLayer::update()
 
     label newCellSize = cells().size();
 
-    /*bool refined = false;
+    bool refined = false;
     
     if(newCellSize > oldCellSize)
     {
         refined = true;
-    }*/
+    }
 
     //Info << "virtualPiston1Position [m] = " << virtualPiston1Position() << endl;
     //Info << "virtualPiston2Position [m] = " << virtualPiston2Position() << endl;
@@ -767,7 +767,7 @@ bool Foam::opposedPistonLayer::update()
         const labelList& reversePointMap = topoChangeMap().reversePointMap();
         const labelList& reverseFaceMap = topoChangeMap().reverseFaceMap();
 
-        /*if(this->foundObject<surfaceScalarField>("phi"))
+        if(this->foundObject<surfaceScalarField>("phi"))
         {
             surfaceScalarField& phi = const_cast<surfaceScalarField&>
             (
@@ -948,7 +948,7 @@ bool Foam::opposedPistonLayer::update()
                     }
                 }
             }
-        }*/
+        }
 
         movePoints(newPoints);
 
