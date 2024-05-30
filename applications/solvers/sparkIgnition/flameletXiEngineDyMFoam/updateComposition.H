@@ -1,10 +1,11 @@
-
+    /*
     Info << "Y = " << Y[0].size() << ", Youtput = " << Youtput[0].size()
             << ", Z = " << Z.size() << ", segZ2 = " << segZ2.size()
             << ", c = " << c.size() << ", segC2 = " << segC2.size()
             << ", Chi = " << Chi.size() << ", Tu = " << Tu.size()
             << ", p = " << p.size() << endl;
-
+    */
+    
 
     //volScalarField cCut = c;
 
@@ -19,8 +20,11 @@
     volScalarField& TuMax = tTuMax.ref();
     volScalarField& pCut = tpCut.ref();
 
-
-    Info << "Computing cMax" << endl;
+    if(verbose)
+    {
+        Info << "Computing cMax" << endl;
+    }
+    
     cMax = flamelets->cMax
     (
         runTime.deltaTValue(),
@@ -33,8 +37,12 @@
         pCut,
         ShSource
     );
-
-    Info << "Computing c0" << endl;
+    
+    if(verbose)
+    {
+        Info << "Computing c0" << endl;
+    }
+    
     c0 = flamelets->c0
     (
         runTime.deltaTValue(),
@@ -66,7 +74,7 @@
     //Info << "c0, max = " << max(c0).value() << ", c0 min = " << min(c0) << endl;
 
 
-    Info << "Computing normalizedC, internalField" << endl;
+    //Info << "Computing normalizedC, internalField" << endl;
 
 /*
     forAll(c, celli)
@@ -108,7 +116,7 @@
         //normalizedC[celli] = max(0, min(1.0, normalizedC[celli]));
     }
 
-    Info << "Computing normalizedC, boundaryField" << endl;
+    //Info << "Computing normalizedC, boundaryField" << endl;
 
     volScalarField::Boundary& normalizedCBoundary = normalizedC.boundaryFieldRef();
 
@@ -152,8 +160,11 @@
     }
 
     normalizedC.correctBoundaryConditions();
-
-    Info << "max normalized c = " << max(normalizedC).value() << ", min normalized c = " << min(normalizedC).value() << endl;
+    
+    if(verbose)
+    {
+        Info << "max normalized c = " << max(normalizedC).value() << ", min normalized c = " << min(normalizedC).value() << endl;
+    }
 
     volScalarField::Boundary& cBoundary = c.boundaryFieldRef();
     if(updateCAfterNormalization)
@@ -198,7 +209,7 @@
         p
     );
     
-    Info << "Updating composition end" << endl;
+    //Info << "Updating composition end" << endl;
     
     {
 

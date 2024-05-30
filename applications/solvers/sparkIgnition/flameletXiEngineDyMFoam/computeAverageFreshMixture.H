@@ -354,27 +354,19 @@
         }
 
     }
+    
+    if(verbose)
+    {
+        Info << "Average lTurbForIgnition = " << lTurbForIgnition[0] << endl;
+        Info << "Average SuForIgnition = " << SuForIgnition[0] << endl;
+        Info << "Average rhouForIgnition = " << rhouForIgnition[0] << endl;
+        Info << "Average rhobForIgnition = " << rhobForIgnition[0] << endl;
 
-    Info << "Average lTurbForIgnition = " << lTurbForIgnition[0] << endl;
-    Info << "Average SuForIgnition = " << SuForIgnition[0] << endl;
-    Info << "Average rhouForIgnition = " << rhouForIgnition[0] << endl;
-    Info << "Average rhobForIgnition = " << rhobForIgnition[0] << endl;
+        Info << "Average XiMeanIgnition = " << XiMeanIgnition[0] << endl;
+        Info << "Average XiEqStarIgnition = " << XiEqStarIgnition[0] << endl;
 
-    Info << "Average XiMeanIgnition = " << XiMeanIgnition[0] << endl;
-    Info << "Average XiEqStarIgnition = " << XiEqStarIgnition[0] << endl;
+        Info << "Average EqvrForIgnition = " << EqvrForIgnition[0] << endl;
+        Info << "Average actualEGRForIgnition = " << actualEGRForIgnition[0] << endl;
 
-    Info << "Average EqvrForIgnition = " << EqvrForIgnition[0] << endl;
-    Info << "Average actualEGRForIgnition = " << actualEGRForIgnition[0] << endl;
-
-    /*
-    Pout << "Average TbForIgnition = " << TbForIgnition[0] << endl;
-    Pout << "Average TuForIgnition = " << TuForIgnition[0] << endl;
-    Pout << "Average TForIgnition = " << TForIgnition[0] << endl;
-
-    Pout << "Average kForIgnition = " << kForIgnition[0] << endl;
-    Pout << "Average epsForIgnition = " << epsForIgnition[0] << endl;
-    Pout << "Average uprimeForIgnition = " << uprimeForIgnition[0] << endl;
-    Pout << "Average tTurbForIgnition = " << tTurbForIgnition[0] << endl;
-
-    Pout << "Average UForIgnition = " << UForIgnition[0] << endl;
-    */
+    }
+    

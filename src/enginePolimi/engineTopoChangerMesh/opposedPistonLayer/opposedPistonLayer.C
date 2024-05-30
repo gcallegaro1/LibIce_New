@@ -459,9 +459,9 @@ bool Foam::opposedPistonLayer::update()
         refined = true;
     }*/
 
-    Info << "virtualPiston1Position [m] = " << virtualPiston1Position() << endl;
-    Info << "virtualPiston2Position [m] = " << virtualPiston2Position() << endl;
-    Info << "deckHeight [m] = " << deckHeight_ << endl;
+    //Info << "virtualPiston1Position [m] = " << virtualPiston1Position() << endl;
+    //Info << "virtualPiston2Position [m] = " << virtualPiston2Position() << endl;
+    //Info << "deckHeight [m] = " << deckHeight_ << endl;
 
     // Mesh in three parts:
     // - pistonPoints - move with deltaZ

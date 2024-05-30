@@ -813,3 +813,5 @@ volScalarField RRSplit
     dimensionedScalar("zero", dimless, 0.0),
     zeroGradientFvPatchScalarField::typeName
 );
+
+Switch verbose(combustionProperties.lookupOrDefault("verbose", true));

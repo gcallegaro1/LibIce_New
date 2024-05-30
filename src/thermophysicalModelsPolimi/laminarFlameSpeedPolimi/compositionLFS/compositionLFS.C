@@ -149,10 +149,10 @@ tmp<volScalarField> compositionLFS::Su0pTphi
 ) const
 {
 
-    Info << "compositionLFS::Su0pTphi, max p = " << max(p).value() << ", min = " <<  min(p).value()  << endl;
-    Info << "compositionLFS::Su0pTphi, max Tu = " << max(Tu).value() << ", min = " <<  min(Tu).value()  << endl;
-    Info << "compositionLFS::Su0pTphi, max phi = " << max(phi).value() << ", min = " <<  min(phi).value()  << endl;
-    Info << "compositionLFS::Su0pTphi, max egr = " << max(egr).value() << ", min = " <<  min(egr).value()  << endl;
+    //Info << "compositionLFS::Su0pTphi, max p = " << max(p).value() << ", min = " <<  min(p).value()  << endl;
+    //Info << "compositionLFS::Su0pTphi, max Tu = " << max(Tu).value() << ", min = " <<  min(Tu).value()  << endl;
+    //Info << "compositionLFS::Su0pTphi, max phi = " << max(phi).value() << ", min = " <<  min(phi).value()  << endl;
+    //Info << "compositionLFS::Su0pTphi, max egr = " << max(egr).value() << ", min = " <<  min(egr).value()  << endl;
 
     tmp<volScalarField> tSu0
     (

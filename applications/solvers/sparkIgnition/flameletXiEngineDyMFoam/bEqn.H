@@ -275,7 +275,7 @@ if (ign.ignited())
 
     // Calculate mean and turbulent strain rates
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Info << "Ut" << endl;
+    //Info << "Ut" << endl;
     volVectorField Ut(U + SuLimit*Xi*n);
 
     //Info << "sigmat" << endl;
@@ -420,13 +420,17 @@ if (ign.ignited())
         // *  *  *  Compute the equivalent 1D flame kernel evolution  *  *  * //
 
         scalar flameThickness = (muuForIgnition[0]/rhouForIgnition[0])/SuForIgnition[0];    // consistent with Gulder
-
-        Info << "flameThickness  = " << flameThickness << endl;
-
-        Info << "rhouForIgnition[0]/rhobForIgnition[0]  = " << rhouForIgnition[0]/rhobForIgnition[0] << endl;
-        Info << "stretch.value()  = " << stretch.value() << endl;
-        Info << "::pow(stretch.value(),0.5)  = " << ::pow(stretch.value(),0.5) << endl;
-
+        
+        if(verbose)
+        {
+            Info << "flameThickness  = " << flameThickness << endl;
+                    
+            Info << "rhouForIgnition[0]/rhobForIgnition[0]  = " << rhouForIgnition[0]/rhobForIgnition[0] << endl;
+            Info << "stretch.value()  = " << stretch.value() << endl;
+            Info << "::pow(stretch.value(),0.5)  = " << ::pow(stretch.value(),0.5) << endl;
+        }
+        
+        
 #       include "checkFlameRegime.H"
         //scalar averagePressure = p.weightedAverage(mesh.V()).value();     //OLD implementation
         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
@@ -444,12 +448,19 @@ if (ign.ignited())
         }
 */
         // *  *  *  Update flame stretch and include its effect in Xi  *  *  * //
-
-        Info << "Computing Stretch" << endl;
+        
+        if(verbose)
+        {
+            Info << "Computing Stretch" << endl;
+        }
+        
 #       include "stretchModel.H"
-        Info << "max I0 = " << max(I0).value() << ", min I0 = " << min(I0).value() << endl;
-
-        Info << "Computed Stretch" << endl;
+        
+        if(verbose)
+        {
+            Info << "max I0 = " << max(I0).value() << ", min I0 = " << min(I0).value() << endl;
+            Info << "Computed Stretch" << endl;
+        }
         volScalarField XiStar(XiEqStar);
 
         forAll(mesh.C(), celli)
@@ -469,7 +480,7 @@ if (ign.ignited())
 
         // *  *  *  Compute Xi with stretch effect and algebraic laminar-turbulent transition  *  *  * //
 
-        Info << "pre solve" << endl;
+        //Info << "pre solve" << endl;
 
         Xi = scalar(1.001)
           + (
@@ -481,11 +492,11 @@ if (ign.ignited())
         Xi.correctBoundaryConditions();
 
 
-        Info << "post solve" << endl;
+        //Info << "post solve" << endl;
 
         Info << "Xi max = " << max(Xi).value() << ", Xi min = " << min(Xi).value() << endl;
 
-        Info << "XiIgnition = " <<  XiIgnition.value() << endl;
+        //Info << "XiIgnition = " <<  XiIgnition.value() << endl;
         XiIgnition.value() = wrinklingFactor;
 
     }
@@ -513,12 +524,15 @@ if (ign.ignited())
         scalar flameThickness = (muuForIgnition[0]/rhouForIgnition[0])/SuForIgnition[0];    // consistent with Gulder
 //        scalar flameThickness = 2.0 * kappauForIgnition[0]/0.85/CpuForIgnition[0]/rhouForIgnition[0]/SuForIgnition[0] * ::pow(TbForIgnition[0]/TuForIgnition[0], 0.7);
 
-        Info << "flameThickness  = " << flameThickness << endl;
+        if(verbose)
+        {
+            Info << "flameThickness  = " << flameThickness << endl;
 
-        Info << "rhouForIgnition[0]/rhobForIgnition[0]  = " << rhouForIgnition[0]/rhobForIgnition[0] << endl;
-        Info << "stretch.value()  = " << stretch.value() << endl;
-        Info << "::pow(stretch.value(),0.5)  = " << ::pow(stretch.value(),0.5) << endl;
-
+            Info << "rhouForIgnition[0]/rhobForIgnition[0]  = " << rhouForIgnition[0]/rhobForIgnition[0] << endl;
+            Info << "stretch.value()  = " << stretch.value() << endl;
+            Info << "::pow(stretch.value(),0.5)  = " << ::pow(stretch.value(),0.5) << endl;
+        }
+        
 #       include "checkFlameRegime.H"
         //scalar averagePressure = p.weightedAverage(mesh.V()).value();     //OLD implementation
         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)

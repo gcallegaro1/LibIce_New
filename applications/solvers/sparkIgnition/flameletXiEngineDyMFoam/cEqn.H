@@ -7,8 +7,6 @@
         maxZ2[celli] = max(maxZ2[celli], VSMALL);
     }
 
-    Info << "max Z2" << endl;
-
     volScalarField maxC2 = normalizedC * (1. - normalizedC);
 
     forAll(maxC2, celli)

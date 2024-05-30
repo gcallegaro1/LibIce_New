@@ -303,8 +303,8 @@ int main(int argc, char *argv[])
         #endif
 
 
-        Info << "PRE pimple loop: max Z = " << max(Z.internalField()) << ", min Z = " << min(Z.internalField())
-                    << ", max Tu = " << max(Tu.internalField()) << ", min Tu = " << min(Tu.internalField()) << endl; //<--- IS IT USEFUL??
+        //Info << "PRE pimple loop: max Z = " << max(Z.internalField()) << ", min Z = " << min(Z.internalField())
+        //            << ", max Tu = " << max(Tu.internalField()) << ", min Tu = " << min(Tu.internalField()) << endl; //<--- IS IT USEFUL??
 
         
         bool firstPimpleCorrLoop = true;

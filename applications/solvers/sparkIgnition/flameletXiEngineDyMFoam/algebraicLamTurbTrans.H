@@ -64,13 +64,26 @@
     }
     
     if(wrinklingFactor < wrinklingFactorOld)
-    {
-        Info    << "-->> Estimated wrinklingFactor LOWER than previous time-step wrinklingFactor!" << endl;
-        Info    << "     Its value will be limited to previous time-step one. " << endl;
-        
+    {   
+        if(verbose)
+        {
+            Info    << "-->> Estimated wrinklingFactor LOWER than previous time-step wrinklingFactor!" << endl;
+            Info    << "     Its value will be limited to previous time-step one. " << endl;
+        }
+                      
         wrinklingFactor = wrinklingFactorOld;
         
-        Info    << "     wrinklingFactor = " << wrinklingFactor << endl;
+        if(verbose)
+        {
+            Info    << "     wrinklingFactor = " << wrinklingFactor << endl;
+        }
+        else
+        {
+            if(wrinklingFactor < .99)
+            {
+                Info    << "     wrinklingFactor = " << wrinklingFactor << endl;
+            }
+        }
     }
 
 

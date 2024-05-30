@@ -7,14 +7,18 @@
     reduce(minhu, minOp<scalar>());
     reduce(minrhou, minOp<scalar>());
 
-    Info << "0: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
+    //Info << "0: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
     
-    Info << "update rhou, max p = " << max(p).value() << ", min p = " << min(p).value() << ", max Tu = " << max(Tu).value() << ", min Tu = " << min(Tu).value() << endl;
-    forAll(Ytracers, kk)
+    //Info << "update rhou, max p = " << max(p).value() << ", min p = " << min(p).value() << ", max Tu = " << max(Tu).value() << ", min Tu = " << min(Tu).value() << endl;
+    
+    if(verbose)
     {
-        Info << Ytracers[kk].name() << ", max = " << max(Ytracers[kk]).value() << ", min = " << min(Ytracers[kk]).value()  << endl;
+        forAll(Ytracers, kk)
+        {
+            Info << Ytracers[kk].name() << ", max = " << max(Ytracers[kk]).value() << ", min = " << min(Ytracers[kk]).value()  << endl;
+        }
     }
-
+    
     forAll(rhou, celli)
     {
         gasMixtureProperties mixture = 0.0 * gasProperties[0];
@@ -72,13 +76,16 @@
     }
 
     rhou.correctBoundaryConditions();
+    
+    if(verbose)
+    {
+        Info << "rhou max = " << max(rhou).value() << ", rhou min = " << min(rhou).value() << endl;
+        Info << "rho max = " << max(rho).value() << ", rho min = " << min(rho).value() << endl;
+        Info << "Pre hu Eqn: max Tu = " << max(Tu).value() << ", min Tu = " << min(Tu).value() << endl;
 
-    Info << "rhou max = " << max(rhou).value() << ", rhou min = " << min(rhou).value() << endl;
-    Info << "rho max = " << max(rho).value() << ", rho min = " << min(rho).value() << endl;
-    Info << "Pre hu Eqn: max Tu = " << max(Tu).value() << ", min Tu = " << min(Tu).value() << endl;
-
-    Info << "dpdt source min = " << max(rho/rhou*DpDt).value() << ", dpdt source max = " << min(rho/rhou*DpDt).value() << endl;
-
+        Info << "dpdt source min = " << max(rho/rhou*DpDt).value() << ", dpdt source max = " << min(rho/rhou*DpDt).value() << endl;
+    }
+            
 //    Pout << "Pre hu Eqn = " << max(Tu.internalField()) << ", min Tu = " << min(Tu.internalField()) << endl;
 
 //    volScalarField alphaHu = alphau + turbulence->muEff()/Prtu;
@@ -96,11 +103,12 @@
         reduce(minhu, minOp<scalar>());
         reduce(minrhou, minOp<scalar>());
 
-        Info << "Internal field, pre huEqn: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
-
-
-        Info << "no mix, pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
-
+        if(verbose)
+        {
+            Info << "Internal field, pre huEqn: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
+            Info << "no mix, pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
+        }
+        
 //        alphaTu = thermo.alpha() + turbulence->muEff()/Prtu;
 //        alphaTu.correctBoundaryConditions();
 
@@ -109,8 +117,12 @@
 //        alphaTu.internalField() = thermophysicalTransport->alphaEff()().internalField();
 
         volScalarField alphaEffCopy = thermophysicalTransport->alphaEff()();     
-        Info << "alphaEff: max = " << max(alphaEffCopy).value() << ", min = " << min(alphaEffCopy).value() << endl;  
-         
+        
+        if(verbose)
+        {
+            Info << "alphaEff: max = " << max(alphaEffCopy).value() << ", min = " << min(alphaEffCopy).value() << endl;  
+        }
+                 
         forAll(alphaTu, celli)
         {
             alphaTu[celli] = alphaEffCopy[celli];
@@ -159,28 +171,33 @@
         );
        
         huEqn.solve();
-
-        Info << "no mix, post hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
-
-        minrhou = min(rhou.internalField()).value();
-        maxrhou = max(rhou.internalField()).value();
-        minhu = min(hu.internalField()).value();
-        maxhu = max(hu.internalField()).value();
-        reduce(maxhu, maxOp<scalar>());
-        reduce(maxrhou, maxOp<scalar>());
-        reduce(minhu, minOp<scalar>());
-        reduce(minrhou, minOp<scalar>());
-
-        Info << "Internal field, post huEqn: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
-
+        
+        if(verbose)
+        {
+            Info << "no mix, post hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
+        
+            minrhou = min(rhou.internalField()).value();
+            maxrhou = max(rhou.internalField()).value();
+            minhu = min(hu.internalField()).value();
+            maxhu = max(hu.internalField()).value();
+            reduce(maxhu, maxOp<scalar>());
+            reduce(maxrhou, maxOp<scalar>());
+            reduce(minhu, minOp<scalar>());
+            reduce(minrhou, minOp<scalar>());
+        
+            Info << "Internal field, post huEqn: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
+        }
 
 
     }
     else
     {
-
-        Info << "pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
-
+        
+        if(verbose)
+        {
+            Info << "pre hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
+        }
+        
 //        alphaTu = thermo.alpha() + turbulence->muEff()/Prtu;
 //        alphaTu.correctBoundaryConditions();
 
@@ -189,8 +206,12 @@
 //        alphaTu.internalField() = thermophysicalTransport->alphaEff()().internalField();
        
         volScalarField alphaEffCopy = thermophysicalTransport->alphaEff()();     
-        Info << "alphaEff: max = " << max(alphaEffCopy).value() << ", min = " << min(alphaEffCopy).value() << endl;  
-         
+        
+        if(verbose)
+        {
+            Info << "alphaEff: max = " << max(alphaEffCopy).value() << ", min = " << min(alphaEffCopy).value() << endl;  
+        }
+              
         forAll(alphaTu, celli)
         {
             alphaTu[celli] = alphaEffCopy[celli];
@@ -218,15 +239,21 @@
         
         huEqn.solve();
         
-        Info << "post hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
-
-        scalar tMinForHu = 310.0;
-
-        forAll(Y, kk)
+        if(verbose)
         {
-            Info << "Ytracers: " << Y[kk].name() << ", max = " << max(Ytracers[kk]).value() << ", min = " <<  min(Ytracers[kk]).value() << endl;
+            Info << "post hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
         }
-
+        
+        scalar tMinForHu = 310.0;
+        
+        if(verbose)
+        {
+            forAll(Y, kk)
+            {
+                Info << "Ytracers: " << Y[kk].name() << ", max = " << max(Ytracers[kk]).value() << ", min = " <<  min(Ytracers[kk]).value() << endl;
+            }
+        }
+        
         forAll(rho, celli)
         {
 
@@ -246,26 +273,32 @@
             hu[celli] = max(hu[celli], mixture.Ha(p[celli], tMinForHu));
 
         }
-
-        Info << "post hu corr: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
-
+        
+        if(verbose)
+        {
+            Info << "post hu corr: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
+        }
     }
-
-    minrhou = min(rhou.internalField()).value();
-    maxrhou = max(rhou.internalField()).value();
-    minhu = min(hu.internalField()).value();
-    maxhu = max(hu.internalField()).value();
-    reduce(maxhu, maxOp<scalar>());
-    reduce(maxrhou, maxOp<scalar>());
-    reduce(minhu, minOp<scalar>());
-    reduce(minrhou, minOp<scalar>());
-
-    Info << "1: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
     
+    if(verbose)
+    {
+        minrhou = min(rhou.internalField()).value();
+        maxrhou = max(rhou.internalField()).value();
+        minhu = min(hu.internalField()).value();
+        maxhu = max(hu.internalField()).value();
+        reduce(maxhu, maxOp<scalar>());
+        reduce(maxrhou, maxOp<scalar>());
+        reduce(minhu, minOp<scalar>());
+        reduce(minrhou, minOp<scalar>());
 
 
-    Info << "pre Tu internalField" << endl;
+        Info << "1: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
+        
 
+
+        Info << "pre Tu internalField" << endl;
+    }
+    
     forAll(Tu, celli)
     {
         gasMixtureProperties mixture = 0.0 * gasProperties[0];
@@ -295,7 +328,7 @@
 
 //    Tu.correctBoundaryConditions();
 
-    Info << "pre Tu boundaryField()" << endl;
+    //Info << "pre Tu boundaryField()" << endl;
     
     volScalarField::Boundary& hub = hu.boundaryFieldRef();
     volScalarField::Boundary& Tub = Tu.boundaryFieldRef();
@@ -359,7 +392,7 @@
         }
     }
 
-    Info << "post Tu boundaryField()" << endl;
+    //Info << "post Tu boundaryField()" << endl;
 
     hu.correctBoundaryConditions();
 
@@ -428,14 +461,16 @@
         tuCut[celli] = max(Tu[celli], flamelets->tMinForLibrary());
     }
 
-    minrhou = min(rhou.internalField()).value();
-    maxrhou = max(rhou.internalField()).value();
-    minhu = min(hu.internalField()).value();
-    maxhu = max(hu.internalField()).value();
-    reduce(maxhu, maxOp<scalar>());
-    reduce(maxrhou, maxOp<scalar>());
-    reduce(minhu, minOp<scalar>());
-    reduce(minrhou, minOp<scalar>());
+    if(verbose)
+    {
+        minrhou = min(rhou.internalField()).value();
+        maxrhou = max(rhou.internalField()).value();
+        minhu = min(hu.internalField()).value();
+        maxhu = max(hu.internalField()).value();
+        reduce(maxhu, maxOp<scalar>());
+        reduce(maxrhou, maxOp<scalar>());
+        reduce(minhu, minOp<scalar>());
+        reduce(minrhou, minOp<scalar>());
 
-    Info << "2: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
-        
+        Info << "2: hu max = " << maxhu << ", hu min = " << minhu << ", rhou max = " << maxrhou << ", rhou min = " << minrhou << endl;
+    }

@@ -43,7 +43,10 @@
         }
         else
         {
-            Info << "Flow speed at ignition position is flameKernelU = " << mag(flameKernelVelocity) << " [m/s] but the ignition position is fixed!" << endl;
+            if(verbose)
+            {
+                Info << "Flow speed at ignition position is flameKernelU = " << mag(flameKernelVelocity) << " [m/s] but the ignition position is fixed!" << endl;
+            }
         }
         
                 

@@ -2,13 +2,16 @@
     scalar EtaForIgnition = ::pow(::pow(muuForIgnition[0]/rhouForIgnition[0],3.0)/epsForIgnition[0],0.25);
 
     scalar lengthRatioForIgnition = EtaForIgnition/flameThickness;
-
-    Info << "ReLForIgnition = " << ReLForIgnition << endl;
-    Info << "EtaForIgnition = " << EtaForIgnition << endl;
-    Info << "lengthRatioForIgnition = " << lengthRatioForIgnition << endl;
-
+    
+    if(verbose)
+    {
+        Info << "ReLForIgnition = " << ReLForIgnition << endl;
+        Info << "EtaForIgnition = " << EtaForIgnition << endl;
+        Info << "lengthRatioForIgnition = " << lengthRatioForIgnition << endl;
+    }
+    
     volScalarField lTurbReL = ::pow(0.09, 0.75) * pow(turbulence->k(), 1.5)/(turbulence->epsilon());
-    Info << "lTurbReL" << endl;
+    //Info << "lTurbReL" << endl;
 
     etaDelta = Eta/(unstrainedLaminarFlameSpeed->deltaL()+dimensionedScalar("small",dimLength, SMALL));
     ReL = sqrt(2.0/3.0*turbulence->k()) * lTurbReL / (muu/rhou);
@@ -18,9 +21,12 @@
     //Karlovitz = 0.145 * pow(up/(SuLimit + SuMin),2.0) * pow(ReL, -0.5);
     KarlovitzBray = 0.145 * pow(up/(SuLimit + SuMin),2.0) * pow(ReL, -0.5);
     
-    Info << "Karlovitz: max = " << max(Karlovitz).value() << ", min = " << min(Karlovitz).value() << endl;
-    Info << "KarlovitzBray: max = " << max(KarlovitzBray).value() << ", min = " << min(KarlovitzBray).value() << endl;
-
+    if(verbose)
+    {
+        Info << "Karlovitz: max = " << max(Karlovitz).value() << ", min = " << min(Karlovitz).value() << endl;
+        Info << "KarlovitzBray: max = " << max(KarlovitzBray).value() << ", min = " << min(KarlovitzBray).value() << endl;
+    }
+    
     I0Bray = AI0Bray * Tu / Tb * pow(KarlovitzBray, BI0Bray);
     forAll(I0Bray, celli)
     {
@@ -77,8 +83,11 @@
             ReLForIgnition < ReLmax
         )
         {
-            Info << "--> Wrinkled flame regime" << endl;
-
+            if(verbose)
+            {
+                Info << "--> Wrinkled flame regime" << endl;
+            }
+            
             // based on Kolmogorov Scale
 
           XiEqStar = scalar(1.001) + XiCoef * sqrt(up/(SuLimit + SuMin))*Reta;
@@ -95,8 +104,10 @@
         )
 */
         {
-            Info << "--> Thickened-Wrinkled flame regime" << endl;
-
+            if(verbose)
+            {
+                Info << "--> Thickened-Wrinkled flame regime" << endl;
+            }
             // based on Integral length Scale
 
 //          XiEqStar = scalar(1.001) + XiCoef * sqrt(up/(SuLimit + SuMin))*Reta;
@@ -170,13 +181,18 @@
 
 //    Info << "No Lewis; XiEqStar max = " << max(XiEqStar).value() << ", XiEqStar min = " << min(XiEqStar).value() << endl;
 //    Info << "No Lewis; St max = " << max(XiEqStar*SuLimit).value() << ", St min = " << min(XiEqStar*SuLimit).value() << endl;
-    Info << "Su0 max = " << max(SuLimit).value() << ", Su0  min = " << min(SuLimit).value() << endl;
-
+    if(verbose)
+    {
+        Info << "Su0 max = " << max(SuLimit).value() << ", Su0  min = " << min(SuLimit).value() << endl;
+    }
     XiEqStar *= pow(Lewis, LeExp);
 
-    Info << "XiEqStar max = " << max(XiEqStar).value() << ", XiEqStar min = " << min(XiEqStar).value() << endl;
-    Info << "St max = " << max(XiEqStar*SuLimit).value() << ", St min = " << min(XiEqStar*SuLimit).value() << endl;
-
+    if(verbose)
+    {
+        Info << "XiEqStar max = " << max(XiEqStar).value() << ", XiEqStar min = " << min(XiEqStar).value() << endl;
+        Info << "St max = " << max(XiEqStar*SuLimit).value() << ", St min = " << min(XiEqStar*SuLimit).value() << endl;
+    }
+    
     // Update XiEqStarIgnition
 
     forAll(volumesForLt, i)
@@ -196,8 +212,10 @@
 
         XiEqStarIgnition[i] = XiEqStarInVolume/massInVolume;
     }
-
-    Info << "Updated XiEqStarIgnition = " << XiEqStarIgnition[0] << endl;
-    Info << "XiEqStarIgnition[0] - 1.0  = " << XiEqStarIgnition[0] - 1.0 << endl;
-
-
+    
+    if(verbose)
+    {
+        Info << "Updated XiEqStarIgnition = " << XiEqStarIgnition[0] << endl;
+        Info << "XiEqStarIgnition[0] - 1.0  = " << XiEqStarIgnition[0] - 1.0 << endl;
+    }
+    
