@@ -793,7 +793,9 @@ bool Foam::opposedPistonLayer::update()
             
             if(refined) 
             {
-    
+
+                Info << "Topology change, increased cell size" << endl;
+
                 label nMasterFaces = 0;
                 forAll(faceMap, faceI)
                 {
@@ -921,32 +923,55 @@ bool Foam::opposedPistonLayer::update()
             else //(!refined)
             {
 
-    //            phi = fvc::interpolate(rho*U) & Sf();
+                Info << "Topology change, reduced cell size" << endl;
 
+                // Recalculate new internal faces.
+                for (label facei = 0; facei < nInternalFaces(); facei++)
+                {
+                    label oldFacei = faceMap[facei];
+
+                    if (oldFacei == -1)
+                    {
+                        // Inflated/appended
+                        phi[facei] = phiU[facei];
+                    }
+                    else if (reverseFaceMap[oldFacei] != facei)
+                    {
+                        // face-from-masterface
+                        phi[facei] = phiU[facei];
+                    }
+                }
+
+
+                //phi = fvc::interpolate(rho*U) & Sf();
+                
+                /*
                 for(label faceI = 0; faceI < faces().size(); faceI++)
                 {
 
                     if (reverseFaceMap[faceI] > 0)
                     {
 
-                            if (isInternalFace(faceI))
-                            {
-                                phi[faceI] = phiU[faceI];
-                            }
-                            else
-                            {
-                                label patchI = boundaryMesh().whichPatch(faceI);
-                                label i = faceI - boundaryMesh()[patchI].start();
+                        if (isInternalFace(faceI))
+                        {
+                            phi[faceI] = phiU[faceI];
+                        }
+                        else
+                        {
+                            label patchI = boundaryMesh().whichPatch(faceI);
+                            label i = faceI - boundaryMesh()[patchI].start();
 
-                                const fvsPatchScalarField& patchPhiU =
-                                    phiU.boundaryField()[patchI];
+                            const fvsPatchScalarField& patchPhiU =
+                                phiU.boundaryField()[patchI];
 
-                                fvsPatchScalarField& patchPhi = phib[patchI];
+                            fvsPatchScalarField& patchPhi = phib[patchI];
 
-                                patchPhi[i] = patchPhiU[i];
-                            }
+                            patchPhi[i] = patchPhiU[i];
+                        }
                     }
                 }
+                */
+                
             }
         }
 
