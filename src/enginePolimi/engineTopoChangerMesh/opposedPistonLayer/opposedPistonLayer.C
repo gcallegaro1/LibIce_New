@@ -923,6 +923,8 @@ bool Foam::opposedPistonLayer::update()
             else //(!refined)
             {
 
+                /*                
+                
                 Info << "Topology change, reduced cell size" << endl;
 
                 // Recalculate new internal faces.
@@ -942,7 +944,8 @@ bool Foam::opposedPistonLayer::update()
                     }
                 }
 
-
+                */
+                
                 //phi = fvc::interpolate(rho*U) & Sf();
                 
                 /*
