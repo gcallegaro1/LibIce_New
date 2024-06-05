@@ -783,16 +783,17 @@ bool Foam::opposedPistonLayer::update()
                 this->lookupObject<volVectorField>("U")
             );  
 
-            const surfaceScalarField phiU
-            (
-                fvc::interpolate(rho*U)
-              & Sf()
-            );
-
-            surfaceScalarField::Boundary& phib = phi.boundaryFieldRef();
             
             if(refined) 
             {
+
+                const surfaceScalarField phiU
+                (
+                    fvc::interpolate(rho*U)
+                  & Sf()
+                );
+
+                surfaceScalarField::Boundary& phib = phi.boundaryFieldRef();
 
                 Info << "Topology change, increased cell size" << endl;
 
