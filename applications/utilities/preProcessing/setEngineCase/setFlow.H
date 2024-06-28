@@ -37,6 +37,38 @@
             label iRun3 = runCommand(setFlow, test);
 
         }
+        else
+        {
+            Info << "Initializing flow-field with utility " << initializeFlowUtility << endl;
+            
+            // Lookup for the dictionary of the specific utility, which is located in system
+            if (initializeFlowDict.found(initializeFlowUtility + "Dict"))
+            {
+                Info << "Updating dictionary " << initializeFlowUtility << "Dict" << endl;
+                IOdictionary flowDict
+                (
+                    IOobject
+                    (
+                        initializeFlowUtility + "Dict",
+                        caseRunTime.system(),
+                        caseRunTime,
+                        IOobject::MUST_READ,
+                        IOobject::NO_WRITE,
+                        false
+                    )
+                );
+
+                Info << initializeFlowDict.subDict(initializeFlowUtility + "Dict") << endl;
+                flowDict.merge(initializeFlowDict.subDict(initializeFlowUtility + "Dict"));
+                flowDict.regIOobject::write();
+            }
+
+            string setFlow = initializeFlowUtility + " -case " + caseName +  " > " + caseName + "." + initializeFlowUtility + ".log";
+            logFileNames.append(caseName + "." + initializeFlowUtility + ".log");
+            
+            label iRun3 = runCommand(setFlow, test);
+        }
+
 
     }
 

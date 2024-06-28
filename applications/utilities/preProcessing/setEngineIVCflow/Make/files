@@ -1,3 +1,0 @@
-setEngineIVCflow.C
-
-EXE = $(POLIMI_APPBIN)/setEngineIVCflow

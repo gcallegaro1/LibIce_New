@@ -206,15 +206,19 @@ int main(int argc, char *argv[])
     volScalarField& k = const_cast<volScalarField&>
             (mesh.lookupObject<volScalarField>("k"));
 
-    volScalarField& epsilon = const_cast<volScalarField&>
-            (mesh.lookupObject<volScalarField>("epsilon"));
 
-/*
-    volScalarField& omegaTurb = const_cast<volScalarField&>
-            (mesh.lookupObject<volScalarField>("omega"));
-*/
-
-
+    volScalarField epsilonTurb
+    (
+        IOobject
+        (
+            "epsilon",
+            runTime.timeName(),
+            mesh,
+            IOobject::MUST_READ,
+            IOobject::AUTO_WRITE
+        ),
+        mesh
+    );
 
 
     scalar uMeanP = 2.0 * stroke.value() * rpm.value() / 60.0;
@@ -230,7 +234,7 @@ int main(int argc, char *argv[])
     forAll(k, celli)
     {
         k[celli] = kMean;
-        epsilon[celli] = epsMean;
+        epsilonTurb[celli] = epsMean;
     }
 
     //k.correctBoundaryConditions();
@@ -240,7 +244,7 @@ int main(int argc, char *argv[])
 
 
     k.write();
-    epsilon.write();
+    epsilonTurb.write();
     U.write();
 
     volScalarField omegaTurb
@@ -258,7 +262,7 @@ int main(int argc, char *argv[])
 
     forAll(omegaTurb, celli)
     {
-        omegaTurb[celli] = epsilon[celli]/(0.09*k[celli]);
+        omegaTurb[celli] = epsilonTurb[celli]/(0.09*k[celli]);
     }
 
     omegaTurb.write();

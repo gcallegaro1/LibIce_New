@@ -424,7 +424,7 @@
                 Info << "mergeTol: " << Foam::name(mergeTol) << endl; 
                 reconstructParMeshMotionCmd += (" -mergeTol " + Foam::name(mergeTol));
             }
-            reconstructParMeshMotionCmd += " > " + meshMotionCase + ".reconstructForMove.log";
+            reconstructParMeshMotionCmd += " > " + meshMotionCase + ".reconstructParMeshForMove.log";
 // CHANGED <======================================================================================================================================
 
             logFileNames.append(meshMotionCase + ".reconstructParMeshForMove.log");
@@ -441,7 +441,7 @@
 
             string decomposeCylinderMeshAfterCmd = "decomposeCylinderMesh -case " + meshMotionCase
                                                     + " -time " + Foam::name(IVC) + " -getEngineCylinderDecomposition "
-                                                    +  " > " + meshMotionCase + ".reconstructForMove.log";
+                                                    +  " > " + meshMotionCase + ".decomposeCylinderMeshAfterMove.log";
 
             logFileNames.append(meshMotionCase + ".decomposeCylinderMeshAfterMove.log");
 
