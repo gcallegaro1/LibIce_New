@@ -197,7 +197,6 @@ tmp<volScalarField> NagleStricklandConstable::sootRateForm() const
                 yPrec[celli] = Yprecursor[celli];
             }
 
-
         }
         else
         {
@@ -327,10 +326,12 @@ tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
 
     volScalarField pO2 = cO2*T*constant::thermodynamic::RR/101325.0;
 
-    scalarField kA = kA_a_*exp(kA_Ea_/T.internalField());
-    scalarField kB = kB_a_*exp(kB_Ea_/T.internalField());
-    scalarField kT = kT_a_*exp(kT_Ea_/T.internalField());
-    scalarField kZ = kZ_a_*exp(kZ_Ea_/T.internalField());
+    const scalarField& ifT = T.internalField();
+
+    scalarField kA = kA_a_*exp(kA_Ea_/ifT);
+    scalarField kB = kB_a_*exp(kB_Ea_/ifT);
+    scalarField kT = kT_a_*exp(kT_Ea_/ifT);
+    scalarField kZ = kZ_a_*exp(kZ_Ea_/ifT);
 
     scalarField x = 1.0/(1.0+(kT/(kB*pO2)));
 
