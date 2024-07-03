@@ -395,17 +395,22 @@
         {
             volScalarField cO2 = psiReactionThermo_.rho()*psiReactionThermo_.composition().Y(O2Index)/mwO2_;
             volScalarField pO2 = cO2*T_*RR_;
-
+            
+            pO2 /= 101325; // pressure in atm 
+            
             volScalarField kA = kA_a_*exp(kA_Ta_/T_);
             volScalarField kB = kB_a_*exp(kB_Ta_/T_);
             volScalarField kT = kT_a_*exp(kT_Ta_/T_);
             volScalarField kZ = kZ_a_*exp(kZ_Ta_/T_);
-
+            
+            volScalarField x = pow(1.0+(kT/(kB*pO2)), -1.0);
+            
             forAll(sootOxRate, celli)
             {
-               sootOxRate[celli] = Coxi_.value()
-               *
-               (kA[celli]*pO2[celli]*pow(1.0+(kT[celli]/(kB[celli]*pO2[celli])), -1.0)/(1.0+kZ[celli]*pO2[celli]) + kB[celli]*pO2[celli]*(1.0-pow(1.0+(kT[celli]/(kB[celli]*pO2[celli])), -1.0)));
+               sootOxRate[celli] = 
+                                    (kA[celli]*pO2[celli]/(1.0+kZ[celli]*pO2[celli])) * x[celli]
+                                    + 
+                                    kB[celli]*pO2[celli]*(1.0-x[celli]);
             }
         }
         else
@@ -420,16 +425,21 @@
             volScalarField cO2 = psiReactionThermo_.rho()*YoutputO2/mwO2_;
             volScalarField pO2 = cO2*T_*RR_;
 
+            pO2 /= 101325; // pressure in atm 
+
             volScalarField kA = kA_a_*exp(kA_Ta_/T_);
             volScalarField kB = kB_a_*exp(kB_Ta_/T_);
             volScalarField kT = kT_a_*exp(kT_Ta_/T_);
             volScalarField kZ = kZ_a_*exp(kZ_Ta_/T_);
 
+            volScalarField x = pow(1.0+(kT/(kB*pO2)), -1.0);
+            
             forAll(sootOxRate, celli)
             {
-               sootOxRate[celli] = Coxi_.value()
-               *
-               (kA[celli]*pO2[celli]*pow(1.0+(kT[celli]/(kB[celli]*pO2[celli])), -1.0)/(1.0+kZ[celli]*pO2[celli]) + kB[celli]*pO2[celli]*(1.0-pow(1.0+(kT[celli]/(kB[celli]*pO2[celli])), -1.0)));
+               sootOxRate[celli] = 
+                                    (kA[celli]*pO2[celli]/(1.0+kZ[celli]*pO2[celli])) * x[celli]
+                                    + 
+                                    kB[celli]*pO2[celli]*(1.0-x[celli]);
             }
         }
     }

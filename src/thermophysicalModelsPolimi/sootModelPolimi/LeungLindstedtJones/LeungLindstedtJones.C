@@ -416,8 +416,10 @@ void LeungLindstedtJones::calculate()
           + fvm::div(phi_, consPrec_)
           - fvm::laplacian(psiReactionThermo_.mu()+ turbulence_.mut()/Sct_, consPrec_)
           ==
-             nucleationForRhosFv * wPrecursor_/(mwC_*carbonInPrecursor_)
-             + surfGrowth * wPrecursor_/(mwC_*carbonInPrecursor_)
+             //nucleationForRhosFv * wPrecursor_/(mwC_*carbonInPrecursor_)
+             //+ surfGrowth * wPrecursor_/(mwC_*carbonInPrecursor_)
+             nucleationForRhosFv * wPrecursor_*carbonInPrecursor_/(mwC_)
+             + surfGrowth * wPrecursor_*carbonInPrecursor_/(mwC_)
             ,
             "Yi"
         );

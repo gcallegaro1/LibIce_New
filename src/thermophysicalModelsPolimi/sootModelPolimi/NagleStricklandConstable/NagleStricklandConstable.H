@@ -92,6 +92,23 @@ private:
 
     word precursor_;
 
+    //- consume oxidizer?
+    Switch consumeOxidizer_;
+
+    //- consume oxidizer?
+    Switch consumePrecursor_;
+
+    //- consumed precursor
+    volScalarField consPrec_;
+
+    //- consumed oxidizer, O2
+    volScalarField consO2_;
+
+    // precursor molecular weight?
+    dimensionedScalar wPrecursor_;
+    scalar carbonInPrecursor_;
+    
+    Switch useOutputSpecies_;
 
     scalar tFormLow_;
     scalar tFormHigh_;

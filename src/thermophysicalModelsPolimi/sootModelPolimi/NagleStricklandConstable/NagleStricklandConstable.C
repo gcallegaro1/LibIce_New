@@ -83,6 +83,44 @@ NagleStricklandConstable::NagleStricklandConstable
     rhos_((readScalar(coeffsDict_.lookup("rhos")))),
     Ds_((readScalar(coeffsDict_.lookup("Ds")))),
     precursor_(coeffsDict_.lookup("precursor")),
+
+    consumeOxidizer_(coeffsDict_.lookup("consumeOxidizer")),
+    consumePrecursor_(coeffsDict_.lookup("consumePrecursor")),
+
+    consPrec_
+    (
+        IOobject
+        (
+            "consPrec",
+            rho_.time().timeName(),
+            rho_.mesh(),
+            IOobject::READ_IF_PRESENT,
+            IOobject::NO_WRITE
+        ),
+        rho_.mesh(),
+        dimensionedScalar("zero", dimless,0.0),
+        zeroGradientFvPatchScalarField::typeName
+    ),
+
+    consO2_
+    (
+        IOobject
+        (
+            "consO2",
+            rho_.time().timeName(),
+            rho_.mesh(),
+            IOobject::READ_IF_PRESENT,
+            IOobject::NO_WRITE
+        ),
+        rho_.mesh(),
+        dimensionedScalar("zero", dimless,0.0),
+        zeroGradientFvPatchScalarField::typeName
+    ),
+
+    wPrecursor_(coeffsDict_.lookup("wPrecursor")),
+    carbonInPrecursor_(readScalar(coeffsDict_.lookup("carbonInPrecursor"))),    
+    useOutputSpecies_(coeffsDict_.lookup("useOutputSpecies")),
+        
     tFormLow_(-GREAT),
     tFormHigh_(GREAT),
     tOxiLow_(-GREAT)
@@ -113,11 +151,58 @@ tmp<volScalarField> NagleStricklandConstable::sootRateForm() const
 {
 
 
-    const volScalarField& yPrec = psiReactionThermo_.composition().Y(precursor_);
+    volScalarField yPrec
+    (
+        IOobject
+        (
+            "yPrec",
+            psiReactionThermo_.T().time().timeName(),
+            psiReactionThermo_.T().db(),
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        psiReactionThermo_.T().mesh(),
+        dimensionedScalar("massFrac", dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    );
+
+
+    if(!useOutputSpecies_)
+    {
+        yPrec = rho_.mesh().foundObject<volScalarField>(precursor_);
+    }
+    else
+    {
+        if(rho_.mesh().foundObject<volScalarField>("output-"+precursor_))
+        {
+
+            yPrec = rho_.mesh().foundObject<volScalarField>("output-"+precursor_);
+            
+        }
+        else
+        {
+            yPrec = rho_.mesh().foundObject<volScalarField>("Youtput"+precursor_);
+        }
+    }
+
+    forAll(yPrec, celli)
+    {
+        yPrec[celli] = max(yPrec[celli]-consPrec_[celli], 0.0);
+    }
+
+    volScalarField::Boundary& byPrec = yPrec.boundaryFieldRef();
+
+    forAll(yPrec.boundaryField(), patchi)
+    {
+        forAll(yPrec.boundaryField()[patchi], facei)
+        {
+            byPrec[patchi][facei] = max(yPrec.boundaryField()[patchi][facei], 0.0);
+        }
+    }
+
+
     const volScalarField& p = psiReactionThermo_.p();
     const volScalarField& T = psiReactionThermo_.T();
-
-
 
     tmp<volScalarField> tSootForm
     (
@@ -169,22 +254,46 @@ tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
         rho_.mesh(),
         dimensionedScalar("zero", dimensionSet(1, -3, 0, 0, 0, 0, 0), 0)
     );
-
-    if(psiReactionThermo_.composition().contains("O2"))
-    {
-        forAll(cO2, celli)
-    {
-            cO2[celli] = rho_[celli]*max(psiReactionThermo_.composition().Y("O2")[celli], SMALL)/mwO2_;
-    }
-    }
-    if(psiReactionThermo_.composition().contains("ox"))
-    {
-        forAll(cO2, celli)
+    
+    if(!useOutputSpecies_)
+    {    
+        if(psiReactionThermo_.composition().contains("O2"))
         {
-            cO2[celli] = 0.233*rho_[celli]*max(psiReactionThermo_.composition().Y("ox")[celli],SMALL)/mwO2_;
+            forAll(cO2, celli)
+            {
+                cO2[celli] = rho_[celli]*max(psiReactionThermo_.composition().Y("O2")[celli]-consO2_[celli], SMALL)/mwO2_;
+            }
+        }    
     }
-    }
+    else
+    {
 
+        if(rho_.mesh().foundObject<volScalarField>("output-O2"))
+        {
+
+            const volScalarField& YoutputO2 =
+            const_cast<const volScalarField&>
+            (
+                rho_.mesh().lookupObject<volScalarField>("output-O2")
+            );
+
+            volScalarField cO2 = psiReactionThermo_.rho()*(YoutputO2-consO2_)/mwO2_;        
+        }
+
+        if(rho_.mesh().foundObject<volScalarField>("YoutputO2"))
+        {
+
+            const volScalarField& YoutputO2 =
+            const_cast<const volScalarField&>
+            (
+                rho_.mesh().lookupObject<volScalarField>("YoutputO2")
+            );
+
+            volScalarField cO2 = psiReactionThermo_.rho()*(YoutputO2-consO2_)/mwO2_;        
+
+        }    
+    }
+    
     volScalarField pO2 = cO2*T*constant::thermodynamic::RR/101325.0;
 
     scalarField kA = kA_a_*exp(kA_Ea_/T.internalField());
@@ -242,6 +351,37 @@ void NagleStricklandConstable::calculate()
         sootRateForm()-
         (sootRateDestr()*soot_)
     );
+
+    if(consumeOxidizer_)
+    {
+
+        solve
+        (
+            fvm::ddt(rho_, consO2_)
+          + fvm::div(phi_, consO2_)
+          - fvm::laplacian(psiReactionThermo_.mu()+ turbulence_.mut()/Sct_, consO2_)
+          ==
+            sootRateDestr()*soot_*mwO2_/mwC_
+            ,
+            "Yi"
+        );
+
+    }
+
+    if(consumePrecursor_)
+    {
+        solve
+        (
+            fvm::ddt(rho_, consPrec_)
+          + fvm::div(phi_, consPrec_)
+          - fvm::laplacian(psiReactionThermo_.mu()+ turbulence_.mut()/Sct_, consPrec_)
+          ==
+             sootRateForm() * wPrecursor_/(mwC_*carbonInPrecursor_)
+            ,
+            "Yi"
+        );
+    }
+
 
 }
 
