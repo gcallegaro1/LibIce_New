@@ -60,6 +60,9 @@ private:
 
     volScalarField soot_;
 
+    //- soot volume fraction [m3/m3]
+    volScalarField fv_;
+
     // Private data
     dictionary coeffsDict_;
 

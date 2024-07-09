@@ -67,6 +67,20 @@ NagleStricklandConstable::NagleStricklandConstable
         rho_.mesh()
     ),
 
+    fv_
+    (
+        IOobject
+        (
+            "fv",
+            rho_.time().timeName(),
+            rho_.mesh(),
+            IOobject::NO_READ,
+            IOobject::AUTO_WRITE
+        ),
+        rho_.mesh(),
+        dimensionedScalar("zero",dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    ),
 
     coeffsDict_(dict.subDict(typeName + "Coeffs")),
     Af_(readScalar(coeffsDict_.lookup("Af"))),
@@ -269,6 +283,8 @@ tmp<volScalarField> NagleStricklandConstable::sootRateForm() const
 tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
 {
 
+    Pout << "::sootRateDestr" << endl;
+
     const volScalarField& T = psiReactionThermo_.T();
 
     volScalarField cO2
@@ -284,6 +300,7 @@ tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
         rho_.mesh(),
         dimensionedScalar("zero", dimensionSet(1, -3, 0, 0, 0, 0, 0), 0)
     );
+
 
     if(!useOutputSpecies_)
     {
@@ -301,6 +318,8 @@ tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
         if(rho_.mesh().foundObject<volScalarField>("output-O2"))
         {
 
+            Info << "output species" << endl;
+
             const volScalarField& YoutputO2 =
             const_cast<const volScalarField&>
             (
@@ -312,7 +331,9 @@ tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
 
         if(rho_.mesh().foundObject<volScalarField>("YoutputO2"))
         {
-
+            
+            Info << "output species" << endl;
+            
             const volScalarField& YoutputO2 =
             const_cast<const volScalarField&>
             (
@@ -325,6 +346,7 @@ tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
     }
 
     volScalarField pO2 = cO2*T*constant::thermodynamic::RR/101325.0;
+    pO2.max(SMALL);
 
     const scalarField& ifT = T.internalField();
 
@@ -333,9 +355,13 @@ tmp<volScalarField> NagleStricklandConstable::sootRateDestr() const
     scalarField kT = kT_a_*exp(kT_Ea_/ifT);
     scalarField kZ = kZ_a_*exp(kZ_Ea_/ifT);
 
+    Pout << "pre x" << endl; 
+
     scalarField x = 1.0/(1.0+(kT/(kB*pO2)));
 
+    Pout << "Rtot pre" << endl;
     scalarField Rtot = (kA*pO2/(1.0+kZ*pO2))*x + kB*pO2*(1.0-x);
+    Pout << "Rtot post" << endl;
 
 
     tmp<volScalarField> tSootDestr
@@ -382,6 +408,8 @@ void NagleStricklandConstable::calculate()
       ==
         sootRateForm()-
         (sootRateDestr()*soot_)
+        ,
+        "Yi"
     );
 
     if(consumeOxidizer_)
@@ -408,13 +436,14 @@ void NagleStricklandConstable::calculate()
           + fvm::div(phi_, consPrec_)
           - fvm::laplacian(psiReactionThermo_.mu()+ turbulence_.mut()/Sct_, consPrec_)
           ==
-             sootRateForm() * wPrecursor_ * carbonInPrecursor_/(mwC_)
+             sootRateForm() * wPrecursor_ * carbonInPrecursor_/(dimensionedScalar("molW", wPrecursor_.dimensions(), mwC_))
             ,
             "Yi"
         );
     }
 
-
+    fv_ = rho_ * soot_ / dimensionedScalar("rhos", dimDensity, rhos_);
+    
 }
 
 

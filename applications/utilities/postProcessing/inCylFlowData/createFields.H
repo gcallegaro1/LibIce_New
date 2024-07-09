@@ -103,8 +103,6 @@ if(thermo.found("nFuelSpecies"))
        readScalar(thermophysicalProperties.lookup("mfuelGlobal"))
     );
 
-    m = m/2.0;
-
 }
 else
 {
@@ -119,10 +117,9 @@ else
        readScalar(thermophysicalProperties.lookup("mfuel"))
     );
 
-
 }
 
-
+m = m/2.0;
 
 scalar externalEGR = 0;
 
