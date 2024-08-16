@@ -7,4 +7,5 @@ EXE_LIBS = \
     -ltriSurface \
     -lsurfMesh \
     -lmeshTools \
-    $(POLIMI_LIBBIN)/libenginePolimi.so 
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi 

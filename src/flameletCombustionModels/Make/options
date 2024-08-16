@@ -33,9 +33,10 @@ LIB_LIBS = \
     -lthermophysicalProperties \
     -lchemistryModel  \
     -lODE \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libprogressVariable.so
+    -L$(POLIMI_LIBBIN) \
+    -lscalarDissipationRate \
+    -lflameletCombustionLibrary \
+    -lscalarDissipationRate \
+    -lboundaryConditionsEnginePolimi \
+    -lprogressVariable
 

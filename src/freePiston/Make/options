@@ -24,5 +24,6 @@ LIB_LIBS = \
     -lspecie \
     -lODE \
     -lthermophysicalProperties \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi \
 

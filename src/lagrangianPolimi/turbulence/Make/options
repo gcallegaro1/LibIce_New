@@ -37,5 +37,6 @@ LIB_LIBS = \
     -lsampling \
     -lfiniteVolume \
     -lmeshTools \
-    $(POLIMI_LIBBIN)/libdistributionModelsPolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so    
+    -L$(POLIMI_LIBBIN) \
+    -ldistributionModelsPolimi \
+    -llagrangianIntermediatePolimi    

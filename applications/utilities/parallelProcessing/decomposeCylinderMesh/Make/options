@@ -9,4 +9,5 @@ EXE_LIBS = \
     -lfiniteVolume \
     -lmeshTools \
     -ldynamicMesh \
-    $(POLIMI_LIBBIN)/libenginePolimi.so 
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi 

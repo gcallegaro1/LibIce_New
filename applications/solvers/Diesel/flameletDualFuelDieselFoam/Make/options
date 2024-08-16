@@ -20,7 +20,7 @@ EXE_INC = \
     -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/chemistryModel/lnInclude \
-    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \   
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \
     -I$(LIB_SRC)/radiationModels/lnInclude \
     -I$(LIB_SRC)/ODE/lnInclude \
     -I$(LIB_SRC)/regionModels/regionModel/lnInclude \
@@ -61,15 +61,16 @@ EXE_LIBS = \
     -lfvOptions \
     -lmeshTools \
     -lsampling \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
-    $(POLIMI_LIBBIN)/libsootModelPolimi.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libprogressVariable.so \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lboundaryConditionsEnginePolimi \
+    -lliquidPropertiesPolimi \
+    -lsootModelPolimi \
+    -lboundaryConditionsEnginePolimi \
+    -lprogressVariable \
+    -lscalarDissipationRate \
+    -lflameletCombustionLibrary \
+    -lenginePolimi \
+    -llagrangianIntermediatePolimi \
+    -llagrangianSprayPolimi \
+    -llagrangianTurbulencePolimi \
     

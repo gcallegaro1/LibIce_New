@@ -9,5 +9,6 @@ EXE_LIBS = \
     -lspecie \
     -lfiniteVolume \
     -lthermophysicalProperties \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lliquidPropertiesPolimi \
 

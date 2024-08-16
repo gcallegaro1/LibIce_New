@@ -34,7 +34,8 @@ LIB_LIBS = \
     -lreactionThermophysicalModels \
     -lSLGThermo \
     -lfvOptions \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
-    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lboundaryConditionsEnginePolimi \
+    -lliquidPropertiesPolimi \
+    -lmomentumTransportModelsPolimi
     

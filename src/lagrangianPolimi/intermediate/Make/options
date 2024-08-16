@@ -31,4 +31,5 @@ LIB_LIBS = \
     -lsampling \
     -lfiniteVolume \
     -lmeshTools \
-    $(POLIMI_LIBBIN)/libdistributionModelsPolimi.so   
+    -L$(POLIMI_LIBBIN) \
+    -ldistributionModelsPolimi 

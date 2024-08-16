@@ -11,5 +11,6 @@ EXE_LIBS = \
     -lmeshTools \
     -ldynamicFvMesh \
     -ldynamicMesh \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi 
    

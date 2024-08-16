@@ -22,5 +22,6 @@ LIB_LIBS = \
     -lpsiReactionThermophysicalTransportModels \
     -lspecie \
     -lthermophysicalProperties \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi \
 

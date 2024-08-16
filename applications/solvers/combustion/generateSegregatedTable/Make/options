@@ -48,9 +48,10 @@ EXE_LIBS = \
     -lsurfaceFilmModels \
     -lcombustionModels \
     -lfiniteVolume \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
-    $(POLIMI_LIBBIN)/libsootModelPolimi.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libprogressVariable.so \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
+    -L$(POLIMI_LIBBIN) \    
+    -lboundaryConditionsEnginePolimi \
+    -lliquidPropertiesPolimi \
+    -lsootModelPolimi \
+    -lboundaryConditionsEnginePolimi \
+    -lprogressVariable \
+    -lscalarDissipationRate \

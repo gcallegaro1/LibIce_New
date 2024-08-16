@@ -49,9 +49,10 @@ EXE_LIBS = \
     -ldynamicMesh \
     -ldynamicFvMesh \
     -lradiationModels \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
-    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
-    $(POLIMI_LIBBIN)/libsplitCycle.so \
+    -L$(POLIMI_LIBBIN) \
+    -lboundaryConditionsEnginePolimi \
+    -lliquidPropertiesPolimi \
+    -lenginePolimi \
+    -lmomentumTransportModelsPolimi \
+    -lsplitCycle \
 

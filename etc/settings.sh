@@ -62,6 +62,16 @@ _foamMkDir()
    done
 }
 
+# Prefix to LD_LIBRARY_PATH
+_foamAddLib()
+{
+    while [ $# -ge 1 ]
+    do
+        export LD_LIBRARY_PATH=$1:$LD_LIBRARY_PATH
+        shift
+    done
+}
+
 export POLIMI_PROJECT=LibICE
 export POLIMI_PROJECT_VERSION=8
 
@@ -82,13 +92,18 @@ export POLIMI_SOL=$POLIMI_PROJECT_DIR/applications/solvers
 export POLIMI_UTIL=$POLIMI_PROJECT_DIR/applications/utilities
 export POLIMI_APPBIN=$POLIMI_PROJECT_DIR/applications/bin/$WM_OPTIONS
 export POLIMI_LIB=$POLIMI_PROJECT_DIR/lib
+
 export POLIMI_LIBBIN=$POLIMI_PROJECT_DIR/lib/$WM_OPTIONS
+#export POLIMI_LIBBIN=$POLIMI_PROJECT_DIR/platforms/$WM_OPTIONS/lib
 export POLIMI_TUT=$POLIMI_PROJECT_DIR-tutorials
 
 export PATH=$POLIMI_APPBIN:$PATH
 
 _foamMkDir $POLIMI_APPBIN
 _foamMkDir $POLIMI_LIBBIN
+
+#_foamAddLib  $POLIMI_LIBBIN
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$POLIMI_LIBBIN
 
 alias poli='cd $POLIMI_PROJECT_DIR'
 alias polisrc='cd $POLIMI_SRC'

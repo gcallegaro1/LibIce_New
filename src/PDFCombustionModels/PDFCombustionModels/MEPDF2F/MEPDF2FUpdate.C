@@ -97,7 +97,7 @@ void Foam::MEPDF2F::correct
             pi.max(0.0);
 
             pMEPDFt += pi;
-            
+
             Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
 
         }
@@ -242,9 +242,9 @@ void Foam::MEPDF2F::correct
             {
 
                 //Info << "Solving specie " << Y()[i].name() << " for Field : " << nf << endl;
-                
-                Info << "Specie " << Y()[i].name() << ", RR max = " << max(MEPDFFields()[nf].RR()[i]).value() << ", RR min = " << min(MEPDFFields()[nf].RR()[i]).value() << endl;                 
-                
+
+                Info << "Specie " << Y()[i].name() << ", RR max = " << max(MEPDFFields()[nf].RR()[i]).value() << ", RR min = " << min(MEPDFFields()[nf].RR()[i]).value() << endl;
+
                 volScalarField& pYi = MEPDFFields_[nf].pY()[i];
 
                 fvScalarMatrix YEqn
@@ -369,7 +369,7 @@ void Foam::MEPDF2F::correct
                     //Info << "POST ShMom, max = " << max(ShMom).value()  << ", min = " << min(ShMom).value() << endl;
 
                     EEqn -= ShMom;
-                    
+
                 }
                 else
                 {
@@ -445,7 +445,7 @@ void Foam::MEPDF2F::updateAverageFields()
         }
 
         Info << "Field : " << nf << ", max T = " << max(MEPDFFields_[nf].T()).value() << ", min = " << min(MEPDFFields_[nf].T()).value() << endl;
-        
+
     }
 
     MEPDFZ_ =  MEPDFFields_[0].p() * MEPDFFields_[0].Z() + MEPDFFields_[1].p() * MEPDFFields_[1].Z();

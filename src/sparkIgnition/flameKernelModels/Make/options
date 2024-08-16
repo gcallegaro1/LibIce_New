@@ -6,6 +6,7 @@ EXE_INC = \
 LIB_LIBS = \
     -lfiniteVolume \
     -lmeshTools \
-    $(POLIMI_LIBBIN)/libenginePolimi.so
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi
 
 

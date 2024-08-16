@@ -14,8 +14,9 @@ EXE_LIBS = \
     -lmeshTools \
     -lfiniteVolume \
     -lfvOptions \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
-    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi \
+    -lmomentumTransportModelsPolimi \
+    -lboundaryConditionsEnginePolimi \
 
 

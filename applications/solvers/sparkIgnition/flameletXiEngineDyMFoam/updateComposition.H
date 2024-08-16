@@ -37,6 +37,8 @@
         pCut,
         ShSource
     );
+
+    Info << "cMax, max = " << max(cMax).value() << ", cMax min = " << min(cMax) << endl;
     
     if(verbose)
     {
@@ -56,6 +58,8 @@
         ShSource
     );
 
+    Info << "c0, max = " << max(c0).value() << ", c0 min = " << min(c0) << endl;
+
 /*   
     flamelets->updatec0cMax
     (
@@ -71,7 +75,6 @@
         ShSource
     );
 */
-    //Info << "c0, max = " << max(c0).value() << ", c0 min = " << min(c0) << endl;
 
 
     //Info << "Computing normalizedC, internalField" << endl;

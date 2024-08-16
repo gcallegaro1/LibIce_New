@@ -1,5 +1,5 @@
 
-
+wmake libso randomPolimi
 cd thermophysicalModelsPolimi
 wmake libso reactionThermoPolimi
 wmake libso progressVariable
@@ -17,10 +17,6 @@ wmake libso flameletCombustionLibrary
 
 cd thermophysicalModelsPolimi
 
-#to be investigated
-#wmake libso mixturesPolimi
-
-#to be ported
 wmake libso sootModelPolimi
 #wmake libso chemicalEquilibriumPolimi
 
@@ -89,3 +85,5 @@ wmake libso freePiston
 
 wmake libso splitCycle
 wmake libso PDFCombustionModels
+
+

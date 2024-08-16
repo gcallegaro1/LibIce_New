@@ -72,18 +72,19 @@ EXE_LIBS = \
     -lspecie \
     -lfluidThermophysicalModels \
     -ldistributionModels \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
-    $(POLIMI_LIBBIN)/libcombustionPolimi.so \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
-    $(POLIMI_LIBBIN)/libsootModelPolimi.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libprogressVariable.so \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so \
-    $(POLIMI_LIBBIN)/liblaminarFlameSpeedPolimi.so \
-    $(POLIMI_LIBBIN)/libflameKernelModels.so \
-    $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \
-    $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi \
+    -lcombustionPolimi \
+    -lliquidPropertiesPolimi \
+    -lsootModelPolimi \
+    -lboundaryConditionsEnginePolimi \
+    -lprogressVariable \
+    -lscalarDissipationRate \
+    -lflameletCombustionLibrary \
+    -llaminarFlameSpeedPolimi \
+    -lflameKernelModels \
+    -llagrangianIntermediatePolimi \
+    -llagrangianSprayPolimi \
+    -llagrangianTurbulencePolimi \
+    -lmomentumTransportModelsPolimi \
 

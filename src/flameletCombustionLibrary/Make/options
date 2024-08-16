@@ -17,4 +17,5 @@ LIB_LIBS = \
     -lspecie \
     -lfluidThermoMomentumTransportModels \
     -lmeshTools \
-    $(POLIMI_LIBBIN)/libprogressVariable.so
+    -L$(POLIMI_LIBBIN) \
+    -lprogressVariable

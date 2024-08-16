@@ -12,6 +12,7 @@ LIB_LIBS = \
     -lfiniteVolume \
     -lmeshTools \
     -lreactionThermophysicalModels \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so 
+    -L$(POLIMI_LIBBIN) \
+    -lscalarDissipationRate \
+    -lflameletCombustionLibrary 
 

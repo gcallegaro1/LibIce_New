@@ -7,5 +7,6 @@ EXE_LIBS = \
     -lgenericPatchFields \
     -lfiniteVolume \
     -lmeshTools \ 
-     $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
+    -L$(POLIMI_LIBBIN) \
+    -lscalarDissipationRate \
 

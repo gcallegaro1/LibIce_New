@@ -45,12 +45,12 @@ LIB_LIBS = \
     -lODE \
     -llagrangian \
     -lcombustionModels \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libprogressVariable.so \
-    $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lscalarDissipationRate \
+    -lflameletCombustionLibrary \
+    -lboundaryConditionsEnginePolimi \
+    -lprogressVariable \
+    -llagrangianIntermediatePolimi \
+    -llagrangianSprayPolimi \
+    -llagrangianTurbulencePolimi \
 
