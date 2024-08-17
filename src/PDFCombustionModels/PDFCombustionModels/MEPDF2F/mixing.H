@@ -6,7 +6,7 @@
     for(label nt = 0; nt < nVarMixIter_; nt++)
     {
 
-        Info << "Variance and mixing, iteration " << nt+1 << endl;
+        Info << "Mixing, iteration " << nt+1 << endl;
 
         for(label nf = 0; nf < nMEPDFFields; nf++)
         {

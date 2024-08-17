@@ -98,14 +98,19 @@ void Foam::MEPDF2F::correct
 
             pMEPDFt += pi;
 
-            Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
-
+            if(verbose)
+            {
+                Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
+            }
         }
         else
         {
             pi = 1.0 - pMEPDFt;
-            Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
 
+            if(verbose)
+            {
+                Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
+            }
         }
 
     }
@@ -243,7 +248,10 @@ void Foam::MEPDF2F::correct
 
                 //Info << "Solving specie " << Y()[i].name() << " for Field : " << nf << endl;
 
-                Info << "Specie " << Y()[i].name() << ", RR max = " << max(MEPDFFields()[nf].RR()[i]).value() << ", RR min = " << min(MEPDFFields()[nf].RR()[i]).value() << endl;
+                if(verbose)
+                {
+                    Info << "Specie " << Y()[i].name() << ", RR max = " << max(MEPDFFields()[nf].RR()[i]).value() << ", RR min = " << min(MEPDFFields()[nf].RR()[i]).value() << endl;
+                }
 
                 volScalarField& pYi = MEPDFFields_[nf].pY()[i];
 

@@ -94,7 +94,7 @@
     for(label nt = 0; nt < nVarMixIter_; nt++)
     {
 
-        Info << "Variance and mixing, iteration " << nt+1 << endl;
+        Info << "Variance generation, iteration " << nt+1 << endl;
 
         if(nt > 0)
         {
