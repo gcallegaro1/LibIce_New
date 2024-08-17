@@ -79,7 +79,7 @@ private:
         scalar TFuel_;
         PtrList<gasHThermoPhysics> gasProperties_;
         scalar CbLim_;
-        
+
         label nVarMixIter_;
 
         volScalarField MEPDFZ_;
@@ -87,12 +87,13 @@ private:
 
         Switch includeSpray_;
         Switch includeSprayEvaporation_;
-        
+
 
         autoPtr<BasicChemistryModel<psiReactionThermo>> chemistryPtr_;
 
         BasicChemistryModel<psiReactionThermo>& chemistry_;
 
+        Switch verbose_;
 
     // Private Member Functions
 

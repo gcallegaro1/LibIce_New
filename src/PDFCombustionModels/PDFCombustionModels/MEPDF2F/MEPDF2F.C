@@ -126,7 +126,9 @@ Foam::MEPDF2F::MEPDF2F
         BasicChemistryModel<psiReactionThermo>::New(thermo)
     ),
 
-    chemistry_(chemistryPtr_())
+    chemistry_(chemistryPtr_()),
+
+    verbose_(MEPDFDict_.lookupOrDefault("verbose", false))
 
 {
 

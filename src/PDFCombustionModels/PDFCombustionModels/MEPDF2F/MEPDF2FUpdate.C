@@ -98,7 +98,7 @@ void Foam::MEPDF2F::correct
 
             pMEPDFt += pi;
 
-            if(verbose)
+            if(verbose_)
             {
                 Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
             }
@@ -107,7 +107,7 @@ void Foam::MEPDF2F::correct
         {
             pi = 1.0 - pMEPDFt;
 
-            if(verbose)
+            if(verbose_)
             {
                 Info << "max " << pi.name() << ", = " << max(pi).value() << ", min = " << min(pi).value() << endl;
             }
@@ -248,7 +248,7 @@ void Foam::MEPDF2F::correct
 
                 //Info << "Solving specie " << Y()[i].name() << " for Field : " << nf << endl;
 
-                if(verbose)
+                if(verbose_)
                 {
                     Info << "Specie " << Y()[i].name() << ", RR max = " << max(MEPDFFields()[nf].RR()[i]).value() << ", RR min = " << min(MEPDFFields()[nf].RR()[i]).value() << endl;
                 }
