@@ -19,9 +19,6 @@
     */
 
 
-    dimensionedScalar dtVar = Z().mesh().time().deltaT()/scalar(nVarMixIter_);
-
-    volScalarField timeRatio = -0.5 * Cphi_ * turbulence().epsilon()/turbulence().k() * dtVar;
 
     PtrList<PtrList<volScalarField>> ca(nMEPDFFields);
 
@@ -193,22 +190,20 @@
             volScalarField deltaBaZ = ba1Z*dtVar;
             pZi += ba1Z*dtVar;
 
-            pZi = pi*Z() + (pZi - pi*Z()) * exp(timeRatio);
-            
             forAll(Zi, celli)
             {
                 if(pi[celli] > SMALL)
                 {
                     Zi[celli] = pZi[celli] / pi[celli];
                 }
-            }   
+            }
 
             /*
             Info << "Field " << nf << ", updated ba Z, max = " << max(Zi).value() << ", min = " << min(Zi).value()
                 << ", max delta ba = " << max(deltaBaZ).value() << ", min delta ba = " << min(deltaBaZ).value()
                 << endl;
             */
-            
+
             volScalarField sumPY = 0.0*pY[0];
 
             forAll(pY, i)
@@ -322,7 +317,6 @@
                 //pYi += ba1Y*dtVar;
 
                 pYi += deltaBa;
-                pYi = pi*Y()[i] + (pYi - pi*Y()[i]) * exp(timeRatio);
 
                 //Yi = pYi / pi;
 
@@ -332,11 +326,11 @@
                     {
                         Yi[celli] = pYi[celli] / pi[celli];
                     }
-                }   
+                }
 
 
                 sumPY += pYi;
-                
+
                 /*
                 Info << "Field " << nf << ", updated ba " << Y()[i].name() << ", max = " << max(Yi).value() << ", min = " << min(Yi).value()
                 << ", max delta ba = " << max(deltaBa).value() << ", min delta ba = " << min(deltaBa).value()
@@ -352,9 +346,9 @@
                      << ", nLimitedYZ = " << nLimitedYZ << ", nLimitedYDelta = " << nLimitedYDelta
                      << ", nLimitedYDeltaZ = " << nLimitedYDeltaZ
                      << endl;
-                
+
                 */
-                
+
             }
 
             //Info << "Field: " << nf << ", sumPY max = " << max(sumPY).value() << ", sumPY min = " << min(sumPY).value() << endl;
@@ -478,8 +472,6 @@
 
             pMhi += deltaBah;
 
-            pMhi = pi*hForMix + (pMhi - pi*hForMix) * exp(timeRatio);
-
             //hi = pMhi / pi;
 
             forAll(hi, celli)
@@ -488,9 +480,9 @@
                 {
                     hi[celli] = pMhi[celli] / pi[celli];
                 }
-            }   
+            }
 
-            
+
             /*
             Info << "Field " << nf << ", updated ba h, max = " << max(hi).value() << ", min = " << min(hi).value()
                 << ", max delta ba = " << max(deltaBah).value() << ", min delta ba = " << min(deltaBah).value()
@@ -507,9 +499,9 @@
                  << ", nLimitedYDeltaZ = " << nLimitedHDeltaZ
                  << endl;
             */
-            
+
             //volScalarField DTFromBa = ba1h * dtVar / MEPDFFields()[nf].Cp() / MEPDFFields()[nf].rho() / pi;
-            
+
             /*
             Info << "DTFromBA dim = " << DTFromBa.dimensions()
                     << ", max DT = " << max(DTFromBa).value()

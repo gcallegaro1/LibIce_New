@@ -400,6 +400,8 @@ void Foam::MEPDF2F::correct
 
     }
 
+    #include "mixing.H"
+
     #include "varianceGeneration.H"
 
     correctThermo();
