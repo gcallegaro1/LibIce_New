@@ -8,9 +8,9 @@ EXE_INC = \
 
 EXE_LIBS = \
     -lfiniteVolume \
-    -lmeshTools \    
+    -lmeshTools \
     -L$(POLIMI_LIBBIN) \
     -lprogressVariable \
-    -lscalarDissipationRate 
+    -lscalarDissipationRate
 
 

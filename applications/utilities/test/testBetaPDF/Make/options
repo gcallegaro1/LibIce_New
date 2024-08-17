@@ -6,7 +6,7 @@ EXE_INC = \
 EXE_LIBS = \
     -lgenericPatchFields \
     -lfiniteVolume \
-    -lmeshTools \ 
+    -lmeshTools \
     -L$(POLIMI_LIBBIN) \
     -lscalarDissipationRate \
 

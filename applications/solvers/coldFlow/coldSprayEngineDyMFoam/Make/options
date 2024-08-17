@@ -25,10 +25,10 @@ EXE_INC = \
     -I$(POLIMI_SRC)/enginePolimi/include \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude \
     -I$(POLIMI_SRC)/liquidsPolimi/lnInclude \
-    -I$(POLIMI_SRC)/postProcessingPolimi/patchHeatTransfer \ 
+    -I$(POLIMI_SRC)/postProcessingPolimi/patchHeatTransfer \
     -I$(POLIMI_SRC)/postProcessingPolimi/heatTransferInclude \
     -I$(POLIMI_SRC)/postProcessingPolimi/momentumTransportModelsPolimi \
-    -I$(POLIMI_SRC)/lagrangianPolimi/distributionModels/lnInclude \    
+    -I$(POLIMI_SRC)/lagrangianPolimi/distributionModels/lnInclude \
     -I$(POLIMI_SRC)/lagrangianPolimi/intermediate/lnInclude \
     -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \
 
@@ -54,7 +54,7 @@ EXE_LIBS = \
     -ldynamicFvMesh \
     -lradiationModels \
     -llagrangian \
-    -L$(POLIMI_LIBBIN) \    
+    -L$(POLIMI_LIBBIN) \
     -lboundaryConditionsEnginePolimi \
     -lliquidPropertiesPolimi \
     -lenginePolimi \

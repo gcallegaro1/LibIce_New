@@ -38,7 +38,6 @@ EXE_INC = \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude \
     -I$(POLIMI_SRC)/flameletCombustionLibrary/lnInclude \
     -I$(POLIMI_SRC)/enginePolimi/lnInclude 
-    
 
 EXE_LIBS = \
     -lmomentumTransportModels \

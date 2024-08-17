@@ -5,7 +5,7 @@ EXE_INC = \
     -I$(LIB_SRC)/dynamicMesh/lnInclude \
     -I$(LIB_SRC)/fvMotionSolver/lnInclude \
     -I$(LIB_SRC)/triSurface/lnInclude \
-    -I$(LIB_SRC)/fileFormats/lnInclude \
+    -I$(LIB_SRC)/fileFormats/lnInclude
 
 LIB_LIBS = \
     -lfiniteVolume \
@@ -14,4 +14,4 @@ LIB_LIBS = \
     -ldynamicMesh \
     -ltriSurface \
     -lfileFormats \
-    -lfvMotionSolvers \
+    -lfvMotionSolvers

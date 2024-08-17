@@ -13,7 +13,7 @@ EXE_INC = \
     -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/chemistryModel/lnInclude \
-    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \   
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \
     -I$(LIB_SRC)/radiationModels/lnInclude \
     -I$(LIB_SRC)/ODE/lnInclude \
     -I$(LIB_SRC)/regionModels/regionModel/lnInclude \
@@ -27,8 +27,7 @@ EXE_INC = \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude  \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/progressVariable/lnInclude \
-    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude \ 
-    
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude
     
 EXE_LIBS = \
     -lmomentumTransportModels \
@@ -48,7 +47,7 @@ EXE_LIBS = \
     -lsurfaceFilmModels \
     -lcombustionModels \
     -lfiniteVolume \
-    -L$(POLIMI_LIBBIN) \    
+    -L$(POLIMI_LIBBIN) \
     -lboundaryConditionsEnginePolimi \
     -lliquidPropertiesPolimi \
     -lsootModelPolimi \

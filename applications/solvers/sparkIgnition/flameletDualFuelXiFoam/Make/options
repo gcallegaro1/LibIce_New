@@ -23,17 +23,17 @@ EXE_INC = \
     -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/SLGThermo/lnInclude \
     -I$(LIB_SRC)/thermophysicalModels/chemistryModel/lnInclude \
-    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \   
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude \
     -I$(LIB_SRC)/radiationModels/lnInclude \
     -I$(LIB_SRC)/ODE/lnInclude \
     -I$(LIB_SRC)/regionModels/regionModel/lnInclude \
     -I$(LIB_SRC)/regionModels/surfaceFilmModels/lnInclude \
-    -I$(LIB_SRC)/combustionModels/lnInclude \       
-    -I$(LIB_SRC)/fvOptions/lnInclude \    
+    -I$(LIB_SRC)/combustionModels/lnInclude \
+    -I$(LIB_SRC)/fvOptions/lnInclude \
     -I$(LIB_SRC)/dynamicMesh/lnInclude \
     -I$(LIB_SRC)/dynamicFvMesh/lnInclude \
-    -I$(POLIMI_SRC)/lagrangianPolimi/intermediate/lnInclude \   
-    -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \    
+    -I$(POLIMI_SRC)/lagrangianPolimi/intermediate/lnInclude \
+    -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \
     -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude  \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/progressVariable/lnInclude \
@@ -45,8 +45,7 @@ EXE_INC = \
     -I$(POLIMI_SRC)/sparkIgnition/flameKernelModels/lnInclude \
     -I$(POLIMI_SRC)/momentumTransportModelsPolimi/lnInclude \
     -I$(POLIMI_SOL)/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LewisNumberNew/LewisNumberNew \
-    -I$(POLIMI_SOL)/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LeFunctions \
-
+    -I$(POLIMI_SOL)/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LeFunctions
     
 EXE_LIBS = \
     -lfiniteVolume \

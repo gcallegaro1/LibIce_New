@@ -30,7 +30,6 @@ EXE_INC = \
     -I$(POLIMI_SRC)/lagrangianPolimi/intermediate/lnInclude \
     -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \
     -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
-    
 
 EXE_LIBS = \
     -lmomentumTransportModels \

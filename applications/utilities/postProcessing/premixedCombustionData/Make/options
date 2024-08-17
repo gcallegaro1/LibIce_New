@@ -25,7 +25,7 @@ EXE_INC = \
     -I$(POLIMI_SRC)/enginePolimi/include \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude \
     -I$(POLIMI_SRC)/liquidsPolimi/lnInclude \
-    -I$(POLIMI_SRC)/postProcessingPolimi/patchHeatTransfer \ 
+    -I$(POLIMI_SRC)/postProcessingPolimi/patchHeatTransfer \
     -I$(POLIMI_SRC)/postProcessingPolimi/heatTransferInclude \
     # -DFULLDEBUG -g -O0
 

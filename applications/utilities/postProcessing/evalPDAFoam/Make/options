@@ -8,10 +8,9 @@ EXE_INC = \
     -I$(LIB_SRC)/fvOptions/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
     -I$(LIB_SRC)/lagrangian/basic/lnInclude \
-    -I$(LIB_SRC)/lagrangian/distributionModels/lnInclude \    
+    -I$(LIB_SRC)/lagrangian/distributionModels/lnInclude \
     -I$(LIB_SRC)/sampling/lnInclude
     
-
 EXE_LIBS = \
     -lmomentumTransportModels \
     -lincompressibleMomentumTransportModels \
@@ -25,5 +24,5 @@ EXE_LIBS = \
     -lmeshTools \
     -lsampling \
     -llagrangian \
-    -ldistributionModels 
+    -ldistributionModels
 

@@ -13,7 +13,6 @@ EXE_INC = \
     -I$(LIB_SRC)/MomentumTransportModels/compressible/lnInclude \
     -I$(POLIMI_SRC)/enginePolimi/lnInclude \
     -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include
-    /*-DFULLDEBUG -g -O0*/ 
     
 LIB_LIBS = \
     -lfiniteVolume \
@@ -23,5 +22,5 @@ LIB_LIBS = \
     -lspecie \
     -lthermophysicalProperties \
     -L$(POLIMI_LIBBIN) \
-    -lenginePolimi \
+    -lenginePolimi
 
