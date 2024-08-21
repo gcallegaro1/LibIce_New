@@ -58,8 +58,6 @@
                     {
                         ba1h[celli] = (ba1h[celli])/mag(ba1h[celli])*CbLim_*mag(mixTerm);
                     }
-                }
-
                     nComputedH++;
                 }
             }
