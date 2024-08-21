@@ -28,7 +28,7 @@
             {
                 if
                 (
-                    mag(deltah[celli])/mag(h()[celli]+SMALL) < Cbvar_
+                    mag(deltah[celli])/mag(hForMix[celli]+SMALL) < Cbvar_
                 )
                 {
                     nLimitedHDelta++;
@@ -39,18 +39,18 @@
                     ba1h[celli] =  rho()[celli]*coeffsMEPDF[nf] * (p0[celli] * cah[0][celli] + p1[celli] * cah[1][celli])/deltah[celli];
 
                     scalar mixTerm =
-                                    rho()[celli]*0.5 * Cphi_ * invTauT[celli]
+                                    rho()[celli]* 0.5 * Cphi_ * invTauT[celli]
                                     *
                                     min
                                     (
                                         mag
                                         (
-                                            (p0[celli]*h()[celli] - p0[celli]*h0[celli])
+                                            (p0[celli]*hForMix[celli] - p0[celli]*h0[celli])
                                         )
                                         ,
                                         mag
                                         (
-                                            (p1[celli]*h()[celli] - p1[celli]*h1[celli])
+                                            (p1[celli]*hForMix[celli] - p1[celli]*h1[celli])
                                         )
                                     );
 
@@ -58,6 +58,8 @@
                     {
                         ba1h[celli] = (ba1h[celli])/mag(ba1h[celli])*CbLim_*mag(mixTerm);
                     }
+
                     nComputedH++;
+
                 }
             }
