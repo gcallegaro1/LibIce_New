@@ -32,12 +32,12 @@
                                         (
                                             mag
                                             (
-                                                (p0[celli]*Y[i]()[celli] - p0[celli]*Y0[celli])
+                                                (p0[celli]*Y()[i][celli] - p0[celli]*Y0[celli])
                                             )
                                             ,
                                             mag
                                             (
-                                                (p1[celli]*Y[i]()[celli] - p1[celli]*Y1[celli])
+                                                (p1[celli]*Y()[i][celli] - p1[celli]*Y1[celli])
                                             )
                                         );
 
