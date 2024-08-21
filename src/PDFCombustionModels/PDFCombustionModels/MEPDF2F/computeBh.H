@@ -54,7 +54,7 @@
                                         )
                                     );
 
-                    if(mag(ba1Y[celli]) > CbLim_*mixTerm)
+                    if(mag(ba1h[celli]) > CbLim_*mixTerm)
                     {
                         ba1h[celli] = (ba1h[celli])/mag(ba1h[celli])*CbLim_*mag(mixTerm);
                     }
