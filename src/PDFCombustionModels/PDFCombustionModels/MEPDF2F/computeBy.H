@@ -24,5 +24,26 @@
                     {
                         nComputedY++;
                         ba1Y[celli] /= deltaY[celli];
+
+                        scalar mixTerm =
+                                        rho()[celli]*0.5 * Cphi_ * invTauT[celli]
+                                        *
+                                        min
+                                        (
+                                            mag
+                                            (
+                                                (p0[celli]*Y[i]()[celli] - p0[celli]*Y0[celli])
+                                            )
+                                            ,
+                                            mag
+                                            (
+                                                (p1[celli]*Y[i]()[celli] - p1[celli]*Y1[celli])
+                                            )
+                                        );
+
+                        if(mag(ba1Y[celli]) > CbLim_*mixTerm)
+                        {
+                            ba1Y[celli] = (ba1Y[celli])/mag(ba1Y[celli])*CbLim_*mag(mixTerm);
+                        }
                     }
                 }

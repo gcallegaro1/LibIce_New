@@ -20,7 +20,7 @@
                         ba1Z[celli] /= deltaZ[celli];
 
                         scalar mixTerm =
-                                        0.5 * Cphi_ * invTauT[celli]
+                                        rho()[celli]*0.5 * Cphi_ * invTauT[celli]
                                         *
                                         min
                                         (
