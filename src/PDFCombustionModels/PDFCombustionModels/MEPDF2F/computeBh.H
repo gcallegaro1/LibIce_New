@@ -1,19 +1,42 @@
-        volScalarField ba1H = rho()*(p0 * cah[0] + p1 * cah[1]);
-        volScalarField deltaH = h0.oldTime() - h1.oldTime();
-
-        forAll(ba1H, celli)
-        {
-            if
+            volScalarField ba1h
             (
-                mag(deltaH[celli])/(hForMix[celli]+SMALL) < Cbvar_
-            )
-            {
-                deltaH[celli] = GREAT;
-            }
-            else
-            {
-                // do nothing, but theoretically limit the ba with mixing term
-            }
-        }
+                IOobject
+                (
+                    "ba1h",
+                    h().mesh().time().timeName(),
+                    h().mesh(),
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                h().mesh(),
+                dimensionedScalar("zero", dimEnergy/dimMass/dimTime, 0.0),
+                zeroGradientFvPatchScalarField::typeName
+            );
 
-        ba1H /= deltaH;
+            label nLimitedH = 0;
+            label nComputedH = 0;
+            scalar minRatioH = GREAT;
+            scalar maxRatioH = -GREAT;
+
+            label nLimitedHZ = 0;
+            label nLimitedHDelta = 0;
+            label nLimitedHDeltaZ = 0;
+
+            bool computedDeltaH = false;
+
+            forAll(ba1h, celli)
+            {
+                if
+                (
+                    mag(deltah[celli])/mag(h()[celli]+SMALL) < Cbvar_
+                )
+                {
+                    nLimitedHDelta++;
+                    ba1h[celli] = 0;
+                }
+                else
+                {
+                    ba1h[celli] =  coeffsMEPDF[nf] * (p0[celli] * cah[0][celli] + p1[celli] * cah[1][celli])/deltah[celli];
+                    nComputedH++;
+                }
+            }

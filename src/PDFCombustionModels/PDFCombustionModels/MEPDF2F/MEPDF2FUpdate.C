@@ -275,7 +275,7 @@ void Foam::MEPDF2F::correct
           - fvm::laplacian(pi*thermophysicalTransport().alphaEff(), hi)
           - pi*DpDt
           ==
-            ba1H
+            ba1h
           + 0.5*pi*rho()*Cphi_*invTauT*hForMix
           - fvm::Sp(0.5*pi*rho()*Cphi_*invTauT,hi)
         );
