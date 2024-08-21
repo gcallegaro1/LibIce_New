@@ -1,24 +1,3 @@
-    /*
-    forAll(ca, nf)
-    {
-        forAll(ca[nf], ns)
-        {
-            ca[nf][ns] = nut * fvc::grad(MEPDFFields()[nf].Y()[ns]) & fvc::grad(MEPDFFields()[nf].Y()[ns]);
-        }
-    }
-
-    forAll(caZ, nf)
-    {
-        caZ[nf] = nut * fvc::grad(MEPDFFields()[nf].Z()) & fvc::grad(MEPDFFields()[nf].Z());
-    }
-
-    forAll(cah, nf)
-    {
-        cah[nf] = nut * fvc::grad(MEPDFFields()[nf].h()) & fvc::grad(MEPDFFields()[nf].h());
-    }
-    */
-
-
 
     PtrList<PtrList<volScalarField>> ca(nMEPDFFields);
 
@@ -180,7 +159,7 @@
 
                         if(mag(ba1Z[celli]) > CbLim_*mixTerm)
                         {
-                            ba1Z[celli] = (ba1Z[celli])/mag(ba1Z[celli])*CbLim_*mixTerm;
+                            ba1Z[celli] = (ba1Z[celli])/mag(ba1Z[celli])*CbLim_*mag(mixTerm);
                         }
 
                     }
@@ -231,58 +210,6 @@
 
                 scalar maxRatioY = -GREAT;
                 scalar minRatioY = GREAT;
-
-                /*
-                forAll(ba1Y, celli)
-                {
-                    if(Z()[celli] < 1e-4)
-                    {
-                        ba1Y[celli] = 0;
-                        nLimitedYZ++;
-                    }
-                    else
-                    {
-                        if
-                        (
-                            mag(deltaY[celli])/(Y()[i][celli]+SMALL) < Cbvar_
-                            ||
-                            deltaY[celli] < 1e-6
-                        )
-                        {
-                            ba1Y[celli] = 0;
-                            nLimitedYDelta++;
-                        }
-                        else
-                        {
-                            nComputedY++;
-                            ba1Y[celli] /= deltaY[celli];
-
-                            scalar mixTerm =
-                                            0.5 * Cphi_ * invTauT[celli]
-                                            *
-                                            min
-                                            (
-                                                mag
-                                                (
-                                                    p0[celli]*Y()[i][celli] - pY0[celli]
-                                                )
-                                                ,
-                                                mag
-                                                (
-                                                    p1[celli]*Y()[i][celli] - pY1[celli]
-                                                )
-                                            );
-
-                            if(mag(ba1Y[celli]) > CbLim_*mixTerm)
-                            {
-                                nLimitedY++;
-                                ba1Y[celli] = (ba1Y[celli])/mag(ba1Y[celli])*CbLim_*mixTerm;
-                            }
-
-                        }
-                    }
-                }
-                */
 
                 forAll(ba1Y, celli)
                 {

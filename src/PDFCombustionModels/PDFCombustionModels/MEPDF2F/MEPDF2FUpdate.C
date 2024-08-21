@@ -119,70 +119,33 @@ void Foam::MEPDF2F::correct
     const volScalarField& p0 = MEPDFFields()[0].p();
     const volScalarField& p1 = MEPDFFields()[1].p();
 
+    #include "computeCa.H"
+
+    const volScalarField& Z0 = MEPDFFields()[0].Z();
+    const volScalarField& Z1 = MEPDFFields()[1].Z();
+
     for(label nf = 0; nf < nMEPDFFields; nf++)
     {
 
         const volScalarField& pi = MEPDFFields()[nf].p();
 
-        //Info << "Field : " << nf << ", max pMEPDF = " << max(pi).value() << ", min pMEPDF = " << min(pi).value() << endl;
-
-        //Info << "Solving Z for Field : " << nf << endl;
-
         volScalarField& pZi = MEPDFFields()[nf].pZ();
         volScalarField& Zi = MEPDFFields()[nf].Z();
 
+
+        #include "computeBz.H"
+
         fvScalarMatrix ZEqn
         (
-            fvm::ddt(rho(), pZi)
-          + mvConvection->fvmDiv(phi, pZi)
-          - fvm::laplacian(diffTurbSpecies, pZi)
+            fvm::ddt(rho(), pi, Zi)
+          + mvConvection->fvmDiv(phi*fvc::interpolate(pi),  Zi)
+          - fvm::laplacian(diffTurbSpecies*pi, Zi)
+          ==
+            ba1Z
+          + 0.5*pi*rho()*Cphi_*invTauT*Z()
+          - fvm::Sp(0.5*pi*rho()*Cphi_*invTauT,Zi)
         );
 
-        //Info << "PRE baZ" << endl;
-
-        /*
-        volScalarField ba1 = coeffsMEPDF[nf] * (p0 * caZ[0]+ p1 * caZ[1]);
-
-        forAll(ba1, celli)
-        {
-            if(Z()[celli] < 1e-3)
-            {
-                ba1[celli] = 0;
-            }
-            else if
-            (
-                mag(deltaZ[celli])/(Z()[celli]+SMALL) < Cbvar_
-            )
-            {
-                ba1[celli] = 0;
-            }
-            else
-            {
-                if
-                (
-                    mag(deltaZ[celli])/(Z()[celli]+SMALL) < Cbvar_
-                )
-                {
-                    ba1[celli] = 0;
-                }
-                else
-                {
-                    ba1[celli] /= deltaZ[celli];
-                }
-            }
-        }
-        */
-
-        //volScalarField ba2 = 0.5 * Cphi_ * rho().oldTime() * invTauT * pi * (MEPDFZ_) ;
-
-        //volScalarField ba = 0.0*ba1 + ba2;
-        //volScalarField ba = ba2;
-
-        //Info << "max baZ = " << max(ba).value() << ", min baZ = " << min(ba).value() << endl;
-
-        //ZEqn -= ba;
-
-        //ZEqn += fvm::Sp(0.5 * Cphi_ * rho().oldTime() * invTauT, pZi);
 
         if(includeSpray_)
         {
@@ -196,27 +159,11 @@ void Foam::MEPDF2F::correct
 
         ZEqn.solve("Yi");
 
-        pZi.max(0.0);
-
-        //Info << "Field " << nf << ", pZ : max = " << max(pZi).value() << ", min = " << min(pZi).value() << endl;
-
-        forAll(rho(), celli)
-        {
-            if(pi[celli] > minpMEPDF_)
-            {
-                Zi[celli] = pZi[celli] / pi[celli];
-            }
-        }
-
-        //Info << "Field " << nf << ", updated Z , max = " << max(Zi).value() << ", min = " << min(Zi).value() << endl;
-
+        Zi.max(0.0);
         Zi.correctBoundaryConditions();
-        pZi.correctBoundaryConditions();
 
     }
 
-    const volScalarField& Z0 = MEPDFFields()[0].Z();
-    const volScalarField& Z1 = MEPDFFields()[1].Z();
 
     MEPDFZ_ = p0*Z0 + p1*Z1;
 
@@ -233,11 +180,10 @@ void Foam::MEPDF2F::correct
 
         volScalarField pYt(0.0*MEPDFFields_[nf].Y()[0]);
 
-        PtrList<volScalarField>& pY = MEPDFFields_[nf].pY();
         PtrList<volScalarField>& Yf = MEPDFFields_[nf].Y();
         const volScalarField& pi = MEPDFFields_[nf].p();
 
-        forAll(pY, i)
+        forAll(Y(), i)
         {
 
             const volScalarField& Y0 = MEPDFFields_[0].Y()[i];
@@ -254,22 +200,21 @@ void Foam::MEPDF2F::correct
                 }
 
                 volScalarField& pYi = MEPDFFields_[nf].pY()[i];
+                volScalarField& Yi = MEPDFFields_[nf].Y()[i];
+
+                #include "computeBy.H"
 
                 fvScalarMatrix YEqn
                 (
-                    fvm::ddt(rho(), pYi)
-                  + mvConvection->fvmDiv(phi, pYi)
-                  - fvm::laplacian(diffTurbSpecies, pYi)
+                    fvm::ddt(rho(), pi, Yi)
+                  + mvConvection->fvmDiv(phi*fvc::interpolate(pi), Yi)
+                  - fvm::laplacian(diffTurbSpecies*pi, Yi)
                   - MEPDFFields()[nf].p().oldTime()*MEPDFFields()[nf].RR()[i]
+                  ==
+                    ba1Y
+                  + 0.5*pi*rho()*Cphi_*invTauT*Y()[i]
+                  - fvm::Sp(0.5*pi*rho()*Cphi_*invTauT,Yi)
                 );
-
-                volScalarField deltaYTransDiff =
-                                                    - mvConvection->fvcDiv(phi, pYi)
-                                                    + fvc::laplacian(diffSpecies, pYi);
-
-
-                volScalarField deltaY = Y0.oldTime() - Y1.oldTime();
-
 
                 if(includeSpray_)
                 {
@@ -283,17 +228,9 @@ void Foam::MEPDF2F::correct
 
                 YEqn.solve("Yi");
 
-                pYi.max(0.0);
-                pYt += pYi;
-
-                //Info << "Field " << nf << ", specie: " << Y()[i].name() << ", max = " << max(pYi).value() << ", min = " << min(pYi).value() << endl;
-
             }
 
         }
-
-        pY[inertIndex()] = pi - pYt;
-        pY[inertIndex()].max(0.0);
 
         Info << "Field " << nf << ", updating composition" << endl;
 
@@ -306,10 +243,6 @@ void Foam::MEPDF2F::correct
                 {
                     if(i != inertIndex())
                     {
-                        if( MEPDFFields()[nf].p()[celli] > SMALL)
-                        {
-                            Yf[i][celli] = pY[i][celli] / MEPDFFields()[nf].p()[celli];
-                        }
                         Yt += Yf[i][celli];
                     }
                 }
@@ -323,25 +256,29 @@ void Foam::MEPDF2F::correct
         forAll(Yf, i)
         {
             Yf[i].correctBoundaryConditions();
-            pY[i].correctBoundaryConditions();
         }
 
-        volScalarField& pMhi = MEPDFFields()[nf].ph();
         volScalarField& hi = MEPDFFields()[nf].h();
 
+        volScalarField& ph0 = MEPDFFields()[0].ph();
+        volScalarField& ph1 = MEPDFFields()[1].ph();
+
+        volScalarField& h0 = MEPDFFields()[0].h();
+        volScalarField& h1 = MEPDFFields()[1].h();
+
+        #include "computeBh.H"
 
         fvScalarMatrix EEqn
         (
-            fvm::ddt(rho(), pMhi) + mvConvection->fvmDiv(phi, pMhi)
-          + thermophysicalTransport().divq(pMhi)
+            fvm::ddt(rho(), pi, hi)
+          + mvConvection->fvmDiv(phi*fvc::interpolate(pi), hi)
+          - fvm::laplacian(pi*thermophysicalTransport().alphaEff(), hi)
           - pi*DpDt
+          ==
+            ba1H
+          + 0.5*pi*rho()*Cphi_*invTauT*hForMix
+          - fvm::Sp(0.5*pi*rho()*Cphi_*invTauT,hi)
         );
-
-        volScalarField deltaHTransDiff =
-                                            - mvConvection->fvcDiv(phi, pMhi)
-                                            + fvc::laplacian(thermophysicalTransport().alphaEff(), pMhi)
-                                            + pi*DpDt;
-
 
         if(includeSpray_)
         {
@@ -391,26 +328,15 @@ void Foam::MEPDF2F::correct
 
         EEqn.solve("h");
 
-        //Info << "Field " << nf << ", ph : max = " << max(pMhi).value() << ", min = " << min(pMhi).value() << endl;
-
-        forAll(rho(), celli)
-        {
-            if( pi[celli] > SMALL)
-            {
-                hi[celli] = pMhi[celli] / pi[celli];
-            }
-        }
-
-        //Info << "Field " << nf << ", updated h , max = " << max(pMhi).value() << ", min = " << min(pMhi).value() << endl;
-
         hi.correctBoundaryConditions();
-        pMhi.correctBoundaryConditions();
 
     }
 
+    /*
     #include "mixing.H"
 
     #include "varianceGeneration.H"
+    */
 
     correctThermo();
     updateAverageFields();
