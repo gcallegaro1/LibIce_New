@@ -9,7 +9,7 @@
                     IOobject::NO_WRITE
                 ),
                 h().mesh(),
-                dimensionedScalar("zero", dimEnergy/dimMass/dimTime, 0.0),
+                dimensionedScalar("zero", dimDensity*dimEnergy/dimMass/dimTime, 0.0),
                 zeroGradientFvPatchScalarField::typeName
             );
 
@@ -36,7 +36,7 @@
                 }
                 else
                 {
-                    ba1h[celli] =  coeffsMEPDF[nf] * (p0[celli] * cah[0][celli] + p1[celli] * cah[1][celli])/deltah[celli];
+                    ba1h[celli] =  rho()[celli]*coeffsMEPDF[nf] * (p0[celli] * cah[0][celli] + p1[celli] * cah[1][celli])/deltah[celli];
                     nComputedH++;
                 }
             }

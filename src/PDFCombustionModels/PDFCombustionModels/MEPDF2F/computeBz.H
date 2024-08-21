@@ -1,4 +1,4 @@
-            volScalarField ba1Z = coeffsMEPDF[nf] * (p0 * caZ[0]+ p1 * caZ[1]);
+            volScalarField ba1Z = rho()*coeffsMEPDF[nf] * (p0 * caZ[0]+ p1 * caZ[1]);
 
             forAll(ba1Z, celli)
             {
