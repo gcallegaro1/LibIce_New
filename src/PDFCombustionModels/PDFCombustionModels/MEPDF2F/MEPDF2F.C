@@ -128,9 +128,14 @@ Foam::MEPDF2F::MEPDF2F
 
     chemistry_(chemistryPtr_()),
 
-    verbose_(MEPDFDict_.lookupOrDefault("verbose", false))
+    verbose_(MEPDFDict_.lookupOrDefault("verbose", false)),
+
+    minYBa_(readScalar(MEPDFDict_.lookup("minYBa"))),
+    minDTBa_(readScalar(MEPDFDict_.lookup("minDTBa")))
 
 {
+
+
 
     if
     (
@@ -157,7 +162,24 @@ Foam::MEPDF2F::MEPDF2F
 
     initializeFields();
 
+    for(label nf = 0; nf < nMEPDFFields; nf++)
+    {
+        volScalarField& pi = MEPDFFields()[nf].p();
+        MEPDFfields_.add(pi);
 
+        forAll(MEPDFFields_[nf].Y(), i)
+        {
+            const volScalarField& Yi = MEPDFFields()[nf].Y()[i];
+            MEPDFfields_.add(Yi);
+        }
+
+        volScalarField& Zi = MEPDFFields()[nf].Z();
+        MEPDFfields_.add(Zi);
+
+        volScalarField& hi = MEPDFFields()[nf].h();
+        MEPDFfields_.add(hi);
+
+    }
 }
 
 

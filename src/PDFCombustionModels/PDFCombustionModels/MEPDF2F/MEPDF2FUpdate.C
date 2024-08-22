@@ -41,6 +41,18 @@ void Foam::MEPDF2F::correct
 )
 {
 
+
+    tmp<fv::convectionScheme<scalar> > mepdfmvConvection
+    (
+        fv::convectionScheme<scalar>::New
+        (
+            rho().mesh(),
+            MEPDFfields_,
+            phi,
+            rho().mesh().divScheme("div(MEPDF)")
+        )
+    );
+
     dimensionedScalar rSct = 1.0 / Sct_;
 
 
@@ -78,7 +90,8 @@ void Foam::MEPDF2F::correct
             fvScalarMatrix pMEPDFEqn
             (
                 fvm::ddt(rho(), pi)
-              + mvConvection->fvmDiv(phi, pi)
+              + mepdfmvConvection->fvmDiv(phi, pi)
+              //+ fvm::div(phi, pi, "div(phi,MEPDF)")
               - fvm::laplacian(diffTurbSpecies, pi)
             );
 
@@ -132,18 +145,18 @@ void Foam::MEPDF2F::correct
         volScalarField& pZi = MEPDFFields()[nf].pZ();
         volScalarField& Zi = MEPDFFields()[nf].Z();
 
-
         #include "computeBz.H"
 
         fvScalarMatrix ZEqn
         (
             fvm::ddt(rho(), pi, Zi)
-          + mvConvection->fvmDiv(phi*fvc::interpolate(pi),  Zi)
+          + mepdfmvConvection->fvmDiv(phi*fvc::interpolate(pi),  Zi)
+          //+ fvm::div(phi*fvc::interpolate(pi),  Zi, "div(phi,MEPDF)")
           - fvm::laplacian(diffTurbSpecies*pi, Zi)
           ==
             ba1Z
           + 0.5*pi*rho()*Cphi_*invTauT*Z()
-          - fvm::Sp(0.5*pi*rho()*Cphi_*invTauT,Zi)
+          - fvm::SuSp(0.5*pi*rho()*Cphi_*invTauT,Zi)
         );
 
 
@@ -204,16 +217,22 @@ void Foam::MEPDF2F::correct
 
                 #include "computeBy.H"
 
+                if(verbose_)
+                {
+                    Pout << "Specie " << Y()[i].name() << ", ba1Y max = " << max(ba1Y).value() << ", ba1Y min = " << min(ba1Y).value() << endl;
+                }
+
                 fvScalarMatrix YEqn
                 (
                     fvm::ddt(rho(), pi, Yi)
-                  + mvConvection->fvmDiv(phi*fvc::interpolate(pi), Yi)
+                  + mepdfmvConvection->fvmDiv(phi*fvc::interpolate(pi), Yi)
+                  //+ fvm::div(phi*fvc::interpolate(pi), Yi, "div(phi,MEPDF)")
                   - fvm::laplacian(diffTurbSpecies*pi, Yi)
                   - MEPDFFields()[nf].p().oldTime()*MEPDFFields()[nf].RR()[i]
                   ==
                     ba1Y
                   + 0.5*pi*rho()*Cphi_*invTauT*Y()[i]
-                  - fvm::Sp(0.5*pi*rho()*Cphi_*invTauT,Yi)
+                  - fvm::SuSp(0.5*pi*rho()*Cphi_*invTauT,Yi)
                 );
 
                 if(includeSpray_)
@@ -266,18 +285,29 @@ void Foam::MEPDF2F::correct
         volScalarField& h0 = MEPDFFields()[0].h();
         volScalarField& h1 = MEPDFFields()[1].h();
 
+        volScalarField& T0 = MEPDFFields()[0].T();
+        volScalarField& T1 = MEPDFFields()[1].T();
+
+        volScalarField deltaTemp = mag(T0 - T1);
+
         #include "computeBh.H"
+
+        if(verbose_)
+        {
+            Info << "H, ba1h max = " << max(ba1h.internalField()).value() << ", ba1h min = " << min(ba1h.internalField()).value() << endl;
+        }
 
         fvScalarMatrix EEqn
         (
             fvm::ddt(rho(), pi, hi)
-          + mvConvection->fvmDiv(phi*fvc::interpolate(pi), hi)
+          + mepdfmvConvection->fvmDiv(phi*fvc::interpolate(pi), hi)
+          //+ fvm::div(phi*fvc::interpolate(pi), hi, "div(phi,MEPDF)")
           - fvm::laplacian(pi*thermophysicalTransport().alphaEff(), hi)
           - pi*DpDt
           ==
             ba1h
           + 0.5*pi*rho()*Cphi_*invTauT*hForMix
-          - fvm::Sp(0.5*pi*rho()*Cphi_*invTauT,hi)
+          - fvm::SuSp(0.5*pi*rho()*Cphi_*invTauT,hi)
         );
 
         if(includeSpray_)

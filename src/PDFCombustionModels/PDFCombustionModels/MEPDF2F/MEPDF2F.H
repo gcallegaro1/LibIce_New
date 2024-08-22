@@ -44,6 +44,7 @@ SourceFiles
 #include "PDFCombustionModel.H"
 #include "MEPDFstochasticField.H"
 #include "BasicChemistryModel.H"
+#include "multivariateSurfaceInterpolationScheme.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -94,6 +95,12 @@ private:
         BasicChemistryModel<psiReactionThermo>& chemistry_;
 
         Switch verbose_;
+
+        scalar minYBa_;
+
+        scalar minDTBa_;
+
+        multivariateSurfaceInterpolationScheme<scalar>::fieldTable MEPDFfields_;
 
     // Private Member Functions
 

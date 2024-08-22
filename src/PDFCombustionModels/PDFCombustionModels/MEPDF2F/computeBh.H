@@ -26,9 +26,10 @@
 
             forAll(ba1h, celli)
             {
+
                 if
                 (
-                    mag(deltah[celli])/mag(hForMix[celli]+SMALL) < Cbvar_
+                    deltaTemp[celli] < minDTBa_
                 )
                 {
                     nLimitedHDelta++;
@@ -36,7 +37,7 @@
                 }
                 else
                 {
-                    ba1h[celli] =  rho()[celli]*coeffsMEPDF[nf] * (p0[celli] * cah[0][celli] + p1[celli] * cah[1][celli])/deltah[celli];
+                    ba1h[celli] =  rho()[celli] * coeffsMEPDF[nf] * (p0[celli] * cah[0][celli] + p1[celli] * cah[1][celli])/deltah[celli];
 
                     scalar mixTerm =
                                     rho()[celli]* 0.5 * Cphi_ * invTauT[celli]
@@ -56,7 +57,7 @@
 
                     if(mag(ba1h[celli]) > CbLim_*mixTerm)
                     {
-                        ba1h[celli] = (ba1h[celli])/mag(ba1h[celli])*CbLim_*mag(mixTerm);
+                        ba1h[celli] = (ba1h[celli])/(mag(ba1h[celli]))*CbLim_*mag(mixTerm);
                     }
 
                     nComputedH++;
