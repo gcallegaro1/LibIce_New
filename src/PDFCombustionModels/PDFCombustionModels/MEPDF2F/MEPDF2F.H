@@ -102,6 +102,10 @@ private:
 
         multivariateSurfaceInterpolationScheme<scalar>::fieldTable MEPDFfields_;
 
+        Switch computeBA_;
+
+        wordList excludeZoneNames_;
+
     // Private Member Functions
 
         //- Disallow default bitwise copy construct

@@ -219,7 +219,7 @@ void Foam::MEPDF2F::correct
 
                 if(verbose_)
                 {
-                    Pout << "Specie " << Y()[i].name() << ", ba1Y max = " << max(ba1Y).value() << ", ba1Y min = " << min(ba1Y).value() << endl;
+                    Info << "Field : " << nf << ", specie " << Y()[i].name() << ", ba1Y max = " << max(ba1Y.internalField()).value() << ", ba1Y min = " << min(ba1Y.internalField()).value() << endl;
                 }
 
                 fvScalarMatrix YEqn
@@ -294,7 +294,7 @@ void Foam::MEPDF2F::correct
 
         if(verbose_)
         {
-            Info << "H, ba1h max = " << max(ba1h.internalField()).value() << ", ba1h min = " << min(ba1h.internalField()).value() << endl;
+            Info << "Field : " << nf << ", H, ba1h max = " << max(ba1h.internalField()).value() << ", ba1h min = " << min(ba1h.internalField()).value() << endl;
         }
 
         fvScalarMatrix EEqn

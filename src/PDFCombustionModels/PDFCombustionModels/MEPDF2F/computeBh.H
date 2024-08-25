@@ -64,3 +64,29 @@
 
                 }
             }
+
+            if(!computeBA_)
+            {
+                forAll(ba1h, celli)
+                {
+                    ba1h[celli] = 0.0;
+                }
+            }
+
+
+            forAll(excludeZoneNames_, namei)
+            {
+                word curZoneName = excludeZoneNames_[namei];
+                label zoneId = rho().mesh().cellZones().findZoneID(curZoneName);
+
+                if(zoneId > -1)
+                {
+                    const cellZone& curZone = rho().mesh().cellZones()[zoneId];
+                    forAll(curZone, czi)
+                    {
+                        label celli = curZone[czi];
+                        ba1h[celli] =  0.0;
+                    }
+
+                }
+            }

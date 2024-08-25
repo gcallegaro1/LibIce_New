@@ -131,7 +131,11 @@ Foam::MEPDF2F::MEPDF2F
     verbose_(MEPDFDict_.lookupOrDefault("verbose", false)),
 
     minYBa_(readScalar(MEPDFDict_.lookup("minYBa"))),
-    minDTBa_(readScalar(MEPDFDict_.lookup("minDTBa")))
+    minDTBa_(readScalar(MEPDFDict_.lookup("minDTBa"))),
+
+    computeBA_(MEPDFDict_.lookupOrDefault("computeBA", true)),
+
+    excludeZoneNames_(MEPDFDict_.lookup("excludeZoneNames"))
 
 {
 
