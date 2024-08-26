@@ -109,6 +109,8 @@ void Foam::MEPDF2F::correct
 
             pi.max(0.0);
 
+            pi.min(1.0);
+
             pMEPDFt += pi;
 
             if(verbose_)
@@ -173,6 +175,7 @@ void Foam::MEPDF2F::correct
         ZEqn.solve("Yi");
 
         Zi.max(0.0);
+        Zi.min(1.0);
         Zi.correctBoundaryConditions();
 
     }
@@ -246,6 +249,9 @@ void Foam::MEPDF2F::correct
                 YEqn.relax();
 
                 YEqn.solve("Yi");
+
+                Yi.min(1.0);
+                Yi.max(0.0);
 
             }
 
