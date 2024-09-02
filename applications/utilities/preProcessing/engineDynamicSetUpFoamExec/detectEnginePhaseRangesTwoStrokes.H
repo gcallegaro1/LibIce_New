@@ -194,11 +194,15 @@ if(twoStrokesEngine)
     }
 }
 
-//REMPOVE OUTPUTS!! <----------
-Info << nl << "    ---> Current phase = " << word(enginePhaseName[currentPhase]) << endl;
-Info << "    ---> minCALimitCurrPhase = " << minCALimitCurrPhase << endl;
-Info << "    ---> maxCALimitCurrPhase = " << maxCALimitCurrPhase << endl;
-Info << "    ---> minCALimitCurrPhase2 = " << minCALimitCurrPhase2 << endl;
-Info << "    ---> maxCALimitCurrPhase2 = " << maxCALimitCurrPhase2 << nl << endl;
+
+if(!(gasInjection && injectorMeshes))
+{
+    //REMPOVE OUTPUTS!! <----------
+    Info << nl << "    ---> Current phase = " << word(enginePhaseName[currentPhase]) << endl;
+    Info << "    ---> minCALimitCurrPhase = " << minCALimitCurrPhase << endl;
+    Info << "    ---> maxCALimitCurrPhase = " << maxCALimitCurrPhase << endl;
+    Info << "    ---> minCALimitCurrPhase2 = " << minCALimitCurrPhase2 << endl;
+    Info << "    ---> maxCALimitCurrPhase2 = " << maxCALimitCurrPhase2 << nl << endl;
+}
 
 

@@ -102,11 +102,13 @@ int main(int argc, char *argv[])
 
     fileName path = runTime.caseName();
     OFstream chargeMotions(path+"/"+"chargeMotions.Cyl");
+    OFstream chargeMotionsCorr(path+"/"+"chargeMotionsCorr.Cyl");
     OFstream inhomog(path+"/inhomog.Cyl");
     OFstream FlowCyl(path+"/massFlow.Cyl");
     OFstream avCyl(path+"/average.Cyl");
     
-    chargeMotions << "Theta [cad]" << "\t" << "T.R. [-]" << "\t" << "S.R. [-]" << "\t" << "tke [m2/s2]" << "\t" << "T.R. mass weighted [-]" << "\t" << "S.R.  mass weighted [-]" << endl;
+    chargeMotions << "Theta [cad]" << "\t" << "T.R. [-]" << "\t" << "S.R. [-]" << "\t" << "tke [m2/s2]" << "\t" << "crossT.R. [-]" << "\t" << "T.R. mass weighted [-]" << "\t" << "crossT.R. mass weighted [-]" << "\t" << "S.R.  mass weighted [-]" << endl;
+    chargeMotionsCorr << "Theta [cad]" << "\t" << "T.R. [-]" << "\t" << "S.R. [-]" << "\t" << "tke [m2/s2]" << "\t" << "crossT.R. [-]" << "\t" << "T.R. mass weighted [-]" << "\t" << "crossT.R. mass weighted [-]" << "\t" << "S.R.  mass weighted [-]" << endl;
     inhomog << "Theta [cad]" << "\t" << "A/F" << "\t" << "lambda" << "\t" << "ih" << endl;
     avCyl << "Theta [cad]" << "\t" << "CylPressure" << "\t" << "CylTemperature" << "\t" << "CylTotMass" << "\t" << "EngineTotMass" << "\t" << "CylO2mass" << "\t" << "CylN2mass" << "\t" << "CylAirMass" << "\t" << "CylFuelMass" << "\t" << "CylAir+EGRMass" << "\t" << "CylEGRMass" << endl;   
 
@@ -478,6 +480,7 @@ int main(int argc, char *argv[])
         {
 
             chargeMotions << runTime.timeName() << "\t";
+            chargeMotionsCorr << runTime.timeName() << "\t";
  
             label linerIndex = mesh.boundaryMesh().findPatchID(linerName);
 
@@ -486,16 +489,24 @@ int main(int argc, char *argv[])
 
             scalar meanZLiner = 0.5 * (minZLiner + maxZLiner);
 
-            vector tumbleCentre(pistonCentre.x(), pistonCentre.y(), meanZLiner);
+            vector tumbleCentre(userTumbleCentre.x(), userTumbleCentre.y(), meanZLiner);
 
             Info << "tumbleCentre = " << tumbleCentre << endl;
 
-            vector swirlCentre = tumbleCentre;
+            vector swirlCentre(userSwirlCentre.x(), userSwirlCentre.y(), meanZLiner);
+            
+            Info << "swirlCentre = " << swirlCentre << endl;
 
             plane tumblePlane
             (
                 tumbleCentre,
                 tumbleAxis
+            );
+            
+            plane crossTumblePlane
+            (
+                tumbleCentre,
+                crossTumbleAxis
             );
 
             plane swirlPlane
@@ -505,9 +516,11 @@ int main(int argc, char *argv[])
             );
 
             boolList tumbleCells(cylinderOutputAddressing.size(), false);
+            boolList crossTumbleCells(cylinderOutputAddressing.size(), false);
             boolList swirlCells(cylinderOutputAddressing.size(), false);
 
             label nTumbleCells = 0;
+            label nCrossTumbleCells = 0;
             label nSwirlCells = 0;
 
             forAll(tumbleCells, i)
@@ -515,12 +528,19 @@ int main(int argc, char *argv[])
                 vector centre = mesh.C()[cylinderOutputAddressing[i]];
 
                 scalar tumbleDistance(tumblePlane.distance(centre));
+                scalar crossTumbleDistance(crossTumblePlane.distance(centre));
                 scalar swirlDistance(swirlPlane.distance(centre));
 
                 if(tumbleDistance < tumbleTol)
                 {
                     tumbleCells[i] = true;
                     nTumbleCells++;
+                }
+                
+                if(crossTumbleDistance < crossTumbleTol)
+                {
+                    crossTumbleCells[i] = true;
+                    nCrossTumbleCells++;
                 }
 
                 if(swirlDistance < swirlTol)
@@ -532,22 +552,45 @@ int main(int argc, char *argv[])
             }
 
             Info << "Tumble cells = " << nTumbleCells << endl;
+            Info << "Cross tumble cells = " << nCrossTumbleCells << endl;
             Info << "Swirl cells = " << nSwirlCells << endl;
             Info << "Output cells = " << tumbleCells.size() << endl;
 
             scalar denTumble = 0.0;
             vector numTumble = vector::zero;
+            scalar denCrossTumble = 0.0;
+            vector numCrossTumble = vector::zero;
             scalar denSwirl = 0.0;
             vector numSwirl = vector::zero;
             
             scalar denTumbleMassWeighted = 0.0;
             vector numTumbleMassWeighted = vector::zero;
+            scalar denCrossTumbleMassWeighted = 0.0;
+            vector numCrossTumbleMassWeighted = vector::zero;
             scalar denSwirlMassWeighted = 0.0;
             vector numSwirlMassWeighted = vector::zero;
             
             scalar engineRadPerSec = ((2.0 * constant::mathematical::pi * rpmValue / 60.0)).value();
             
             Info << "Engine speed = " << engineRadPerSec << " [rad/s]" << endl;
+            
+            // New variables needed for new tumble, crossTumble and swirl calculations -->
+            
+            scalar denTumbleCorr = 0.0;
+            vector numTumbleCorr = vector::zero;
+            scalar denCrossTumbleCorr = 0.0;
+            vector numCrossTumbleCorr = vector::zero;
+            scalar denSwirlCorr = 0.0;
+            vector numSwirlCorr = vector::zero;
+            
+            scalar denTumbleCorrMassWeighted = 0.0;
+            vector numTumbleCorrMassWeighted = vector::zero;
+            scalar denCrossTumbleCorrMassWeighted = 0.0;
+            vector numCrossTumbleCorrMassWeighted = vector::zero;
+            scalar denSwirlCorrMassWeighted = 0.0;
+            vector numSwirlCorrMassWeighted = vector::zero;
+            
+            // <---
 
             forAll(tumbleCells, i)
             {
@@ -556,6 +599,9 @@ int main(int argc, char *argv[])
                     const label& celli = cylinderOutputAddressing[i];
                     vector r = mesh.C()[celli] - tumbleCentre;
 
+                    // Original calculation (with 3D distance) --> correct ONLY if tumbleTol is LOW.
+                    // Because denominator is not the distance from tumble axis but from a point (tumble center)
+                    
                     //  r -= r.y()*vector(0, 1, 0);
 
                     numTumble += r ^ U[celli];
@@ -563,14 +609,74 @@ int main(int argc, char *argv[])
                     
                     numTumbleMassWeighted += rho[celli] * mesh.V()[celli] * r ^ U[celli];
                     denTumbleMassWeighted += rho[celli] * mesh.V()[celli] * r & r;
+                    
+                    
+                    
+                    // New calculation, with distance from tumble axis
+                    // calculated on tumble plane (valid also if the contribution of
+                    // the whole 3D field is considered - namely tumbleTol HIGH)
+                    
+                    // -- New tumble calculations
+                    vector rOutTumblePlane = tumbleAxis*(r & tumbleAxis);                    
+                                       
+                    vector rTumble = r - rOutTumblePlane;                    
+                    
+                    numTumbleCorr += mesh.V()[celli] * rTumble ^ U[celli];
+                    denTumbleCorr += mesh.V()[celli] * rTumble & rTumble;
+                    
+                    numTumbleCorrMassWeighted += rho[celli] * mesh.V()[celli] * rTumble ^ U[celli];
+                    denTumbleCorrMassWeighted += rho[celli] * mesh.V()[celli] * rTumble & rTumble;
                 }
             }
 
           
             Info << "Tumble is = " << numTumble / (denTumble+SMALL) / engineRadPerSec << endl;
+            Info << "Tumble corrected is = " << numTumbleCorr / (denTumbleCorr+SMALL) / engineRadPerSec << endl;
 
 
             chargeMotions <<  ((numTumble / (denTumble+SMALL) / engineRadPerSec) & (tumbleAxis)) << "\t";
+            chargeMotionsCorr <<  ((numTumbleCorr / (denTumbleCorr+SMALL) / engineRadPerSec) & (tumbleAxis)) << "\t";
+            
+            
+            forAll(crossTumbleCells, i)
+            {
+                if(crossTumbleCells[i])
+                {
+                    const label& celli = cylinderOutputAddressing[i];
+                    vector r = mesh.C()[celli] - tumbleCentre;
+
+                    // Original calculation (with 3D distance) --> correct ONLY if crossTumbleTol is LOW.
+                    // Because denominator is not the distance from cross tumble axis but from a point (tumble center)
+                    
+                    //  r -= r.y()*vector(0, 1, 0);
+
+                    numCrossTumble += r ^ U[celli];
+                    denCrossTumble += r & r;
+                    
+                    numCrossTumbleMassWeighted += rho[celli] * mesh.V()[celli] * r ^ U[celli];
+                    denCrossTumbleMassWeighted += rho[celli] * mesh.V()[celli] * r & r;
+                    
+                    
+                    
+                    // New calculation, with distance from cross-tumble axis
+                    // calculated on cross-tumble planes (valid also if the contribution of
+                    // the whole 3D field is considered - namely crossTumbleTol HIGH)
+                    
+                    // -- New cross tumble calculations
+                    vector rOutCrossTumblePlane = crossTumbleAxis*(r & crossTumbleAxis);
+                    
+                    vector rCrossTumble = r - rOutCrossTumblePlane;                    
+                    
+                    numCrossTumbleCorr += mesh.V()[celli] * rCrossTumble ^ U[celli];
+                    denCrossTumbleCorr += mesh.V()[celli] * rCrossTumble & rCrossTumble;
+                    
+                    numCrossTumbleCorrMassWeighted += rho[celli] * mesh.V()[celli] * rCrossTumble ^ U[celli];
+                    denCrossTumbleCorrMassWeighted += rho[celli] * mesh.V()[celli] * rCrossTumble & rCrossTumble;
+                }
+            }
+
+          
+            //- Cross Tumble written afterwards, to avoid changing previous post-processing routines!!
 
 
             forAll(swirlCells, i)
@@ -580,7 +686,9 @@ int main(int argc, char *argv[])
                     const label& celli = cylinderOutputAddressing[i];
                     vector r = mesh.C()[celli] - swirlCentre;
 
-
+                    // Original calculation (with 3D distance) --> correct ONLY if swirlTol is LOW.
+                    // Because denominator is not the distance from tumble axis but from a point (tumble center)
+                    
                     // r -= r.z()*vector(0, 0, 1);
 
                     numSwirl += r ^ U[celli];
@@ -588,13 +696,32 @@ int main(int argc, char *argv[])
                     
                     numSwirlMassWeighted += rho[celli] * mesh.V()[celli] * r ^ U[celli];
                     denSwirlMassWeighted += rho[celli] * mesh.V()[celli] * r & r;
+                    
+                    
+                    
+                    // New calculation, with distance from swirl axis
+                    // calculated on swirl plane (valid also if the contribution of
+                    // the whole 3D field is considered - namely swirlTol HIGH)
+                    
+                    // -- New swirl calculations
+                    vector rOutSwirlPlane = swirlAxis*(r & swirlAxis);                    
+                                       
+                    vector rSwirl = r - rOutSwirlPlane;                    
+                    
+                    numSwirlCorr += mesh.V()[celli] * rSwirl ^ U[celli];
+                    denSwirlCorr += mesh.V()[celli] * rSwirl & rSwirl;
+                    
+                    numSwirlCorrMassWeighted += rho[celli] * mesh.V()[celli] * rSwirl ^ U[celli];
+                    denSwirlCorrMassWeighted += rho[celli] * mesh.V()[celli] * rSwirl & rSwirl;
                 }
             }
 
             Info << "Swirl is = " << numSwirl / (denSwirl+SMALL) / engineRadPerSec << endl;
+            Info << "Swirl corrected is = " << numSwirlCorr / (denSwirlCorr+SMALL) / engineRadPerSec << endl;
 
 
             chargeMotions <<  ((numSwirl / (denSwirl+SMALL) / engineRadPerSec) & (swirlAxis)) << "\t";
+            chargeMotionsCorr <<  ((numSwirlCorr / (denSwirlCorr+SMALL) / engineRadPerSec) & (swirlAxis)) << "\t";
 
 
             volScalarField k
@@ -626,15 +753,35 @@ int main(int argc, char *argv[])
             meank /= totCylMass;
 
             chargeMotions << meank << "\t";
+            chargeMotionsCorr << meank << "\t";
             
             
-            //- Tumble and Swirl mass weighted
+            //- Cross Tumble
+            
+            Info << "Cross tumble is = " << numCrossTumble / (denCrossTumble+SMALL) / engineRadPerSec << endl;
+            Info << "Cross tumble corrected is = " << numCrossTumbleCorr / (denCrossTumbleCorr+SMALL) / engineRadPerSec << endl;
+
+            chargeMotions <<  ((numCrossTumble / (denCrossTumble+SMALL) / engineRadPerSec) & (crossTumbleAxis)) << "\t";
+            chargeMotionsCorr <<  ((numCrossTumbleCorr / (denCrossTumbleCorr+SMALL) / engineRadPerSec) & (crossTumbleAxis)) << "\t";
+            
+            
+            //- Tumble, Cross Tumble and Swirl mass weighted
             
             Info << "Mass weighted Tumble is = " << numTumbleMassWeighted / (denTumbleMassWeighted+SMALL) / engineRadPerSec << endl;
+            Info << "Mass weighted Cross Tumble is = " << numCrossTumbleMassWeighted / (denCrossTumbleMassWeighted+SMALL) / engineRadPerSec << endl;
             Info << "Mass weighted Swirl is = " << numSwirlMassWeighted / (denSwirlMassWeighted+SMALL) / engineRadPerSec << endl;
 
             chargeMotions <<  ((numTumbleMassWeighted / (denTumbleMassWeighted+SMALL) / engineRadPerSec) & (tumbleAxis)) << "\t";
+            chargeMotions <<  ((numCrossTumbleMassWeighted / (denCrossTumbleMassWeighted+SMALL) / engineRadPerSec) & (crossTumbleAxis)) << "\t";
             chargeMotions <<  ((numSwirlMassWeighted / (denSwirlMassWeighted+SMALL) / engineRadPerSec) & (swirlAxis)) << endl;
+            
+            Info << "Mass weighted Tumble corrected is = " << numTumbleCorrMassWeighted / (denTumbleCorrMassWeighted+SMALL) / engineRadPerSec << endl;
+            Info << "Mass weighted Cross Tumble corrected is = " << numCrossTumbleCorrMassWeighted / (denCrossTumbleCorrMassWeighted+SMALL) / engineRadPerSec << endl;
+            Info << "Mass weighted Swirl corrected is = " << numSwirlCorrMassWeighted / (denSwirlCorrMassWeighted+SMALL) / engineRadPerSec << endl;
+            
+            chargeMotionsCorr <<  ((numTumbleCorrMassWeighted / (denTumbleCorrMassWeighted+SMALL) / engineRadPerSec) & (tumbleAxis)) << "\t";
+            chargeMotionsCorr <<  ((numCrossTumbleCorrMassWeighted / (denCrossTumbleCorrMassWeighted+SMALL) / engineRadPerSec) & (crossTumbleAxis)) << "\t";
+            chargeMotionsCorr <<  ((numSwirlCorrMassWeighted / (denSwirlCorrMassWeighted+SMALL) / engineRadPerSec) & (swirlAxis)) << endl;
             
 
             // get inhomogeneity

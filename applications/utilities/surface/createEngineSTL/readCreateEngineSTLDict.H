@@ -13,18 +13,6 @@ const word intakeLiftFile =
 const word exhaustLiftFile =
     createEngineSTLDict.subDict("exhaustValves").lookup("exhaustLiftFile");
 
-const scalar intakeMinLift =
-    readScalar
-    (
-        createEngineSTLDict.subDict("intakeValves").lookup("intakeMinLift")
-    );
-
-const scalar exhaustMinLift =
-    readScalar
-    (
-        createEngineSTLDict.subDict("exhaustValves").lookup("exhaustMinLift")
-    );
-
 const Switch moveSTLpoints =
     createEngineSTLDict.lookupOrDefault<Switch>("moveSTLpoints",false);
 
@@ -43,92 +31,37 @@ const fileName inFileName
 (
     word(createEngineSTLDict.lookup("CAfileName"))
 );
-PtrList< const word> patchNameForNormal(3);
 
-// list of patches to move: 0=intake valve; 1=exhaustValve; 2=piston
-PtrList<wordList> patchesToMove(3);
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// intake valve
-patchNameForNormal.set
-(
-    0,
-    new word
+//- Define and read intake/exhaust valves min lifts
+
+DynamicList<scalar> componentsMinLifts(0);                  //- Min lifts. First 2 elements will be: 0=intake valve; 1=exhaustValve.
+                                                            //  Then, all other additional generic moving components.
+
+const scalar intakeMinLift =
+    readScalar
     (
-        createEngineSTLDict.subDict("intakeValves").
-            lookup("calculateSurfaceNormals")
-    )
-);
+        createEngineSTLDict.subDict("intakeValves").lookup("intakeMinLift")
+    );
 
-patchesToMove.set
-(
-    0,
-    new wordList
+const scalar exhaustMinLift =
+    readScalar
     (
-        createEngineSTLDict.subDict("intakeValves").lookup("patchesToMove")
-    )
-);
-
-// ----------------
-
-scalarList crankAngles(1);
+        createEngineSTLDict.subDict("exhaustValves").lookup("exhaustMinLift")
+    );
+    
+componentsMinLifts.append(intakeMinLift);
+componentsMinLifts.append(exhaustMinLift);
 
 
-//exhaust valves
-patchNameForNormal.set
-(
-    1,
-    new word
-    (
-        createEngineSTLDict.subDict("exhaustValves")
-            .lookup("calculateSurfaceNormals")
-    )
-);
 
-patchesToMove.set
-(
-    1,
-    new wordList
-    (
-        createEngineSTLDict.subDict("exhaustValves").lookup("patchesToMove")
-    )
-);
 
-//piston
-patchNameForNormal.set
-(
-    2,
-    new word
-    (
-        createEngineSTLDict.lookup("cylCrossSect")
-    )
-);
+//- Define and read intake/exhaust valves lift profiles
 
-patchesToMove.set
-(
-    2,
-    new wordList
-    (
-        createEngineSTLDict.subDict("piston").lookup("patchesToMove")
-    )
-);
+DynamicList< autoPtr<IFstream> > componentsLifts(0);        //- Lift profiles. First 2 elements will be: 0=intake valve; 1=exhaustValve.
+                                                            //  Then, all other additional generic moving components.
 
-// read crankAngles
-if (readCrankAnglesFrom == "dict")
-{
-    createEngineSTLDict.lookup("crankAngles") >> crankAngles;
-}
-else if (readCrankAnglesFrom == "file")
-{
-    //      const fileName tempFileName(runTime.caseName()/"moveOutput.txt");
-    const fileName tempFileName(inFileName);
-    IFstream tempTime(tempFileName);
-    scalar temp;
-    tempTime.read(temp);
-    Info << "temp = " << temp << endl;
-    crankAngles= temp;
-}
-
-//fioccmar
 const fileName intakeLiftFileName(runTime.constant()/intakeLiftFile);
 IFstream intakeLifts(intakeLiftFileName);
 
@@ -149,8 +82,74 @@ if (!exhaustLifts.good())
         << exit(FatalError);
 }
 
+componentsLifts.append
+(
+    autoPtr<IFstream>
+    (   
+        new IFstream
+        (
+            intakeLiftFileName
+        )
+    )
+);
+
+componentsLifts.append
+(
+    autoPtr<IFstream>
+    (   
+        new IFstream
+        (
+            exhaustLiftFileName
+        )
+    )
+);
+
+// * * * Read additional generic moving components * * * //
+
+#include "readGenericMovingComponents.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+//- Define lists
+PtrList< const word > patchNameForNormal(0);    //- Name of the patches to calculate the moving axis of the i-th component, as normal direction.
+PtrList< wordList > patchesToMove(0);           //- List of patches names of the i-th component, that need to be moved.
+PtrList< const vector > userValveNormal(0);     //- List of moving axis manually defined by the user (if specified).
+scalarList crankAngles(1);                      //- List of crank-angles, defining the user-defined times for movements.
+
+
+//PtrList< const word> patchNameForNormal(3);
+//PtrList<wordList> patchesToMove(3);
+
+#include "createPatchesLists.H"
+
+
+// read crankAngles
+if (readCrankAnglesFrom == "dict")
+{
+    createEngineSTLDict.lookup("crankAngles") >> crankAngles;
+}
+else if (readCrankAnglesFrom == "file")
+{
+    //      const fileName tempFileName(runTime.caseName()/"moveOutput.txt");
+    const fileName tempFileName(inFileName);
+    IFstream tempTime(tempFileName);
+    scalar temp;
+    tempTime.read(temp);
+    Info << "temp = " << temp << endl;
+    crankAngles= temp;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+//- Define global STL surface
+
+triSurface combinedSurf;
+
+
+
+//- Other
 
 const word orientPatchAsX =
     createEngineSTLDict.lookupOrDefault<word>("orientPatchAsX","none");
 
-triSurface combinedSurf;
+

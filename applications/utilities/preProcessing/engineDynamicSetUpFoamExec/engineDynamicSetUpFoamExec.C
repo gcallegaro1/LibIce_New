@@ -223,6 +223,15 @@ int main(int argc, char *argv[])
     
     scalar minCALimitCurrPhase = -1.0;
     scalar maxCALimitCurrPhase = -1.0;
+    
+    //-- Injection process
+    
+    bool    injPhase(false);
+    
+    scalar  SOI = 0;
+    scalar  EOI = 0;
+    
+    string currPhaseNameWithInjection;
 
     // * * Generic ports * * //
     
@@ -231,13 +240,21 @@ int main(int argc, char *argv[])
     
     // * * * * //
     
-    Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false)); 
+    Switch twoStrokesEngine(engineControlDict.lookupOrDefault("twoStrokesEngine",false));
+    
+    Switch wedgeMesh(engineControlDict.lookupOrDefault("wedgeMesh",false)); //- Do you want a wedge mesh during the "compression" phase? 
     
     Switch intakePorts(engineCycles.engineDict().lookupOrDefault("intakePorts",false)); //- Are intakePorts present?
     
     Switch createBafflesBeforeMeshMotion(engineControlDict.lookupOrDefault("createBafflesBeforeMeshMotion",false)); //- If intakePorts = true, do you want to create baffles before test mesh motion?
     
     Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClose",false)); //REMOVE ASAP!!
+    
+    // * * Injection process * * //
+    
+    #include "readInjectorFeatures.H"
+    
+    // * * * * //
     
     if(calcValvesOpenClose)
     {
@@ -254,9 +271,29 @@ int main(int argc, char *argv[])
     
     #include "rescaleEnginePhases.H" //Rescale engine phases whithin 0-720 interval
     
+    //-- Injection process
+    
+    if(gasInjection)
+    {
+        if(calcInjectionStartEnd)
+        {
+            #include "calcInjectionStartEnd.H"                //Calculate SOI and EOI from injection profile
+            #include "updateDictsWithCalcInjectionStartEnd.H" //Write SOI and EOI on engineControlDict
+        }
+        else
+        {
+            SOI = readScalar(engineControlDict.lookup("SOI"));
+            EOI = readScalar(engineControlDict.lookup("EOI"));
+        }
+        
+        #include "rescaleInjectionStartEnd.H" //Rescale SOI and EOI whithin 0-720 interval
+    }
+    
     // * * * * *  2-strokes engine  * * * * * * //
     
     #include "twoStrokesEnginePhases.H"
+
+    #include "twoStrokesInjectionStartEnd.H"
 
     // * * * * * * * * * * * * * * * * * * * * //
     
@@ -364,6 +401,18 @@ int main(int argc, char *argv[])
                      
                     //- Detect the max/min crank angles of current engine phase
                     #include "detectEnginePhaseRangesTwoStrokes.H"
+                    
+                    if(gasInjection)
+                    {
+                        //- Detect if injection is active
+                        #include "detectInjectionPhaseTwoStrokes.H"
+                        
+                        if(injectorMeshes)
+                        {
+                            //- Update the max/min crank angles of current engine phase considering injection
+                            #include "enginePhaseRangesWithInjectionTwoStrokes.H"
+                        }
+                    }
                 }
                 else
                 {
@@ -371,6 +420,18 @@ int main(int argc, char *argv[])
                     
                     //- Detect the max/min crank angles of current engine phase
                     #include "detectEnginePhaseRanges.H"
+                    
+                    if(gasInjection)
+                    {
+                        //- Detect if injection is active
+                        #include "detectInjectionPhase.H"
+                        
+                        if(injectorMeshes)
+                        {
+                            //- Update the max/min crank angles of current engine phase considering injection
+                            #include "enginePhaseRangesWithInjection.H"
+                        }
+                    }
                 }
                 
                 word angleTime = angle;

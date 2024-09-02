@@ -44,6 +44,11 @@ else
 
     string currPhaseName = word(enginePhaseName[currentPhase]);
     
+    if(gasInjection && injectorMeshes && injPhase)
+    {
+        currPhaseName = currPhaseNameWithInjection;
+    }
+    
     bool debug = false; //REMOVE when embedded as terminal entry to the utility
     bool writeOnlyCommands = false; //REMOVE when embedded as terminal entry to the utility  
     
@@ -53,15 +58,14 @@ else
     //- Read user-defined "snappyHexMeshDict", if available inside "system/meshControl/snappyHexMeshDict/" folder
     #include "readUserSnappyDicts.H"
     
-    if(lastSnappyTime > 0.0)
+    if((lastSnappyTime > 0.0) || (gasInjection && injectorMeshes && injPhase))
     {
         cmd = "cp system/meshControl/snappyHexMeshDict/"+userDefSnappyDict;
     
     }
     else
     {
-        cmd = "cp baseMesh/system/snappyDict/"+userDefSnappyDict;
-        
+        cmd = "cp baseMesh/system/snappyDict/"+userDefSnappyDict;        
     }
 
     cmd += " baseMesh/system/snappyHexMeshDict #"+angle;
@@ -313,6 +317,16 @@ if(ports)
     systemc(cmd);
 }
 
+
+if((currentPhase == COMPRESSION) && wedgeMesh)
+{
+    //- Run extrudeMesh
+    cmd = "extrudeMesh -case baseMesh #"+angle;
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+}
+
+
 // monto: renumber
 cmd = "renumberMesh -overwrite -case baseMesh";
 cmd += " #" + angle;
@@ -330,8 +344,27 @@ if((currentPhase != COMPRESSION) || ((currentPhase == COMPRESSION) && compressio
     systemc(cmd);
 */    
 //NEW VERSION ------>
-    cmd = "cp baseMesh/system/changeDict/changeDictionaryDict_"
-        + word(enginePhaseName[currentPhase]);
+
+    //- To be done always in case of injection, 
+    //  also if the mesh is not generated specifically for the injection process.
+    if(gasInjection && injPhase)
+    {
+        //- Create soft link to "baseMesh/system/changeDict" folder of "changeDictionaryDict_enginePhaseInjection" dictionary
+        cmd = "ln -s ../../../system/meshControl/changeDictionaryDict/changeDictionaryDict_"+currPhaseNameWithInjection+" ";
+        cmd += "baseMesh/system/changeDict/changeDictionaryDict_"+currPhaseNameWithInjection;
+        Info << "cmd = " << cmd << endl;
+        systemc(cmd);
+    }
+
+    cmd = "cp baseMesh/system/changeDict/changeDictionaryDict_";
+    if(gasInjection && injPhase)
+    {
+        cmd += currPhaseNameWithInjection;
+    }
+    else
+    {
+        cmd += word(enginePhaseName[currentPhase]);
+    }
     cmd += " baseMesh/system/changeDictionaryDict #"+angle;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
@@ -343,6 +376,7 @@ if((currentPhase != COMPRESSION) || ((currentPhase == COMPRESSION) && compressio
 //NEW VERSION <------   
 }
 
+
 /* //OLD VERSION
 cmd = "topoSet -case baseMesh ";
 cmd += " -dict system/topoDict/topoSetDict_"
@@ -353,16 +387,48 @@ systemc(cmd);
 //NEW VERSION ------>
 if(intakePorts || ports)
 {
-    cmd = "cp baseMesh/system/topoDict/ports/topoSetDict_"
-        + word(enginePhaseName[currentPhase]);
+    if(gasInjection && injectorMeshes && injPhase)
+    {
+        //- Create soft link to "baseMesh/system/topoDict/ports" folder of "topoSetDict_enginePhaseInjection" dictionary
+        cmd = "ln -s ../../../system/include/topoSetDict/ports/topoSetDict_"+currPhaseNameWithInjection+" ";
+        cmd += "baseMesh/system/topoDict/ports/topoSetDict_"+currPhaseNameWithInjection;
+        Info << "cmd = " << cmd << endl;
+        systemc(cmd);
+    }
+    
+    cmd = "cp baseMesh/system/topoDict/ports/topoSetDict_";
+    if(gasInjection && injectorMeshes && injPhase)
+    {
+        cmd += currPhaseNameWithInjection;
+    }
+    else
+    {
+        cmd += word(enginePhaseName[currentPhase]);
+    }
     cmd += " baseMesh/system/topoSetDict #"+angle;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
 }
 else
 {
-    cmd = "cp baseMesh/system/topoDict/topoSetDict_"
-        + word(enginePhaseName[currentPhase]);
+    if(gasInjection && injectorMeshes && injPhase)
+    {
+        //- Create soft link to "baseMesh/system/topoDict" folder of "topoSetDict_enginePhaseInjection" dictionary
+        cmd = "ln -s ../../../system/include/topoSetDict/topoSetDict_"+currPhaseNameWithInjection+" ";
+        cmd += "baseMesh/system/topoDict/topoSetDict_"+currPhaseNameWithInjection;
+        Info << "cmd = " << cmd << endl;
+        systemc(cmd);
+    }
+    
+    cmd = "cp baseMesh/system/topoDict/topoSetDict_";
+    if(gasInjection && injectorMeshes && injPhase)
+    {
+        cmd += currPhaseNameWithInjection;
+    }
+    else
+    {
+        cmd += word(enginePhaseName[currentPhase]);
+    }
     cmd += " baseMesh/system/topoSetDict #"+angle;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);
@@ -383,8 +449,25 @@ Info << "cmd = " << cmd << endl;
 systemc(cmd);
 */
 //NEW VERSION ------>
-cmd = "cp baseMesh/system/createDict/createPatchDict_"
-    + word(enginePhaseName[currentPhase]);
+
+if(gasInjection && injectorMeshes && injPhase)
+{
+    //- Create soft link to "baseMesh/system/createDict" folder of "createPatchDict_enginePhaseInjection" dictionary
+    cmd = "ln -s ../../../system/meshControl/createPatchDict/createPatchDict_"+currPhaseNameWithInjection+" ";
+    cmd += "baseMesh/system/createDict/createPatchDict_"+currPhaseNameWithInjection;
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+}
+    
+cmd = "cp baseMesh/system/createDict/createPatchDict_";
+if(gasInjection && injectorMeshes && injPhase)
+{
+    cmd += currPhaseNameWithInjection;
+}
+else
+{
+    cmd += word(enginePhaseName[currentPhase]);
+}
 cmd += " baseMesh/system/createPatchDict #"+angle;
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
@@ -511,5 +594,13 @@ cmd = "mv baseMesh/system/topoSetDict ";                //No need of still keepi
 cmd += "case"+angle+"/system/.";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
+
+if(wedgeMesh)
+{
+    cmd = "cp baseMesh/system/extrudeMeshDict ";        //FOR NOW --> copy only the link, because the extrudeMeshDict is common for all meshes
+    cmd += "case"+angle+"/system/.";
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+}
 
 //////////////////////////////////////////////////////////////////////

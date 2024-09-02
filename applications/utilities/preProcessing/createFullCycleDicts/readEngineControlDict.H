@@ -50,3 +50,16 @@ Switch createBafflesBeforeMeshMotion(engineControlDict.lookupOrDefault("createBa
 
 //- What is the folder name of the initial "default" case?
 word initialCase = engineControlDict.lookup("initialCase");
+
+
+//- Do you want a wedge mesh during the "compression" phase?
+Switch wedgeMesh(engineControlDict.lookupOrDefault("wedgeMesh",false));
+
+
+
+// * * Injection process * * //
+
+#include "readInjectorFeatures.H"
+
+
+

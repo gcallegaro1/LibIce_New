@@ -248,6 +248,12 @@ int main(int argc, char *argv[])
         "check the topological sets after the meshTest"
     );
     
+    argList::addBoolOption
+    (
+        "injectorMeshesTest",
+        "check the mesh with the injector (available only when 'enginePhase' option is selected)"
+    );
+    
     argList::addOption
     (
         "crankAngle",
@@ -300,6 +306,13 @@ int main(int argc, char *argv[])
         "check if any portsMeshTest is already created and keep it if still valid (available only for cases with ports)"
     );
     
+    argList::addOption
+    (
+        "additionalSTLSurf",
+        "wordList",
+        "list of names of additional STL files needed for the mesh generation '(nameSTL1 nameSTL2)'"
+    );
+    
 
     
     #include "setRootCase.H"
@@ -311,11 +324,25 @@ int main(int argc, char *argv[])
     const bool debug  = args.optionFound("debug");
     const bool meshTest  = args.optionFound("meshTest");
     const bool topoSetTest  = args.optionFound("topoSetTest");
+    const bool injectorMeshesTest  = args.optionFound("injectorMeshesTest");
     const bool testMeshMotion  = args.optionFound("testMeshMotion");
     const bool writeOnlyCommands  = args.optionFound("writeOnlyCommands");
     const bool moveEngineTopoMeshTMM  = args.optionFound("moveEngineTopoMesh");
     const bool createBafflesTest  = args.optionFound("createBafflesTest");
     const bool preservePortsMesh  = args.optionFound("preservePortsMesh");
+    const bool additionalSTLSurf  = args.optionFound("additionalSTLSurf");
+    
+    //- Read additional STL surfaces names, if provided
+    DynamicList<word> additionaSTLSurfNames(0);
+    
+    if(additionalSTLSurf)
+    {
+        List<word> readSTLNames;
+        args.optionReadIfPresent("additionalSTLSurf", readSTLNames);
+        additionaSTLSurfNames.append(readSTLNames);
+        
+        Info<< "---> Read the following STL names to use for mesh generation: " << additionaSTLSurfNames << endl;
+    }
     
     
     // need to immediately inizialize time-step and end time for mesh motion 
@@ -391,6 +418,15 @@ int main(int argc, char *argv[])
     scalar minCALimitCurrPhase = -1.0;
     scalar maxCALimitCurrPhase = -1.0;    
     
+    //-- Injection process
+    
+    bool    injPhase(false);
+    
+    scalar  SOI = 0;
+    scalar  EOI = 0;
+    
+    string currPhaseNameWithInjection;
+    
     if(calcValvesOpenClose)//REMOVE ASAP!!
     {
         #include "calcValvesOpenClose.H"                //Calculate EVO,EVC,IVO,IVC from valvesLift laws //NEW
@@ -406,9 +442,29 @@ int main(int argc, char *argv[])
     
     #include "rescaleEnginePhases.H" //Rescale engine phases whithin 0-720 interval
     
+    //-- Injection process
+    
+    if(gasInjection)
+    {
+        if(calcInjectionStartEnd)
+        {
+            #include "calcInjectionStartEnd.H"                //Calculate SOI and EOI from injection profile
+            //#include "updateDictsWithCalcInjectionStartEnd.H" //Write SOI and EOI on engineControlDict //<------COMMENTED CHECK IF USEFUL <-----
+        }
+        else
+        {
+            SOI = readScalar(engineControlDict.lookup("SOI"));
+            EOI = readScalar(engineControlDict.lookup("EOI"));
+        }
+        
+        #include "rescaleInjectionStartEnd.H" //Rescale SOI and EOI whithin 0-720 interval
+    }
+    
     // * * * * *  2-strokes engine  * * * * * * //
     
     #include "twoStrokesEnginePhases.H"
+
+    #include "twoStrokesInjectionStartEnd.H"
     
     // * * * * * * * * * * * * * * * * * * * * //
      
@@ -515,6 +571,12 @@ int main(int argc, char *argv[])
                 #include "mergeMeshTestWithPortsMeshTest.H"
             }
             
+            //- Create the test mesh of wedge type
+            if(wedgeMesh)
+            {
+                #include "createWedgeMeshTest.H"              
+            }
+            
             //- Create the topoSet check
             if(topoSetTest)
             {
@@ -566,6 +628,19 @@ int main(int argc, char *argv[])
                         << "    exhaust" << nl
                         << "    compression" << nl << nl
                         << exit(FatalError);
+            }
+            
+            
+            //- Activate the injection phase, in case a different mesh should be tested
+            //  (e.g.: a mesh with the internal part of the injector)
+            if(injectorMeshesTest)
+            {
+                injPhase = true;
+                currPhaseNameWithInjection = word(enginePhaseName[currentPhase])+"Injection";
+            }
+            else
+            {
+                currPhaseNameWithInjection = word(enginePhaseName[currentPhase]);
             }
             
             
@@ -645,6 +720,12 @@ int main(int argc, char *argv[])
             {
                 #include "mergeMeshTestWithPortsMeshTest.H"
             }      
+            
+            //- Create the test mesh of wedge type
+            if(wedgeMesh)
+            {
+                #include "createWedgeMeshTest.H"              
+            }
             
             //- Create the topoSet check
             if(topoSetTest)

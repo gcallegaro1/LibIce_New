@@ -140,6 +140,51 @@ if(parallelRun)
                 << "dunno what to do" << endl
                 << exit(FatalError);
     }
+    
+    if(gasInjection)
+    {
+        #include "orderInjectionStartEnd.H"
+        #include "orderInjectionStartEndTwoStrokes.H"
+        #include "orderEndTime.H"
+        
+        if(injPhase)
+        {
+            if(ordFEndTime > ordEOI)
+            {
+                if(ordFEndTime > ordEOI2)
+                {
+                    endTime = ordEOI2;
+                }
+                else
+                {
+                    if(ordFTime < ordSOI2)
+                    {
+                        endTime = ordEOI;
+                    }
+                }
+            }
+        }
+        else
+        {
+            if(ordFTime < ordSOI)
+            {
+                if(ordFEndTime > ordSOI)
+                {
+                    endTime = ordSOI;
+                }
+            }
+            else
+            {
+                if(ordFTime < ordSOI2)
+                {
+                    if(ordFEndTime > ordSOI2)
+                    {
+                        endTime = ordSOI2;
+                    }    
+                }        
+            }   
+        }
+    }
 
     while (endTime < iTime)
     {

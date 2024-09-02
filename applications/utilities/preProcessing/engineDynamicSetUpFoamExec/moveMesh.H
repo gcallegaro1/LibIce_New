@@ -56,6 +56,30 @@ if(parallelRun)
                 << "dunno what to do" << endl
                 << exit(FatalError);
     }
+    
+    if(gasInjection)
+    {
+        #include "orderInjectionStartEnd.H"
+        #include "orderEndTime.H"
+        
+        if(injPhase)
+        {
+            if(ordFEndTime > ordEOI)
+            {
+                endTime = ordEOI;
+            }
+        }
+        else
+        {
+            if(ordFTime < ordSOI)
+            {
+                if(ordFEndTime > ordSOI)
+                {
+                    endTime = ordSOI;
+                }
+            }  
+        }     
+    }
 
     while (endTime < iTime)
     {
@@ -66,10 +90,13 @@ if(parallelRun)
     cmd += " -writeInterval 100"; // not required to write any output
     cmd += " # " + method;
 
+    Info << "cmd = " << cmd << endl;
     systemc(cmd);
 
+    
     cmd = "rm -rf case"+angle+"/processor* #"+method;
 
+    Info << "cmd = " << cmd << endl;
     systemc(cmd);
 }
 else

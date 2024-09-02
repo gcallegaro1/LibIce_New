@@ -15,6 +15,26 @@ else
 string currPhaseSTLName = word(enginePhaseName[currentPhaseToSTLCopy])+".stl";
 string currPhaseName = word(enginePhaseName[currentPhase]);
 
+
+//- Handle STL name if new geometries have to be meshed with a gas injection, if present
+if(gasInjection && injectorMeshes)
+{
+    string currPhaseNameWithInjectionToSTLCopy;
+    
+    if(injPhase)
+    {
+        currPhaseNameWithInjectionToSTLCopy = word(enginePhaseName[currentPhaseToSTLCopy])+"Injection";
+        
+        Info<< nl << "    Meshes during injection generated with '"+currPhaseNameWithInjectionToSTLCopy+".stl' file" << endl;
+    }
+    else
+    {
+        currPhaseNameWithInjectionToSTLCopy = word(enginePhaseName[currentPhaseToSTLCopy]);
+    }
+    
+    currPhaseSTLName = currPhaseNameWithInjectionToSTLCopy+".stl"; 
+}
+
 if(debug)
 {
     Info<< "--------------------------------" << endl;

@@ -1,105 +1,32 @@
-// - move STL points
+// * * * Move STL points
 
-label nLifts(0);  //int(maxDisplacement/displacementStep);
+//-- Preliminary definitions
 
-OStringStream sLiftS;
-
-fileName outStlName;
-
-word sLift;
-
-List<vector> pistonDisplacement(0);
-
-List<vector> valveDisplacement(3);
-
-List<scalarField> lift(2);
-
-// store indexes of the patches to move
-List<labelList> patchIndexList(3);
-
-graph liftProfileIntake
-(
-    "theta",
-    "lift",
-    "intake",
-    intakeLifts
-);
-
-graph liftProfileExhaust
-(
-    "theta",
-    "lift",
-    "intake",
-    exhaustLifts
-);
-
-
+label nLifts(0);                            //- N. of lifts to handle (hence of STL to move and write)
 nLifts = crankAngles.size();
 
-pistonDisplacement.resize(nLifts);
+
+OStringStream sLiftS;                       //- Output stream to handle crank-angle name for STL writing          
+word sLift;
 
 
-forAll(crankAngles, crankI)
-{
-    scalar dispIntake =
-        convertToMeters
-       *(
-            displacement
-            (
-                crankAngles[crankI],
-                liftProfileIntake
-            )
-            - intakeMinLift
-        );
-
-    dispIntake *= pos(dispIntake);
-    
-    lift[INTAKE].append
-    (
-        dispIntake
-
-    );
-
-    scalar dispExhaust =
-        convertToMeters
-       *(
-           displacement
-           (
-               crankAngles[crankI],
-               liftProfileExhaust
-           )
-           - exhaustMinLift
-       );
-
-    dispExhaust *= pos(dispExhaust);
-    
-    lift[EXHAUST].append
-    (
-        dispExhaust
-    );
-
-    Info << "lift[INTAKE] = " << lift[INTAKE] << endl;
-    Info << "lift[EXHAUST] = " << lift[EXHAUST] << endl;
-
-}
+fileName outStlName;                        //- Name of moved STL surface
 
 
-forAll(crankAngles,thetaI)
-{
-    const scalar theta = runTime.degToTime(crankAngles[thetaI]);
-    runTime.setTime(theta,thetaI);
-    //vector cylinderAxis = valveAxis[patchNameForNormal.size()-1];
-    pistonDisplacement[thetaI]=
-        //(runTime.pistonPosition(theta)-runTime.clearance().value())
-        (runTime.pistonPosition(crankAngles[thetaI])-runTime.clearance().value())
-       *(-cylinderAxis);    //fioccmar         -runTime.clearance().value()
-}
+
+//-- Define lists
+
+List<vector> pistonDisplacement(nLifts);                        //- N. of piston displacements to handle (hence of STL to move and write) //<<<<< WARNING: modify name with "pistonDisplacements"
+List<scalarField> lift(patchNameForNormal.size()-1);            //- N. of displacements to handle for each item, which is NOT a piston (hence of STL to move and write) //<<<<< WARNING: modify name with "itemsLifts"
+List<vector> valveDisplacement(patchNameForNormal.size());      //- List of components that need to be moved. First 3 elements will be: 0=intake valve; 1=exhaustValve; 2=piston.
+                                                                //  Then, all other additional generic moving components. //<<<<< WARNING: modify name with "itemsDisplacements"
+                                                                
+List<labelList> patchIndexList(patchNameForNormal.size());      //- List of labelLists for the patches to move of each item. First 3 elements will be: 0=intake valve; 1=exhaustValve; 2=piston.
+                                                                //  Then, all other additional generic moving components.
 
 
-// build a PtrList to the n. surfaces (n=nLifts)
-PtrList<triSurface> triSurfacePtrList(nLifts);
-
-PtrList<pointField> pointFieldPtrList(nLifts);
+PtrList<triSurface> triSurfacePtrList(nLifts);                  //- PtrList to the N. of crank-angles to handle in terms of movement (hence of STL surfaces to write, one per each crank-angle)
+PtrList<pointField> pointFieldPtrList(nLifts);                  //- PtrList to the N. of crank-angles to handle in terms of movement (hence of STL surfaces to write, one per each crank-angle)
 
 forAll(triSurfacePtrList, liftI)
 {
@@ -122,77 +49,235 @@ forAll(triSurfacePtrList, liftI)
     );
 }
 
-for(label k=0; k<patchesToMove.size(); k++)
+
+
+PtrList<graph> componentsLiftsGraphs(patchNameForNormal.size()-1);  //- Lift profiles as graph files. First 2 elements will be: 0=intake valve; 1=exhaustValve.
+                                                                    //  Then, all other additional generic moving components.
+List<word> componentsLiftsNames(patchNameForNormal.size()-1);       //- Names of components to move, except "piston". First 2 elements will be: 0=intakeValve; 1=exhaustValve.
+                                                                    //  Then, all other additional generic moving components.
+
+
+forAll(componentsLiftsGraphs, itemI)
 {
-    patchIndexList[k].setSize(patchesToMove[k].size(),-1);
-
-    //Info<< "patchIndexList[" << k << "] = "
-    //    << patchIndexList[k].size() << endl;
-
-    forAll(combinedSurf.patches(), patchi)
+    word graphName = "none";
+    
+    if(itemI == 0)
     {
-        forAll(patchesToMove[k], i)
-        {
-            if(patchesToMove[k][i] == combinedSurf.patches()[patchi].name())
-            {
-                Info << "Moving patch: " << patchesToMove[k][i] << endl;
-                patchIndexList[k][i]=patchi;
-            }
-        }
+        //- Intake valve
+        graphName = "intakeValve";
     }
-    Field<int> check(patchIndexList[k]);
-    if (min(check) < 0)
+    else if(itemI == 1)
     {
-        FatalErrorIn("moveSTLPoints.H") << nl
-            << "Not all patches to move have been found. "
-            << "Check definition" << endl
-            << exit(FatalError);
+        //- Exhaust valve
+        graphName = "exhaustValve";
+    }
+    else
+    {
+        //- I-th item
+        graphName = componentsToMoveNameList[itemI-2];
     }
     
+    componentsLiftsGraphs.set
+    (
+        itemI,
+        new graph
+        (
+            "theta",
+            "lift",
+            graphName,
+            componentsLifts[itemI]()
+        )
+    );
+    
+    componentsLiftsNames[itemI] = graphName;
 }
 
 
-Info << endl;
+// * * * * * * * Get items displacements * * * * * * * * * //
 
-// Construct new surface mesh
+
+forAll(crankAngles, crankI)
+{
+
+    //- First, loop over all non-piston items. 
+    //  First 2 elements will be: 0=intake valve; 1=exhaustValve.
+    
+    forAll(componentsLiftsGraphs, itemI)
+    {
+        scalar itemIDisp =
+                            convertToMeters
+                           *(
+                                displacement
+                                (
+                                    crankAngles[crankI],
+                                    componentsLiftsGraphs[itemI]
+                                )
+                                - componentsMinLifts[itemI]
+                            ); 
+                            
+        Info << "Before pos: " << itemIDisp << endl;//REMOVE
+        itemIDisp *= pos(itemIDisp);
+        Info << "After pos: " << itemIDisp << endl; //REMOVE
+        
+        //- Append itemI displacement at crankI 
+        lift[itemI].append(itemIDisp);
+    }
+    
+    
+
+    //- Then, handle the piston    
+    const scalar theta = runTime.degToTime(crankAngles[crankI]);
+    runTime.setTime(theta,crankI);
+    
+    pistonDisplacement[crankI] =
+                                (runTime.pistonPosition(crankAngles[crankI])-runTime.clearance().value())
+                               *(-cylinderAxis);
+}
+
+
+Info << "crankAngles = " << crankAngles << endl;
+Info << "pistonDisplacement = " << pistonDisplacement << endl;
+forAll(lift, itemI)
+{
+    Info << "lift[" << componentsLiftsNames[itemI] << "] = " << lift[itemI] << endl;
+}
+
+
+// * * * * Get list of indexes of patches to move * * * * * * //
+
+
+forAll(patchesToMove, itemI)
+{
+    //-- Get item name
+    word itemIName = "none";
+    
+    if(itemI == 0)
+    {
+        //- Intake valve
+        itemIName = "intakeValve";
+    }
+    else if(itemI == 1)
+    {
+        //- Exhaust valve
+        itemIName = "exhaustValve";
+    }
+    else if(itemI == 2)
+    {
+        //- Piston
+        itemIName = "piston";
+    }
+    else
+    {
+        //- I-th item
+        itemIName = componentsToMoveNameList[itemI-3];
+    }
+    
+    
+    //-- Get item patches to move indexes
+    patchIndexList[itemI].setSize(patchesToMove[itemI].size(),-1);
+    
+    forAll(combinedSurf.patches(), patchI)
+    {
+        forAll(patchesToMove[itemI], patchToMoveI)
+        {
+            if(patchesToMove[itemI][patchToMoveI] == combinedSurf.patches()[patchI].name())
+            {
+                Info << "Found moving patch: " << patchesToMove[itemI][patchToMoveI] << endl;
+                patchIndexList[itemI][patchToMoveI] = patchI;
+            }
+        }
+    }
+    
+    
+    //-- Check if all patches to move indexes have been found
+    Field<int> check(patchIndexList[itemI]);
+    
+    if (min(check) < 0)
+    {
+        FatalErrorIn("createEngineSTL/moveSTLPoints.H") << nl
+            << "Not all patches to move of item " << itemIName
+            <<" have been found. "
+            << "Check definition" << endl
+            << exit(FatalError);
+    }
+}
+
+
+// * * * * Create all deformed STL surfaces * * * * * * //
+
 forAll(pointFieldPtrList, liftI)
 {
-    Info << "crankAngles[liftI]: " << crankAngles[liftI] << endl;
+    Info << nl << "crankAngles[liftI]: " << crankAngles[liftI] << endl;
 
-    for(label k=0; k<patchesToMove.size(); k++)
+    forAll(patchesToMove, itemI)
     {
-        boolList moved(oldPoints.size(), false);
-
-        if (k<patchesToMove.size()-1)
+        //-- Get item name
+        word itemIName = "none";
+        
+        if(itemI == 0)
         {
-            // valve
-            // monto: no signs, for axis direction is already corrected. See
-            // comment on line 20 in calculateSurfaceNormals.H
-            valveDisplacement[k] = lift[k][liftI]*valveAxis[k];
-            
-            Info<< "valve lift[" << k << "] = "
-                << mag(valveDisplacement[k]) << " [mm]" << endl;
+            //- Intake valve
+            itemIName = "intakeValve";
+        }
+        else if(itemI == 1)
+        {
+            //- Exhaust valve
+            itemIName = "exhaustValve";
+        }
+        else if(itemI == 2)
+        {
+            //- Piston
+            itemIName = "piston";
         }
         else
         {
-            // piston
-            valveDisplacement[k] = pistonDisplacement[liftI];
-            Info<< "piston displacement[" << k << "] = "
-                << mag(valveDisplacement[k]) << " [mm]" << endl;
+            //- I-th item
+            itemIName = componentsToMoveNameList[itemI-3];
         }
-
-        forAll(patchIndexList[k], patchN)
+        
+        
+        //-- Move points of itemI
+        boolList moved(oldPoints.size(), false);
+        
+        if(itemI == 2)
+        {
+            //- Piston
+            valveDisplacement[itemI] = pistonDisplacement[liftI];
+            
+            Info << itemIName << " traslation[" << itemI << "] = "
+                 << mag(valveDisplacement[itemI]) << " [m]" << endl;
+        }
+        else
+        {
+            //- Intake/exhaust valves 
+            //  and all other itmes to move
+            
+            //- Modify label to jump piston position
+            label liftLabel = itemI;
+            
+            if(itemI > 2)
+            {
+                liftLabel -= 1;
+            }
+                        
+            //- Calculate points traslation
+            valveDisplacement[itemI] = lift[liftLabel][liftI]*valveAxis[itemI];
+            
+            Info << itemIName << " traslation[" << itemI << "] of lift[" << liftLabel << "] = "
+                 << mag(valveDisplacement[itemI]) << " [m]" << endl;
+        }
+        
+        forAll(patchIndexList[itemI], patchN)
         {
             forAll(labelledCombSurf, i)
             {
-                if(labelledCombSurf[i].region() == patchIndexList[k][patchN])
+                if(labelledCombSurf[i].region() == patchIndexList[itemI][patchN])
                 {
                     forAll(labelledCombSurf[i], j)
                     {
                         if(!moved[labelledCombSurf[i][j]])
                         {
-                            pointFieldPtrList[liftI][labelledCombSurf[i][j]] +=
-                                valveDisplacement[k];
+                            pointFieldPtrList[liftI][labelledCombSurf[i][j]] += valveDisplacement[itemI];
                             moved[labelledCombSurf[i][j]] = true;
                         }
                     }
@@ -200,7 +285,7 @@ forAll(pointFieldPtrList, liftI)
             }
         }
 
-        moved=false;
+        moved = false;
     }
 
     triSurface tempSurf
@@ -235,3 +320,5 @@ forAll(pointFieldPtrList, liftI)
 
 Info << endl;
 Info << "Move STL points terminated ... \n" << endl;
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * //

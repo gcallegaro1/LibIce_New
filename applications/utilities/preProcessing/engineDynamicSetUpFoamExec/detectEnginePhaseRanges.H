@@ -49,7 +49,13 @@ else
             << exit(FatalError);
 }
 
-//REMPOVE OUTPUTS!! <----------
-Info << nl << "    ---> Current phase = " << word(enginePhaseName[currentPhase]) << endl;
-Info << "    ---> minCALimitCurrPhase = " << minCALimitCurrPhase << endl;
-Info << "    ---> maxCALimitCurrPhase = " << maxCALimitCurrPhase << nl << endl;
+
+if(!(gasInjection && injectorMeshes))
+{
+    //REMPOVE OUTPUTS!! <----------
+    Info << nl << "    ---> Current phase = " << word(enginePhaseName[currentPhase]) << endl;
+    Info << "    ---> minCALimitCurrPhase = " << minCALimitCurrPhase << endl;
+    Info << "    ---> maxCALimitCurrPhase = " << maxCALimitCurrPhase << nl << endl;
+}
+
+
