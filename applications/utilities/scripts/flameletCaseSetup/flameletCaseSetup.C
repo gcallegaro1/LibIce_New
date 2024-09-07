@@ -97,9 +97,19 @@ int main(int argc, char *argv[])
         tabulatedKinetics =  Switch(flameletControlDict.lookup("tabulatedKinetics"));
     }
 
+    Switch dualGasFuel(flameletControlDict.lookupOrDefault(("dualGasFuel"),false)); 
+    label nGasFlamelets = 0;    
+
+    if(dualGasFuel)
+    {
+        nGasFlamelets = readLabel(flameletControlDict.lookup("nGasFlamelets")); 
+    }
+
+
     {
 
         string cmd1 = "createFlameletCase -case " + args.path();
+        
         label iRun1 = runCommand(cmd1, test);
 
         if(iRun1 != 0)
@@ -109,6 +119,13 @@ int main(int argc, char *argv[])
         }
 
         string cmd2 = "createFlameletFields -case " + args.path();
+
+        if(dualGasFuel)
+        {
+            cmd2 += " -dualFuel";  
+        }
+        
+
         label iRun2 = runCommand(cmd2, test);
 
         if(iRun2 != 0)
@@ -129,6 +146,12 @@ int main(int argc, char *argv[])
         if(parallelSource)
         {
             string cmd1 = "mpirun -np " + Foam::name(nSubDomains) + " createFlameletFields -case " + args.path() + " -parallel";
+
+            if(dualGasFuel)
+            {
+                cmd1 += " -dualFuel";  
+            }
+
             label iRun1 = runCommand(cmd1, test);
 
             if(iRun1 != 0)
@@ -173,6 +196,18 @@ int main(int argc, char *argv[])
             for(label nf = 0; nf < nFlamelets; nf++)
             {
                 string cmd4 = "setFlameletFieldsRegion -case " + args.path() + " -singleFlamelet " + Foam::name(nf);
+                label iRun4 = runCommand(cmd4, test);
+
+                if(iRun4 != 0)
+                {
+                    Info << "Error running\n" << cmd4 << "\nAborted" << endl;
+                    return 1;
+                }
+            }
+
+            for(label nf = nFlamelets; nf < nGasFlamelets; nf++)
+            {
+                string cmd4 = "setFlameletFieldsRegionDualFuel -case " + args.path() + " -singleFlamelet " + Foam::name(nf) + " -dualFuel";
                 label iRun4 = runCommand(cmd4, test);
 
                 if(iRun4 != 0)
@@ -234,6 +269,12 @@ int main(int argc, char *argv[])
         if(parallelRun)
         {
             string cmd5 = "decomposeFlamelets -case " + args.path() + " -nCores " + Foam::name(nSubDomains);
+
+            if(dualGasFuel)
+            {
+                cmd5 += " -dualFuel" ;
+            }            
+            
             label iRun5 = runCommand(cmd5, test);
 
             if(iRun5 != 0)

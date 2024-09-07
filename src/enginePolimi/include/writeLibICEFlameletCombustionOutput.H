@@ -238,8 +238,12 @@ if(!firstTimeStep)
     }
 }
 
+
 #ifdef _flameletCombustionModel
 
+    
+    #ifndef _dualFuelRIF
+    
     PtrList<scalarField> mass1InFlamelets(nFlamelets);
     forAll(mass1InFlamelets, mi)
     {
@@ -250,6 +254,21 @@ if(!firstTimeStep)
         );
     }
 
+    #else
+
+    PtrList<scalarField> mass1InFlamelets(nTotalFlamelets);
+    forAll(mass1InFlamelets, mi)
+    {
+        mass1InFlamelets.set
+        (
+            mi,
+            new scalarField(Y.size(), 0.0)
+        );
+    }
+
+    #endif
+
+    
     if(!firstTimeStep)
     {
         forAll(mass1InFlamelets, mi)
@@ -263,7 +282,11 @@ if(!firstTimeStep)
     }
 
 
+    #ifndef _dualFuelRIF
     scalarField rohrInFlamelet(nFlamelets, 0);
+    #else
+    scalarField rohrInFlamelet(nTotalFlamelets, 0);
+    #endif
 
     forAll(mass1InFlamelets, nf)
     {
@@ -274,6 +297,7 @@ if(!firstTimeStep)
     }
 
 #endif
+
 
 
 
@@ -334,9 +358,11 @@ label outputSpeciesSize = 0;
 
 #if (defined(_flameletCombustionModel) || defined(_sparkIgnitionModel)) 
 
+Info << "pre virtualFuel" << endl;
 
 if(!virtualFuel)
 {
+
     #ifdef _flameletCombustionModel
         scalar totMol = 0.0;
 

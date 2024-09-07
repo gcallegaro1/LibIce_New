@@ -157,7 +157,7 @@ Info << "setting flamelets END" << endl;
 
 Info << "Flamelet summary" << endl;
 
-forAll(Fi, kk)
+for(label kk = 0; kk < nFlamelets; kk++)
 {
 
     if(activeFlamelets[kk])

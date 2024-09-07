@@ -89,6 +89,16 @@ int main(int argc, char *argv[])
 
     labelList nFlameletsPerInjector(flameletControlDict.lookup("nFlameletsPerInjector"));
 
+    Switch dualGasFuel(flameletControlDict.lookupOrDefault(("dualGasFuel"),false)); 
+    label nGasFlamelets = 0;    
+
+    if(dualGasFuel)
+    {
+        nGasFlamelets = readLabel(flameletControlDict.lookup("nGasFlamelets")); 
+    }
+    
+
+
     // copy constant and system from caseToClone
     {
         Info << "copying constant and system directories from " << caseToClone << endl;
@@ -336,7 +346,6 @@ int main(int argc, char *argv[])
                 return 1;
             }
 
-
             string cmd5 = "sed -i 's/flameletRegion0/flameletRegion"+Foam::name(kk) + "/' " + args.path()+"/constant/flamelet"+Foam::name(kk)+"Properties";
             label iRun5 = runCommand(cmd5, test);
             if(iRun5 != 0)
@@ -347,6 +356,63 @@ int main(int argc, char *argv[])
 
         }
     }
+    
+    // dual fuel
+    
+    if(dualGasFuel)
+    {
+
+        word templateCaseName(flameletControlDict.lookup("flameletGasCase"));
+    
+        for(label kk = sum(nFlameletsPerInjector); kk < sum(nFlameletsPerInjector)+nGasFlamelets; kk++)
+        {
+                            
+            string cmd1 = "cp -r " + templateCaseName + "/flameletRegion0 " + args.path() + "/" + Foam::name(sourceTime) + "/flameletRegion" + Foam::name(kk);
+//            string cmd1 = "cp -r " + templateCaseName + "/flameletRegion0 " + args.path() + "/" + Foam::name(sourceTime) + "/flameletRegion" + Foam::word(kk);
+            label iRun1 = runCommand(cmd1, test);
+            if(iRun1 != 0)
+            {
+                Info << "Error running\n" << cmd1 << "\nAborted" << endl;
+                return 1;
+            }
+
+            string cmd2 = "cp -r " + templateCaseName + "/constant/flameletRegion0 " + args.path() + "/" + "constant" + "/flameletRegion" + Foam::name(kk);
+            label iRun2 = runCommand(cmd2, test);
+            if(iRun2 != 0)
+            {
+                Info << "Error running\n" << cmd1 << "\nAborted" << endl;
+                return 1;
+            }
+
+            string cmd3 = "cp -r " + templateCaseName + "/system/flameletRegion0 " + args.path() + "/" + "system" + "/flameletRegion" + Foam::name(kk);
+            label iRun3 = runCommand(cmd3, test);
+            if(iRun3 != 0)
+            {
+                Info << "Error running\n" << cmd3 << "\nAborted" << endl;
+                return 1;
+            }
+
+            string cmd4 = "cp -r " + templateCaseName + "/constant/flamelet0Properties " + args.path() + "/" + "constant"
+                            + "/flamelet" + Foam::name(kk) + "Properties";
+            label iRun4 = runCommand(cmd4, test);
+            if(iRun4 != 0)
+            {
+                Info << "Error running\n" << cmd4 << "\nAborted" << endl;
+                return 1;
+            }
+
+
+            string cmd5 = "sed -i 's/flameletRegion0/flameletRegion"+Foam::name(kk) + "/' " + args.path()+"/constant/flamelet"+Foam::name(kk)+"Properties";
+            label iRun5 = runCommand(cmd5, test);
+            if(iRun5 != 0)
+            {
+                Info << "Error running\n" << cmd5 << "\nAborted" << endl;
+                return 1;
+            }
+
+        }
+    }    
+
 
 
     Info<< "End\n" << endl;

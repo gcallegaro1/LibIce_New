@@ -215,7 +215,10 @@ void attackFlameletInteraction::computeInteraction
 
             for(label kk = 0; kk < nf; kk++)
             {
-                deltaY += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (Ystart[kk][ns] - Ystart[ll][ns])*deltaT;
+                //deltaY += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (Ystart[kk][ns] - Ystart[ll][ns])*deltaT;
+                deltaY += (Ystart[kk][ns] - Ystart[ll][ns]) + (Ystart[ll][ns] - Ystart[kk][ns])*exp(-Q_[ll][kk]/(tau_[ll][kk]+SMALL) * deltaT);
+
+
             }
             volScalarField::Internal& Yfi = Yf[ns];
             scalarField& Yfii = Yfi;
@@ -234,7 +237,8 @@ void attackFlameletInteraction::computeInteraction
 
         for(label kk = 0; kk < nf; kk++)
         {
-            deltah += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (hStart[kk] - hStart[ll])*deltaT;
+            //deltah += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (hStart[kk] - hStart[ll])*deltaT;
+            deltah += (hStart[kk] - hStart[ll]) + (hStart[ll] - hStart[kk])*exp(-Q_[ll][kk]/(tau_[ll][kk]+SMALL) * deltaT);
         }
 
         volScalarField::Internal& hfi = hf;

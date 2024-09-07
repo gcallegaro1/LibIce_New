@@ -7,8 +7,11 @@ if
 {
 
 
-
+    #ifdef _dualFuelRIF
+    for(label curFile = 0; curFile < nTotalFlamelets; curFile++)
+    #else       
     for(label curFile = 0; curFile < nFlamelets; curFile++)
+    #endif
     {
         if
         (
@@ -21,9 +24,17 @@ if
 
 }
 
+#ifdef _dualFuelRIF
+scalarField maxTFlamelet(nTotalFlamelets, 0);
+#else       
 scalarField maxTFlamelet(nFlamelets, 0);
+#endif
 
+#ifdef _dualFuelRIF
+for(label nf = 0; nf < nTotalFlamelets; nf++)
+#else
 for(label nf = 0; nf < nFlamelets; nf++)
+#endif
 {
 
     const volScalarField& Tf = flamelets[nf]().thermo().T();
@@ -43,7 +54,11 @@ if
 
 
 
+    #ifdef _dualFuelRIF
+    for(label curFile = 0; curFile < nTotalFlamelets; curFile++)
+    #else
     for(label curFile = 0; curFile < nFlamelets; curFile++)
+    #endif
     {
 
 /*

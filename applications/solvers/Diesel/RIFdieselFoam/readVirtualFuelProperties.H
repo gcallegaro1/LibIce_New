@@ -1,6 +1,8 @@
     Switch virtualFuel(chemistryProperties.lookupOrDefault("virtualFuel", false));
     wordList outputSpecies(0);
 
+    #ifndef _dualFuelRIF
+    
     if(virtualFuel)
     {
 
@@ -9,9 +11,12 @@
         outputSpecies = wordList(chemistryProperties.lookup("outputSpeciesForVirtualFuel"));
     }
 
+    #endif
     labelList outputSpeciesIndex(outputSpecies.size(), -1);
 
     wordList flameletNames = flamelets[0]().flameletSpecies();
+
+    #ifndef _dualFuelRIF
 
     forAll(flameletNames, kk)
     {
@@ -34,9 +39,12 @@
             }
         }
     }
-
+    
+    #endif
 
     PtrList<volScalarField> Youtput(0);
+
+    #ifndef _dualFuelRIF
 
     if(fLibrary->outputSpecies().size() == 0)
     {
@@ -101,4 +109,6 @@
         YtempOutput[ns] = 0.0;
         YtempOutput[ns].correctBoundaryConditions();
     }
+
+    #endif
 

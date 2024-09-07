@@ -177,7 +177,8 @@
 
 
     }
-
+    
+    #ifndef _dualFuelRIF
     {
         if(curFlameletIndex > 0)
         {
@@ -186,4 +187,5 @@
             Info << "Computing flamelet to flamelet interactions END" << endl;
         }
     }
+    #endif
 

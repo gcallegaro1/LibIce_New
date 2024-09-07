@@ -574,7 +574,8 @@
 
     }
 
-
+    
+    /*
 
     wordList rhozBoundaryTypes(Z.boundaryField().size());
 
@@ -601,6 +602,7 @@
     rhoZ.correctBoundaryConditions();
 
     //fields.add(rhoZ);
+    */
 
     #include "check2DSprayCase.H"
 

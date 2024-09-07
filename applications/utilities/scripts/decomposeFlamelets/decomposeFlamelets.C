@@ -72,6 +72,13 @@ int main(int argc, char *argv[])
         "displays only the commands but does not run them"
     );
 
+
+    argList::addBoolOption
+    (
+        "dualFuel",
+        "initialize dualFuel data"
+    );
+
     argList::validOptions.insert("nCores", "number of cores for decomposition");
     
 #   include "setRootCase.H"
@@ -98,6 +105,14 @@ int main(int argc, char *argv[])
 
     }
 
+    const bool dualFuel  = args.optionFound("dualFuel");
+
+    label nGasFlamelets = 0;
+    if(dualFuel)
+    {
+        nGasFlamelets = readLabel(flameletControlDict.lookup("nGasFlamelets"));    
+    }    
+    
     if(parallelRun)
     {
     
@@ -133,7 +148,7 @@ int main(int argc, char *argv[])
             label iRun2 = runCommand(cmd2, test);
         }
 
-        for(label kk = 0; kk < nFlamelets; kk++)
+        for(label kk = 0; kk < nFlamelets+nGasFlamelets; kk++)
         {
 
             

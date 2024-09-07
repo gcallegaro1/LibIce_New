@@ -97,6 +97,12 @@ int main(int argc, char *argv[])
         "initialize only a single flamelet"
     );
 
+    argList::addBoolOption
+    (
+        "dualFuel",
+        "initialize dualFuel data"
+    );
+
     #include "postProcess.H"
 
     #include "setRootCaseLists.H"
@@ -113,6 +119,8 @@ int main(int argc, char *argv[])
         Info<< "Only flamelet" << flameletToInialize << " will be initialized" << endl;
         allFlamelets = false;
     }
+
+    const bool dualFuel  = args.optionFound("dualFuel");
 
 
 
@@ -341,9 +349,17 @@ int main(int argc, char *argv[])
             );
 
             Info << "Stoichiometric mixture fraction is " << stoichMixtureFraction << endl;
-
-            combustionProperties.remove("stoichiometricMixtureFraction");
-            combustionProperties.add("stoichiometricMixtureFraction", stoichMixtureFraction);
+            
+            if(!dualFuel)
+            {
+                combustionProperties.remove("stoichiometricMixtureFraction");
+                combustionProperties.add("stoichiometricMixtureFraction", stoichMixtureFraction);
+            }
+            else
+            {
+                combustionProperties.remove("stoichiometricMixtureFractionFuel2");
+                combustionProperties.add("stoichiometricMixtureFractionFuel2", stoichMixtureFraction);
+            }
         }
 
 
@@ -564,8 +580,17 @@ int main(int argc, char *argv[])
 
             Info << "Stoichiometric mixture fraction is " << stoichMixtureFraction << endl;
 
-            combustionProperties.remove("stoichiometricMixtureFraction");
-            combustionProperties.add("stoichiometricMixtureFraction", stoichMixtureFraction);
+            if(!dualFuel)
+            {
+                combustionProperties.remove("stoichiometricMixtureFraction");
+                combustionProperties.add("stoichiometricMixtureFraction", stoichMixtureFraction);
+            }
+            else
+            {
+                combustionProperties.remove("stoichiometricMixtureFractionFuel2");
+                combustionProperties.add("stoichiometricMixtureFractionFuel2", stoichMixtureFraction);            
+            } 
+           
         }
 
 

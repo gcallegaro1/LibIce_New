@@ -39,9 +39,19 @@ int main(int argc, char *argv[])
 {
 
     timeSelector::addOptions();
+
+    argList::addBoolOption
+    (
+        "dualFuel",
+        "initialize dualFuel data"
+    );
+
+
 #   include "setRootCase.H"
 #   include "createTime.H"
 
+    const bool dualFuel  = args.optionFound("dualFuel");
+    
     // Get times list
     instantList timeDirs = timeSelector::select0(runTime, args);
 
@@ -67,7 +77,7 @@ int main(int argc, char *argv[])
         )
     );
 
-
+    
     if(!Pstream::parRun())
     {
         chemistryProperties.remove("nFlamelets");
@@ -75,6 +85,7 @@ int main(int argc, char *argv[])
 
         chemistryProperties.remove("nFlameletsPerInjector");
 //        chemistryProperties.add("nFlameletsPerInjector", nFlameletsPerInjector);
+        chemistryProperties.remove("nFlameletsFuel2");
 
         chemistryProperties.regIOobject::write();
 
@@ -92,11 +103,20 @@ int main(int argc, char *argv[])
         Info << flameletsPerInjector << endl;
 
         string command = "sed -i '/nFlamelets/ a " + flameletsPerInjector + " ' " + args.path() + "/constant/chemistryProperties";
+        Info << "Command 1 = " << command << endl;
         system(command);
+        
+        if(dualFuel)
+        {
+            
+            label nGasFlamelets = readLabel(flameletControlDict.lookup("nGasFlamelets"));
+            string nFlameletsFuel2 =  "nFlameletsFuel2 " + Foam::name(nGasFlamelets) + ";";
+            string command = "sed -i '/nFlameletsPerInjector/ a " + nFlameletsFuel2 + " ' " + args.path() + "/constant/chemistryProperties";
+            
+            system(command);
+        }
 
     }
-
-
 
     Info << "Creating Z field" << endl;
 

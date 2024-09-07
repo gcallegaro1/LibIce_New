@@ -423,7 +423,7 @@ void RIF::setInterpolationVectors()
             );
         }
 
-        YForPDF_.setSize(outputSpeciesIndexes_.size());
+        YForPDF_.setSize(Y_.size());
 
         forAll(YForPDF_, kk)
         {

@@ -1,6 +1,9 @@
+#ifdef _dualFuelRIF
+List<OFstream*> ChiFlameletPtr(nTotalFlamelets);
+#else
 List<OFstream*> ChiFlameletPtr(nFlamelets);
-
-for(label curFile = 0; curFile < nFlamelets; curFile++)
+#endif
+forAll(ChiFlameletPtr, curFile)
 {
     ChiFlameletPtr[curFile] = new OFstream(path+"/"+"ChiStMean"+Foam::name(curFile));
 }
@@ -34,9 +37,13 @@ Info    << "Average Cv is " << mixture.Cv(averageP, averageT) << " J/(kg K), Ave
         << mixture.W() << ", kg/kmol" << ", k is " << mixture.Cp(averageP, averageT)/mixture.Cv(averageP, averageT)
         << ", R = " << mixture.Cp(averageP, averageT)-mixture.Cv(averageP, averageT)   << endl;
 
+#ifdef _dualFuelRIF
+List<OFstream*> TFlameletPtr(nTotalFlamelets);
+#else
 List<OFstream*> TFlameletPtr(nFlamelets);
+#endif
 
-for(label curFile = 0; curFile < nFlamelets; curFile++)
+forAll(TFlameletPtr, curFile)
 {
     TFlameletPtr[curFile] = new OFstream(path+"/"+"TMaxFlamelet"+Foam::name(curFile));
 }

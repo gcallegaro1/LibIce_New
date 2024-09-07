@@ -49,8 +49,12 @@
  
 
     #ifdef _flameletCombustionModel
-
+        
+        #ifdef _dualFuelRIF
+        PtrList<scalarField> mass0InFlamelets(nTotalFlamelets);
+        #else
         PtrList<scalarField> mass0InFlamelets(nFlamelets);
+        #endif
         forAll(mass0InFlamelets, mi)
         {
             mass0InFlamelets.set
