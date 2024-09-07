@@ -13,10 +13,10 @@ if(twoDSpray)
 
 Info << "Total Fuel in current flamelet = " << totFuelIFuel2 << endl;
 
-Info << "Total Fuel in current flamelet = " << totFuelIFuel2 << ", total mass in the flamelet = " << flameletMass[curFlameletIndex] << endl;
+Info << "Total Fuel in current flamelet = " << totFuelIFuel2 << ", total mass in the flamelet = " << flameletMassDualFuel[curFlameletIndex] << endl;
 
 bool tryNewFlameletFuel2 = false;
-if(totFuelIFuel2/(flameletMass[curFlameletIndexFuel2-nFlamelets]+SMALL) > .999)
+if(totFuelIFuel2/(flameletMassDualFuel[curFlameletIndexFuel2-nFlamelets]+SMALL) > .999)
 {
     tryNewFlameletFuel2 = true;
 }
@@ -48,7 +48,7 @@ bool newFlameletFuel2 = false;
                 clonedFlamelet[curFlameletIndexFuel2] = true;
                 Info << "Flamelet " << curFlameletIndexFuel2  << " cloned" << endl;
             }
-            
+
             for(label curf = nFlamelets; curf < nTotalFlamelets; curf++)
             {
                 volScalarField::Boundary& Ii = Fi[curf].boundaryFieldRef();
@@ -63,10 +63,10 @@ bool newFlameletFuel2 = false;
                         Ii[nozzlePatchIndexes[idi]] = 0.0;
                     }
                     Fi[curf].correctBoundaryConditions();
-                }                                 
-            } 
-            
-            
+                }
+            }
+
+
         }
         else
         {
@@ -104,7 +104,7 @@ for(label kk = 0; kk < nTotalFlamelets-nFlamelets; kk++)
             totFuel *= scaleAngle;
         }
 
-        Info    << "Fuel 2, Flamelet " << kk+nFlamelets << ", mass = " << massInFlamelet << ", assigned mass = " << flameletMassDualFuel[kk] << ", w.f. = " 
+        Info    << "Fuel 2, Flamelet " << kk+nFlamelets << ", mass = " << massInFlamelet << ", assigned mass = " << flameletMassDualFuel[kk] << ", w.f. = "
                 << ", total fuel = " << totFuel << ", pct = " << massInFlamelet/(totFuel+SMALL) << ", added mass = " << addedMass
                 << ", Z conservation at " << totFuel/(addedMass+SMALL)*100. << "%" << endl;
 
