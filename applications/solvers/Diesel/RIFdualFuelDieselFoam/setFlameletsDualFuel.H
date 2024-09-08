@@ -84,7 +84,7 @@ bool newFlameletFuel2 = false;
                         }
 
                     }
-                    If[curf].correctBoundaryConditions();
+                    //If[curf].correctBoundaryConditions();
                 }
             }
         }
