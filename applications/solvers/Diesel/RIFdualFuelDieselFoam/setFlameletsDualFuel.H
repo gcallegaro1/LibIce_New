@@ -60,7 +60,7 @@ bool newFlameletFuel2 = false;
                         Info << "Fuel 2: setting inlet patch " << mesh.boundary()[nozzlePatchIndexes[idi]].name()
                                 << " to 1.0 for flamelet " << curf << endl;
 
-                        if(isA<fixedValueFvPatchScalarField>(If[nozzlePatchIndexes[idi]]))
+                        if(isA<fixedValueFvPatchScalarField>(Fi[nozzlePatchIndexes[idi]]))
                         {
                             fixedValueFvPatchScalarField& iff  =  dynamic_cast<fixedValueFvPatchScalarField&>(Ii[nozzlePatchIndexes[idi]]);
                             //const ConeInjection<CloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<CloudType>&>(cdb.injectors()[injectorI]);
@@ -76,7 +76,7 @@ bool newFlameletFuel2 = false;
                         Info << "Fuel 2: setting inlet patch " << mesh.boundary()[nozzlePatchIndexes[idi]].name()
                                 << " to 0.0 for flamelet " << curf << endl;
 
-                        if(isA<fixedValueFvPatchScalarField>(If[nozzlePatchIndexes[idi]]))
+                        if(isA<fixedValueFvPatchScalarField>(Fi[nozzlePatchIndexes[idi]]))
                         {
                             fixedValueFvPatchScalarField& iff  =  dynamic_cast<fixedValueFvPatchScalarField&>(Ii[nozzlePatchIndexes[idi]]);
                             //const ConeInjection<CloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<CloudType>&>(cdb.injectors()[injectorI]);
