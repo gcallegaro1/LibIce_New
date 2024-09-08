@@ -60,7 +60,7 @@ bool newFlameletFuel2 = false;
                         Info << "Fuel 2: setting inlet patch " << mesh.boundary()[nozzlePatchIndexes[idi]].name()
                                 << " to 1.0 for flamelet " << curf << endl;
 
-                        if(isA<fixedValueFvPatchScalarField>(Fi[nozzlePatchIndexes[idi]]))
+                        if(isA<fixedValueFvPatchScalarField>(Ii[nozzlePatchIndexes[idi]]))
                         {
                             Info << "IS FIXED VALUE, 1.0" << endl;
                             fixedValueFvPatchScalarField& iff  =  dynamic_cast<fixedValueFvPatchScalarField&>(Ii[nozzlePatchIndexes[idi]]);
@@ -77,7 +77,7 @@ bool newFlameletFuel2 = false;
                         Info << "Fuel 2: setting inlet patch " << mesh.boundary()[nozzlePatchIndexes[idi]].name()
                                 << " to 0.0 for flamelet " << curf << endl;
 
-                        if(isA<fixedValueFvPatchScalarField>(Fi[nozzlePatchIndexes[idi]]))
+                        if(isA<fixedValueFvPatchScalarField>(Ii[nozzlePatchIndexes[idi]]))
                         {
                             Info << "IS FIXED VALUE, 0.0" << endl;
                             fixedValueFvPatchScalarField& iff  =  dynamic_cast<fixedValueFvPatchScalarField&>(Ii[nozzlePatchIndexes[idi]]);
