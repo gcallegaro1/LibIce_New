@@ -62,6 +62,7 @@ bool newFlameletFuel2 = false;
 
                         if(isA<fixedValueFvPatchScalarField>(Fi[nozzlePatchIndexes[idi]]))
                         {
+                            Info << "IS FIXED VALUE, 1.0" << endl;
                             fixedValueFvPatchScalarField& iff  =  dynamic_cast<fixedValueFvPatchScalarField&>(Ii[nozzlePatchIndexes[idi]]);
                             //const ConeInjection<CloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<CloudType>&>(cdb.injectors()[injectorI]);
                             iff = 1.0 ; //dimensionedScalar("zero", dimless, 1.0);
@@ -78,6 +79,7 @@ bool newFlameletFuel2 = false;
 
                         if(isA<fixedValueFvPatchScalarField>(Fi[nozzlePatchIndexes[idi]]))
                         {
+                            Info << "IS FIXED VALUE, 0.0" << endl;
                             fixedValueFvPatchScalarField& iff  =  dynamic_cast<fixedValueFvPatchScalarField&>(Ii[nozzlePatchIndexes[idi]]);
                             //const ConeInjection<CloudType>& refConeInjectorPlume =  dynamic_cast<const ConeInjection<CloudType>&>(cdb.injectors()[injectorI]);
                             iff = 0; // dimensionedScalar("zero", dimless, 0.0);
