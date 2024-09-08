@@ -33,7 +33,7 @@ bool newFlameletFuel2 = false;
 //      add a new flamelet
         curFlameletIndexFuel2++;
 
-        Info << "Adding a new flamelet, current flamelet index is " << curFlameletIndex  << ", nFlamelets = " << nFlamelets << endl;
+        Info << "Fuel 2: Adding a new flamelet, current flamelet index is " << curFlameletIndexFuel2  << ", nFlamelets = " << nFlameletsFuel2 << endl;
         newFlameletFuel2 = true;
 
         if(curFlameletIndexFuel2 < nFlameletsFuel2)
@@ -54,19 +54,27 @@ bool newFlameletFuel2 = false;
                 volScalarField::Boundary& Ii = Fi[curf].boundaryFieldRef();
                 forAll(nozzlePatchIndexes, idi)
                 {
-                    if(idi == curFlameletIndexFuel2)
+                    if(curf == curFlameletIndexFuel2)
                     {
+
+                        Info << "Fuel 2: setting inlet patch " << mesh.boundary()[nozzlePatchIndexes[idi]].name()
+                                << " to 1.0 for flamelet " << curf << endl;
+
                         Ii[nozzlePatchIndexes[idi]] = 1.0;
+
                     }
                     else
                     {
+
+                        Info << "Fuel 2: setting inlet patch " << mesh.boundary()[nozzlePatchIndexes[idi]].name()
+                                << " to 0.0 for flamelet " << curf << endl;
+
                         Ii[nozzlePatchIndexes[idi]] = 0.0;
+
                     }
-                    Fi[curf].correctBoundaryConditions();
+                    If[curf].correctBoundaryConditions();
                 }
             }
-
-
         }
         else
         {

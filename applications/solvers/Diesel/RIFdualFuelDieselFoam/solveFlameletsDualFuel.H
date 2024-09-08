@@ -42,7 +42,7 @@
         Info << "Flamelet: " << nf << ", max Z is = " << IfMaxZFuel2[nf] << endl;
     }
 
-    if((fvc::domainIntegrate(rho*Z).value()) > minFuelVap)
+    if((fvc::domainIntegrate(rho*ZGlobal).value()) > minFuelVap)
     {
         sdr[nFlamelets]().computeChiSt();
     }
@@ -101,8 +101,8 @@
                     }
                 }
             }
-            
-            /*            
+
+            /*
             if(runTime.value() < lastEOI)
             {
                 lastChiStBeforeEOI[nf] = ChiStMean[nf];
@@ -113,7 +113,7 @@
                 ChiStMean[nf] = lastChiStBeforeEOI[nf];
             }
             */
-            
+
             if(ChiStMean[nf] > ChiMax)
             {
                 ChiMax = ChiStMean[nf];
@@ -172,7 +172,7 @@
     }
 
     {
-        if(curFlameletIndex > 0)
+        if(curFlameletIndex >=0 && curFlameletIndexFuel2 >= 0)
         {
             Info << "Computing flamelet to flamelet interactions" << endl;
             interaction->computeInteraction(turbulence->k()(), turbulence->epsilon()(), mu, flameletInjectorAddressing);
