@@ -236,7 +236,7 @@ void attackTemperatureFlameletInteraction::computeInteraction
             }            
 
             hfii[celli] = mixture.Hs(1e5, Tf[celli]);                
-
+ 
         }
 
         flamelets_[ll]->thermo().correct();
