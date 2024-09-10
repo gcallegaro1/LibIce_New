@@ -61,7 +61,8 @@ attackFlameletInteraction::attackFlameletInteraction
     Q_(flamelets.size()),
     tau_(flamelets.size()),
     Cmix_(readScalar(dict.lookup("Cmix"))),
-    noInteractionInSameInjection_(dict.lookup("noInteractionInSameInjection"))
+    noInteractionInSameInjection_(dict.lookup("noInteractionInSameInjection")),
+    interactEnthalpy_(dict.lookup("interactEnthalpy"))
 {
 }
 
@@ -82,7 +83,9 @@ void attackFlameletInteraction::computeInteraction
 )
 {
     label nf = flamelets_.size();
+    
     PtrList<scalarField> phii(nf);
+
     forAll(phii, i)
     {
         phii.set
@@ -215,8 +218,8 @@ void attackFlameletInteraction::computeInteraction
 
             for(label kk = 0; kk < nf; kk++)
             {
-                //deltaY += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (Ystart[kk][ns] - Ystart[ll][ns])*deltaT;
-                deltaY += (Ystart[kk][ns] - Ystart[ll][ns]) + (Ystart[ll][ns] - Ystart[kk][ns])*exp(-Q_[ll][kk]/(tau_[ll][kk]+SMALL) * deltaT);
+                deltaY += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (Ystart[kk][ns] - Ystart[ll][ns])*deltaT;
+                //deltaY += (Ystart[kk][ns] - Ystart[ll][ns]) + (Ystart[ll][ns] - Ystart[kk][ns])*exp(-Q_[ll][kk]/(tau_[ll][kk]+SMALL) * deltaT);
 
 
             }
@@ -228,27 +231,68 @@ void attackFlameletInteraction::computeInteraction
     }
 
     // update enthalpy
+    
+    
 
     forAll(flamelets_, ll)
     {
-        volScalarField& hf = flamelets_[ll]->thermo().he();
-
-        scalarField deltah(hf.size(), 0.0);
-
-        for(label kk = 0; kk < nf; kk++)
+    
+        if(interactEnthalpy_)
         {
-            //deltah += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (hStart[kk] - hStart[ll])*deltaT;
-            deltah += (hStart[kk] - hStart[ll]) + (hStart[ll] - hStart[kk])*exp(-Q_[ll][kk]/(tau_[ll][kk]+SMALL) * deltaT);
+            volScalarField& hf = flamelets_[ll]->thermo().he();
+            
+            scalarField deltah(hf.size(), 0.0);
+
+            for(label kk = 0; kk < nf; kk++)
+            {
+                deltah += Q_[ll][kk]/(tau_[ll][kk]+SMALL) * (hStart[kk] - hStart[ll])*deltaT;
+                //deltah += (hStart[kk] - hStart[ll]) + (hStart[ll] - hStart[kk])*exp(-Q_[ll][kk]/(tau_[ll][kk]+SMALL) * deltaT);
+            }
+
+            volScalarField::Internal& hfi = hf;
+            scalarField& hfii = hf;
+            hfii += deltah;
+
+            flamelets_[ll]->thermo().correct();
+
         }
-
-        volScalarField::Internal& hfi = hf;
-        scalarField& hfii = hf;
-        hfii += deltah;
-
-        flamelets_[ll]->thermo().correct();
+        
 
     }
 
+    forAll(flamelets_, ll)
+    {
+    
+        if(!interactEnthalpy_)
+        {
+
+            PtrList<volScalarField>& Yf = flamelets_[ll]->Y();
+            volScalarField& hf = flamelets_[ll]->thermo().he();
+
+            volScalarField::Internal& hfi = hf;
+            scalarField& hfii = hfi;
+            
+            const volScalarField& Tf = flamelets_[ll]->thermo().T();
+            
+            forAll(hf, celli)
+            {
+            
+                gasHThermoPhysics mixture = 0.0 * flamelets_[ll]->gasProperties()[0];
+
+                forAll(Yf, ns)
+                {
+                    mixture += Yf[ns][celli]*flamelets_[ll]->gasProperties()[ns];                        
+                }            
+
+                hfii[celli] = mixture.Hs(1e5, Tf[celli]);                
+
+            }
+
+            flamelets_[ll]->thermo().correct();
+
+        }
+            
+    }
 
     // correct thermo
 

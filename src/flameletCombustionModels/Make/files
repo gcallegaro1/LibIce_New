@@ -43,6 +43,7 @@ flameletInteraction/pwi/pwiFlameletInteraction.C
 flameletInteraction/attackMicromixing/attackMicromixingFlameletInteraction.C
 flameletInteraction/pwiMicromixing/pwiMicromixingFlameletInteraction.C
 flameletInteraction/sequentialAttack/sequentialAttackFlameletInteraction.C
+flameletInteraction/attackTemperature/attackTemperatureFlameletInteraction.C
 
 LIB = $(POLIMI_LIBBIN)/libflameletCombustionModels
 

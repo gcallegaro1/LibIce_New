@@ -226,12 +226,12 @@
             
             solve
             (
-                    fvm::ddt(hs)
-                  - fvm::laplacian(0.5 * Chi() * dimensionedScalar("one", dimLength*dimLength, 1.0) ,hs)
-                  + (fvc::grad(hs) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
-                    ==
-                    Shs/rho_ + dpdtCoef * dpdt/rho_,
-                    "TRIF"
+                fvm::ddt(hs)
+              - fvm::laplacian(0.5 * Chi() * dimensionedScalar("one", dimLength*dimLength, 1.0) ,hs)
+              + (fvc::grad(hs) & fvc::grad(0.5 * Chi()*dimensionedScalar("one", dimLength*dimLength, 1.0)))
+                ==
+                Shs/rho_ + dpdtCoef * dpdt/rho_,
+                "TRIF"
             );
             
             

@@ -127,7 +127,7 @@ int main(int argc, char *argv[])
             "Z",
             runTime.timeName(),
             mesh,
-            IOobject::NO_READ,
+            IOobject::READ_IF_PRESENT,
             IOobject::NO_WRITE
         ),
         mesh,
@@ -146,7 +146,7 @@ int main(int argc, char *argv[])
             "Z2",
             runTime.timeName(),
             mesh,
-            IOobject::NO_READ,
+            IOobject::READ_IF_PRESENT,
             IOobject::NO_WRITE
         ),
         mesh,
@@ -155,6 +155,28 @@ int main(int argc, char *argv[])
     );
 
     Z2.write();
+    
+    if(dualFuel)
+    {
+    
+        volScalarField ZFuel2
+        (
+            IOobject
+            (
+                "ZFuel2",
+                runTime.timeName(),
+                mesh,
+                IOobject::READ_IF_PRESENT,
+                IOobject::NO_WRITE
+            ),
+            mesh,
+            dimensionedScalar("zero", dimless, 0.0),
+            zeroGradientFvPatchScalarField::typeName
+        );
+
+        ZFuel2.write();
+    
+    }
 
     Info << "Creating Chi field" << endl;
 

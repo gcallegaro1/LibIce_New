@@ -60,7 +60,8 @@ private:
     simpleMatrix<scalar> Q_;
     simpleMatrix<scalar> tau_;
     scalar Cmix_;
-    Switch noInteractionInSameInjection_;    
+    Switch noInteractionInSameInjection_;
+    Switch interactEnthalpy_;  
 
 public:
 
