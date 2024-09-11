@@ -339,6 +339,8 @@ private:
 
         Switch hydrogenVirtualFuel_;
 
+        Switch limitMixingEnthalpy_;
+
         //
         void setParallelVectors();
 

@@ -125,32 +125,6 @@ void RIF::evolveRegion()
 
     volScalarField Cp = thermo().Cp();
     
-    /*
-    volScalarField TcorrEvap = thermo_.T();
-    volScalarField Cp = thermo().Cp();
-
-    if(includeFuelEvaporationOnRR_)
-    {
-        forAll(TcorrEvap, celli)
-        {
-            scalar curZ = regionMesh().C()[celli].x();
-            scalar deltaTempEvap = curZ * fuelHl_/Cp[celli];
-            TcorrEvap[celli] = max(TMinForRR_, TcorrEvap[celli]-deltaTempEvap);
-        }
-    }
-
-    scalar maxTCorrEvap = max(TcorrEvap).value();
-    scalar minTCorrEvap = min(TcorrEvap).value();
-
-    reduce(maxTCorrEvap, maxOp<scalar>());
-    reduce(minTCorrEvap, minOp<scalar>());
-
-    if(includeFuelEvaporationOnRR_)
-    {
-        Info << "fuel evaporation included, max T = " << maxTCorrEvap
-               << " K, min T = " << minTCorrEvap << " K, fuel Hl = " << fuelHl_ << " kJ/kg" << endl;
-    }
-    */
     
     #include "solveInOneStep.H"
 
@@ -236,8 +210,11 @@ void RIF::updateTemperatureField()
 
 
         Info << "flamelet : " << flameletIndex_ << ", T fuel = " << tFuelBoundary << " K, T air = " << tAirBoundary << " K" << endl;
+        Info << "flamelet : " << flameletIndex_ << ", max T pre = " << max(thermo().T()) << endl;
 //        Info << "h fuel = " << hFuelBoundary << endl;
 //        Info << "h air = " << hAirBoundary << endl;
+
+        Info << "flamelet : " << flameletIndex_ << ", h fuel = " << hFuelBoundary << " K, h air = " << hAirBoundary << " K" << endl;
 
 //      update again the mixing line after the estimation of the air temperature
 
@@ -255,12 +232,18 @@ void RIF::updateTemperatureField()
 
             hs[celli] -= evapTerm;
 
-            hs[celli] = max(hs[celli], hFuelBoundary);
-
+            //Info << "hs = " << hs[celli] << ", hFuelBoundary = " << hFuelBoundary << endl;
+            
+            if(limitMixingEnthalpy_)
+            {
+                hs[celli] = max(hs[celli], hFuelBoundary);
+            }
         }
 
         hs.correctBoundaryConditions();
         thermo_.correct();
+
+        Info << "flamelet : " << flameletIndex_ << ", max T post = " << max(thermo().T()) << endl;
 
         rho_  = thermo_.rho();
 

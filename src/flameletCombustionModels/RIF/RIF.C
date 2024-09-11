@@ -390,7 +390,8 @@ RIF::RIF
     coeffZStoichForVirtualSpecies_(4.0),
     useCpCvRatioInVirtualSpecies_(false),
 
-    hydrogenVirtualFuel_(false)
+    hydrogenVirtualFuel_(false),
+    limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true))
 
 {
 
@@ -910,7 +911,8 @@ RIF::RIF
     coeffZStoichForVirtualSpecies_(4.0),
     useCpCvRatioInVirtualSpecies_(false),
 
-    hydrogenVirtualFuel_(false)
+    hydrogenVirtualFuel_(false),
+    limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true))
 
 
 {
