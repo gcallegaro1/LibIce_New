@@ -23,6 +23,8 @@ for(label i = nFlamelets; i < nTotalFlamelets; i++)
     );
 }
 
+#ifndef _overlapRIF
+
 autoPtr<flameletInteractionModel> interaction
 (
     flameletInteractionModel::New(chemistry, flamelets, Fi, rho, Z, Z2, stoichiometricMixtureFraction)
@@ -57,6 +59,6 @@ if(chemistry.found("minFlameletAge"))
     minFlameletAge = readScalar(chemistry.lookup("minFlameletAge"));
 }
 
-
+#endif
 
 

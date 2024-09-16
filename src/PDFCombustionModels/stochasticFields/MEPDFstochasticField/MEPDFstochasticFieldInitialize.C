@@ -82,7 +82,7 @@ void Foam::MEPDFstochasticField::initialize()
                 IOobject::MUST_READ
             );
             
-            if(MEPDFYHeader.typeHeaderOk<volScalarField>(true))
+            if(MEPDFYdefaultHeader.typeHeaderOk<volScalarField>(true))
             {   
             
                 Info << "Initializing MEPDF" << Y[ns].name() << " with " <<  "MEPDFYdefault" + Foam::name(fieldIndex_) << endl;
