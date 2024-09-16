@@ -89,7 +89,7 @@ void Foam::MEPDFstochasticField::initialize()
 
                 volScalarField MEPDFYdefault
                 (
-                    IOobject(MEPDFYHeader),
+                    IOobject(MEPDFYdefaultHeader),
                     Y[ns].mesh()
                 );
                 
