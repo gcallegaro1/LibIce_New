@@ -1,21 +1,4 @@
     
-    /*
-    {
-        // check
-
-        Info << "CHECK before, max h = " << max(hAvg).value() << ", min h = " << min(hAvg).value() << endl;
-
-        forAll(thermoAvg.composition().Y(), ns)
-        {
-            Info << "CHECK before, " << thermoAvg.composition().Y()[ns].name() << ", max = " << max(thermoAvg.composition().Y()[ns]).value() << ", min = " << min(thermoAvg.composition().Y()[ns]).value() << endl;
-        }
-
-        Info << "CHECK before, max T = " << max(thermoAvg.T()).value() << ", min T = " << min(thermoAvg.T()).value() << endl;
-
-        Info << "CHECK before, max rho = " << max(thermoAvg.rho()).value() << ", min T = " << min(thermoAvg.rho()).value() << endl;
-
-    }
-    */
 
     PtrList<scalarField> Ytmp(thermoAvg.composition().Y().size());
     forAll(Ytmp, ns)
@@ -56,23 +39,6 @@
 
     thermoAvg.correct();
 
-    {
-        // check
-
-        //Info << "CHECK chemistryModel, max h = " << max(hAvg).value() << ", min h = " << min(hAvg).value() << endl;
-
-        /*
-        forAll(thermoAvg.composition().Y(), ns)
-        {
-            Info << "CHECK chemistryModel, " << thermoAvg.composition().Y()[ns].name() << ", max = " << max(thermoAvg.composition().Y()[ns]).value() << ", min = " << min(thermoAvg.composition().Y()[ns]).value() << endl;
-        }
-        */
-
-        //Info << "CHECK chemistryModel, max T = " << max(thermoAvg.T()).value() << ", min T = " << min(thermoAvg.T()).value() << endl;
-        //Info << "CHECK chemistryModel, max rho = " << max(thermoAvg.rho()).value() << ", min T = " << min(thermoAvg.rho()).value() << endl;
-
-    }
-
     chemistry_.solve(hAvg.mesh().time().deltaTValue());
 
     forAll(thermoAvg.composition().Y(), ns)
@@ -80,26 +46,15 @@
 
         volScalarField::Internal& RRi = MEPDFFields_[nf].RR()[ns];
         scalarField& iRRi = RRi;
-        //scalarField chemRR = chemistry_.RR(ns)/MEPDFFields_[nf].rho().internalField()*rho().internalField();
+
         scalarField chemRR = chemistry_.RR(ns);
-        //Pout << "combustionR.size() = " << combustionR.size() << endl;
-        //Pout << "iRRi.size() = " << iRRi.size() << endl;
 
         forAll(iRRi, celli)
         {
             iRRi[celli] = chemRR[celli]; //combustion.R(thermoAvg.composition().Y()[ns])().source()[celli];
         }
 
-        /*
-        Info << "Field " << nf << ", specie " << thermoAvg.composition().Y()[ns].name()
-            //<< ", RR Max = " << max(MEPDFFields_[nf].RR()[ns]).value()
-            //<< ", RR Min = " << min(MEPDFFields_[nf].RR()[ns]).value() << endl;
-            << ", RR Max = " << max(RRi).value()
-            << ", RR Min = " << min(RRi).value()
-            << ", RR Max = " << max(chemRR)
-            << ", RR Min = " << min(chemRR)
-            << endl;
-        */
+
 
     }
 

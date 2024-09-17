@@ -234,7 +234,8 @@ void Foam::MEPDF2F::correct
                   + mepdfmvConvection->fvmDiv(phi*fvc::interpolate(pi), Yi)
                   //+ fvm::div(phi*fvc::interpolate(pi), Yi, "div(phi,MEPDF)")
                   - fvm::laplacian(diffTurbSpecies*pi, Yi)
-                  - MEPDFFields()[nf].p().oldTime()*MEPDFFields()[nf].RR()[i]
+                  //- MEPDFFields()[nf].p().oldTime()*MEPDFFields()[nf].RR()[i]
+                  - pi*MEPDFFields()[nf].RR()[i]
                   ==
                     ba1Y
                   + 0.5*pi*rho()*Cphi_*invTauT*Y()[i]
@@ -372,12 +373,6 @@ void Foam::MEPDF2F::correct
         hi.correctBoundaryConditions();
 
     }
-
-    /*
-    #include "mixing.H"
-
-    #include "varianceGeneration.H"
-    */
 
     correctThermo();
     updateAverageFields();
