@@ -225,6 +225,9 @@ void Foam::MEPDF2F::correct
                     Info << "Field : " << nf << ", specie " << Y()[i].name() << ", ba1Y max = " << max(ba1Y.internalField()).value() << ", ba1Y min = " << min(ba1Y.internalField()).value() << endl;
                 }
 
+
+                Info << "PRE EQN: Specie " << Yi.name() << ", max = " << max(Yi).value() << ", min = " << min(Yi).value() << endl;
+
                 fvScalarMatrix YEqn
                 (
                     fvm::ddt(rho(), pi, Yi)
@@ -252,6 +255,8 @@ void Foam::MEPDF2F::correct
 
                 Yi.min(1.0);
                 Yi.max(0.0);
+
+                Info << "POST EQN: Specie " << Yi.name() << ", max = " << max(Yi).value() << ", min = " << min(Yi).value() << endl;
 
             }
 
