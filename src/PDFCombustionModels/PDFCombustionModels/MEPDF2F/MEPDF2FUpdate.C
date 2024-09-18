@@ -235,12 +235,13 @@ void Foam::MEPDF2F::correct
                   //+ fvm::div(phi*fvc::interpolate(pi), Yi, "div(phi,MEPDF)")
                   - fvm::laplacian(diffTurbSpecies*pi, Yi)
                   //- MEPDFFields()[nf].p().oldTime()*MEPDFFields()[nf].RR()[i]
-                  - pi*MEPDFFields()[nf].RR()[i]
+                  //- pi*MEPDFFields()[nf].RR()[i]
                   ==
                     ba1Y
                   + 0.5*pi*rho()*Cphi_*invTauT*Y()[i]
                   - fvm::SuSp(0.5*pi*rho()*Cphi_*invTauT,Yi)
                 );
+                
 
                 if(includeSpray_)
                 {
@@ -253,6 +254,14 @@ void Foam::MEPDF2F::correct
                 YEqn.relax();
 
                 YEqn.solve("Yi");
+
+                const volScalarField::Internal& rhoi = MEPDFFields_[nf].rho().internalField();
+                volScalarField::Internal& Yii = Yi;
+                
+                forAll(Yii, celli)
+                {
+                    Yii[celli] +=  pi[celli]*MEPDFFields()[nf].RR()[i][celli]/rhoi[celli] * Yi.mesh().time().deltaTValue();
+                }
 
                 Yi.min(1.0);
                 Yi.max(0.0);
