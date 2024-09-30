@@ -78,37 +78,55 @@
 
             if(sprayCellsOnChiSt)
             {
-                if(nf == 0)
-                {
-                    ChiStMean[nf] = sdr[nf]().ChiStMean(chiStMean);
-                }
-                else
-                {
-                    if(flameletAge[nf] > minFlameletAge)
+
+                
+                if
+                (
+                    (freezeSDR && nf == curFlameletIndex) 
+                    || 
+                    !freezeSDR
+                )
+                {                
+                    if(nf == 0)
                     {
                         ChiStMean[nf] = sdr[nf]().ChiStMean(chiStMean);
                     }
                     else
                     {
-                        ChiStMean[nf] = sdr[nf-1]().ChiStMean(chiStMean);
+                        if(flameletAge[nf] > minFlameletAge)
+                        {
+                            ChiStMean[nf] = sdr[nf]().ChiStMean(chiStMean);
+                        }
+                        else
+                        {
+                            ChiStMean[nf] = sdr[nf-1]().ChiStMean(chiStMean);
+                        }
                     }
                 }
             }
             else
             {
-                if(nf == 0)
-                {
-                    ChiStMean[nf] = sdr[nf]().ChiStMean(chiStMean, sprayCells);
-                }
-                else
-                {
-                    if(flameletAge[nf] > minFlameletAge)
+                if
+                (
+                    (freezeSDR && nf == curFlameletIndex) 
+                    || 
+                    !freezeSDR
+                )
+                {                
+                    if(nf == 0)
                     {
                         ChiStMean[nf] = sdr[nf]().ChiStMean(chiStMean, sprayCells);
                     }
                     else
                     {
-                        ChiStMean[nf] = sdr[nf-1]().ChiStMean(chiStMean, sprayCells);
+                        if(flameletAge[nf] > minFlameletAge)
+                        {
+                            ChiStMean[nf] = sdr[nf]().ChiStMean(chiStMean, sprayCells);
+                        }
+                        else
+                        {
+                            ChiStMean[nf] = sdr[nf-1]().ChiStMean(chiStMean, sprayCells);
+                        }
                     }
                 }
             }
