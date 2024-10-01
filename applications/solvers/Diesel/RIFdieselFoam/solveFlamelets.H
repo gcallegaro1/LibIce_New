@@ -130,6 +130,7 @@
                     }
                 }
             }
+            
             if(runTime.value() < lastEOI)
             {
                 lastChiStBeforeEOI[nf] = ChiStMean[nf];

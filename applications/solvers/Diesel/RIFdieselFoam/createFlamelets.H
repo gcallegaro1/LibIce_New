@@ -100,10 +100,9 @@ if(chemistry.found("minFlameletAge"))
 
 Switch freezeSDR(false);
 
-
 if(chemistry.found("freezeSDR"))
 {
-    minFlameletAge = Switch(chemistry.lookup("freezeSDR"));
+    freezeSDR = Switch(chemistry.lookup("freezeSDR"));
 }
 
 
