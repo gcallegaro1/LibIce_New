@@ -389,7 +389,7 @@ if(!virtualFuel)
             {
                 scalar specMass = fvc::domainIntegrate(rho*Y[outputSpeciesIndex[kk]]).value();
                 scalar specMassFrac = specMass/cylMass;
-                scalar specMassFracWork = (max(specMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                scalar specMassFracWork = (max(specMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
                 scalar specMassFracFuel = (max(specMass, VSMALL))/(totFuelMass+SMALL);
                 
                 scalar specMol = specMass/gasProperties[outputSpeciesIndex[kk]].W();
@@ -416,7 +416,7 @@ if(!virtualFuel)
             scalar totMolNO = totNO/NOPoll.W();
             scalar ppmNO = totMolNO/(totMolDry+SMALL)*1e6;
             
-            scalar pollNOFracWork = (max(totNO, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOFracWork = (max(totNO, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollNOFracFuel = (max(totNO, VSMALL))/(totFuelMass+SMALL);
             
             
@@ -425,7 +425,7 @@ if(!virtualFuel)
             scalar totMolNO2 = totNO2/NO2Poll.W();
             scalar ppmNO2 = totMolNO2/(totMolDry+SMALL)*1e6;
             
-            scalar pollNO2FracWork = (max(totNO2, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNO2FracWork = (max(totNO2, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollNO2FracFuel = (max(totNO2, VSMALL))/(totFuelMass+SMALL);
             
             
@@ -434,7 +434,7 @@ if(!virtualFuel)
             scalar totMolN2O = totN2O/N2OPoll.W();
             scalar ppmN2O = totMolN2O/(totMolDry+SMALL)*1e6;
             
-            scalar pollN2OFracWork = (max(totN2O, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollN2OFracWork = (max(totN2O, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollN2OFracFuel = (max(totN2O, VSMALL))/(totFuelMass+SMALL);
             
             
@@ -443,7 +443,7 @@ if(!virtualFuel)
             scalar totMolNOCFD = totNOCFD/NOPoll.W();
             scalar ppmNOCFD = totMolNOCFD/(totMolDry+SMALL)*1e6;
             
-            scalar pollNOCFDFracWork = (max(totNOCFD, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDFracWork = (max(totNOCFD, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollNOCFDFracFuel = (max(totNOCFD, VSMALL))/(totFuelMass+SMALL);
             
             
@@ -452,7 +452,7 @@ if(!virtualFuel)
             scalar totMolNOCFDRifS = totNOCFDRifS/NOPoll.W();
             scalar ppmNOCFDRifS = totMolNOCFDRifS/(totMolDry+SMALL)*1e6;
             
-            scalar pollNOCFDRifSFracWork = (max(totNOCFDRifS, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDRifSFracWork = (max(totNOCFDRifS, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollNOCFDRifSFracFuel = (max(totNOCFDRifS, VSMALL))/(totFuelMass+SMALL);
             
             
@@ -552,7 +552,7 @@ else
                 {
                     scalar specMass = fvc::domainIntegrate(rho*Youtput[kk]).value();
                     scalar specMassFrac = specMass/(cylMass+SMALL);
-                    scalar specMassFracWork = (max(specMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                    scalar specMassFracWork = (max(specMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
                     scalar specMassFracFuel = (max(specMass, VSMALL))/(totFuelMass+SMALL);
                     
                     scalar specMol = specMass/flamelets[0]().gasProperties()[outputSpeciesIndex[kk]].W();
@@ -583,7 +583,7 @@ else
                 {
                     scalar pollSpecMass = fvc::domainIntegrate(rho*YPollutants[kk]).value();
                     scalar pollSpecMassFrac = pollSpecMass/(cylMass+SMALL);
-                    scalar pollSpecMassFracWork = (max(pollSpecMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                    scalar pollSpecMassFracWork = (max(pollSpecMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
                     scalar pollSpecMassFracFuel = (max(pollSpecMass, VSMALL))/(totFuelMass+SMALL);
                     
                     scalar pollSpecMol = pollSpecMass/flamelets[0]().gasProperties()[RRSpeciesIndex[kk]].W();
@@ -630,7 +630,7 @@ else
 
                 scalar specMass = fvc::domainIntegrate(rho*Youtput[kk]).value();
                 scalar specMassFrac = specMass/(cylMass+SMALL);
-                scalar specMassFracWork = (max(specMass, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+                scalar specMassFracWork = (max(specMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
                 scalar specMassFracFuel = (max(specMass, VSMALL))/(totFuelMass+SMALL);
                 
                 scalar specMol = specMass/outputSpecieW;
@@ -665,7 +665,7 @@ else
         scalar ppmNO = totMolNO/(totMolDry+SMALL)*1e6;
         scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
         
-        scalar pollNOFracWork = (max(totNO, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+        scalar pollNOFracWork = (max(totNO, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
         scalar pollNOFracFuel = (max(totNO, VSMALL))/(totFuelMass+SMALL);
         
         if(procToWrite)
@@ -683,7 +683,7 @@ else
             scalar totMolNO2 = totNO2/NO2Poll.W();
             scalar ppmNO2 = totMolNO2/(totMolDry+SMALL)*1e6;
             
-            scalar pollNO2FracWork = (max(totNO2, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNO2FracWork = (max(totNO2, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollNO2FracFuel = (max(totNO2, VSMALL))/(totFuelMass+SMALL);
             
             
@@ -692,7 +692,7 @@ else
             scalar totMolN2O = totN2O/N2OPoll.W();
             scalar ppmN2O = totMolN2O/(totMolDry+SMALL)*1e6;
             
-            scalar pollN2OFracWork = (max(totN2O, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollN2OFracWork = (max(totN2O, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollN2OFracFuel = (max(totN2O, VSMALL))/(totFuelMass+SMALL);
             
             //Dry NOCFD PPM
@@ -700,7 +700,7 @@ else
             scalar totMolNOCFD = totNOCFD/NOPoll.W();
             scalar ppmNOCFD = totMolNOCFD/(totMolDry+SMALL)*1e6;
             
-            scalar pollNOCFDFracWork = (max(totNOCFD, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDFracWork = (max(totNOCFD, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollNOCFDFracFuel = (max(totNOCFD, VSMALL))/(totFuelMass+SMALL);
             
             //Dry NOCFDRIFSource PPM
@@ -708,7 +708,7 @@ else
             scalar totMolNOCFDRifS = totNOCFDRifS/NOPoll.W();
             scalar ppmNOCFDRifS = totMolNOCFDRifS/(totMolDry+SMALL)*1e6;
             
-            scalar pollNOCFDRifSFracWork = (max(totNOCFDRifS, VSMALL))*3.6e6/((curWork/nSectors)+SMALL);
+            scalar pollNOCFDRifSFracWork = (max(totNOCFDRifS, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
             scalar pollNOCFDRifSFracFuel = (max(totNOCFDRifS, VSMALL))/(totFuelMass+SMALL);
             
             
@@ -807,7 +807,7 @@ if(mesh.foundObject<volScalarField>("soot"))
 
     scalar totSootMassCFD = fvc::domainIntegrate(rho*soot).value();
     scalar avSootDensity = totSootMassCFD/gSum(mesh.V());
-    scalar totSootMassCFDFracWork = totSootMassCFD*3.6e6/((curWork/nSectors)+SMALL);
+    scalar totSootMassCFDFracWork = totSootMassCFD*3.6e9/((curWork/nSectors)+SMALL);
     scalar totSootMassCFDFracFuel = totSootMassCFD/(totFuelMass+SMALL);
     
     if(procToWrite)
@@ -823,7 +823,7 @@ if(mesh.foundObject<volScalarField>("soot"))
 
 
 scalar totFuelToWork = totFuelMass/((curWork/nSectors)+SMALL);
-scalar totFuelToWork2 = totFuelMass*3.6e6/((curWork/nSectors)+SMALL);
+scalar totFuelToWork2 = totFuelMass*3.6e9/((curWork/nSectors)+SMALL);
 
 if(procToWrite)
 {
