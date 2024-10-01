@@ -59,6 +59,13 @@ if(chemistry.found("minFlameletAge"))
     minFlameletAge = readScalar(chemistry.lookup("minFlameletAge"));
 }
 
+Switch freezeSDR(false);
+
+if(chemistry.found("freezeSDR"))
+{
+    freezeSDR = Switch(chemistry.lookup("freezeSDR"));
+}
+
 #endif
 
 
