@@ -96,7 +96,11 @@ int main(int argc, char *argv[])
             dimensionedScalar("zero", dimless, initO2),
             zeroGradientFvPatchScalarField::typeName
         );
-
+        
+        volScalarField::Internal&  O2i = O2;
+        scalarField& iO2 = O2i;
+        iO2 = initO2;
+        
         Info << "max O2 = " << max(O2) << ", initO2 = " << initO2 <<  endl;        
         
         O2.write();
@@ -116,7 +120,13 @@ int main(int argc, char *argv[])
             zeroGradientFvPatchScalarField::typeName
         );
 
+        volScalarField::Internal&  CO2i = CO2;
+        scalarField& iCO2 = CO2i;
+        iCO2 = initCO2;
+
         CO2.write();
+
+        Info << "max CO2 = " << max(CO2) << ", initCO2 = " << initCO2 <<  endl;        
 
         volScalarField H2O
         (
@@ -133,7 +143,13 @@ int main(int argc, char *argv[])
             zeroGradientFvPatchScalarField::typeName
         );
 
+        volScalarField::Internal&  H2Oi = H2O;
+        scalarField& iH2O = H2Oi;
+        iH2O = initH2O;
+
         H2O.write();
+
+        Info << "max H2O = " << max(CO2) << ", initH2O = " << initH2O <<  endl;        
 
         scalarField otherSpeciesMassFractions(0);
 
@@ -165,7 +181,12 @@ int main(int argc, char *argv[])
                     )
                 );
 
+                volScalarField::Internal&  Yii = otherSpeciesY[os];
+                scalarField& iYi = Yii;
+                iYi =  otherSpeciesMassFractions[os];
+
                 otherSpeciesY[os].write();
+                
             }
         }
 
@@ -185,6 +206,10 @@ int main(int argc, char *argv[])
             dimensionedScalar("zero", dimless, initN2),
             zeroGradientFvPatchScalarField::typeName
         );
+
+        volScalarField::Internal&  N2i = N2;
+        scalarField& iN2 = N2i;
+        iN2 = initN2;
 
         N2.write();
 
