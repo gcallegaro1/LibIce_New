@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
             zeroGradientFvPatchScalarField::typeName
         );
 
-        Info << "max O2 = " << max(O2) << endl;        
+        Info << "max O2 = " << max(O2) << ", initO2 = " << initO2 <<  endl;        
         
         O2.write();
 
