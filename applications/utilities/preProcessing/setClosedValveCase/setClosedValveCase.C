@@ -149,7 +149,7 @@ int main(int argc, char *argv[])
 
         H2O.write();
 
-        Info << "max H2O = " << max(CO2) << ", initH2O = " << initH2O <<  endl;        
+        Info << "max H2O = " << max(H2O) << ", initH2O = " << initH2O <<  endl;        
 
         scalarField otherSpeciesMassFractions(0);
 
@@ -212,6 +212,8 @@ int main(int argc, char *argv[])
         iN2 = initN2;
 
         N2.write();
+
+        Info << "max N2 = " << max(N2) << ", initN2 = " << initN2 <<  endl;        
 
         scalar initp = readScalar(IStringStream(args.options()["p0IVC"])());
         
