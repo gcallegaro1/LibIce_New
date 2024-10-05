@@ -76,16 +76,22 @@
             const volScalarField& chiStMean = sdr[nf]().ChiSt();
             Info << "Computing mean stoichiometric scalar dissipation rate for flamelet " << nf << endl;
 
+            scalar oldChi = ChiStMean[nf];
+
             if(sprayCellsOnChiSt)
             {
+                
 
                 
+                /*                
                 if
                 (
                     (freezeSDR && nf == curFlameletIndex) 
                     || 
                     !freezeSDR
                 )
+                */
+
                 {                
                     if(nf == 0)
                     {
@@ -103,15 +109,27 @@
                         }
                     }
                 }
+                
+                if(freezeSDR && nf != curFlameletIndex)
+                {
+                    scalar newChi =  ChiStMean[nf];
+                    if(newChi > oldChi)
+                    {
+                         ChiStMean[nf] = oldChi;
+                    }
+                }
+                
             }
             else
             {
+                /*
                 if
                 (
                     (freezeSDR && nf == curFlameletIndex) 
                     || 
                     !freezeSDR
                 )
+                */
                 {                
                     if(nf == 0)
                     {
@@ -129,6 +147,16 @@
                         }
                     }
                 }
+
+                if(freezeSDR && nf != curFlameletIndex)
+                {
+                    scalar newChi =  ChiStMean[nf];
+                    if(newChi > oldChi)
+                    {
+                         ChiStMean[nf] = oldChi;
+                    }
+                }
+
             }
             
             if(runTime.value() < lastEOI)
