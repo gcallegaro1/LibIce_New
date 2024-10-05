@@ -1,8 +1,10 @@
         {
 
             label tmpSolverPerfDebug = solverPerformance::debug;
-            solverPerformance::debug = 0;
-
+            if(!equationsInLog_)
+            {
+                solverPerformance::debug = 0;
+            }
 
             if(regionMesh().foundObject<volScalarField>("T"))
             {
@@ -250,8 +252,10 @@
             thermo_.correct();
             rho_  = thermo_.rho();
 
-            solverPerformance::debug = tmpSolverPerfDebug;
-    
+            if(!equationsInLog_)
+            {
+                solverPerformance::debug = tmpSolverPerfDebug;
+            }
         }
 
 

@@ -391,7 +391,11 @@ RIF::RIF
     useCpCvRatioInVirtualSpecies_(false),
 
     hydrogenVirtualFuel_(false),
-    limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true))
+    limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true)),
+    
+    equationsInLog_(chemistry_.lookupOrDefault("limitMixingEnthalpy", false))
+
+
 
 {
 
@@ -912,7 +916,9 @@ RIF::RIF
     useCpCvRatioInVirtualSpecies_(false),
 
     hydrogenVirtualFuel_(false),
-    limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true))
+    limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true)),
+    
+    equationsInLog_(chemistry_.lookupOrDefault("limitMixingEnthalpy", false))
 
 
 {
