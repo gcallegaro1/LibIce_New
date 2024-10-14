@@ -196,5 +196,34 @@ if(iCycle == engineCycles.nCycleStartTime())
             }
         }
     }
+    
+    
+    //- 4) Check if iMesh needed to be skipped because start-time is >= of iMesh end-time.
+    if(engineCycles.startTime() > (engineCycles.endTimes()[iMesh]-tol))
+    {
+        //- Start-time is >= of the iMesh end-time
+
+        //- ---> Skip it!
+        skipToNextMesh = true;
+        
+        Info<< nl << "--> Simulation startTime = " << engineCycles.startTime() << " [CAD] "
+                << "is GREATER or EQUAL to end-time of mesh at path '" << globalMeshPrefix+"/"+caseName
+                << "' <---" << endl;  
+                
+        label nextMeshLabel = iMesh+1; 
+        if(nextMeshLabel < engineCycles.nMeshes())
+        {
+            word nextCaseName = engineCycles.meshNames()[nextMeshLabel]; 
+
+            Info<< tab << "Skip all operations and go to next mesh at path '" 
+                << globalMeshPrefix+"/"+nextCaseName << "'" << endl;
+        }
+        else
+        {
+            Info<< tab << "WARNING!! -> Mesh at path '" 
+                << globalMeshPrefix+"/"+caseName << "' is the last mesh to simulate! Hence, simulation will be concluded."
+                << endl;
+        }
+    }
 }
 
