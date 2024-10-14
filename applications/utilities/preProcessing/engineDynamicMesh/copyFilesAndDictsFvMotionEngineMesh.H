@@ -56,6 +56,15 @@ cmd += caseConstantFolder;
 systemc(cmd);
 
 
+//- --> Copy the engineTopoChangerMesh from the 
+//      "engineTopoChangerMeshDicts/fvMotionEngineMesh" folder
+cmd = "cp constant/include/engineTopoChangerMeshDicts/";
+cmd += userDefDynamicMeshApproach+"/engineTopoChangerMesh ";
+cmd += caseConstantFolder+"/include/engineTopoChangerMesh";
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+
+
 //- --> Clean "system" folder
 cmd = "mv "+caseSystemFolder+"/functionObjects ";
 cmd += caseSystemFolder+"/decomposeParDict ";

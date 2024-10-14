@@ -820,7 +820,21 @@ public:
             const bool& debug=false,
             const word meshDurationFileName="meshDurationEndTime.txt"
         );
-                
+        
+        //- Read the user-defined approach for the dynamic deformation
+        //  of meshI created at time 'meshTime' from:
+        //  -) filename 'dynMeshFileNameToRead'
+        //  -) dictionary 'dynMeshDictNameToRead' inside filename
+        //  and provide as output.
+        word readDynamicMeshApproachForMeshI
+        (
+            const fileName& dynMeshFileNameToRead,
+            const word& dynMeshDictNameToRead,
+            const scalar& meshTime,
+            const word& meshPrefix="case",
+            const bool& debug=false
+        );
+               
                 
                 
                 

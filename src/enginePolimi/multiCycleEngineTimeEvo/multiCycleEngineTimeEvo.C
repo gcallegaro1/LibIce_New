@@ -3082,6 +3082,132 @@ void Foam::multiCycleEngineTimeEvo::getPreviousMeshType
 }
 
 
+Foam::word Foam::multiCycleEngineTimeEvo::readDynamicMeshApproachForMeshI
+(
+    const fileName& dynMeshFileNameToRead,
+    const word& dynMeshDictNameToRead,
+    const scalar& meshTime,
+    const word& meshPrefix,
+    const bool& debug
+)
+{
+    word dynamicMeshApproachForMeshI = "none";
+    scalar tol = 0.001;
+    
+    // * * * * Read dynamic mesh dictionary and its default value * * * * //
+    IFstream dynMeshFile(dynMeshFileNameToRead);
+    dictionary dynMeshGlobalDict(dynMeshFile);
+    dictionary dynMeshDict(dynMeshGlobalDict.subDict(dynMeshDictNameToRead));
+    
+    //- Default value of dynamic mesh (it MUST be always present)
+    word defaultValue(dynMeshDict.lookup<word>("defaultValue"));
+
+    //- Default start-end time for which the default
+    //  dynamic mesh value is valid
+    scalar startTimeDefault = meshTime;
+    scalar endTimeDefault = meshTime;
+
+    // * * * * Read user modifications to default value * * * * //
+
+    //- Create lists of user-defined values
+    DynamicList<word> userDefControlVar(0);
+    DynamicList<scalar> userDefStartTimes(0);
+    DynamicList<scalar> userDefEndTimes(0);
+
+    //- Append as 1st element the "defaultValue"
+    userDefControlVar.append(defaultValue);
+    userDefStartTimes.append(startTimeDefault);
+    userDefEndTimes.append(endTimeDefault);
+
+
+    //- Append, if present, ordered list of current mesh type, identified with its "meshPrefix"
+    if (dynMeshDict.found(meshPrefix))
+    {  
+        //---> Ordered list of user modifications to default value
+        List< Tuple2< word, Tuple2<scalar,scalar> > > userDefModifications(dynMeshDict.lookup< List< Tuple2< word, Tuple2<scalar,scalar> > > >(meshPrefix));
+
+        forAll(userDefModifications, valI)
+        {
+            word userDefControlVarI = userDefModifications[valI].first();        
+            scalar userDefStartTimeI = userDefModifications[valI].second().first();       
+            scalar userDefEndTimeI = userDefModifications[valI].second().second();
+            
+            userDefStartTimeI = roundScalar(userDefStartTimeI,1,debug);
+            userDefEndTimeI = roundScalar(userDefEndTimeI,1,debug);
+            
+            if(!(userDefStartTimeI < (userDefEndTimeI+tol)))
+            {
+                FatalErrorIn("multiCycleEngineTimeEvo.C")
+                        << "In reading '" << dynMeshDictNameToRead << "' entry:" << nl
+                        << "---> For '" << dynMeshDictNameToRead
+                        << "." << meshPrefix
+                        << "." << userDefControlVarI << "' entry:" << nl
+                        << "---> The selected endTime = " << userDefEndTimeI << " is NOT GREATER or EQUAL than the selected startTime = " << userDefStartTimeI 
+                        << exit(FatalError);
+            }
+            else
+            {
+                Info<< "---> For meshes of type '" << meshPrefix 
+                    << "' use the approach = " << userDefControlVarI
+                    << " from " << userDefStartTimeI 
+                    << " to " << userDefEndTimeI << " [CAD]" << endl;
+            }
+            
+            userDefControlVar.append(userDefControlVarI);
+            userDefStartTimes.append(userDefStartTimeI);
+            userDefEndTimes.append(userDefEndTimeI);
+        }
+    }
+    
+    // * * * * Overwrite dynamicMeshApproachForMeshI value according to read user preferences * * * * //
+
+    //- Initialize with default value
+    word actualDynMeshApproach = userDefControlVar[0];
+    
+    forAll(userDefControlVar, varI)
+    {
+        if(varI == 0)
+        {
+            //- Always set as 1st the default value
+            actualDynMeshApproach = userDefControlVar[varI]; 
+        }
+        else
+        {
+            //- Then, set user modifications, according to ordered list
+            
+            //- Get userDefModificationI start and end times
+            scalar startUserDefModI = userDefStartTimes[varI];
+            scalar endUserDefModI = userDefEndTimes[varI];
+            
+            
+            //- Detect for all meshes within selected time-interval
+            //  a) INCLUDES the mesh whose meshTime is equal to startUserDefModI
+            //  b) EXCLUDES the mesh whose meshTime is equal to endUserDefModI
+            if
+            (
+                ((meshTime+tol) > startUserDefModI)
+                &&
+                (meshTime < endUserDefModI)
+            )
+            {
+                actualDynMeshApproach = userDefControlVar[varI];
+            }
+        }    
+    }
+    
+    dynamicMeshApproachForMeshI = actualDynMeshApproach;
+    
+    if(debug)
+    {
+        Info << nl << "readDynamicMeshApproachForMeshI:" << endl;
+        Info << "    For the mesh at time " << meshTime << " [CAD] with prefix '" << meshPrefix 
+             << "' the dynamic mesh approach called '" << dynamicMeshApproachForMeshI << "' will be used!" << endl;
+    }
+    
+    return dynamicMeshApproachForMeshI;
+}
+
+
 //- CHECK FOLLOWING FUNCTIONS! ------>
 
 bool Foam::multiCycleEngineTimeEvo::run()

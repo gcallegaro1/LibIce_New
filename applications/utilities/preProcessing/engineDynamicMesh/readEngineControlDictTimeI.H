@@ -1,7 +1,18 @@
 // * * Mesh generation * * //
 
 //- Which dynamic mesh approach has to be used?
-word userDefDynamicMeshApproach(engineCycles.engineDict().lookup("engineTopoChangerMesh")); //MODIFICARE!!<---- Da leggere nell'engineGoemetry trovato per questo istante (o fase!)
+fileName dynMeshSubDictFileName(args.rootPath()+"/"+args.caseName()+"/constant/engineGeometry");
+word dynMeshSubDict = "engineTopoChangerMeshType";
+
+word userDefDynamicMeshApproach = engineCycles.readDynamicMeshApproachForMeshI
+                                    (
+                                        dynMeshSubDictFileName,
+                                        dynMeshSubDict,
+                                        iTime,
+                                        "case",
+                                        debug
+                                    );
+
 
 if(userDefDynamicMeshApproach == "fvMotionEngineMesh")
 {
@@ -20,19 +31,6 @@ else
         << "    'pistonLayer' --> layer addition/removal" << endl
         << exit(FatalError);
 }
-
-//-------> DEFINE "userDefDynamicMeshApproach" similarly to what is done in setFullCycleCase!!! <<----- WARNING!!
-//         READ engineGeometry "engineTopoChangerMesh", created as below, and modify the local value inside "engineGeometry".
-//   Example:
-/*
-    additionalCaseSetupNames
-    (
-        (init_openInjector      (385.3 468))
-        (init_exhaust           (124.4 266))
-        (setFields_124.4_cycle0 (124.4 124.4))
-        //(setFields_124.4_cycleN (124.4 124.4))
-    );
-*/
 
 
 

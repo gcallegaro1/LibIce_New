@@ -43,6 +43,15 @@ cmd += lastClosedManIMeshName+"/include ";
 cmd += lastClosedManIMeshConstantFolder;
 systemc(cmd);
 
+//- --> Copy the engineTopoChangerMesh from the 
+//      "engineTopoChangerMeshDicts/staticEngineMesh" folder
+cmd = "cp constant/include/engineTopoChangerMeshDicts/";
+cmd += "staticEngineMesh/engineTopoChangerMesh ";
+cmd += lastClosedManIMeshConstantFolder+"/include/engineTopoChangerMesh";
+Info << "cmd = " << cmd << endl;
+systemc(cmd);
+
+
 //- --> Copy what is needed into "system" folder
 cmd = "cp -r "+initialCase+"/system/* "+lastClosedManIMeshSystemFolder;               
 systemc(cmd);
@@ -63,6 +72,12 @@ cmd += lastClosedManIMeshName+"/fvSolution ";
 cmd += lastClosedManIMeshName+"/meshControl ";
 cmd += lastClosedManIMeshName+"/numberOfProcessors ";
 cmd += lastClosedManIMeshSystemFolder;
+systemc(cmd);
+
+//- --> Change "functionObjects" link to "functionObjectsClosedManifolds"
+cmd = "ln -sf ../../../system/functionObjectsClosedManifolds ";
+cmd += lastClosedManIMeshSystemFolder+"/functionObjects";
+Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
 
