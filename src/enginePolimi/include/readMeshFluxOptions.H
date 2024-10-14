@@ -19,18 +19,29 @@ if
         patchesToFix = wordList(combustionProperties.lookup("patchesToFix"));
     #endif
     
-    phiFixPatchIDs.setSize(patchesToFix.size());
+    //- Store only existing patches
+    DynamicList<label> actualPhiFixPatchIDs(0);
     
-    forAll(phiFixPatchIDs, patchi)
+    forAll(patchesToFix, patchi)
     {
         label patchID = mesh.boundaryMesh().findPatchID(patchesToFix[patchi]);
         if(patchID < 0)
         {
-            FatalErrorIn("Cannot find patch named ") << patchesToFix[patchi] << abort(FatalError) << endl;
+            Info << nl << tab << tab << "WARNING in readMeshFluxOptions.H:" << nl
+             << tab << tab << "Patch named '" << patchesToFix[patchi] << "' is NOT FOUND --> SKIP IT!" << nl << endl;
         }
         else
         {
-            phiFixPatchIDs[patchi] = patchID;
+            actualPhiFixPatchIDs.append(patchID);
         }
+    }
+    
+    
+    //- Set list of patches to fix
+    phiFixPatchIDs.setSize(actualPhiFixPatchIDs.size());
+    
+    forAll(phiFixPatchIDs, patchi)
+    {
+        phiFixPatchIDs[patchi] = actualPhiFixPatchIDs[patchi];
     }     
 }

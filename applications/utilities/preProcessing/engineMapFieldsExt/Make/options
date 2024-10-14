@@ -1,0 +1,12 @@
+EXE_INC = \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I$(LIB_SRC)/lagrangian/basic/lnInclude \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(POLIMI_SRC)/samplingPolimi/lnInclude
+
+EXE_LIBS = \
+    -lmeshTools \
+    -llagrangian \
+    -lfiniteVolume \
+    -lgenericPatchFields \
+    $(POLIMI_LIBBIN)/libsamplingPolimi.so 

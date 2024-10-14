@@ -65,5 +65,9 @@ meshToMesh0/meshToMesh0.C
 meshToMesh0/calculateMeshToMesh0Addressing.C
 meshToMesh0/calculateMeshToMesh0Weights.C
 
+meshToMesh0Ext/meshToMesh0Ext.C
+meshToMesh0Ext/calculateMeshToMesh0ExtAddressing.C
+meshToMesh0Ext/calculateMeshToMesh0ExtWeights.C
+
 
 LIB = $(POLIMI_LIBBIN)/libsamplingPolimi

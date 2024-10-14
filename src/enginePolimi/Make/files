@@ -8,6 +8,7 @@ engineTime/rotaryWankel/rotaryWankel.C
 engineTime/splitCycle/splitCycle.C
 
 multiCycleEngineTime/multiCycleEngineTime.C
+multiCycleEngineTimeEvo/multiCycleEngineTimeEvo.C
 
 ignition/ignition.C
 ignition/ignitionIO.C
