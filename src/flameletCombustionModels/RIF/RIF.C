@@ -393,7 +393,7 @@ RIF::RIF
     hydrogenVirtualFuel_(false),
     limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true)),
     
-    equationsInLog_(chemistry_.lookupOrDefault("limitMixingEnthalpy", false))
+    equationsInLog_(chemistry_.lookupOrDefault("equationsInLog", false))
 
 
 
@@ -918,7 +918,7 @@ RIF::RIF
     hydrogenVirtualFuel_(false),
     limitMixingEnthalpy_(chemistry_.lookupOrDefault("limitMixingEnthalpy", true)),
     
-    equationsInLog_(chemistry_.lookupOrDefault("limitMixingEnthalpy", false))
+    equationsInLog_(chemistry_.lookupOrDefault("equationsInLog", false))
 
 
 {
