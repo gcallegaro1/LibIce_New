@@ -95,7 +95,9 @@ scalar tabulatedLFS::Su0pTphi
         eqvi,
         LFSData_
     );
-
+    
+    //- Residual gases influence on Su0
+    Su *= (1.0 - f_*Yres);
 
     return Su;
 }

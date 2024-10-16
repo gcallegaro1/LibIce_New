@@ -61,6 +61,9 @@ tabulatedLFS::tabulatedLFS
 
     masterDir_(fileName(coeffsDict_.lookup("masterDir")).expand()),
     tableName_(coeffsDict_.lookup("tableName")),
+    
+    f_(coeffsDict_.lookupOrDefault<scalar>("f", 0.0)),
+    
     LFSlibraryPath_(fileName(masterDir_/tableName_)),
     LFSTableName_(tableName_),
     LFSTime_
