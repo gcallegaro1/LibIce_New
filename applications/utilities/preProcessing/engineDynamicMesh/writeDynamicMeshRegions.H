@@ -50,6 +50,16 @@ Info<< "---> Writing mesh sub-regions that can be handeled separately" << endl;
                 << "Not defined engine phase!" << endl
                 << exit(FatalError);
     }
+    
+    
+    //- Add additional cellSets that need to be mapped, if present
+    if(additionalMeshSubRegions.size() > 0)
+    {
+        forAll(additionalMeshSubRegions, subRegI)
+        {
+            currMeshSubRegions.append(additionalMeshSubRegions[subRegI]); 
+        }
+    }
 
 
 

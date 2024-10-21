@@ -91,3 +91,37 @@ if
 }
 
 
+
+// * * Are there additional cellSets that need to be mapped in dynamic meshes? * * //
+
+DynamicList<word> additionalMeshSubRegions(0);
+
+if(engineCycles.engineDict().found("userOutputCellSetsNamesTopMap"))
+{
+    List<word> readAddMeshSubRegList(engineCycles.engineDict().lookup< List<word> >("userOutputCellSetsNamesTopMap"));
+    
+    if(readAddMeshSubRegList.size() > 0)
+    {
+        forAll(readAddMeshSubRegList, wordI)
+        {
+            additionalMeshSubRegions.append(readAddMeshSubRegList[wordI]);
+        }
+        
+        Info<< tab << "---> Read the following additional cellSets that need to be mapped in dynamic meshes: '";
+        
+        forAll(additionalMeshSubRegions, subRegI)
+        {
+            Info << additionalMeshSubRegions[subRegI];
+            
+            if(subRegI < (additionalMeshSubRegions.size()-1))
+            {
+                Info << " ";
+            }
+            else
+            {
+                Info<< "'" << endl;
+            }
+        }
+    }
+}
+
