@@ -16,7 +16,19 @@ DynamicList<word> currMeshSubRegions(0);
     while (std::getline(fileWithSubRegions,lineRead))
     {
         word subRegionI = lineRead.c_str();
-        subRegionI = subRegionI+"Cells";
+        
+        if
+        (   
+            subRegionI == "cylinder"
+            ||
+            subRegionI == "exhaust"
+            ||
+            subRegionI == "intake"  
+        )
+        {
+            subRegionI = subRegionI+"Cells";
+        }
+
         currMeshSubRegions.append(subRegionI);
     }
     

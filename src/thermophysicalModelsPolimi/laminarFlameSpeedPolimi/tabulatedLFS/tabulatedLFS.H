@@ -72,6 +72,8 @@ class tabulatedLFS
 
         fileName masterDir_;
         word tableName_;
+        
+        scalar f_; //- coefficient for residual gases influence on Su0
 
         fileName LFSlibraryPath_;
         fileName LFSTableName_;
@@ -113,6 +115,7 @@ class tabulatedLFS
 
         Switch uniformEqvr_;
         scalar uniformEqvrValue_;
+
 
     // Private member functions
 
@@ -206,8 +209,7 @@ public:
 
     // Constructors
 
-        //- Construct from dictionary and psiuReactionThermo
-        //- Construct from dictionary and psiuReactionThermo
+        //- Construct from dictionary
         tabulatedLFS
         (
             const dictionary&,
