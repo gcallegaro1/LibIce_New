@@ -27,8 +27,10 @@ License
 
 #include "CompositionModel.H"
 #include "PhaseChangeModel.H"
+#include "FilmEvaporationModel.H"
 #include "ConeInjection.H"
 #include "ReactingConeInjection.H"
+#include "FilmEvaporationModel.H"
 
 // * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
@@ -47,6 +49,15 @@ void Foam::ReactingCloud<CloudType>::setModels()
     phaseChangeModel_.reset
     (
         PhaseChangeModel<ReactingCloud<CloudType>>::New
+        (
+            this->subModelProperties(),
+            *this
+        ).ptr()
+    );
+    
+    filmEvaporationModel_.reset
+    (
+        FilmEvaporationModel<ReactingCloud<CloudType>>::New
         (
             this->subModelProperties(),
             *this
@@ -82,6 +93,7 @@ void Foam::ReactingCloud<CloudType>::cloudReset(ReactingCloud<CloudType>& c)
 
     compositionModel_.reset(c.compositionModel_.ptr());
     phaseChangeModel_.reset(c.phaseChangeModel_.ptr());
+    filmEvaporationModel_.reset(c.filmEvaporationModel_.ptr());
 }
 
 
@@ -104,6 +116,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
     constProps_(this->particleProperties()),
     compositionModel_(nullptr),
     phaseChangeModel_(nullptr),
+    filmEvaporationModel_(nullptr),
     rhoTrans_(thermo.carrier().species().size()),
     rhoTransInjector_(this->subModelProperties().subDict("injectionModels").toc().size()),
     sCsiSTrans_(thermo.carrier().species().size()),
@@ -269,6 +282,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
     constProps_(c.constProps_),
     compositionModel_(c.compositionModel_->clone()),
     phaseChangeModel_(c.phaseChangeModel_->clone()),
+    filmEvaporationModel_(c.filmEvaporationModel_->clone()),
     rhoTrans_(c.rhoTrans_.size()),
     rhoTransInjector_(c.rhoTransInjector_.size()),
     sCsiSTrans_(c.sCsiSTrans_.size()),
@@ -414,6 +428,7 @@ Foam::ReactingCloud<CloudType>::ReactingCloud
     compositionModel_(c.compositionModel_->clone()),
 //    compositionModel_(nullptr),
     phaseChangeModel_(nullptr),
+    filmEvaporationModel_(nullptr),
     rhoTrans_(0)
 {}
 
@@ -649,6 +664,7 @@ void Foam::ReactingCloud<CloudType>::info()
     CloudType::info();
 
     this->phaseChange().info(Info);
+    this->filmEvaporation().info(Info);
 }
 
 

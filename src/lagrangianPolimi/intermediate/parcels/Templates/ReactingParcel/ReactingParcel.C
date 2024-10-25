@@ -28,6 +28,7 @@ License
 #include "CompositionModel.H"
 #include "PhaseChangeModel.H"
 #include "mathematicalConstants.H"
+#include "FilmEvaporationModel.H"
 
 using namespace Foam::constant::mathematical;
 
@@ -54,14 +55,16 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
     scalar& Sh,
     scalar& N,
     scalar& NCpW,
-    scalarField& Cs
+    scalarField& Cs,
+    scalar& dhsFilmTrans
 )
 {
     typedef typename TrackCloudType::reactingCloudType reactingCloudType;
     const CompositionModel<reactingCloudType>& composition =
         cloud.composition();
     PhaseChangeModel<reactingCloudType>& phaseChange = cloud.phaseChange();
-
+    FilmEvaporationModel<reactingCloudType>& filmEvaporation = cloud.filmEvaporation();
+    
     if (!phaseChange.active() || (YPhase < small))
     {
         return;
@@ -110,24 +113,60 @@ void Foam::ReactingParcel<ParcelType>::calcPhaseChange
             << endl;
     */                      
     
-    // Calculate mass transfer due to phase change
-    phaseChange.calculate
-    (
-        dt,
-        this->cell(),
-        Re,
-        Pr,
-        d,
-        nus,
-        T, // Pelosin, boiling
-        //Tdash,
-        Tsdash,
-        td.pc(),
-        td.Tc(),
-        X,
-        dMassPC,
-        this->active()
-    );
+	// Calculate mass transfer                  
+  
+    if (!this->film_)
+    {
+    	//phase change 
+		phaseChange.calculate
+		(
+		    dt,
+		    this->cell(),
+		    Re,
+		    Pr,
+		    d,
+		    nus,
+		    T, // Pelosin, boiling
+		    //Tdash,
+		    Tsdash,
+		    td.pc(),
+		    td.Tc(),
+		    X,
+		    dMassPC,
+		    this->active()
+		);
+	}
+	// film updated one step later to have all the cumulate source terms
+	else if(this->impactTime_ != this->mesh().time().timeIndex())
+	{
+		//liquid film 
+		filmEvaporation.calculate
+		(
+		    dt,
+		    this->cell(),
+		    Re,
+		    Pr,
+		    d,
+		    nus,
+		    this->T_, // Pelosin, boiling
+		    //Tdash,
+		    Tsdash,
+		    td.pc(),
+		    td.Tc(),
+		    X,
+		    dMassPC,
+		    this->active(),
+		    this->pI_,
+	        this->fI_,
+            0.0,
+    		this->nParticle_,
+    		td.rhoc(),
+    		this->hs(),
+    		dhsFilmTrans,
+    		this->volume(),
+            this->film_
+		);
+	}
 
     // Limit phase change mass by availability of each specie
     dMassPC = min(mass*YPhase*Y, dMassPC);
@@ -457,6 +496,8 @@ void Foam::ReactingParcel<ParcelType>::calc
     // Sensible enthalpy transfer from the particle to the carrier phase
     scalar dhsTrans = 0.0;
 
+    // Sensible enthalpy transfer from the film particle to the carrier phase
+    scalar dhsFilmTrans = 0.0;
 
     // 1. Compute models that contribute to mass transfer - U, T held constant
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -475,6 +516,38 @@ void Foam::ReactingParcel<ParcelType>::calc
 
     // Surface concentrations of emitted species
     scalarField Cs(composition.carrier().species().size(), 0.0);
+
+    // [MP] Necessary for wall-film during full-cycle simulations for correct mapping errors
+    if (this->film_ && this->cellFilm_ == -1)
+    {
+    	const polyBoundaryMesh& boundaryMesh = this->mesh().boundaryMesh();
+    	const labelList & cellFaces = this->mesh().cells()[this->cell()];
+		
+		forAll(cellFaces, ii)
+		{
+			const label face = cellFaces[ii];
+			if (!this->mesh().isInternalFace(face))  
+			{
+				// update film cell Patch Index					
+				scalar patchI = boundaryMesh.whichPatch(face);       // Boundary patch index
+				if (isA<wallPolyPatch>(boundaryMesh[patchI]))
+				// update film cell face Index					
+                {
+                    this->pI_ = patchI;
+				    this->fI_ = boundaryMesh[this->pI_].whichFace(face); // Local boundary face index
+                }
+			}
+		}
+        //Parcel mapped in a cell without wall patch, reactivate it
+        if (this->fI_ == -1)
+        {
+            WarningIn("Parcel mapped in a cell without wall patch, reactivate it")  <<  endl;
+            this->film_ = false;
+            this->active_ = true;
+        }
+		// update film cell cell index;
+		this->cellFilm_ = this->cell()	;	    		
+    }
 
     // Calc mass and enthalpy transfer due to phase change
     calcPhaseChange
@@ -496,7 +569,8 @@ void Foam::ReactingParcel<ParcelType>::calc
         Sh,
         Ne,
         NCpW,
-        Cs
+        Cs,
+        dhsFilmTrans
     );
 
 
@@ -635,20 +709,24 @@ void Foam::ReactingParcel<ParcelType>::calc
     // ~~~~~~~~~~~~~
 
     // Calculate new particle temperature
-    this->T_ =
-        this->calcHeatTransfer
-        (
-            cloud,
-            td,
-            dt,
-            Res,
-            Prs,
-            kappas,
-            NCpW,
-            Sh,
-            dhsTrans,
-            Sph
-        );
+    // Calculate new particle temperature
+    if(!this->film_)
+    {
+		this->T_ =
+		    this->calcHeatTransfer
+		    (
+		        cloud,
+		        td,
+		        dt,
+		        Res,
+		        Prs,
+		        kappas,
+		        NCpW,
+		        Sh,
+		        dhsTrans,
+		        Sph
+		    );
+	}
 
     this->Cp_ = composition.Cp(0, Y_, td.pc(), T0);
 
@@ -687,6 +765,9 @@ void Foam::ReactingParcel<ParcelType>::calc
 
         // Update momentum transfer
         cloud.UTrans()[this->cell()] += np0*dUTrans;
+
+        // Update film sensible hentalpy transfer 
+        cloud.hsTrans()[this->cell()] += dhsFilmTrans;
         
         //Pout << "Utrans = " <<  cloud.UTrans()[this->cell()] << ", celli = " << this->cell() << endl;
         //Pout << "celli = " << this->cell() << ", sms = " << cloud.UTrans()[this->cell()]/cloud.UTrans().mesh().V()[this->cell()]/cloud.UTrans().mesh().time().deltaTValue() 

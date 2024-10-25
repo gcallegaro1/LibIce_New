@@ -55,6 +55,9 @@ class CompositionModel;
 template<class CloudType>
 class PhaseChangeModel;
 
+template<class CloudType>
+class FilmEvaporationModel;
+
 /*---------------------------------------------------------------------------*\
                       Class ReactingCloud Declaration
 \*---------------------------------------------------------------------------*/
@@ -106,6 +109,9 @@ protected:
             autoPtr<PhaseChangeModel<ReactingCloud<CloudType>>>
                 phaseChangeModel_;
 
+            //- Reacting film evaporation model
+            autoPtr<FilmEvaporationModel<ReactingCloud<CloudType>>>
+                filmEvaporationModel_;
 
         // Sources
 
@@ -233,6 +239,14 @@ public:
                 //- Return reference to reacting phase change model
                 inline PhaseChangeModel<ReactingCloud<CloudType>>&
                     phaseChange();
+
+                //- Return const access to reacting film evaporation model
+                inline const FilmEvaporationModel<ReactingCloud<CloudType>>&
+                    filmEvaporation() const;
+
+                //- Return reference to reacting film evaporation model
+                inline FilmEvaporationModel<ReactingCloud<CloudType>>&
+                    filmEvaporation();
 
 
             // Sources

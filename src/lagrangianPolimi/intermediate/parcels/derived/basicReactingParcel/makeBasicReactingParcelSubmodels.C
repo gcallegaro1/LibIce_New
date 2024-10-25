@@ -34,6 +34,8 @@ License
 #include "makeParcelPatchInteractionModels.H"
 #include "makeParcelStochasticCollisionModels.H"
 #include "makeReactingParcelSurfaceFilmModels.H" // Reacting variant
+#include "makeReactingParcelPatchInteractionModels.H" // Reacting variant
+#include "makeReactingParcelFilmEvaporationModels.H" 
 
 // Thermodynamic
 #include "makeParcelHeatTransferModels.H"
@@ -50,9 +52,10 @@ makeParcelCloudFunctionObjects(basicReactingCloud);
 makeParcelForces(basicReactingCloud);
 makeParcelDispersionModels(basicReactingCloud);
 makeReactingParcelInjectionModels(basicReactingCloud);
-makeParcelPatchInteractionModels(basicReactingCloud);
+makeReactingParcelPatchInteractionModels(basicReactingCloud);
 makeParcelStochasticCollisionModels(basicReactingCloud);
 makeReactingParcelSurfaceFilmModels(basicReactingCloud);
+makeReactingParcelFilmEvaporationModels(basicReactingCloud);
 
 // Thermo sub-models
 makeParcelHeatTransferModels(basicReactingCloud);

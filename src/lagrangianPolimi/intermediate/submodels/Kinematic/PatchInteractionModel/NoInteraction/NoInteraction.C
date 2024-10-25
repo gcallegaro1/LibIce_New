@@ -63,6 +63,36 @@ bool Foam::NoInteraction<CloudType>::active() const
     return false;
 }
 
+template<class CloudType>
+bool Foam::NoInteraction<CloudType>::resetSourceTerms
+(
+)
+{
+    return true;
+}
+
+template<class CloudType>
+bool Foam::NoInteraction<CloudType>::changeCellFilmCorrection 
+(
+    typename CloudType::parcelType& p,
+    const scalar pIOld,
+    const scalar fIOld
+)
+{
+    return true;
+}
+
+template<class CloudType>
+bool Foam::NoInteraction<CloudType>::correctFilmHeight
+(
+    const scalar pI,
+    const scalar fI,
+	const scalar dhFilm
+)
+{
+    return false;
+}
+
 
 template<class CloudType>
 bool Foam::NoInteraction<CloudType>::correct

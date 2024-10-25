@@ -194,21 +194,24 @@ void Foam::ThermoParcel<ParcelType>::calc
     // Sum Ni*Cpi*Wi of emission species
     scalar NCpW = 0.0;
 
-    // Calculate new particle temperature
-    this->T_ =
-        this->calcHeatTransfer
-        (
-            cloud,
-            td,
-            dt,
-            Re,
-            Pr,
-            kappas,
-            NCpW,
-            Sh,
-            dhsTrans,
-            Sph
-        );
+	if(!this->film_)
+	{
+		// Calculate new particle temperature
+		this->T_ =
+		    this->calcHeatTransfer
+		    (
+		        cloud,
+		        td,
+		        dt,
+		        Re,
+		        Pr,
+		        kappas,
+		        NCpW,
+		        Sh,
+		        dhsTrans,
+		        Sph
+		    );
+	}
 
 
     // Motion

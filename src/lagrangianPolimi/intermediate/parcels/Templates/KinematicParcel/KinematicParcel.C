@@ -266,7 +266,13 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
     tTurb_(p.tTurb_),
     UTurb_(p.UTurb_),
     injector_(p.injector_),
-    collisionIndex_(p.collisionIndex_)
+    collisionIndex_(p.collisionIndex_),
+    film_(p.film_),
+    fI_(p.fI_),
+    pI_(p.pI_),
+    cellFilm_(p.cellFilm_),
+    impactTime_(p.impactTime_),
+    UOld_(p.UOld_)
 {}
 
 
@@ -289,7 +295,13 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
     tTurb_(p.tTurb_),
     UTurb_(p.UTurb_),
     injector_(p.injector_),
-    collisionIndex_(p.collisionIndex_)
+    collisionIndex_(p.collisionIndex_),
+    film_(p.film_),
+    fI_(p.fI_),
+    pI_(p.pI_),
+    cellFilm_(p.cellFilm_),
+    impactTime_(p.impactTime_),
+    UOld_(p.UOld_)
 {}
 
 
@@ -328,6 +340,12 @@ bool Foam::KinematicParcel<ParcelType>::move
         const point start = p.position();
 
         const scalar sfrac = p.stepFraction();
+
+        if (sfrac == 0)
+        {
+            // from Mattia 2024/10/24
+        	p.UOld() = p.U();
+    	}
 
         // Total displacement over the time-step
         const vector s = trackTime*U_;
@@ -396,6 +414,38 @@ bool Foam::KinematicParcel<ParcelType>::move
         {
             p.hitFace(f*s - d, f, cloud, ttd);
         }
+
+        if (p.active() && p.film() && p.cellFilm() != p.cell())
+        {
+        	const polyBoundaryMesh& boundaryMesh = p.mesh().boundaryMesh();
+        	const labelList & cellFaces = p.mesh().cells()[p.cell()];
+        	
+        	const label pIOld = p.pI();
+			const label fIOld = p.fI();
+			
+			forAll(cellFaces, ii)
+			{
+				const label face = cellFaces[ii];
+				if (!p.mesh().isInternalFace(face))  
+				{
+				    // update film cell Patch Index					
+				    scalar patchI = boundaryMesh.whichPatch(face);       // Boundary patch index
+				    if (isA<wallPolyPatch>(boundaryMesh[patchI]))
+				    // update film cell face Index					
+                    {
+                        p.pI() = patchI;
+				        p.fI() = boundaryMesh[this->pI_].whichFace(face); // Local boundary face index
+                    }
+				}
+			}
+			// update film cell cell index;
+			p.cellFilm() = p.cell()	;	
+			
+			// Adjust film height due to motion
+        	bool adjust = cloud.patchInteraction().changeCellFilmCorrection(p, pIOld, fIOld);
+        		
+        }
+
     }
 
     return ttd.keepParticle;

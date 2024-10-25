@@ -83,6 +83,23 @@ public:
 
 
     // Member Functions
+
+		virtual bool resetSourceTerms();
+		
+        virtual bool changeCellFilmCorrection
+        (
+            typename CloudType::parcelType& p,
+            const scalar pIOld,
+    		const scalar fIOld
+        );
+
+        virtual bool correctFilmHeight
+        (
+			const scalar pI,
+			const scalar fI,
+			const scalar dhFilm
+        );
+
         //- Apply velocity correction
         //  Returns true if particle remains in same cell
         virtual bool correct

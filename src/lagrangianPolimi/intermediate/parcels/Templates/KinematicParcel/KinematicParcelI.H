@@ -91,7 +91,13 @@ inline Foam::KinematicParcel<ParcelType>::KinematicParcel
     tTurb_(0.0),
     UTurb_(Zero),
     injector_(1),
-    collisionIndex_(0)
+    collisionIndex_(0),
+    film_(false),
+    fI_(-1),
+    pI_(-1),
+    cellFilm_(-1),
+    impactTime_(0),
+    UOld_(Zero)
 {}
 
 
@@ -115,7 +121,14 @@ inline Foam::KinematicParcel<ParcelType>::KinematicParcel
     tTurb_(0.0),
     UTurb_(Zero),
     injector_(1),
-    collisionIndex_(0)
+    collisionIndex_(0),
+    film_(false),
+    fI_(-1),
+    pI_(-1),
+    cellFilm_(-1),
+    impactTime_(0),
+    UOld_(Zero)
+
 {}
 
 
@@ -148,7 +161,14 @@ inline Foam::KinematicParcel<ParcelType>::KinematicParcel
     tTurb_(0.0),
     UTurb_(Zero),
     injector_(injector),
-    collisionIndex_(0)
+    collisionIndex_(0),
+    film_(false),
+    fI_(-1),
+    pI_(-1),
+    cellFilm_(-1),
+    impactTime_(0),
+    UOld_(Zero)
+
 {}
 
 
@@ -277,6 +297,43 @@ inline Foam::label Foam::KinematicParcel<ParcelType>::collisionIndex() const
     return collisionIndex_;
 }
 
+
+template<class ParcelType>
+inline bool Foam::KinematicParcel<ParcelType>::film() const
+{
+    return film_;
+}
+
+template<class ParcelType>
+inline Foam::label Foam::KinematicParcel<ParcelType>::fI() const
+{
+    return fI_;
+}
+
+template<class ParcelType>
+inline Foam::label Foam::KinematicParcel<ParcelType>::pI() const
+{
+    return pI_;
+}
+
+template<class ParcelType>
+inline Foam::label Foam::KinematicParcel<ParcelType>::cellFilm() const
+{
+    return cellFilm_;
+}
+
+template<class ParcelType>
+inline Foam::scalar Foam::KinematicParcel<ParcelType>::impactTime() const
+{
+    return impactTime_;
+}
+
+template<class ParcelType>
+inline const Foam::vector& Foam::KinematicParcel<ParcelType>::UOld() const
+{
+    return UOld_;
+}
+
 template<class ParcelType>
 inline bool& Foam::KinematicParcel<ParcelType>::active()
 {
@@ -356,6 +413,42 @@ template<class ParcelType>
 inline Foam::label& Foam::KinematicParcel<ParcelType>::collisionIndex()
 {
     return collisionIndex_;
+}
+
+template<class ParcelType>
+inline bool& Foam::KinematicParcel<ParcelType>::film()
+{
+    return film_;
+}
+
+template<class ParcelType>
+inline Foam::label& Foam::KinematicParcel<ParcelType>::fI() 
+{
+    return fI_;
+}
+
+template<class ParcelType>
+inline Foam::label& Foam::KinematicParcel<ParcelType>::pI() 
+{
+    return pI_;
+}
+
+template<class ParcelType>
+inline Foam::label& Foam::KinematicParcel<ParcelType>::cellFilm() 
+{
+    return cellFilm_;
+}
+
+template<class ParcelType>
+inline Foam::scalar& Foam::KinematicParcel<ParcelType>::impactTime()
+{
+    return impactTime_;
+}
+
+template<class ParcelType>
+inline Foam::vector& Foam::KinematicParcel<ParcelType>::UOld()
+{
+    return UOld_;
 }
 
 

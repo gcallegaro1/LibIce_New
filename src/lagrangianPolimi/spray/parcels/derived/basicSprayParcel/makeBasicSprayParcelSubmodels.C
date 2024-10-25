@@ -33,7 +33,7 @@ License
 #include "makeParcelDispersionModels.H"
 #include "makeParcelTurbulenceDispersionModels.H" // add turbulence variant
 #include "makeSprayParcelInjectionModels.H" // Spray variant
-#include "makeParcelPatchInteractionModels.H"
+#include "makeReactingParcelPatchInteractionModels.H"
 #include "makeSprayParcelStochasticCollisionModels.H" // Spray variant
 
 // Thermodynamic
@@ -43,6 +43,7 @@ License
 #include "makeReactingParcelCompositionModels.H"
 #include "makeReactingParcelPhaseChangeModels.H"
 #include "makeReactingParcelSurfaceFilmModels.H"
+#include "makeReactingParcelFilmEvaporationModels.H"
 
 // Spray
 #include "DistortedSphereDragForce.H"
@@ -51,6 +52,7 @@ License
 #include "makeSprayParcelEffervescentBreakupModels.H"
 
 #include "makeSprayParcelDragModels.H"
+#include "makeSprayParcelFilmForceModels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -62,7 +64,7 @@ makeThermoParcelTurbulenceForces(basicSprayCloud);
 makeParcelDispersionModels(basicSprayCloud);
 makeParcelTurbulenceDispersionModels(basicSprayCloud);
 makeSprayParcelInjectionModels(basicSprayCloud);
-makeParcelPatchInteractionModels(basicSprayCloud);
+makeReactingParcelPatchInteractionModels(basicSprayCloud);
 makeSprayParcelStochasticCollisionModels(basicSprayCloud);
 
 // Thermo sub-models
@@ -72,6 +74,7 @@ makeParcelHeatTransferModels(basicSprayCloud);
 makeReactingParcelCompositionModels(basicSprayCloud);
 makeReactingParcelPhaseChangeModels(basicSprayCloud);
 makeReactingParcelSurfaceFilmModels(basicSprayCloud);
+makeReactingParcelFilmEvaporationModels(basicSprayCloud);
 
 // Spray sub-models
 makeParticleForceModelType(DistortedSphereDragForce, basicSprayCloud);
@@ -79,5 +82,6 @@ makeSprayParcelAtomizationModels(basicSprayCloud);
 makeSprayParcelBreakupModels(basicSprayCloud);
 makeSprayParcelDragModels(basicSprayCloud);
 makeSprayParcelEffervescentBreakupModels(basicSprayCloud);
+makeSprayParcelFilmForceModels(basicSprayCloud);
 
 // ************************************************************************* //

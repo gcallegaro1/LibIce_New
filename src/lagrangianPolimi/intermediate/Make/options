@@ -13,7 +13,10 @@ EXE_INC = \
     -I$(LIB_SRC)/sampling/lnInclude \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
-    -I$(POLIMI_SRC)/lagrangianPolimi/distributionModels/lnInclude
+    -I$(POLIMI_SRC)/lagrangianPolimi/distributionModels/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/momentumTransportModels/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/incompressible/lnInclude \
+    -I$(LIB_SRC)/MomentumTransportModels/compressible/lnInclude 
 
 LIB_LIBS = \
     -llagrangian \
@@ -32,4 +35,8 @@ LIB_LIBS = \
     -lfiniteVolume \
     -lmeshTools \
     -L$(POLIMI_LIBBIN) \
-    -ldistributionModelsPolimi
+    -ldistributionModelsPolimi \
+    -lmomentumTransportModels \
+    -lincompressibleMomentumTransportModels \
+    -lfluidThermoMomentumTransportModels \
+    -lincompressibleTransportModels 

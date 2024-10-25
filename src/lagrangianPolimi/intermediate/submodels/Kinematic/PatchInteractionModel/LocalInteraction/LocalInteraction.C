@@ -165,6 +165,37 @@ Foam::volScalarField& Foam::LocalInteraction<CloudType>::massStick()
     return massStickPtr_();
 }
 
+template<class CloudType>
+bool Foam::LocalInteraction<CloudType>::resetSourceTerms
+(
+)
+{
+    return true;
+}
+
+
+template<class CloudType>
+bool Foam::LocalInteraction<CloudType>::changeCellFilmCorrection 
+(
+    typename CloudType::parcelType& p,
+    const scalar pIOld,
+    const scalar fIOld
+)
+{
+    return true;
+}
+
+template<class CloudType>
+bool Foam::LocalInteraction<CloudType>::correctFilmHeight
+(
+    const scalar pI,
+    const scalar fI,
+	const scalar dhFilm
+)
+{
+    return false;
+}
+
 
 template<class CloudType>
 bool Foam::LocalInteraction<CloudType>::correct

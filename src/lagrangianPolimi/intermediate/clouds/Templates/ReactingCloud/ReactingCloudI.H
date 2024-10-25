@@ -78,6 +78,20 @@ Foam::ReactingCloud<CloudType>::phaseChange()
     return phaseChangeModel_();
 }
 
+template<class CloudType>
+inline const Foam::FilmEvaporationModel<Foam::ReactingCloud<CloudType>>&
+Foam::ReactingCloud<CloudType>::filmEvaporation() const
+{
+    return filmEvaporationModel_;
+}
+
+
+template<class CloudType>
+inline Foam::FilmEvaporationModel<Foam::ReactingCloud<CloudType>>&
+Foam::ReactingCloud<CloudType>::filmEvaporation()
+{
+    return filmEvaporationModel_();
+}
 
 template<class CloudType>
 inline Foam::DimensionedField<Foam::scalar, Foam::volMesh>&

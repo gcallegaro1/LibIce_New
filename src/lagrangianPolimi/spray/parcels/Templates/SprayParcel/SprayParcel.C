@@ -165,7 +165,7 @@ void Foam::SprayParcel<ParcelType>::calc
             scalar d2 = this->d();
             this->nParticle() *= pow3(d1/d2);
         }
-        else
+        else if(!this->film())
         {
             calcBreakup(cloud, td, dt);
         }

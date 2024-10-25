@@ -97,6 +97,35 @@ Foam::StandardWallInteraction<CloudType>::~StandardWallInteraction()
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+template<class CloudType>
+bool Foam::StandardWallInteraction<CloudType>::resetSourceTerms
+(
+)
+{
+    return true;
+}
+
+template<class CloudType>
+bool Foam::StandardWallInteraction<CloudType>::changeCellFilmCorrection 
+(
+    typename CloudType::parcelType& p,
+    const scalar pIOld,
+    const scalar fIOld
+)
+{
+    return true;
+}
+
+template<class CloudType>
+bool Foam::StandardWallInteraction<CloudType>::correctFilmHeight
+(
+    const scalar pI,
+    const scalar fI,
+	const scalar dhFilm
+) 
+{
+    return true;
+}
 
 template<class CloudType>
 bool Foam::StandardWallInteraction<CloudType>::correct

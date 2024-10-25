@@ -64,7 +64,14 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
     tTurb_(0.0),
     UTurb_(Zero),
     injector_(1),
-    collisionIndex_(0)
+    collisionIndex_(0),
+    film_(false),
+    fI_(-1),
+    pI_(-1),
+    cellFilm_(-1),
+    impactTime_(0),
+    UOld_(Zero)
+
 {
     if (readFields)
     {
@@ -82,6 +89,7 @@ Foam::KinematicParcel<ParcelType>::KinematicParcel
             is >> UTurb_;
             injector_ = readScalar(is);
             collisionIndex_ = readLabel(is);
+            film_ = readBool(is);
         }
         else
         {
@@ -190,6 +198,13 @@ void Foam::KinematicParcel<ParcelType>::readFields(CloudType& c)
     );
     c.checkFieldIOobject(c, collisionIndex);    
 
+    IOField<label> film
+    (
+        c.fieldIOobject("film", IOobject::MUST_READ),
+        write
+    );
+    c.checkFieldIOobject(c, film);
+
     label i = 0;
 
     forAllIter(typename CloudType, c, iter)
@@ -208,7 +223,7 @@ void Foam::KinematicParcel<ParcelType>::readFields(CloudType& c)
         p.UTurb_ = UTurb[i];
         p.injector_ = injector[i];
         p.collisionIndex_ = collisionIndex[i];
-        
+        p.film_ = film[i];        
         i++;
     }
 }
@@ -238,7 +253,8 @@ void Foam::KinematicParcel<ParcelType>::writeFields(const CloudType& c)
     IOField<vector> UTurb(c.fieldIOobject("UTurb", IOobject::NO_READ), np);
     IOField<scalar> injector(c.fieldIOobject("injector", IOobject::NO_READ), np);
     IOField<label> collisionIndex(c.fieldIOobject("collisionIndex", IOobject::NO_READ), np);    
-    
+    IOField<label> film(c.fieldIOobject("film", IOobject::NO_READ), np);
+        
     label i = 0;
 
     forAllConstIter(typename CloudType, c, iter)
@@ -257,6 +273,7 @@ void Foam::KinematicParcel<ParcelType>::writeFields(const CloudType& c)
         UTurb[i] = p.UTurb();
         injector[i] = p.injector();
         collisionIndex[i] = p.collisionIndex();
+        film[i] = p.film();
         
         i++;
     }
@@ -275,6 +292,7 @@ void Foam::KinematicParcel<ParcelType>::writeFields(const CloudType& c)
     UTurb.write(write);
     injector.write(write);
     collisionIndex.write(write);
+    film.write(write);
 }
 
 
@@ -301,7 +319,11 @@ Foam::Ostream& Foam::operator<<
             << token::SPACE << p.tTurb()
             << token::SPACE << p.UTurb()
             << token::SPACE << p.injector()
-            << token::SPACE << p.collisionIndex();
+            << token::SPACE << p.collisionIndex()
+            << token::SPACE << p.film()
+            << token::SPACE << p.fI()
+            << token::SPACE << p.pI()
+            << token::SPACE << p.film();
     }
     else
     {

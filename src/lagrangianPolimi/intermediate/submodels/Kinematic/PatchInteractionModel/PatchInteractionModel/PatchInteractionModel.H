@@ -148,6 +148,23 @@ public:
         //- Convert word to interaction result
         static interactionType wordToInteractionType(const word& itWord);
 
+        virtual bool resetSourceTerms() = 0;
+        
+        virtual bool changeCellFilmCorrection
+        (
+            typename CloudType::parcelType& p,
+            const scalar pIOld,
+    		const scalar fIOld
+        ) = 0;
+        
+        virtual bool correctFilmHeight
+        (
+			const scalar pI,
+			const scalar fI,
+			const scalar dhFilm
+        ) = 0;
+
+
         //- Apply velocity correction
         //  Returns true if particle remains in same cell
         virtual bool correct

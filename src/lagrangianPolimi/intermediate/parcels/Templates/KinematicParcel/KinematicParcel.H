@@ -274,6 +274,24 @@ protected:
             //- collisionIndex  
             label collisionIndex_;
 
+            //- Mass fractions of mixture []
+            bool film_;
+
+            //- Mass fractions of mixture []
+            label fI_;
+
+            //- Mass fractions of mixture []
+            label pI_;
+            
+            //- Mass fractions of mixture []
+            label cellFilm_;
+            
+            //- Mass fractions of mixture []
+            scalar impactTime_;
+
+            //- Old Velocity of Parcel [m/s]
+            vector UOld_;
+
 
     // Protected Member Functions
 
@@ -445,7 +463,25 @@ public:
             inline scalar injector() const;
             
             //- Return const access to collision index
-            inline label collisionIndex() const;            
+            inline label collisionIndex() const;                        
+
+            //- Return const access to film flag
+            inline bool film() const;
+        
+            //- Return const access to film Face 
+            inline label fI() const;
+            
+            //- Return const access to film Patch 
+            inline label pI() const;      
+            
+            //- Return const access to film Patch 
+            inline label cellFilm() const;    
+            
+            //- Return const access to first film impingement flag
+            inline scalar impactTime() const;
+            
+            //- Return const access to old velocity
+            inline const vector& UOld() const;
 
         // Edit
 
@@ -484,6 +520,25 @@ public:
                        
             //- Return access to collision index
             inline label& collisionIndex(); 
+            
+            //- Return const access to film flag
+            inline bool& film();
+
+            //- Return const access to film Face 
+            inline label& fI();
+            
+            //- Return const access to film Patch 
+            inline label& pI();
+
+            //- Return const access to film Patch 
+            inline label& cellFilm();
+                        
+            //- Return access to first film impingement flag
+            inline scalar& impactTime();
+             
+            //- Return access to old velocity
+            inline vector& UOld();
+
         // Helper functions
 
             //- Cell owner mass

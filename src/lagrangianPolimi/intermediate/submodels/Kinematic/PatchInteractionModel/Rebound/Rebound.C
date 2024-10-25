@@ -55,7 +55,35 @@ Foam::Rebound<CloudType>::~Rebound()
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+template<class CloudType>
+bool Foam::Rebound<CloudType>::resetSourceTerms
+(
+)
+{
+    return true;
+}
 
+template<class CloudType>
+bool Foam::Rebound<CloudType>::changeCellFilmCorrection 
+(
+    typename CloudType::parcelType& p,
+    const scalar pIOld,
+    const scalar fIOld
+)
+{
+    return true;
+}
+
+template<class CloudType>
+bool Foam::Rebound<CloudType>::correctFilmHeight
+(
+    const scalar pI,
+    const scalar fI,
+	const scalar dhFilm
+)
+{
+    return false;
+}
 template<class CloudType>
 bool Foam::Rebound<CloudType>::correct
 (
