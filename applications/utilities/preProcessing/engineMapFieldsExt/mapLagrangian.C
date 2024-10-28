@@ -227,8 +227,11 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                 {
                     if (unmappedSource.found(sourceParticleI))
                     {
-                        label targetCell =
-                            findCell(targetParcels, iter().position());
+
+                        //label targetCell =
+                        //    findCell(targetParcels, iter().position());
+
+                        label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
 
                         if (targetCell >= 0)
                         {
