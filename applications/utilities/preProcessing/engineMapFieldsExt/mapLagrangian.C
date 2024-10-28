@@ -32,7 +32,8 @@ License
 namespace Foam
 {
 
-static const scalar perturbFactor = 1e-6;
+//static const scalar perturbFactor = 1e-6;
+static const scalar perturbFactor = 1e-3;
 
 
 // Special version of findCell that generates a cell guaranteed to be
