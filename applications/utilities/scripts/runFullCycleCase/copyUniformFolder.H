@@ -21,12 +21,22 @@ forAll(targetCasesNames, caseI)
     if(isACaseWithPiston)
     {
         word startTimeName = Foam::name(caseStartTime);
-        word endTimeName = Foam::name(caseEndTime);  
+        word endTimeName = Foam::name(caseEndTime);
+        word startTimeNextCycleName = Foam::name(startTimeNextCycle);  
     
         Info << "--> Copy 'uniform' folder from source case: " << caseName << " to target case: " << targetCaseI << endl;
 
         cmd = "cp -r "+caseName+"/"+endTimeName+"/uniform ";
-        cmd += targetCaseI+"/"+endTimeName+"/uniform";
+        cmd += targetCaseI+"/";        
+        if(mappingToNextCycle)
+        {
+            cmd += startTimeNextCycleName;
+        }
+        else
+        {
+            cmd += endTimeName;
+        }
+        cmd += "/uniform";
 
         label copyUniform = engineCycles.runCommand(cmd, writeOnlyCommands);   
         if(copyUniform != 0)

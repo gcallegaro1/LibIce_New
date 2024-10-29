@@ -10,6 +10,7 @@ DynamicList< DynamicList<word> > targetSubsetNames = engineCycles.targetSubsetNa
 word globalMeshPrefixTarget = globalMeshPrefix;
 label lastMeshIndex = engineCycles.nMeshes() - 1;
 bool mappingToNextCycle = false;
+scalar startTimeNextCycle = engineCycles.cycleStartTime();
 
 if
 (
