@@ -33,13 +33,18 @@ namespace Foam
 {
 
 //static const scalar perturbFactor = 1e-6;
-static const scalar perturbFactor = 1e-3;
+//static const scalar perturbFactor = 1e-3;
+//static const scalar perturbFactor = 1e-3;
+static const scalar perturbFactor = 1e-1;
 
 
 // Special version of findCell that generates a cell guaranteed to be
 // compatible with tracking.
-static label findCell(const Cloud<passiveParticle>& cloud, const point& pt)
+static label findCell(const Cloud<passiveParticle>& cloud, const point& pt, const meshSearch& meshSearcher)
 {
+    
+    //Info << "Entering findCell" << endl;
+
     label celli = -1;
     label tetFacei = -1;
     label tetPtI = -1;
@@ -50,6 +55,7 @@ static label findCell(const Cloud<passiveParticle>& cloud, const point& pt)
 
     if (celli >= 0)
     {
+        //Info << "Found cell with findCellFacePt" << endl;    
         return celli;
     }
     else
@@ -57,11 +63,15 @@ static label findCell(const Cloud<passiveParticle>& cloud, const point& pt)
         // See if particle on face by finding nearest face and shifting
         // particle.
 
+        //Info << "Trying meshSearcher" << endl;
+        
+        /*
         meshSearch meshSearcher
         (
             mesh,
             polyMesh::FACE_PLANES    // no decomposition needed
         );
+        */
 
         label facei = meshSearcher.findNearestBoundaryFace(pt);
 
@@ -73,9 +83,17 @@ static label findCell(const Cloud<passiveParticle>& cloud, const point& pt)
 
             mesh.findCellFacePt(perturbPt, celli, tetFacei, tetPtI);
 
+            //Info << "meshSearcher: celli = " << celli << endl;
+
             return celli;
         }
+
+        //Info << "No cell with meshSearcher" << endl;
+
     }
+
+    //Info << "leaving findCell without any cell found" << endl;
+
 
     return -1;
 }
@@ -109,6 +127,13 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
             fileType::directory
         )
     );
+
+    meshSearch meshSearcher
+    (
+        meshTarget,
+        polyMesh::FACE_PLANES    // no decomposition needed
+    );
+
 
     forAll(cloudDirs, cloudI)
     {
@@ -229,10 +254,8 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                     if (unmappedSource.found(sourceParticleI))
                     {
 
-                        //label targetCell =
-                        //    findCell(targetParcels, iter().position());
-
-                        label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
+                        label targetCell =
+                            findCell(targetParcels, iter().position(), meshSearcher);
 
                         if (targetCell >= 0)
                         {
@@ -248,6 +271,31 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                                 )
                             );
                             sourceParcels.remove(&iter());
+                        }
+                        else
+                        {
+                            //Info << "checking position " << iter().position() << endl;
+                            label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
+
+                            if (targetCell >= 0)
+                            {
+                                unmappedSource.erase(sourceParticleI);
+                                addParticles.append(sourceParticleI);
+                                targetParcels.addParticle
+                                (
+                                    new passiveParticle
+                                    (
+                                        meshTarget,
+                                        iter().position(),
+                                        targetCell
+                                    )
+                                );
+                                sourceParcels.remove(&iter());
+                                //Info << "FOUND position " << iter().position() << endl;
+
+                            }
+                            //Info << "NOT FOUND position " << iter().position() << endl;
+
                         }
                     }
                     sourceParticleI++;
