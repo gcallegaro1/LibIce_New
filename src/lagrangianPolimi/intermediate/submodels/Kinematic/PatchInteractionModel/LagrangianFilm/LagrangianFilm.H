@@ -76,6 +76,9 @@ class LagrangianFilm
         bool momentum_;
       
         wordList excludedPatches_;
+        
+        void setRatePtr();
+        
 public:
 
     //- Runtime type information

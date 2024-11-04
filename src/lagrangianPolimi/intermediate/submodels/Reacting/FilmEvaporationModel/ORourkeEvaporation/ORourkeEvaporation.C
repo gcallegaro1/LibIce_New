@@ -27,6 +27,7 @@ License
 #include "specie.H"
 #include "mathematicalConstants.H"
 #include "momentumTransportModel.H"
+#include "wallFvPatch.H"
 
 using namespace Foam::constant::mathematical;
 
@@ -219,6 +220,9 @@ Foam::scalar Foam::ORourkeEvaporation<CloudType>::wallFuncCoeffs
     }
     else
     {
+        
+        Pout << "Found turbulence model" << endl;
+    
         const momentumTransportModel& turbModel =
             obr.lookupObject<momentumTransportModel>(turbName);
 
@@ -227,6 +231,8 @@ Foam::scalar Foam::ORourkeEvaporation<CloudType>::wallFuncCoeffs
 		const volScalarField& k = tk();
 		const scalarField& kwc = k.boundaryField()[pI].patchInternalField();
 		const scalar kwcFI = kwc[fI];
+
+        Pout << "kwcFI, patch is = " << k.mesh().boundary()[pI].name() << endl;
 		
 		// Laminar viscosity
 		const tmp<scalarField> tnuw = turbModel.nu(pI);
@@ -252,7 +258,11 @@ Foam::scalar Foam::ORourkeEvaporation<CloudType>::wallFuncCoeffs
 
         const scalar yFI = y[fI]; 
 
+	    Pout << "fI = " << fI << ", size = " << y.size() << ", max = " << max(y) << ", min = " << min(y) << endl;                
+        
 		const scalar yPlusFI = pow025(Cmu)*yFI*sqrt(max(0.1,kwcFI))/nuw[fI];
+
+	    Pout << "yFI = " << yFI << ", sqrt(max(0.1,kwcFI)) = " << sqrt(max(0.1,kwcFI)) << endl; 
 
 		//Schmidt numbers
 	    const scalar Sc = nuw[fI]/(Dab + rootVSmall); // Laminar
@@ -267,12 +277,17 @@ Foam::scalar Foam::ORourkeEvaporation<CloudType>::wallFuncCoeffs
 	    const scalar num = rhoc*pow025(Cmu)*sqrt(max(kwcFI,0.1));
 	    const scalar MVapAd = MVap/(num + rootVSmall);
 	    
+	    Pout << "yPlusFI = " << yPlusFI << ", Sc = " << Sc << endl; 
+	    
 	    const scalar deny = yPlusFI*Sc;
 	    const scalar dent = yPlusFI*Pr;
 		const scalar yRatio = yPlusFI/yPlusCrit;
 
 	    if (yPlusFI > yPlusCrit)
 	    {
+
+            Pout << "yPlusFI > yPlusCrit, deny = " << deny << endl;	    
+
 	    	Hy = num/(deny/yRatio + ScT/0.433*log(yRatio));
 	    	
 	    	Ht = Cpc*num/(dent/yRatio + PrT/0.433*log(yRatio));
@@ -283,12 +298,24 @@ Foam::scalar Foam::ORourkeEvaporation<CloudType>::wallFuncCoeffs
 	    }
 	    else
 	    {
+
+            Pout << "yPlusFI <= yPlusCrit" << endl;	   
+
+            Pout << "num = " << num << ", deny = " << deny << endl;	   
+             	    
 	    	Hy = num/deny;
+
+            Pout << "dent = " << dent << endl;	   
 	    	
 	    	Ht = Cpc*num/dent;
-	    	
+
+            Pout << "exp(yPlusFI*MVapAd*Pr) - 1 = " << exp(yPlusFI*MVapAd*Pr) - 1 << endl;	   
+            	    	
 	    	Ht1 = Cpc*MVap/(exp(yPlusFI*MVapAd*Pr) - 1);
 	    }
+	    
+        Pout << "finished calculate" << endl;	    
+
     }
     if (index == 0)
     {
@@ -352,7 +379,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 	const fvMesh& mesh = this->owner().mesh();
         
 	// Read impingement source terms
-	
+			
     const volScalarField& mDotImp = 
     	mesh.lookupObject<volScalarField>(this->owner().name() + ":oldMassImpingementRate");
     	
