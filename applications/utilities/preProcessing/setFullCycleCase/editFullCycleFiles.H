@@ -1,6 +1,6 @@
 // * * * * EDIT all files inside the fullCycle case * * * * //
-Info<< nl << "--------------------------------" << endl;
-Info<< "    Edit the fullCycle files" << endl;
+Info<< "--------------------------------" << endl;
+Info<< tab << "Edit the fullCycle files" << endl;
 
 if(fullCycleSetupDict.found("filesToEdit"))
 {
@@ -22,7 +22,7 @@ if(fullCycleSetupDict.found("filesToEdit"))
 
             if(fileToEditExists)
             {
-                Info<< nl << "    ---> Editing file " << fileIToEdit << nl << endl;
+                Info<< nl << tab << "---> Editing file " << fileIToEdit << nl << endl;
                 
                      
                 //- Read file to edit
@@ -56,12 +56,7 @@ if(fullCycleSetupDict.found("filesToEdit"))
                     word dictEntry = dictToReadEntries[entryI];
                     fileName dictEntryPathDotted = dictEntry;
                     
-                    if
-                    (
-                        (dictEntry != "folderName")
-                        &&
-                        (dictEntry != "subFolderName")
-                    )
+                    if(dictEntry != "folderName")
                     {               
                         bool mainDictEntryToBeOverwritten = true;
                          

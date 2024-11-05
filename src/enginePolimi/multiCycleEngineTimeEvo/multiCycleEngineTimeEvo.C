@@ -2203,6 +2203,7 @@ void Foam::multiCycleEngineTimeEvo::initDynamicLists()
         maxCoMT_.append(emptyScalarList);
         maxDeltaTMT_.append(emptyScalarList);
         maxDiMT_.append(emptyScalarList);
+        //writeIntervalForAdjustMT_.append(emptyScalarList);
         
         //timeStepListMT_.append(emptyBoolList);
         timeStepValuesToWriteMT_.append(emptyScalarListSecond);
@@ -2266,6 +2267,7 @@ Foam::multiCycleEngineTimeEvo::multiCycleEngineTimeEvo
     maxCoMT_(0),
     maxDeltaTMT_(0),
     maxDiMT_(0),
+    writeIntervalForAdjustMT_(0),
     
     timeStepListMT_(0),
     timeStepValuesToWriteMT_(0),
@@ -2514,6 +2516,7 @@ void Foam::multiCycleEngineTimeEvo::setCurrCycleSimulationFeatures
     multipleTimeStepsMT_.clear();
     writeIntervalsForTimeStepsMT_.clear();
     timeStepListMT_.clear();
+    writeIntervalForAdjustMT_.clear();
    
     //- Loop over mesh types (MT)
     forAll(meshTypesPrefix_, meshTypeI)
@@ -2701,6 +2704,31 @@ void Foam::multiCycleEngineTimeEvo::setCurrCycleSimulationFeatures
                     << " initializations will be performed"
                     << " (temporary list size = " << writeIntervalsForTimeStepsMT_.size() << ")" << endl;
             
+           
+            //- writeInterval --> writeIntervalForAdjustMT_
+            //
+            //  The writeInterval related to the adjustTimeStep
+            //  option MUST BE DISABLED (hence, imposed to a very high
+            //  value) because write-intervals are controlled with
+            //  the dictionary entry "timeStepValues"
+            Info<< "Setting 'writeInterval' with an extremely high value, to disable this option"  << endl;
+            
+            DynamicList<scalar> imposedHighWriteIntForAdjTS(0);
+            
+            forAll(maxCoMT_[meshTypeI], meshI)
+            {
+                scalar highVal = 1000;
+                
+                imposedHighWriteIntForAdjTS.append(highVal);
+            }
+            
+            writeIntervalForAdjustMT_.append(imposedHighWriteIntForAdjTS);
+
+            Info<< "---> For meshes of type '" << meshTypePrefixI 
+                    << "' n." << writeIntervalForAdjustMT_[meshTypeI].size()
+                    << " initializations will be performed"
+                    << " (temporary list size = " << writeIntervalForAdjustMT_.size() << ")" << endl;
+           
             
             //- timeStepList --> timeStepListMT_
             //
@@ -2876,12 +2904,23 @@ void Foam::multiCycleEngineTimeEvo::setCurrCycleSimulationFeatures
                 test,
                 debug
             );
-            
-            
-            
+                        
             //- 12) endTime
             entryName = "endTime";
             newEntryVal = typeToWord(endTimesMT_[meshTypeI][meshI]);
+            
+            setEntryToDict
+            (
+                fileToEdit,
+                entryName,
+                newEntryVal,
+                test,
+                debug
+            );
+            
+            //- 13) writeInterval
+            entryName = "writeInterval";
+            newEntryVal = typeToWord(writeIntervalForAdjustMT_[meshTypeI][meshI]);
             
             setEntryToDict
             (
@@ -2931,6 +2970,77 @@ void Foam::multiCycleEngineTimeEvo::setCurrCycleSimulationFeatures
     nMeshes_ = meshNames_.size();
         
     Info << nl << tab << "End updating simluation features of current cycle!" << endl;
+    Info << "--------------------------------" << endl;
+}
+
+
+void Foam::multiCycleEngineTimeEvo::setCurrCyclePostProcessingFeatures
+(
+    const scalar& startTimeCycleI,
+    const scalar& endTimeCycleI,
+    const label& curCycleNow,
+    const bool& checkValidMeshList,
+    const bool& test,
+    const bool& debug,
+    const word meshDurationFileName,
+    const word meshSubRegionsFileName
+)
+{
+    Info << "--------------------------------" << endl;
+    Info << tab << "Start updating post-processing features of current cycle!" << nl << endl;
+        
+    //- Update curCycle identifiers
+    updateCurCycleIdentifiers(curCycleNow);
+    
+    //- Clena DynamicLists created in loop
+    multipleTimeStepsMT_.clear();
+    writeIntervalsForTimeStepsMT_.clear();
+    timeStepListMT_.clear();
+    writeIntervalForAdjustMT_.clear();
+   
+    //- Loop over mesh types (MT)
+    forAll(meshTypesPrefix_, meshTypeI)
+    {
+        word meshTypePrefixI = meshTypesPrefix_[meshTypeI];
+      
+        //- Get start-end times of all meshes of this type
+        getMeshTypeStartEndTimes
+        (
+            startTimeCycleI,
+            endTimeCycleI,
+            curCyclePrefixPath_,
+            meshTypePrefixI,
+            meshNamesMT_[meshTypeI],
+            startTimesMT_[meshTypeI],
+            endTimesMT_[meshTypeI],
+            checkValidMeshList,
+            debug,
+            meshDurationFileName
+        );
+    }
+    
+    
+    
+    //- Initialise global mesh list variables
+    
+    getMultiMeshStartEndTimes
+    (
+        startTimeCycleI,
+        endTimeCycleI,
+        curCyclePrefixPath_,
+        meshNames_,
+        meshNamesPrefix_,
+        startTimes_,
+        endTimes_,  
+        checkValidMeshList,
+        debug,
+        meshDurationFileName
+    );
+    
+    //- Update total meshes size
+    nMeshes_ = meshNames_.size();
+        
+    Info << nl << tab << "End updating post-processing features of current cycle!" << endl;
     Info << "--------------------------------" << endl;
 }
 

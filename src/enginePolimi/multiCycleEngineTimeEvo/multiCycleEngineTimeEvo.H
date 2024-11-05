@@ -249,6 +249,10 @@ class multiCycleEngineTimeEvo
             //  RICORDARSI di aggiornarla ad ogni time-step! <----------------
             DynamicList< DynamicList<scalar> > maxDiMT_;
             
+            //- List of write intervals for the variable time-step
+            //  (1 value for each mesh used in 1 cycle of each mesh type).
+            DynamicList< DynamicList<scalar> > writeIntervalForAdjustMT_;
+            
             
             
             // Times to write control
@@ -665,7 +669,12 @@ public:
                 const DynamicList< DynamicList<scalar> >& maxDiMT()
                 {
                     return maxDiMT_;
-                }            
+                }   
+                
+                const DynamicList< DynamicList<scalar> >& writeIntervalForAdjustMT()
+                {
+                    return writeIntervalForAdjustMT_;
+                }         
                 
                 
                 // Times to write control
@@ -789,6 +798,28 @@ public:
         //  cycle under investigation is located 
         //  (it MUST NOT end with "/").
         void setCurrCycleSimulationFeatures
+        (
+            const scalar& startTimeCycleI,
+            const scalar& endTimeCycleI,
+            const label& curCycleNow,
+            const bool& checkValidMeshList=true,
+            const bool& test=false,
+            const bool& debug=false,
+            const word meshDurationFileName="meshDurationEndTime.txt",
+            const word meshSubRegionsFileName="meshSubRegions.txt"
+        );
+        
+        //- Detect meshes names, start and end times lists, 
+        //  according to the available meshes in between 
+        //  specified start/end times (inside or at the 
+        //  boundaries of 1 entire engine cycle).
+        //  If 'checkValidMeshList = true' it raises an error
+        //  if one or more meshes have a duration limit below
+        //  the starting validity of the following meshes. 
+        //  "pathCycleI" defines the path where the engine
+        //  cycle to post-process is located 
+        //  (it MUST NOT end with "/").
+        void setCurrCyclePostProcessingFeatures
         (
             const scalar& startTimeCycleI,
             const scalar& endTimeCycleI,

@@ -44,12 +44,6 @@ Description
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-//---> VERIFICARE che l'ultimo elemento di engineCycles.meshNamesTargetMap()[iMesh] sia una lista di mesh a inizio ciclo
-//---> Fare in modo che:
-//      2) Prevedere opzione da terminale tipo "-mapFields" che consenta di effettuare il mapFields
-//         dal caso / dai casi precedente/i. Per fare ciò è sufficiente raccogliere le informazioni dai
-//         casi precedenti per ogni tipologia di mesh.
-
 int main(int argc, char *argv[])
 {
     argList::addNote
@@ -206,31 +200,6 @@ int main(int argc, char *argv[])
     Info<< "End\n" << endl;
     
     return(0);
-
-
-//---> OLD CODE    
-                
-// 0.1) check if last case to run ---> DONE
-
-// 0.2) copy cellMotionU ---> DONE
-
-// 1) setFields ---> DONE
-
-// 2) setPressureLaplacian ---> DONE
-
-// 3) get solver name and check if setTabFF for combustion start to DO --> DONE
-
-// 4) decomposePar ---> DONE
-
-// 5) run the solver ---> DONE
-
-// 6) reconstructPar ---> DONE
-
-// 7) mapFields (only if it is not last case)  ---> DONE --> check if last value of wordList engineCycles.meshNamesTargetMap()[iMesh] is the 1st mesh of the cycle!
-
-// 8) copy uniform folder in case of mapping from combustion to combustion case
-
-// 9) clean processors folders
 
 }
 

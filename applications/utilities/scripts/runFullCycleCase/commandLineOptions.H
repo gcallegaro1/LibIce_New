@@ -1,4 +1,4 @@
-// **** All command-line options (especially for meshTest)
+// **** All command-line options
 
 timeSelector::addOptions();
 

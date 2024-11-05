@@ -11,42 +11,18 @@ if (!controlFile.good())
         << exit(FatalError);
 }
 
-dictionary fullCycleSetupDict(controlFile);    //<------Previously "engineSetup"
+dictionary fullCycleSetupDict(controlFile);
 
 
 
 
 // * * * * Read the basic information for the fullCycleCase setup * * * * //
 
-//- Name of the existing (or new) fullCycleCase to set
-word caseName(fullCycleSetupDict.lookup("caseName"));
+//- Total number of consecutive cycles to initialize.
+label nTotCycles(fullCycleSetupDict.lookup<label>("nTotCycles"));
 
-//- Name of the template folder for the fullCycleCase to set
-word caseSetupName(fullCycleSetupDict.lookup("caseSetupName"));
-
-//- Name of the basic setup folder for all fullCycle meshes (positioned inside "caseSetupName" folder)
-word basicCaseSetupName(fullCycleSetupDict.lookup("basicCaseSetupName"));
-
-//- Time from which the fullCycle case is set
-scalar startTime = readScalar(fullCycleSetupDict.lookup("startTime"));
-startTime = roundScalar(startTime,1,debug);
-
-//- Time to which the fullCycle case is set
-scalar endTime = readScalar(fullCycleSetupDict.lookup("endTime"));
-endTime = roundScalar(endTime,1,debug);
-
-if(!(startTime < (endTime+0.001)))
-{
-    FatalError  << "    For '" << basicCaseSetupName << "' folder:" << nl
-                << "    --> The selected endTime = " << endTime << " is NOT GREATER or EQUAL than the selected startTime = " << startTime
-                << abort(FatalError) << endl;
-}
-else
-{
-    Info << nl << "    For '" << basicCaseSetupName << "' folder, read:" << nl
-                << "    --> startTime = " << startTime << nl
-                << "    --> endTime = " << endTime << nl << endl;
-}
+//- Name of the folder including all conditions to set
+word globalCaseSetupName(fullCycleSetupDict.lookup("caseSetupName"));
 
 
 
@@ -54,75 +30,151 @@ else
 // * * * * Read all bool options * * * * //
 
 //- Do you want to remove all log files written frome the utility?
-Switch purgeLogFiles(fullCycleSetupDict.lookupOrDefault("purgeLogFiles",false));
-
-//- Do you want to create a new fullCycleCase from an existing mesh?
-Switch createNewCase(fullCycleSetupDict.lookup("createNewCase"));
+Switch purgeLogFiles(fullCycleSetupDict.lookupOrDefault<Switch>("purgeLogFiles",false));
 
 
 
 
-// * * * * Read additional folders for the fullCycleCase setup and create folders and times lists * * * * //
+// * * * * Read all sub-dictionaries of each cycle to initialize * * * * //
 
-//- Create lists of setup folders
-DynamicList<word> setupFolders(0);
-DynamicList<scalar> setupStartTimes(0);
-DynamicList<scalar> setupEndTimes(0);
+//- Create the lists for all cycles to initialize
+List<dictionary> cyclesDicts(nTotCycles);
+List<word> cyclesNames(nTotCycles);
+List<Switch> updateMeshes(nTotCycles);
+List<word> cyclesMeshFolders(nTotCycles);
+List<Switch> cleanCyclesStartTimeFolders(nTotCycles);
+List< List<word> > cyclesFoldersAndFilesToCopy(nTotCycles);
 
-//- Append as 1st element the "basicCaseSetupName"
-setupFolders.append(basicCaseSetupName);
-setupStartTimes.append(startTime);
-setupEndTimes.append(endTime);
+//- Create list of prefix of allowed mesh types
+wordList meshTypesPrefix(3);
+meshTypesPrefix[0] = "case";
+meshTypesPrefix[1] = "closedExhaust";
+meshTypesPrefix[2] = "closedIntake";
+            
+//- Create lists of setup folders for each mesh type inside each cycle to initialize
+List< DynamicList<word> > setupFoldersMeshTypeI(meshTypesPrefix.size());
+List< DynamicList<scalar> > setupStartTimesMeshTypeI(meshTypesPrefix.size());
+List< DynamicList<scalar> > setupEndTimesMeshTypeI(meshTypesPrefix.size());
 
-//- Append, if present, ordered list of "additionalCaseSetupNames"
-if (fullCycleSetupDict.found("additionalCaseSetupNames"))
+List< List< DynamicList<word> > > setupFolders(nTotCycles, setupFoldersMeshTypeI);
+List< List< DynamicList<scalar> > > setupStartTimes(nTotCycles, setupStartTimesMeshTypeI);
+List< List< DynamicList<scalar> > > setupEndTimes(nTotCycles, setupEndTimesMeshTypeI);
+
+
+forAll(cyclesDicts, cycleI)
 {
-    //- Ordered list of additional folders to achieve an advanced fullCycleCase setup
-    List< Tuple2< word, Tuple2<scalar,scalar> > > addCaseSetupNames(fullCycleSetupDict.lookup< List< Tuple2< word, Tuple2<scalar,scalar> > > >("additionalCaseSetupNames"));
-
-    forAll(addCaseSetupNames, caseI)
+    cyclesNames[cycleI] = "cycle_"+Foam::name(cycleI);
+    cyclesDicts[cycleI] = fullCycleSetupDict.subDict(cyclesNames[cycleI]);
+    
+    Info<< "--------------------------------" << endl;
+    Info << tab << "Reading '" << cyclesNames[cycleI] << "' sub-dictionary" << nl << endl;
+    
+    
+    //- Read if cycle has to be initialized as a previous cycle
+    bool initAsPrevCycle = false;
+    
+    if
+    (
+        cyclesDicts[cycleI].found("initAsCycle")
+        &&
+        (cycleI > 0)
+    )
     {
-        word caseSetupName = addCaseSetupNames[caseI].first();        
-        scalar caseSetupStartTime = addCaseSetupNames[caseI].second().first();       
-        scalar caseSetupEndTime = addCaseSetupNames[caseI].second().second();
+        label initAsCycle(cyclesDicts[cycleI].lookup<label>("initAsCycle"));
         
-        caseSetupStartTime = roundScalar(caseSetupStartTime,1,debug);
-        caseSetupEndTime = roundScalar(caseSetupEndTime,1,debug);
-        
-        if(!(caseSetupStartTime < (caseSetupEndTime+0.001)))
+        if(initAsCycle > cycleI)
         {
-            FatalError  << "    For '" << caseSetupName << "' folder:" << nl
-                        << "    --> The selected endTime = " << caseSetupEndTime << " is NOT GREATER or EQUAL than the selected startTime = " << caseSetupStartTime 
+            FatalError  << tab << "--> Current cycle can be initialized according to its own dictionary or previous cycle dictionaries." << nl
+                        << tab << tab << "Please specify 'initAsCycle' entry < or = to '" << cycleI << "' value"
+                        << tab << tab << "OR"
+                        << tab << tab << "remove it!"
                         << abort(FatalError) << endl;
         }
         else
         {
-            Info << nl << "    For '" << caseSetupName << "' folder, read:" << nl
-                        << "    --> startTime = " << caseSetupStartTime << nl
-                        << "    --> endTime = " << caseSetupEndTime << nl << endl;
+            word cycleDictNameToUse = "cycle_"+Foam::name(initAsCycle);
+            cyclesDicts[cycleI] = fullCycleSetupDict.subDict(cycleDictNameToUse);
+            
+            Info << tab << "--> Current cycle will be initialized according to '" << cycleDictNameToUse 
+                    << "' sub-dictionary!" << nl << endl;
         }
-        
-        setupFolders.append(caseSetupName);
-        setupStartTimes.append(caseSetupStartTime);
-        setupEndTimes.append(caseSetupEndTime);
-    }   
-}
-
-
-
-
-
-// * * * * Read all sub-dictionaries * * * * //
-
-dictionary createNewCaseDict(fullCycleSetupDict.subDict("createNewCaseDict"));
-
-fileName meshPath("./none");
+    }    
     
-if(createNewCase)
-{
-    fileName meshPathFromDict(createNewCaseDict.lookup("meshPath"));
-    meshPath = meshPathFromDict;
+    
+    //- Read if mesh needs to be syncronized
+    updateMeshes[cycleI] = cyclesDicts[cycleI].lookupOrDefault<Switch>("updateMesh",false);
+    
+    //- Read if user-defined path for mesh syncr has been specified
+    cyclesMeshFolders[cycleI] = cyclesDicts[cycleI].lookupOrDefault<word>("userDefMeshPath","meshEngineCycle");
+    
+    //- If cycleI folder does not exists, force update mesh!
+    bool cycleIDirExists = dirExist(cyclesNames[cycleI]);
+    
+    if(!cycleIDirExists)
+    {
+        Info << tab << "--> Directory '" << cyclesNames[cycleI] 
+                    << "' does not exist: it will be created and mesh syncronized with '" 
+                    << cyclesMeshFolders[cycleI] << "' folder" << nl << endl;
+
+        updateMeshes[cycleI] = true;
+    }
+    
+    //- Start time folder of each mesh inside the current cycles needed to be cleaned before setup?
+    cleanCyclesStartTimeFolders[cycleI] = cyclesDicts[cycleI].lookupOrDefault<Switch>("cleanStartTimeFolders",false);
+    
+    //- Read list of foldes and files that need to be copied inside current cycle folder.
+    if(cyclesDicts[cycleI].found("foldersAndFilesToCopy"))
+    {
+        cyclesFoldersAndFilesToCopy[cycleI] = cyclesDicts[cycleI].lookup< List<word> >("foldersAndFilesToCopy");
+    }
+    
+    
+    // * * * * Read ordered list of setup folders to set the current cycle conditions for meshes of type "case" * * * * //
+
+    forAll(meshTypesPrefix, meshI)
+    {
+        word meshIPrefName = meshTypesPrefix[meshI];
+        
+        //- Append, if present, ordered list of "meshIPrefName"
+        if (cyclesDicts[cycleI].found(meshIPrefName))
+        {
+            Info << tab << "--> Reading folders setup for '" << meshIPrefName << "' mesh type:" << endl;
+            
+            //- Ordered list of folders to fulfill the current cycle setup
+            List< Tuple2< word, Tuple2<scalar,scalar> > > folderSetupNames(cyclesDicts[cycleI].lookup< List< Tuple2< word, Tuple2<scalar,scalar> > > >(meshIPrefName));
+
+            forAll(folderSetupNames, caseI)
+            {
+                word caseSetupName = globalCaseSetupName+"/"+folderSetupNames[caseI].first();        
+                scalar caseSetupStartTime = folderSetupNames[caseI].second().first();       
+                scalar caseSetupEndTime = folderSetupNames[caseI].second().second();
+                
+                caseSetupStartTime = roundScalar(caseSetupStartTime,1,debug);
+                caseSetupEndTime = roundScalar(caseSetupEndTime,1,debug);
+                
+                if(!(caseSetupStartTime < (caseSetupEndTime+0.001)))
+                {
+                    FatalError  << tab << "For '" << caseSetupName << "' folder:" << nl
+                                << tab << "--> The selected endTime = " << caseSetupEndTime << " is NOT GREATER or EQUAL than the selected startTime = " << caseSetupStartTime 
+                                << abort(FatalError) << endl;
+                }
+                else
+                {
+                    Info << tab << tab << "For '" << caseSetupName << "' folder, read:" << nl
+                         << tab << tab << "--> startTime = " << caseSetupStartTime << nl
+                         << tab << tab << "--> endTime = " << caseSetupEndTime << nl << endl;
+                }
+                
+                //- Update lists of setup folders for current mesh type inside current cycle
+                //  (if "meshIPrefName" not found, empty lists will be added).
+                setupFolders[cycleI][meshI].append(caseSetupName);
+                setupStartTimes[cycleI][meshI].append(caseSetupStartTime);
+                setupEndTimes[cycleI][meshI].append(caseSetupEndTime);
+            }   
+        }
+    }
 }
+
 
 
 
@@ -202,20 +254,8 @@ if (fullCycleSetupDict.found("filesToEdit"))
                 fileIDicts[dictI] = dictIDict;
                 
                 //- Store the file name to edit
-                word folderName(dictIDict.lookup("folderName"));
-                word subFolderPath("");
-                
-                if(dictIDict.found("subFolderName"))
-                {
-                    fileName subFolderName(dictIDict.lookup("subFolderName"));
-                    subFolderPath = folderName+"/"+subFolderName;
-                }
-                else
-                {
-                    subFolderPath = folderName;
-                }
-                
-                fileIPath[dictI] = caseName+"/"+subFolderPath+"/"+fileIName;
+                fileName folderName(dictIDict.lookup("folderName"));
+                fileIPath[dictI] = folderName+"/"+fileIName;
                 
             }
             else

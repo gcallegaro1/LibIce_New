@@ -34,11 +34,13 @@ Description
 #include "engineTime.H"
 #include "engineTopoChangerMesh.H"
 
+
 #include "fluidThermoMomentumTransportModel.H"
 #include "psiReactionThermophysicalTransportModel.H"
 
 #include "basicSprayCloud.H"
 #include "psiReactionThermo.H"
+
 #include "radiationModel.H"
 #include "SLGThermo.H"
 #include "pimpleControl.H"
@@ -105,6 +107,8 @@ int main(int argc, char *argv[])
     #include "createLibICEFuelCheckOutput.H" 
     #include "createLibICESprayOutput.H" 
     
+    bool firstTimeStep = true;
+    
     #include "writeBasicLibICEOutput.H"
     #include "writeHeatTransferOutput.H"
     #include "writeBasicLibICEOutputSets.H"
@@ -115,17 +119,15 @@ int main(int argc, char *argv[])
 
     turbulence->validate();
 
-
-    bool firstTimeStep = true;
+    #include "readTimeStepList.H"
+    
     #include "readTimeStepOptions.H"
     #include "createVariableTimeStep.H"    
     
     if(multipleTimeSteps)
     {
         #include "setVariableTimeStep.H"
-    }
-
-    #include "readTimeStepList.H"
+    }    
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
     
@@ -135,7 +137,17 @@ int main(int argc, char *argv[])
     {
         #include "readEngineTimeControls.H"
         #include "compressibleCourantNo.H"
-        #include "setDeltaT.H"
+        
+        if(!multipleTimeSteps)
+        {
+            #include "setDeltaT.H"
+        }
+        else
+        {
+            #include "setVariableTimeStep.H"
+        }
+        
+        #include "adjustTimeStepForTimeStepList.H"
 
         runTime++;
 

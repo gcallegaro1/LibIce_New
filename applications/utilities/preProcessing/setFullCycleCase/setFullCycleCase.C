@@ -26,28 +26,35 @@ Application
     setFullCycleCase
 
 Description
-    Set a new (or and already existing) case for a fullCycle simulation
+    Set all cycles that the user would like to simulate inside the selected fullCycleCase
     from a user-specified input dictionary.
     
     // *** BASIC operations description
       
-      The utility:
-      
-      a) checks if a fullCycle case folder already exist;
-      b) if desired, creates the fullCycle case folder from an existing mesh;
-      c) copies all files inside a setup folder into the fullCycle case folder;
-      d) copies all files inside "0", "constant" and "system" sub-folders 
-        (if present) of a specified setup folder into all available meshes
-        between specifed star and end times.
+        The initialization is performed from the folder called "caseSetupName" and 
+        it covers the number of cycles specified in "nTotCycles" entry. 
+        It requires as many "cycle_X" dictionaries as "nTotCycles - 1" value.
+
+        Depending on the specified options inside each "cycle_X" dictionary it is possible to:
+        a) Syncronize the mesh with respect to the standard or a user-defined mesh folder.
+        b) Initialize the case similarly to a previous cycle.
+        c) Clean all startTime folders, before performing the setup of each mesh case.
+        d) Copy a list of files and folders form the "caseSetupName" folder.
         
+        For each mesh type ("case", "closedExhaust" and "closedIntake") it is possible 
+        to perform the setup by copying files from an ordered list of setup folders, 
+        which have to be positioned inside "caseSetupName" folder.
+        Each setup operation can be performed within user-specified crank-angle intervals.
+        This utilities copies all files inside "0", "constant" and "system" sub-folders 
+        (if present) of each user-specified folder into all available meshe of typeI 
+        ("caseXXX", "closedExhaust_XXX" or "closedIntake_XXX") in between 
+        user-defined "startTime" and "endTime".
+
     *** ADVANCED operations description
       
-      The utility allows to:
+      The utility allows also to:
 
-      1) initialize available meshes within user-specified crank-angle intervals
-         with multiple setup folders;
-
-      2) edit any user-specified file inside the fullCycle case folder, 
+      1) edit any user-specified file inside the fullCycleCase folder, 
          by defining a specific dictionary for each file that is needed to be edited.
          More dictionaries can be user-defined for the same file name ONLY in case
          files with the same name but different paths needed to be modified.
@@ -75,6 +82,11 @@ Description
 #include <sys/stat.h>
 #include <iostream>
 #include <string>
+#include <dirent.h>
+#include <vector>
+#include <fstream>
+#include <iomanip>
+#include <math.h>
 
 using namespace Foam;
 
@@ -86,7 +98,13 @@ using namespace Foam;
 
 int main(int argc, char *argv[])
 {
-
+    argList::addNote
+    (
+        "Utility to set all cycles for a multi-cycles simulations of "
+        "reciprocating engines over multiple dynamic/static meshes. "
+        "The setup is performed from a user-specified input dictionary. "
+    );
+    
     timeSelector::addOptions();
 
     argList::addBoolOption
@@ -116,7 +134,7 @@ int main(int argc, char *argv[])
 
     if(test)
     {
-        Info << "the utility will be run in TEST mode" << endl;
+        Info << "The utility will be run in TEST mode" << endl;
     }
     
     
@@ -127,17 +145,17 @@ int main(int argc, char *argv[])
     
     #include "readSetupDict.H"
     
-    // * * * Create the fullCycleCase * * * //
+    // * * * Syncronize the mesh of each cycle to initialize * * * //
     
-    #include "createFullCycleCase.H"
+    #include "syncrCyclesMesh.H"
     
     // * * * Edit all files before setting the fullCycle case * * * //
     
     #include "editFullCycleFiles.H"
     
-    // * * * Copy all files and dictionaries to set the fullCycleCase * * * //
+    // * * * Copy all files and dictionaries to set each cycle * * * //
     
-    #include "copyDataInFullCycleCase.H"
+    #include "copyDataInCycles.H"
     
     //- Remove log files
     
