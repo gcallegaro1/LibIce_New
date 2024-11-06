@@ -7,6 +7,7 @@ OFstream homogOut(path+"/homogIndex"+extension);
     OFstream massInEquivValuesOut(path+"/massInEquivValues"+extension);
     OFstream tempInEquivValuesOut(path+"/tempInEquivValues"+extension);
     OFstream massFracInEquivValuesOut(path+"/massFracInEquivValues"+extension);
+    OFstream fuelMassInEquivValuesOut(path+"/fuelMassInEquivValues"+extension);
     OFstream injRateOut(path+"/injRate"+extension);
 #endif
 

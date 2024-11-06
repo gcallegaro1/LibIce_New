@@ -50,13 +50,7 @@ Foam::LagrangianFilm<CloudType>::LagrangianFilm
     excludedPatches_(this->coeffDict().template lookup<wordList>("patchToExclude"))
 
 {
-
     setRatePtr();
-
-    if (momentum_)
-    {
-         FatalErrorIn("film momentum not yet implemented") << abort(FatalError);
-    }
 }
 
 
@@ -527,104 +521,108 @@ bool Foam::LagrangianFilm<CloudType>::correct
     bool& keepParticle
 )
 {
-    bool patchExcluted_ = false;
-
-    forAll(excludedPatches_,patchName)
+    if (isA<wallPolyPatch>(pp))
     {
-        if (pp.name() == excludedPatches_[patchName])
+        bool patchExcluted_ = false;
+        forAll(excludedPatches_,patchName)
         {
-            patchExcluted_ = true;
-            vector& U = p.U();
-
-            keepParticle = true;
-            p.active() = true;
-
-            vector nw;
-            vector Up;
-
-            this->owner().patchData(p, pp, nw, Up);
-
-            // Calculate motion relative to patch velocity
-            U -= Up;
-
-            scalar Un = U & nw;
-
-            if (Un > 0.0)
+            if (pp.name() == excludedPatches_[patchName])
             {
-                U -= 2.0*Un*nw;
+                patchExcluted_ = true;
+                vector& U = p.U();
+
+                keepParticle = true;
+                p.active() = true;
+
+                vector nw;
+                vector Up;
+
+                this->owner().patchData(p, pp, nw, Up);
+
+                // Calculate motion relative to patch velocity
+                U -= Up;
+
+                scalar Un = U & nw;
+
+                if (Un > 0.0)
+                {
+                    U -= 2.0*Un*nw;
+                }
+
+                // Return velocity to global space
+                U += Up;
+
+                WarningIn("Parcels should make film but patch " + pp.name() + " excluted from dict") <<  endl;
+
+                break;
+            }
+        }
+        
+        if(!patchExcluted_)
+        {
+            vector& U = p.U();
+            const vector UImp = p.U();
+            p.impactTime() = this->owner().mesh().time().timeIndex();
+            keepParticle = true;
+            
+            //Include film momentum
+            if (momentum_)
+            {
+                p.active() = true;
+            }
+            else
+            {
+                p.active() = false;
             }
 
-            // Return velocity to global space
-            U += Up;
+            p.film() = true;
+            p.cellFilm() = p.cell();
+            U = Zero;
+            
+            // Write film source terms
+            scalar dm = p.mass()*p.nParticle();
+            label pI = pp.index();
+            label fI = pp.whichFace(p.face());
+            scalar magSf = this->owner().mesh().magSf().boundaryField()[pI][fI]; 
+            
+            const liquidMixtureProperties& liquids_ = thermo_.liquids();
+            const scalar& pc = thermo_.thermo().p()[p.cell()];
+            const scalar hImp = p.hs(); //liquids_.properties()[0].Hs(pc,p.T());
+            const scalar rhol = liquids_.properties()[0].rho(pc,p.T());	   
+            // Already a film parcel, just update the film height, no source terms since no impingement
+            if (p.pI() != -1)
+            {
+                scalar magSfOld = this->owner().mesh().magSf().boundaryField()[p.pI()][p.fI()];
+                
+                filmHeight().boundaryFieldRef()[p.pI()][p.fI()] -= dm/(rhol*magSfOld);
+                
+                filmHeight().boundaryFieldRef()[pI][fI] += dm/(rhol*magSf);
+                
+                p.fI() = fI;
+                
+                p.pI() = pI;
+            }
+            // New film parcel, update the film height, add source terms 
+            else
+            {
+                p.fI() = fI;
+                p.pI() = pI;
 
-            WarningIn("Parcels should make film but patch " + pp.name() + " excluted from dict") <<  endl;
-
-            break;
+                scalar deltaT = this->owner().mesh().time().deltaTValue();
+                
+                massImpingementRate().boundaryFieldRef()[pI][fI] += dm/(magSf*deltaT);
+                
+                momentumImpingementRate().boundaryFieldRef()[pI][fI] += UImp*dm/(magSf*deltaT);
+                
+                thermalImpingementRate().boundaryFieldRef()[pI][fI] += hImp*dm/(magSf*deltaT);
+                
+                filmHeight().boundaryFieldRef()[pI][fI] += dm/(rhol*magSf);
+            }
         }
+
+        return true;
     }
-    
-    if(!patchExcluted_ && isA<wallPolyPatch>(pp))
-    {
-        vector& U = p.U();
-        const vector UImp = p.U();
-        p.impactTime() = this->owner().mesh().time().timeIndex();
-        keepParticle = true;
-        
-        //Include film momentum
-        if (momentum_)
-        {
-            p.active() = true;
-        }
-        else
-        {
-            p.active() = false;
-        }
-
-        p.film() = true;
-        p.cellFilm() = p.cell();
-        U = Zero;
-        
-        // Write film source terms
-        scalar dm = p.mass()*p.nParticle();
-        label pI = pp.index();
-        label fI = pp.whichFace(p.face());
-        scalar magSf = this->owner().mesh().magSf().boundaryField()[pI][fI]; 
-        
-        const liquidMixtureProperties& liquids_ = thermo_.liquids();
-        const scalar& pc = thermo_.thermo().p()[p.cell()];
-        const scalar hImp = p.hs(); //liquids_.properties()[0].Hs(pc,p.T());
-        const scalar rhol = liquids_.properties()[0].rho(pc,p.T());	   
-        // Already a film parcel, just update the film height, no source terms since no impingement
-        if (p.pI() != -1)
-        {
-            scalar magSfOld = this->owner().mesh().magSf().boundaryField()[p.pI()][p.fI()];
-            
-            filmHeight().boundaryFieldRef()[p.pI()][p.fI()] -= dm/(rhol*magSfOld);
-            
-            filmHeight().boundaryFieldRef()[pI][fI] += dm/(rhol*magSf);
-            
-            p.fI() = fI;
-            
-            p.pI() = pI;
-        }
-        // New film parcel, update the film height, add source terms 
-        else
-        {
-            p.fI() = fI;
-            p.pI() = pI;
-
-            scalar deltaT = this->owner().mesh().time().deltaTValue();
-            
-            massImpingementRate().boundaryFieldRef()[pI][fI] += dm/(magSf*deltaT);
-            
-            momentumImpingementRate().boundaryFieldRef()[pI][fI] += UImp*dm/(magSf*deltaT);
-            
-            thermalImpingementRate().boundaryFieldRef()[pI][fI] += hImp*dm/(magSf*deltaT);
-            
-            filmHeight().boundaryFieldRef()[pI][fI] += dm/(rhol*magSf);
-        }
-    }
-    return true;
+    return false;
 }
 
 

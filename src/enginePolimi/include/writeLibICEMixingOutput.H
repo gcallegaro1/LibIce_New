@@ -80,6 +80,7 @@ if(!firstTimeStep)
         scalarField equivValuesForPollutants(15);
         scalarField massInEquivValues(15, 0);
         scalarField tempInEquivValues(15, 0);
+        scalarField fuelMassInEquivValues(15, 0);
 
         PtrList<scalarField> YinEquivValues(15);
         forAll(YinEquivValues, gi)
@@ -129,6 +130,7 @@ if(!firstTimeStep)
             if(equivRatio[celli] <  equivValuesForPollutants[0] + 0.5 * (equivValuesForPollutants[1] - equivValuesForPollutants[0] ))
             {
                 massInEquivValues[0] += rho[celli]*mesh.V()[celli];
+                fuelMassInEquivValues[0] += rho[celli]*Z[celli]*mesh.V()[celli];
                 #ifdef _nonReacting
                 hInEquivValues[0] += rho[celli]*mesh.V()[celli]*he[celli];
                 #else 
@@ -150,6 +152,7 @@ if(!firstTimeStep)
                 )
                 {
                     massInEquivValues[equivi] += rho[celli]*mesh.V()[celli];
+                    fuelMassInEquivValues[equivi] += rho[celli]*Z[celli]*mesh.V()[celli];
                     #ifdef _nonReacting
                     hInEquivValues[equivi] += rho[celli]*mesh.V()[celli]*he[celli];
                     #else                
@@ -165,6 +168,7 @@ if(!firstTimeStep)
             if(equivRatio[celli] >= equivValuesForPollutants[13] + 0.5 * (equivValuesForPollutants[14] - equivValuesForPollutants[13]))
             {
                 massInEquivValues[14] += rho[celli]*mesh.V()[celli];
+                fuelMassInEquivValues[14] += rho[celli]*Z[celli]*mesh.V()[celli];
                 #ifdef _nonReacting
                 hInEquivValues[14] += rho[celli]*mesh.V()[celli]*he[celli];
                 #else
@@ -179,6 +183,7 @@ if(!firstTimeStep)
         }
 
         reduce(massInEquivValues, sumOp<scalarField>());
+        reduce(fuelMassInEquivValues, sumOp<scalarField>());
         forAll(YinEquivValues, gi)
         {
             reduce(YinEquivValues[gi], sumOp<scalarField>());
@@ -217,15 +222,18 @@ if(!firstTimeStep)
             massInEquivValuesOut << runTime.timeName() << "\t";
             tempInEquivValuesOut << runTime.timeName() << "\t";
             massFracInEquivValuesOut << runTime.timeName() << "\t";
+            fuelMassInEquivValuesOut << runTime.timeName() << "\t";
 
             forAll(massInEquivValues, gi)
             {
                 massInEquivValuesOut << massInEquivValues[gi]*nSectors << "\t";
                 tempInEquivValuesOut << tempInEquivValues[gi] << "\t";
                 massFracInEquivValuesOut << massInEquivValues[gi]/sum(massInEquivValues) << "\t";
+                fuelMassInEquivValuesOut << fuelMassInEquivValues[gi] << "\t";
             }
 
             massInEquivValuesOut << endl;
+            fuelMassInEquivValuesOut << endl;
             tempInEquivValuesOut << endl;
             massFracInEquivValuesOut << endl;
 

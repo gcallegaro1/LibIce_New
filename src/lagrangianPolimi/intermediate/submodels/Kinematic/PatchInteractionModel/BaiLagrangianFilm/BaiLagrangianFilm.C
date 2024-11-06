@@ -503,52 +503,56 @@ bool Foam::BaiLagrangianFilm<CloudType>::correct
     bool& keepParticle
 )
 {
-    const label patchi = pp.index();
-	bool dummy = true;
-    if (dummy)
-    {
-        const label facei = pp.whichFace(p.face());
-
-        switch (interactionType_)
+    if (isA<wallPolyPatch>(pp))
+    {    
+        const label patchi = pp.index();
+        bool dummy = true;
+        if (dummy)
         {
-            case itBounce:
-            {
-                bounceInteraction(p, pp, facei, keepParticle);
+            const label facei = pp.whichFace(p.face());
 
-                break;
-            }
-            case itAbsorb:
+            switch (interactionType_)
             {
-                const scalar m = p.nParticle()*p.mass();
-                absorbInteraction(p, pp, facei, m, keepParticle);
-
-                break;
-            }
-            case itSplashBai:
-            {
-                bool dry = LagrangianFilm<CloudType>::filmHeight().boundaryFieldRef()[patchi][facei] < deltaWet_;
-
-                if (dry)
+                case itBounce:
                 {
-                    drySplashInteraction(p, pp, facei, keepParticle);
-                }
-                else
-                {
-                    wetSplashInteraction(p, pp, facei, keepParticle);
-                }
+                    bounceInteraction(p, pp, facei, keepParticle);
 
-                break;
-            }
-            default:
-            {
-                FatalErrorInFunction
-                    << "Unknown interaction type enumeration"
-                    << abort(FatalError);
+                    break;
+                }
+                case itAbsorb:
+                {
+                    const scalar m = p.nParticle()*p.mass();
+                    absorbInteraction(p, pp, facei, m, keepParticle);
+
+                    break;
+                }
+                case itSplashBai:
+                {
+                    bool dry = LagrangianFilm<CloudType>::filmHeight().boundaryFieldRef()[patchi][facei] < deltaWet_;
+
+                    if (dry)
+                    {
+                        drySplashInteraction(p, pp, facei, keepParticle);
+                    }
+                    else
+                    {
+                        wetSplashInteraction(p, pp, facei, keepParticle);
+                    }
+
+                    break;
+                }
+                default:
+                {
+                    FatalErrorInFunction
+                        << "Unknown interaction type enumeration"
+                        << abort(FatalError);
+                }
             }
         }
-    }
 
-    return true;
+        return true;
+    }
+    return false;
 }
 
 
