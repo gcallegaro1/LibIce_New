@@ -66,16 +66,8 @@ protected:
         //- Mapping between local and global liquid species
         List<label> liqToLiqMap_;
         
-        //- Pointer to the turbulence kinetic energy field
-        const volScalarField* kPtr_;
-
-        //- Flag that indicates ownership of turbulence k field
-        bool ownK_; 
     // Protected Member Functions
-
-		//- Return the k field from the turbulence model
-		tmp<volScalarField> kModel() const;
-		
+	
         //- Sherwood number as a function of Reynolds and Schmidt numbers
         scalar Sh(const scalar Re, const scalar Sc) const;
 
@@ -112,22 +104,92 @@ public:
 
 
     // Member Functions
-        //- Cache fields
-        virtual void cacheFields(const bool store);
-        
+
         //- Update model
-        scalar wallFuncCoeffs
+        scalar kw
         (
 			const label pI,
 			const label fI,
-			const scalar Dab,
-		    const scalar rhoc,
-	        const scalar kappac,
-            const scalar Cpc,
-            const label index,
-            const scalar MVap
+            const momentumTransportModel& turbModel
+        ) const;
+
+        //- Update model
+        scalar muw
+        (
+			const label pI,
+			const label fI,
+            const momentumTransportModel& turbModel
+        ) const;
+
+        //- Update model
+        scalar nuw
+        (
+			const label pI,
+			const label fI,
+            const momentumTransportModel& turbModel
+        ) const;
+
+        //- Update model
+        scalar nutw
+        (
+			const label pI,
+			const label fI,
+            const momentumTransportModel& turbModel
+        ) const;
+
+        //- Update model
+        scalar mutw
+        (
+			const label pI,
+			const label fI,
+            const momentumTransportModel& turbModel
+        ) const;
+
+        //- Update model
+        /*scalar y
+        (
+			const label pI,
+			const label fI,
+            const momentumTransportModel& turbModel
+        ) const;*/
+
+        scalar HyCalc
+        (
+            const scalar Dab,
+            const scalar rhoc,
+            const scalar kw,
+            const scalar nuw,
+            const scalar nutw,
+            const scalar yPlusF,
+            const scalar Cmu
         ) const;
             
+        scalar HtCalc
+        (
+
+            const scalar rhoc,
+            const scalar kappac,
+            const scalar Cpc,
+            const scalar kw,
+            const scalar muw,
+            const scalar mutw,
+            const scalar yPlusF,
+            const scalar Cmu
+        ) const;
+
+        scalar HtMassCalc
+        (
+            const scalar rhoc,
+            const scalar kappac,
+            const scalar Cpc,
+            const scalar MVap,
+            const scalar kw,
+            const scalar muw,
+            const scalar mutw,
+            const scalar yPlusF,
+            const scalar Cmu
+        ) const;
+
         //- Update model
         virtual void calculate
         (

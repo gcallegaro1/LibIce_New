@@ -38,6 +38,9 @@ namespace Foam
 }
 
 
+// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+
+
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::freePistonLinearGenerator::freePistonLinearGenerator
@@ -58,14 +61,10 @@ Foam::freePistonLinearGenerator::freePistonLinearGenerator
         systemName,
         constantName
     ),
-    
+
     bore_(dict_.lookup("bore")),
-    
-    pistonPositionTime_
-    (
-        Function1<scalar>::New("pistonPositionTime", dict_)
-    ),
-    
+
+
     cGasSpring_(readScalar(dict_.lookup("cGasSpring"))),
     cVolGasSpring_(readScalar(dict_.lookup("cVolGasSpring"))),
     pistonMass_(readScalar(dict_.lookup("pistonMass"))),
@@ -73,10 +72,14 @@ Foam::freePistonLinearGenerator::freePistonLinearGenerator
     kGasSpring_(readScalar(dict_.lookup("kGasSpring"))),
     V0GasSpring_(-1),
     VGasSpring_(V0GasSpring_),
-    pistonVel_(0.0),    
-    actualPistonPosition_(0.0),    
+    pistonVel_(0.0),
+    actualPistonPosition_(0.0),
     oldPistonPosition_(actualPistonPosition_),
     Cf_(readScalar(dict_.lookup("Cf"))),
+    rpm_
+    (
+        "rpm", dimless/dimTime, 1.0/6.0
+    ),
     Fel_(0.0),
     i_(0.0),
     e1_(0.0),
@@ -84,10 +87,9 @@ Foam::freePistonLinearGenerator::freePistonLinearGenerator
     e3_(0.0),
     p_(0.0),
     linearGenerator_(linearGeneratorModel::New(*this))
-    
-   
 {
-    
+    Info << "Constructed free piston linear generator" << endl;
+    Info << "rpm : " << rpm_ << endl;
 }
 
 
@@ -113,7 +115,7 @@ Foam::scalar Foam::freePistonLinearGenerator::deltaTheta() const
 /*
 void Foam::freePistonLinearGenerator::setElectricLoad()
 {
-    Cgf_ = Cgf0_;   
+    Cgf_ = Cgf0_;
 }
 */
 
@@ -122,7 +124,7 @@ void Foam::freePistonLinearGenerator::setGasSpringVolume()
 {
     if(V0GasSpring_ < 0)
     {
-        const fvMesh& mesh = this->lookupObject<fvMesh>("region0");  
+        const fvMesh& mesh = this->lookupObject<fvMesh>("region0");
         scalar vol = gSum(mesh.V());
 
         scalar angleOfSector = 0;
@@ -165,35 +167,35 @@ void Foam::freePistonLinearGenerator::setGasSpringVolume()
         {
             angleOfSector = 2.0*constant::mathematical::pi;
         }
-            
+
         scalar volFrac = angleOfSector /  (2.0*constant::mathematical::pi);
 
 
         V0GasSpring_ = cVolGasSpring_ * vol / volFrac;
-        
+
         Info << "Initial gas spring volume is: " << V0GasSpring_ << endl;
 
         VGasSpring_ = V0GasSpring_;
     }
-        
+
 
 }
 
 Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) const
 {
-    
+
     if(time < this->value())
     {
-        Info << "old theta =  " << time << "; p = " << oldPistonPosition_ << endl;       
+        Info << "old theta =  " << time << "; p = " << oldPistonPosition_ << endl;
         return oldPistonPosition_;
     }
     else
     {
-    
+
         //if(this->foundObject<volScalarField>("p"))
         {
-          
-            const fvMesh& mesh = this->lookupObject<fvMesh>("region0");  
+
+            const fvMesh& mesh = this->lookupObject<fvMesh>("region0");
 
 
             scalar angleOfSector = 0;
@@ -237,84 +239,84 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) 
             {
                 angleOfSector = 2.0*constant::mathematical::pi;
             }
-            
+
             scalar volFrac = angleOfSector /  (2.0*constant::mathematical::pi);
-            
+
             Info << "angle of sector is : " << angleOfSector << endl;
-            
+
             Info << "FOUND P" << endl;
-       
+
             const volScalarField& p =
             (mesh.lookupObject<volScalarField>("p"));
-            
+
             scalar pistonArea = 0;
             scalar pistonForce = 0;
-            
+
             label pistonPatchID = p.mesh().boundaryMesh().findPatchID("piston");
-            
+
             const fvPatch& pistonPatch = p.mesh().boundary()[pistonPatchID];
-            
+
             forAll(pistonPatch, facei)
             {
                 pistonArea += pistonPatch.magSf()[facei]/volFrac;
                 pistonForce +=  pistonPatch.magSf()[facei] * p.boundaryField()[pistonPatchID][facei]/volFrac;
-            }            
-         
+            }
+
             Info << "Cylinder gas force = " << pistonForce << endl;
-            
+
             scalar gasSpringArea = pistonArea * cGasSpring_;
             scalar deltaVGasSpring = gasSpringArea * (-actualPistonPosition_);
             VGasSpring_ =  V0GasSpring_  +  deltaVGasSpring;
 
             Info << "Gas Spring Volume = " << VGasSpring_ << ", V0 = " << V0GasSpring_ << ", actualPistonPosition = " << actualPistonPosition_ << ", dv = " << deltaVGasSpring << endl;
-            
-            pGasSpring_ = p0Gas_ * pow((V0GasSpring_)/VGasSpring_, kGasSpring_);              
-            
+
+            pGasSpring_ = p0Gas_ * pow((V0GasSpring_)/VGasSpring_, kGasSpring_);
+
             Info << "Gas spring pressure = " << pGasSpring_ << ", p0Gas = " << p0Gas_ << ", Vol ratio = " << V0GasSpring_/VGasSpring_ << endl;
-            
+
             scalar gasSpringForce = pGasSpring_ * gasSpringArea;
 
             Info << "Gas Spring force = " << gasSpringForce << endl;
-            
+
             //scalar Ffric = -(Cf_ + Cgf_)*pistonVel_;
             scalar Ffric = -(Cf_)*pistonVel_;
 
             scalar timeVal_ = this->value() ;
-            Fel_ = linearGenerator_->FGen(pistonVel_, timeVal_); 
+            Fel_ = linearGenerator_->FGen(pistonVel_, timeVal_);
 
-	        e1_ = linearGenerator_->E1(actualPistonPosition_, pistonVel_);
-	        
-	        e2_ = linearGenerator_->E2(actualPistonPosition_, pistonVel_);
-	        
-	        e3_ = linearGenerator_->E3(actualPistonPosition_, pistonVel_);
+            e1_ = linearGenerator_->E1(actualPistonPosition_, pistonVel_);
 
-	        i_ = linearGenerator_->C(actualPistonPosition_, pistonVel_, timeVal_);
-	        
-	        p_= linearGenerator_->Power(actualPistonPosition_, pistonVel_, timeVal_);
-         
+            e2_ = linearGenerator_->E2(actualPistonPosition_, pistonVel_);
+
+            e3_ = linearGenerator_->E3(actualPistonPosition_, pistonVel_);
+
+            i_ = linearGenerator_->C(actualPistonPosition_, pistonVel_, timeVal_);
+
+            p_= linearGenerator_->Power(actualPistonPosition_, pistonVel_, timeVal_);
+
             scalar Ftot = -(gasSpringForce - pistonForce - Ffric - Fel_);
 
             Info << "Total force = " << Ftot << endl;
-                    
+
             scalar deltaT = this->deltaTValue();
-            
+
             scalar pistonVel0 = pistonVel_;
-            
+
             pistonVel_ += Ftot/pistonMass()*deltaT;
 
             Info << "Actual piston velocity = " << pistonVel_ << endl;
-            
+
             actualPistonPosition_ += pistonVel_*deltaT;
 
             Info << "Actual piston position = " << actualPistonPosition_ << endl;
-                    
+
             oldPistonPosition_ = actualPistonPosition_;
 
             Info << "new theta =  " << time << "; p = " << actualPistonPosition_ << endl;
-            
-            return actualPistonPosition_;        
-        }    
-    }                                                           
+
+            return actualPistonPosition_;
+        }
+    }
 
 }
 
@@ -331,10 +333,10 @@ Foam::scalar Foam::freePistonLinearGenerator::piston2Position(const scalar t) co
 
 Foam::scalar Foam::freePistonLinearGenerator::pistonHeadDistance() const
 {
-    const fvMesh& mesh = this->lookupObject<fvMesh>("region0");  
+    const fvMesh& mesh = this->lookupObject<fvMesh>("region0");
 
-    label pistonPatchID = mesh.boundaryMesh().findPatchID("piston");    
-    label cylinderHeadID = mesh.boundaryMesh().findPatchID("cylinderHead");    
+    label pistonPatchID = mesh.boundaryMesh().findPatchID("piston");
+    label cylinderHeadID = mesh.boundaryMesh().findPatchID("cylinderHead");
 
     scalar pistonPosition = -GREAT;
     scalar deckHeight = GREAT;
@@ -366,4 +368,5 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonHeadDistance() const
     return H;
 
 }
+
 // ************************************************************************* //

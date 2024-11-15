@@ -27,40 +27,10 @@ License
 #include "specie.H"
 #include "mathematicalConstants.H"
 #include "momentumTransportModel.H"
-#include "wallFvPatch.H"
 
 using namespace Foam::constant::mathematical;
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
-
-template<class CloudType>
-Foam::tmp<Foam::volScalarField> Foam::ORourkeEvaporation<CloudType>::kModel() const
-{
-    const objectRegistry& obr = this->owner().mesh();
-    const word turbName =
-        IOobject::groupName
-        (
-            momentumTransportModel::typeName,
-            this->owner().U().group()
-        );
-
-    if (obr.foundObject<momentumTransportModel>(turbName))
-    {
-        const momentumTransportModel& model =
-            obr.lookupObject<momentumTransportModel>(turbName);
-        return model.k();
-    }
-    else
-    {
-        FatalErrorInFunction
-            << "Turbulence model not found in mesh database" << nl
-            << "Database objects include: " << obr.sortedToc()
-            << abort(FatalError);
-
-        return tmp<volScalarField>(nullptr);
-    }
-}
-
 
 template<class CloudType>
 Foam::tmp<Foam::scalarField> Foam::ORourkeEvaporation<CloudType>::calcXc
@@ -105,9 +75,7 @@ Foam::ORourkeEvaporation<CloudType>::ORourkeEvaporation
     liquids_(owner.thermo().liquids()),
     activeLiquids_(this->coeffDict().lookup("activeLiquids")),
     liqToCarrierMap_(activeLiquids_.size(), -1),
-    liqToLiqMap_(activeLiquids_.size(), -1),
-    kPtr_(nullptr),
-    ownK_(false)
+    liqToLiqMap_(activeLiquids_.size(), -1)
 {
     if (activeLiquids_.size() == 0)
     {
@@ -148,9 +116,7 @@ Foam::ORourkeEvaporation<CloudType>::ORourkeEvaporation
     liquids_(pcm.owner().thermo().liquids()),
     activeLiquids_(pcm.activeLiquids_),
     liqToCarrierMap_(pcm.liqToCarrierMap_),
-    liqToLiqMap_(pcm.liqToLiqMap_),
-    kPtr_(nullptr),
-    ownK_(false)
+    liqToLiqMap_(pcm.liqToLiqMap_)
 {}
 
 
@@ -158,160 +124,220 @@ Foam::ORourkeEvaporation<CloudType>::ORourkeEvaporation
 
 template<class CloudType>
 Foam::ORourkeEvaporation<CloudType>::~ORourkeEvaporation()
-{}
+{
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 template<class CloudType>
-void Foam::ORourkeEvaporation<CloudType>::cacheFields(const bool store)
-{
-	if (store)
-	{
-		tmp<volScalarField> tk = kModel();
-		if (tk.isTmp())
-		{
-		    kPtr_ = tk.ptr();
-		    ownK_ = true;
-		}
-		else
-		{
-		    kPtr_ = &tk();
-		    ownK_ = false;
-		}
-	}
-}
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::wallFuncCoeffs
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::kw
 (
     const label pI,
 	const label fI,
-	const scalar Dab,
-    const scalar rhoc,
-    const scalar kappac,
-    const scalar Cpc,
-    const label index,
-    const scalar MVap
+    const momentumTransportModel& turbModel
+
 ) const
 {
-	const objectRegistry& obr = this->owner().mesh();
-    const word turbName =
-        IOobject::groupName
-        (
-            momentumTransportModel::typeName,
-            this->owner().U().group()
-        );
-    
+    // Turbulent kinetic energy
+    const tmp<volScalarField> tk = turbModel.k();
+    const volScalarField& k = tk();
+    const scalarField& kwc = k.boundaryField()[pI].patchInternalField();
+    const scalar kwcFI = kwc[fI];
+    return max(0.1,kwcFI);
+}
+
+template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::muw
+(
+    const label pI,
+	const label fI,
+    const momentumTransportModel& turbModel
+
+) const
+{
+    const tmp<scalarField> tmuw = turbModel.mu(pI);
+    const scalarField& muw = tmuw();
+    return muw[fI];
+}
+
+template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::nuw
+(
+    const label pI,
+	const label fI,
+    const momentumTransportModel& turbModel
+
+) const
+{
+    const tmp<scalarField> tnuw = turbModel.nu(pI);
+    const scalarField& nuw = tnuw();
+    return nuw[fI];
+}
+
+template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::nutw
+(
+    const label pI,
+	const label fI,
+    const momentumTransportModel& turbModel
+
+) const
+{
+    const tmp<scalarField> tnutw = turbModel.nut(pI);
+    const scalarField& nutw = tnutw();
+    return nutw[fI];
+}
+
+template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::mutw
+(
+    const label pI,
+	const label fI,
+    const momentumTransportModel& turbModel
+
+) const
+{
+    const tmp<scalarField> tmutw = turbModel.mut(pI);
+    const scalarField& mutw = tmutw();
+    return mutw[fI];
+}
+
+/*template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::y
+(
+    const label pI,
+	const label fI,
+    const momentumTransportModel& turbModel
+
+) const
+{
+    const scalarField& y = turbModel.y(pI);
+    return y[fI];
+}*/
+
+
+template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::HyCalc
+(
+	const scalar Dab,
+    const scalar rhoc,
+    const scalar kw,
+    const scalar nuw,
+    const scalar nutw,
+    const scalar yPlusF,
+    const scalar Cmu
+) const
+{
     // Mass transfer Coefficient
 	scalar Hy = 0;
-	
-    // Heat transfer Coefficient w.o. mass transfer
-	scalar Ht = 0;
-	
-    // Heat transfer Coefficient w. mass transfer
-	scalar Ht1 = 0;
-	
-    if (!obr.foundObject<momentumTransportModel>(turbName))
+
+    //Schmidt numbers
+    const scalar Sc = nuw/(Dab + rootVSmall); // Laminar
+    const scalar ScT = nutw/(Dab + rootVSmall); // Turbulent
+    
+    const scalar yPlusCrit = 11.05;
+    
+    const scalar num = rhoc*pow025(Cmu)*sqrt(kw);
+    
+    const scalar deny = yPlusF*Sc;
+    const scalar yRatio = yPlusF/yPlusCrit;
+
+    if (yPlusF > yPlusCrit)
     {
-        FatalErrorInFunction
-            << "Turbulence model not found in mesh database" << nl
-            << "Database objects include: " << obr.sortedToc()
-            << abort(FatalError);
+        Hy = num/(deny/yRatio + ScT/0.433*log(yRatio));
     }
     else
     {
-       
-    
-        const momentumTransportModel& turbModel =
-            obr.lookupObject<momentumTransportModel>(turbName);
-
-		// Turbulent kinetic energy
-		const tmp<volScalarField> tk = turbModel.k();
-		const volScalarField& k = tk();
-		const scalarField& kwc = k.boundaryField()[pI].patchInternalField();
-		const scalar kwcFI = kwc[fI];
-
-		
-		// Laminar viscosity
-		const tmp<scalarField> tnuw = turbModel.nu(pI);
-		const scalarField& nuw = tnuw();
-		
-		const tmp<scalarField> tmuw = turbModel.mu(pI);
-		const scalarField& muw = tmuw();
-
-		// Turbulent viscosity
-		const tmp<scalarField> tnutw = turbModel.nut(pI);
-		const scalarField& nutw = tnutw();
-		
-		const tmp<scalarField> tmutw = turbModel.mut(pI);
-		const scalarField& mutw = tmutw();
-		
-	    //Cmu coeff
-	    const dictionary& turbCoeff = turbModel.coeffDict();
-	    const scalar Cmu = turbCoeff.lookup<scalar>("Cmu");
-	    
-
-		//yPlus
-		const scalarField& y = turbModel.y()[pI];
-
-        const scalar yFI = y[fI]; 
-        
-		const scalar yPlusFI = pow025(Cmu)*yFI*sqrt(max(0.1,kwcFI))/nuw[fI];
-
-
-		//Schmidt numbers
-	    const scalar Sc = nuw[fI]/(Dab + rootVSmall); // Laminar
-	    const scalar ScT = nutw[fI]/(Dab + rootVSmall); // Turbulent
-	        
-		//Prandtl numbers
-	    const scalar Pr = muw[fI]*Cpc/(kappac + rootVSmall); // Laminar
-	    const scalar PrT = mutw[fI]*Cpc/(kappac + rootVSmall); // Turbulent
-	    
-	    const scalar yPlusCrit = 11.05;
-	    
-	    const scalar num = rhoc*pow025(Cmu)*sqrt(max(kwcFI,0.1));
-	    const scalar MVapAd = MVap/(num + rootVSmall);
-	   
-	    
-	    const scalar deny = yPlusFI*Sc;
-	    const scalar dent = yPlusFI*Pr;
-		const scalar yRatio = yPlusFI/yPlusCrit;
-
-	    if (yPlusFI > yPlusCrit)
-	    {
-
-
-	    	Hy = num/(deny/yRatio + ScT/0.433*log(yRatio));
-	    	
-	    	Ht = Cpc*num/(dent/yRatio + PrT/0.433*log(yRatio));
-	    	
-	    	scalar yRatioExp = MVapAd*PrT/0.433;
-	    	
-	    	Ht1 = Cpc*MVap/(exp(yPlusCrit*MVapAd*Pr)*Foam::pow(yRatio,yRatioExp) - 1);
-	    }
-	    else
-	    {
-
-	    	Hy = num/deny;
-
-	    	Ht = Cpc*num/dent;
-            	    	
-	    	Ht1 = Cpc*MVap/(exp(yPlusFI*MVapAd*Pr) - 1);
-	    }
-
+        Hy = num/deny;
     }
-    if (index == 0)
+    	
+    return Hy;
+}
+
+template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::HtCalc
+(
+
+    const scalar rhoc,
+    const scalar kappac,
+    const scalar Cpc,
+    const scalar kw,
+    const scalar muw,
+    const scalar mutw,
+    const scalar yPlusF,
+    const scalar Cmu
+) const
+{
+    // Heat transfer Coefficient w.o. mass transfer
+	scalar Ht = 0;
+	
+
+    //Prandtl numbers
+    const scalar Pr = muw*Cpc/(kappac + rootVSmall); // Laminar
+    const scalar PrT = mutw*Cpc/(kappac + rootVSmall); // Turbulent
+    
+    const scalar yPlusCrit = 11.05;
+    
+    const scalar num = rhoc*pow025(Cmu)*sqrt(kw);
+    
+    const scalar dent = yPlusF*Pr;
+    const scalar yRatio = yPlusF/yPlusCrit;
+
+    if (yPlusF > yPlusCrit)
     {
-    	return Hy;
-	}
-	if (index == 1)
-	{
-		return Ht;
-	}   
-	if (index == 2)
-	{
-		return Ht1;
-	}   
+        Ht = Cpc*num/(dent/yRatio + PrT/0.433*log(yRatio));
+    }
+    else
+    {
+        Ht = Cpc*num/dent;
+    }
+
+    return Ht;
+
+}
+
+template<class CloudType>
+Foam::scalar Foam::ORourkeEvaporation<CloudType>::HtMassCalc
+(
+    const scalar rhoc,
+    const scalar kappac,
+    const scalar Cpc,
+    const scalar MVap,
+    const scalar kw,
+    const scalar muw,
+    const scalar mutw,
+    const scalar yPlusF,
+    const scalar Cmu
+) const
+{
+    // Heat transfer Coefficient w. mass transfer
+	scalar Ht1 = 0;
+	
+    //Prandtl numbers
+    const scalar Pr = muw*Cpc/(kappac + rootVSmall); // Laminar
+    const scalar PrT = mutw*Cpc/(kappac + rootVSmall); // Turbulent
+    
+    const scalar yPlusCrit = 11.05;
+    
+    const scalar num = rhoc*pow025(Cmu)*sqrt(kw);
+    const scalar MVapAd = MVap/(num + rootVSmall);
+    
+    const scalar dent = yPlusF*Pr;
+    const scalar yRatio = yPlusF/yPlusCrit;
+
+    if (yPlusF > yPlusCrit)
+    {       
+        scalar yRatioExp = MVapAd*PrT/0.433;
+        
+        Ht1 = Cpc*MVap/(exp(yPlusCrit*MVapAd*Pr)*Foam::pow(yRatio,yRatioExp) - 1);
+    }
+    else
+    {
+        Ht1 = Cpc*MVap/(exp(yPlusF*MVapAd*Pr) - 1);
+    }
+
+    return Ht1;
+
 }
 
 template<class CloudType>
@@ -341,6 +367,41 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
     bool film
 ) 
 {
+    // access Turbulence
+	const objectRegistry& obr = this->owner().mesh();
+    const word turbName =
+        IOobject::groupName
+        (
+            momentumTransportModel::typeName,
+            this->owner().U().group()
+        );
+ 	
+    if (!obr.foundObject<momentumTransportModel>(turbName))
+    {
+        FatalErrorInFunction
+            << "Turbulence model not found in mesh database" << nl
+            << "Database objects include: " << obr.sortedToc()
+            << abort(FatalError);
+    }
+
+    const momentumTransportModel& turbModel =
+        obr.lookupObject<momentumTransportModel>(turbName);
+
+    //access turbulence fields 
+    const scalar kwF = kw(pI,fI,turbModel);
+    const scalar muwF = muw(pI,fI,turbModel);
+    const scalar nuwF = nuw(pI,fI,turbModel);
+    const scalar mutwF = mutw(pI,fI,turbModel);
+    const scalar nutwF = nutw(pI,fI,turbModel);
+    //const scalar yF = y(pI,fI,turbModel);
+    const scalarField& y = turbModel.y()[pI];
+    const scalar yF = y[fI];
+    //Cmu coeff
+    const dictionary& turbCoeff = turbModel.coeffDict();
+    const scalar Cmu = turbCoeff.lookup<scalar>("Cmu");
+
+    const scalar yPlusF = pow025(Cmu)*yF*sqrt(kwF)/nuwF;
+
     // immediately evaporate mass that has reached critical condition
     if ((liquids_.Tc(X) - T) < small)
     {
@@ -362,7 +423,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 	const fvMesh& mesh = this->owner().mesh();
         
 	// Read impingement source terms
-			
+	
     const volScalarField& mDotImp = 
     	mesh.lookupObject<volScalarField>(this->owner().name() + ":oldMassImpingementRate");
     	
@@ -404,7 +465,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
         // To bypass mapping error for full-cycle simulations
         if (hFilmFace == 0)
         {
-            WarningIn("Film Height = 0, pass to stick " + this->owner().mesh().boundaryMesh()[pI].name())  <<  endl;
+            //WarningIn("Film Height = 0, pass to stick " + this->owner().mesh().boundaryMesh()[pI].name())  <<  endl;
             film = false;
             TNew = T;
             break;
@@ -431,8 +492,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 		const scalar Tw = TGas.boundaryField()[pI][fI];
 
 		// heat transfer coefficient 
-		const scalar Ht = wallFuncCoeffs(pI,fI,0.0,rhoc,kappac,Cpc,1,SMALL);
-
+		const scalar Ht = HtCalc(rhoc,kappac,Cpc,kwF,muwF,mutwF, yPlusF, Cmu);
 		// Equation coefficients 	
     	const scalar A = rhol*hFilmFace*Cpl/dt;
     	
@@ -468,7 +528,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 			const scalar Dab = liquids_.properties()[lid].D(pc, TLim);
 		    
 			// mass transfer coefficient 
-			scalar Hy = wallFuncCoeffs(pI,fI,Dab,rhoc,kappac,Cpc,0,1);
+			scalar Hy = HyCalc(Dab,rhoc,kwF,nuwF,nutwF,yPlusF,Cmu);
 		   	
 		    const scalar pSat = liquids_.properties()[lid].pv(pc, TLim);
 		    
@@ -478,7 +538,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 
 		    // carrier phase concentration
 		    const scalar Xc = XcMix[gid];
-		    const scalar Yc = this->owner().thermo().carrier().Y()[gid][celli];
+		    //const scalar Yc = this->owner().thermo().carrier().Y()[gid][celli];
 
 		    // molar ratio
 		    const scalar Xr = (Xs - Xc)/max(small, 1.0 - Xs);
@@ -487,7 +547,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 		    mDotVapP = Hy*log(1.0 + Xr);
 		    
 		    // heat transfer coefficient 
-			scalar Ht = wallFuncCoeffs(pI,fI,Dab,rhoc,kappac,Cpc,2,mDotVapP);
+			scalar Ht = HtMassCalc(rhoc,kappac,Cpc,mDotVapP,kwF,muwF,mutwF,yPlusF,Cmu);
 
 			// heat transfer film-gas
 			scalar qDotGas = Ht*(Tc - Tsp);

@@ -301,6 +301,7 @@
         scalar nIntervalsForMeshMotion(readScalar(meshMotionDict.lookup("nIntervalsForMeshMotion")));
 
         scalar writeIntervalForMeshMotion = (IVC - startTDC)/nIntervalsForMeshMotion;
+        writeIntervalForMeshMotion = min(writeIntervalForMeshMotion, SMALL);
 
         scalar deltaThetaForMeshMotion(readScalar(meshMotionDict.lookup("deltaT")));
 
@@ -566,7 +567,7 @@
         string copyIVCMeshDir = "cp -r " + meshMotionCasePath + "/" + Foam::name(IVC) + "/polyMesh " + caseName + "/" + Foam::name(IVC);
         label iRun7 = runCommand(copyIVCMeshDir, test);
 
-        if(nCores > 1)
+        if(nCores > 1 && !meshMotionDict.lookupOrDefault("decomposeCylinderMeshAtIVC", false))
         {
             string copyEngineCylinderDecomposition = "cp  " + meshMotionCasePath + "/" + Foam::name(IVC) + "/engineCylinderDecomposition " + caseName + "/" + Foam::name(IVC);
             string copyDecomposeParDict = "cp  " + meshMotionCasePath + "/system/decomposeParDict " + caseName + "/system";
@@ -614,26 +615,31 @@
 
         Info << "bore = " << bore << ", boreMeshMotion = " << boreMeshMotion.value() << endl;
 
-        if(bore != boreMeshMotion.value())
+        if(meshMotionDict.lookupOrDefault("noGeometryCheck", false))
         {
-            FatalError << "Bore from mesh motion case is " << boreMeshMotion.value() << ", user specified a value equal to " << bore
-                        << "\nCheck mesh motion case or geometry definition in controlFileName" << abort(FatalError) <<  endl;
-        }
 
-        dimensionedScalar strokeMeshMotion(engineGeometry.lookup("stroke"));
+            if(bore != boreMeshMotion.value())
+            {
+                FatalError << "Bore from mesh motion case is " << boreMeshMotion.value() << ", user specified a value equal to " << bore
+                            << "\nCheck mesh motion case or geometry definition in controlFileName" << abort(FatalError) <<  endl;
+            }
 
-        if(stroke != strokeMeshMotion.value())
-        {
-            FatalError << "Stroke from mesh motion case is " << strokeMeshMotion.value() << ", user specified a value equal to " << stroke
-                        << "\nCheck mesh motion case or geometry definition in controlFileName" << abort(FatalError) << endl;
-        }
+            dimensionedScalar strokeMeshMotion(engineGeometry.lookup("stroke"));
 
-        dimensionedScalar crlMeshMotion(engineGeometry.lookup("conRodLength"));
+            if(stroke != strokeMeshMotion.value())
+            {
+                FatalError << "Stroke from mesh motion case is " << strokeMeshMotion.value() << ", user specified a value equal to " << stroke
+                            << "\nCheck mesh motion case or geometry definition in controlFileName" << abort(FatalError) << endl;
+            }
 
-        if(conRodLength != crlMeshMotion.value())
-        {
-            FatalError << "Stroke from connecting rod length case is " << crlMeshMotion.value() << ", user specified a value equal to " << conRodLength
-                        << "\nCheck mesh motion case or geometry definition in controlFileName" << abort(FatalError) << endl;
+            dimensionedScalar crlMeshMotion(engineGeometry.lookup("conRodLength"));
+
+            if(conRodLength != crlMeshMotion.value())
+            {
+                FatalError << "Stroke from connecting rod length case is " << crlMeshMotion.value() << ", user specified a value equal to " << conRodLength
+                            << "\nCheck mesh motion case or geometry definition in controlFileName" << abort(FatalError) << endl;
+            }
+
         }
 
         scalar speed(readScalar(engineGeometryDict.lookup("speedRPM")));

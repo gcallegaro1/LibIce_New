@@ -25,27 +25,21 @@ Class
     Foam::freePistonLinearGenerator
 
 Description
-    In case of free pistons, the piston position is determined by a user-defined
-    position according to time.
+    Manage time in terms of engine RPM and crank-angle.
 
-    The piston trajectory is specified in \c constant/engineGeometry using a
-    table or a separated file. The position is relative to the cylinder head,
-    i.e. decreasing when compressing.
+    When freePistonLinearGenerator is in effect, the userTime is reported in degrees
+    crank-angle instead of in seconds. The RPM to be used is specified in
+    \c constant/engineGeometry. If only a time conversion is required,
+    the geometric engine parameters can be dropped or set to zero.
 
     For example,
     \verbatim
-        pistonPositionTime  table ( (0 0.13) (0.020 0.03) );
-    \endverbatim
+        rpm             rpm  [0 0 -1 0 0]  2000;
 
-    or with a tableFile
-    \verbatim
-        pistonPositionTime  tableFile;
-        pistonPositionTimeCoeffs
-        {
-            file                "data";
-            outOfBounds         clamp;
-            interpolationScheme linear;
-        }
+        conRodLength    conRodLength  [0 1 0 0 0] 0.0;
+        bore            bore          [0 1 0 0 0] 0.0;
+        stroke          stroke        [0 1 0 0 0] 0.0;
+        clearance       clearance     [0 1 0 0 0] 0.0;
     \endverbatim
 
 SourceFiles
@@ -59,14 +53,9 @@ SourceFiles
 #include "engineTime.H"
 #include "dictionary.H"
 #include "dimensionedScalar.H"
-#include "Function1.H"
-
-//#include "LEMGeneratorModel.H"
 #include "linearGeneratorModel.H"
 
-
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
 
 namespace Foam
 {
@@ -83,23 +72,21 @@ class freePistonLinearGenerator
 
         dimensionedScalar bore_;
 
-        autoPtr<Function1<scalar>> pistonPositionTime_;
-        
         // multiplier of piston surface
-        scalar cGasSpring_; 
+        scalar cGasSpring_;
 
         // multiplier of piston surface
-        scalar cVolGasSpring_; 
-                
+        scalar cVolGasSpring_;
+
         // mass of the piston
         scalar pistonMass_;
-        
+
         // initial gas spring pressure (with engine piston at "assumed BDC")
         scalar p0Gas_;
-        
+
         // cp/cv ratio of the gas spring
         scalar kGasSpring_;
-        
+
         // reference gas spring volume at simulation startTime
         scalar V0GasSpring_;
 
@@ -108,45 +95,45 @@ class freePistonLinearGenerator
 
         // reference to piston velocity
         mutable scalar pistonVel_;
-        
+
         // actual piston position
         mutable scalar actualPistonPosition_;
-        
+
         // old piston position
         mutable scalar oldPistonPosition_;
-                
+
         // friction coefficient
         scalar Cf_;
-        
+
+        dimensionedScalar rpm_;
+
         // generator equivalent friction coefficient
         //scalar Cgf_;
-        autoPtr<linearGeneratorModel> linearGenerator_;       
-        
+        autoPtr<linearGeneratorModel> linearGenerator_;
+
         // generator equivalent friction coefficient
         //scalar Cgf0_;
 
         // gas spring pressure
         mutable scalar pGasSpring_;
-	
-	//Electric Force
-	mutable scalar Fel_;
 
-	//Output Current
-	mutable scalar i_;
+        //Electric Force
+        mutable scalar Fel_;
 
-	//Output Voltage of the phase A;
-	mutable scalar e1_;
-	
-	//Output Voltage of the phase B;
-	mutable scalar e2_;
-	
-	//Output Voltage of the phase C;
-	mutable scalar e3_;
-	
-	//Output instant power;
-	mutable scalar p_;
-        
+        //Output Current
+        mutable scalar i_;
 
+        //Output Voltage of the phase A;
+        mutable scalar e1_;
+
+        //Output Voltage of the phase B;
+        mutable scalar e2_;
+
+        //Output Voltage of the phase C;
+        mutable scalar e3_;
+
+        //Output instant power;
+        mutable scalar p_;
 
 public:
 
@@ -175,6 +162,8 @@ public:
     virtual ~freePistonLinearGenerator()
     {}
 
+
+    // Member Functions
 
     // Member Functions
 
@@ -212,115 +201,115 @@ public:
 
             const dimensionedScalar& rpm() const
             {
-                return GREAT;
+                return rpm_;
             }
 
             // multiplier of piston surface
             scalar cGasSpring() const
             {
                 return cGasSpring_;
-            } 
-            
+            }
+
             // mass of the piston
             scalar pistonMass() const
             {
                 return pistonMass_;
-            } 
-        
+            }
+
             // initial gas spring pressure (with engine piston at "assumed BDC")
             scalar p0Gas() const
             {
                 return p0Gas_;
-            } 
-        
+            }
+
             // reference to initial gas spring pressure (with engine piston at "assumed BDC")
-            scalar& p0Gas() 
+            scalar& p0Gas()
             {
                 return p0Gas_;
-            } 
+            }
 
             // initial gas spring pressure (with engine piston at "assumed BDC")
             scalar pGasSpring() const
             {
                 return pGasSpring_;
-            } 
-        
+            }
+
             // cp/cv ratio of the gas spring
             scalar kGasSpring() const
             {
-                return kGasSpring_; 
+                return kGasSpring_;
             }
-            
+
             // reference gas spring volume at simulation startTime
             scalar V0GasSpring() const
             {
                 return V0GasSpring_;
             }
-            
+
             // current gas spring volume
             scalar VGasSpring() const
             {
                 return VGasSpring_;
             }
-            
+
             // actual piston position
             scalar actualPistonPosition() const
             {
                 return actualPistonPosition_;
             }
-            
+
             // old piston position
             scalar oldPistonPosition() const
             {
-                return oldPistonPosition_;            
+                return oldPistonPosition_;
             }
-            
+
                // piston Velocity
             scalar pistonVel() const
             {
-                return pistonVel_;            
+                return pistonVel_;
             }
 
-	        // Electric Force
-	        scalar Felectric() const
+            // Electric Force
+            scalar Felectric() const
             {
-                return Fel_;            
+                return Fel_;
             }
 
-	        // Output Current
-	        scalar I() const
+            // Output Current
+            scalar I() const
             {
-                return i_;            
+                return i_;
             }
 
-	        // Output Voltage 
-	        scalar V1() const
+            // Output Voltage
+            scalar V1() const
             {
-                return e1_;            
+                return e1_;
             }
-            
-            // Output Voltage 
-    	    scalar V2() const
+
+            // Output Voltage
+            scalar V2() const
             {
-                return e2_;            
+                return e2_;
             }
-            
-            // Output Voltage 
-    	    scalar V3() const
+
+            // Output Voltage
+            scalar V3() const
             {
-                return e3_;            
+                return e3_;
             }
-            
+
             // Output instant power
-    	    scalar Power() const
+            scalar Power() const
             {
-                return p_;            
+                return p_;
             }
-            
+
             scalar pistonHeadDistance() const;
-            
-            void setGasSpringVolume(); 
-            
+
+            void setGasSpringVolume();
+
             //void setElectricLoad();
 
     // Member Operators

@@ -119,7 +119,8 @@ if(procToWrite)
 }
 
 #ifdef _isEngineSolver
-
+    Info << "pre RoHR" << endl;
+    Info << "rpm = " << runTime.rpm() << endl;
     rohrRif /= (runTime.rpm().value()*6.0);
 
 #endif
