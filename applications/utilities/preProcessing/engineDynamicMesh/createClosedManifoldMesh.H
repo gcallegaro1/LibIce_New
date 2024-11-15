@@ -32,11 +32,14 @@ string lastClosedManIMeshSystemFolder = lastClosedManIMeshName+"/system";
     //- Run renumberMesh
     #include "runRenumberMesh.H"
     
-    //- Run changeDictionary
-    #include "runChangeDictionary.H"
-    
-    //- Run createPatch
-    #include "runCreatePatch.H"
+    if(changeDictCreatePatchTest)
+    {
+        //- Run changeDictionary
+        #include "runChangeDictionary.H"
+        
+        //- Run createPatch
+        #include "runCreatePatch.H"
+    }
     
     //- Do we need to do topoSet? If yes, do it here!
     

@@ -4,6 +4,7 @@ const bool debug  = args.optionFound("debug");
 const bool writeOnlyCommands  = args.optionFound("writeOnlyCommands");
 const bool meshTest  = args.optionFound("meshTest");
 bool topoSetTest  = args.optionFound("topoSetTest");
+bool changeDictCreatePatchTest  = args.optionFound("changeDictCreatePatchTest");
 bool testMeshMotion  = args.optionFound("testMeshMotion");
 bool createBafflesTest  = args.optionFound("createBafflesTest");
 
@@ -31,6 +32,13 @@ if(meshTest)
             FatalErrorIn(args.executable())
                 << "topoSetTest not activated, please specify:" << nl << nl
                 << "    -topoSetTest"<< nl << nl
+                << exit(FatalError);
+        }
+        else if (!changeDictCreatePatchTest)
+        {
+            FatalErrorIn(args.executable())
+                << "changeDictCreatePatchTest not activated, please specify:" << nl << nl
+                << "    -changeDictCreatePatchTest"<< nl << nl
                 << exit(FatalError);
         }
         else if (args.optionReadIfPresent("deltaTheta", dtMovingMesh))
@@ -65,6 +73,7 @@ else
     topoSetTest = true;
     testMeshMotion = true;
     createBafflesTest = true;
+    changeDictCreatePatchTest = true;
 }
 
 

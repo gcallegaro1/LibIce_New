@@ -26,6 +26,14 @@ argList::addBoolOption
     "(available only under 'meshTest' mode)"
 );
 
+argList::addBoolOption
+(
+    "changeDictCreatePatchTest",
+    "check the change dictionary operation and "
+    "the merge of boundary patches after the mesh generation "
+    "(available only under 'meshTest' mode)"
+);
+
 argList::addOption
 (
     "crankAngleList",

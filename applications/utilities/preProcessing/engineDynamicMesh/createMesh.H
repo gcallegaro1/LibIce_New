@@ -39,11 +39,14 @@ Info<< tab << "Start engine dynamic mesh manipulation for '" << dynamicMeshAppro
 //- Run renumberMesh
 #include "runRenumberMesh.H"
 
-//- Run changeDictionary
-#include "runChangeDictionary.H"
+if(changeDictCreatePatchTest)
+{
+    //- Run changeDictionary
+    #include "runChangeDictionary.H"
 
-//- Run createPatch
-#include "runCreatePatch.H"
+    //- Run createPatch
+    #include "runCreatePatch.H"
+}
 
 //- Run topoSet
 if(topoSetTest)
