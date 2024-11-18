@@ -301,7 +301,7 @@
         scalar nIntervalsForMeshMotion(readScalar(meshMotionDict.lookup("nIntervalsForMeshMotion")));
 
         scalar writeIntervalForMeshMotion = (IVC - startTDC)/nIntervalsForMeshMotion;
-        writeIntervalForMeshMotion = min(writeIntervalForMeshMotion, SMALL);
+        writeIntervalForMeshMotion = max(writeIntervalForMeshMotion, SMALL);
 
         scalar deltaThetaForMeshMotion(readScalar(meshMotionDict.lookup("deltaT")));
 
