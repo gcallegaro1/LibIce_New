@@ -1,4 +1,4 @@
-
+wmake libso finiteVolumePolimi
 wmake libso randomPolimi
 cd thermophysicalModelsPolimi
 wmake libso reactionThermoPolimi
