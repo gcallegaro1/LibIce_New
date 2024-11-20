@@ -30,6 +30,7 @@ License
 
 #include "InjectionModelList.H"
 #include "DispersionModel.H"
+#include "NearWallInteractionModel.H"
 #include "PatchInteractionModel.H"
 #include "StochasticCollisionModel.H"
 #include "SurfaceFilmModel.H"
@@ -44,6 +45,15 @@ void Foam::KinematicCloud<CloudType>::setModels()
     dispersionModel_.reset
     (
         DispersionModel<KinematicCloud<CloudType>>::New
+        (
+            subModelProperties_,
+            *this
+        ).ptr()
+    );
+
+    nearWallInteractionModel_.reset
+    (
+        NearWallInteractionModel<KinematicCloud<CloudType>>::New
         (
             subModelProperties_,
             *this
@@ -189,6 +199,7 @@ void Foam::KinematicCloud<CloudType>::evolveCloud
     if (solution_.coupled())
     {
         cloud.resetSourceTerms();
+        this->patchInteraction().resetSourceTerms();
     }
 
     if (solution_.transient())
@@ -245,6 +256,8 @@ void Foam::KinematicCloud<CloudType>::postEvolve()
     }
 
     this->dispersion().cacheFields(false);
+
+    this->nearWallInteraction().cacheFields(false);
 
     forces_.cacheFields(false);
 
@@ -323,6 +336,7 @@ void Foam::KinematicCloud<CloudType>::cloudReset(KinematicCloud<CloudType>& c)
     injectors_.transfer(c.injectors_);
 
     dispersionModel_.reset(c.dispersionModel_.ptr());
+    nearWallInteractionModel_.reset(c.nearWallInteractionModel_.ptr());
     patchInteractionModel_.reset(c.patchInteractionModel_.ptr());
     stochasticCollisionModel_.reset(c.stochasticCollisionModel_.ptr());
     surfaceFilmModel_.reset(c.surfaceFilmModel_.ptr());
@@ -410,6 +424,7 @@ Foam::KinematicCloud<CloudType>::KinematicCloud
         *this
     ),
     dispersionModel_(nullptr),
+    nearWallInteractionModel_(nullptr),
     patchInteractionModel_(nullptr),
     stochasticCollisionModel_(nullptr),
     surfaceFilmModel_(nullptr),
@@ -519,6 +534,7 @@ Foam::KinematicCloud<CloudType>::KinematicCloud
     if (solution_.resetSourcesOnStartup())
     {
         resetSourceTerms();
+        this->patchInteraction().resetSourceTerms();
     }
 }
 
@@ -553,6 +569,7 @@ Foam::KinematicCloud<CloudType>::KinematicCloud
     functions_(c.functions_),
     injectors_(c.injectors_),
     dispersionModel_(c.dispersionModel_->clone()),
+    nearWallInteractionModel_(c.nearWallInteractionModel_->clone()),
     patchInteractionModel_(c.patchInteractionModel_->clone()),
     stochasticCollisionModel_(c.stochasticCollisionModel_->clone()),
     surfaceFilmModel_(c.surfaceFilmModel_->clone()),
@@ -663,6 +680,7 @@ Foam::KinematicCloud<CloudType>::KinematicCloud
     functions_(*this),
     injectors_(*this),
     dispersionModel_(nullptr),
+    nearWallInteractionModel_(nullptr),
     patchInteractionModel_(nullptr),
     stochasticCollisionModel_(nullptr),
     surfaceFilmModel_(nullptr),
@@ -800,6 +818,7 @@ void Foam::KinematicCloud<CloudType>::preEvolve()
     Info<< "\nSolving " << nGeometricD << "-D cloud " << this->name() << endl;
 
     this->dispersion().cacheFields(true);
+    this->nearWallInteraction().cacheFields(true);
     forces_.cacheFields(true);
     updateCellOccupancy();
 

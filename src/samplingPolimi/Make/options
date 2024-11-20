@@ -6,7 +6,8 @@ EXE_INC = \
     -I$(LIB_SRC)/triSurface/lnInclude \
     -I$(LIB_SRC)/dynamicMesh/lnInclude \
     -I$(LIB_SRC)/conversion/lnInclude \
-    -I$(LIB_SRC)/lagrangian/basic/lnInclude
+    -I$(LIB_SRC)/lagrangian/basic/lnInclude \
+    -I$(POLIMI_SRC)/finiteVolumePolimi/lnInclude
 
 LIB_LIBS = \
     -lfiniteVolume \
@@ -16,4 +17,6 @@ LIB_LIBS = \
     -ltriSurface \
     -llagrangian \
     -ldynamicMesh \
-    -lconversion
+    -lconversion \
+    -L$(POLIMI_LIBBIN) \
+    -lfiniteVolumePolimi

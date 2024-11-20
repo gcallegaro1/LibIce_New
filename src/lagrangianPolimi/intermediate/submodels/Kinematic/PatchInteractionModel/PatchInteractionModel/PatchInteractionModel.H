@@ -164,6 +164,11 @@ public:
 			const scalar dhFilm
         ) = 0;
 
+        virtual scalar mDotImp(const scalar pI,const scalar fI)  = 0;
+
+        virtual scalar qDotImp(const scalar pI,const scalar fI)  = 0;
+
+        virtual scalar hFilm(const scalar pI,const scalar fI) = 0;
 
         //- Apply velocity correction
         //  Returns true if particle remains in same cell
@@ -173,7 +178,6 @@ public:
             const polyPatch& pp,
             bool& keepParticle
         ) = 0;
-
 
         // I-O
 

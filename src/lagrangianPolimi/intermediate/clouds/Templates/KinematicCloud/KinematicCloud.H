@@ -81,6 +81,9 @@ template<class CloudType>
 class DispersionModel;
 
 template<class CloudType>
+class NearWallInteractionModel;
+
+template<class CloudType>
 class PatchInteractionModel;
 
 template<class CloudType>
@@ -202,6 +205,10 @@ protected:
             //- Dispersion model
             autoPtr<DispersionModel<KinematicCloud<CloudType>>>
                 dispersionModel_;
+
+            //- Dispersion model
+            autoPtr<NearWallInteractionModel<KinematicCloud<CloudType>>>
+                nearWallInteractionModel_;
 
             //- Patch interaction model
             autoPtr<PatchInteractionModel<KinematicCloud<CloudType>>>
@@ -453,6 +460,14 @@ public:
                 //- Return reference to the dispersion model
                 inline DispersionModel<KinematicCloud<CloudType>>&
                     dispersion();
+
+                //- Return const-access to the dispersion model
+                inline const NearWallInteractionModel<KinematicCloud<CloudType>>&
+                    nearWallInteraction() const;
+
+                //- Return reference to the dispersion model
+                inline NearWallInteractionModel<KinematicCloud<CloudType>>&
+                    nearWallInteraction();
 
                 //- Return const-access to the patch interaction model
                 inline const PatchInteractionModel<KinematicCloud<CloudType>>&

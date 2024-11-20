@@ -35,6 +35,8 @@ License
 #include "makeSprayParcelInjectionModels.H" // Spray variant
 #include "makeReactingParcelPatchInteractionModels.H"
 #include "makeSprayParcelStochasticCollisionModels.H" // Spray variant
+#include "makeParcelNearWallInteractionModels.H"
+#include "makeParcelTurbulenceNearWallInteractionModels.H" // add turbulence variant
 
 // Thermodynamic
 #include "makeParcelHeatTransferModels.H"
@@ -66,6 +68,8 @@ makeParcelTurbulenceDispersionModels(basicSprayCloud);
 makeSprayParcelInjectionModels(basicSprayCloud);
 makeReactingParcelPatchInteractionModels(basicSprayCloud);
 makeSprayParcelStochasticCollisionModels(basicSprayCloud);
+makeParcelNearWallInteractionModels(basicSprayCloud);
+makeParcelTurbulenceNearWallInteractionModels(basicSprayCloud);
 
 // Thermo sub-models
 makeParcelHeatTransferModels(basicSprayCloud);

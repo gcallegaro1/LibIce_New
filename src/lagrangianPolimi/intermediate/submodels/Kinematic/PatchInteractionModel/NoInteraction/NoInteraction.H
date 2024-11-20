@@ -80,7 +80,7 @@ public:
 
         //- Flag to indicate whether model activates patch interaction model
         virtual bool active() const;
-
+        
         virtual bool resetSourceTerms();
         
         virtual bool changeCellFilmCorrection
@@ -97,6 +97,21 @@ public:
 			const scalar dhFilm
         );
         
+        virtual scalar mDotImp(const scalar pI,const scalar fI) 
+        {
+            return 0;
+        }
+
+        virtual scalar qDotImp(const scalar pI,const scalar fI) 
+        {
+            return 0;
+        }
+
+        virtual scalar hFilm(const scalar pI,const scalar fI) 
+        {
+            return 0;
+        }
+
         //- Apply velocity correction
         //  Returns true if particle remains in same cell
         virtual bool correct
@@ -105,6 +120,7 @@ public:
             const polyPatch& pp,
             bool& keepParticle
         );
+ 
 };
 
 

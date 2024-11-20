@@ -50,18 +50,6 @@ Foam::tmp<Foam::scalarField> Foam::ORourkeEvaporation<CloudType>::calcXc
     return Xc/sum(Xc);
 }
 
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::Sh
-(
-    const scalar Re,
-    const scalar Sc
-) const
-{
-    return 2.0 + 0.6*Foam::sqrt(Re)*cbrt(Sc);
-}
-
-
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class CloudType>
@@ -130,217 +118,6 @@ Foam::ORourkeEvaporation<CloudType>::~ORourkeEvaporation()
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::kw
-(
-    const label pI,
-	const label fI,
-    const momentumTransportModel& turbModel
-
-) const
-{
-    // Turbulent kinetic energy
-    const tmp<volScalarField> tk = turbModel.k();
-    const volScalarField& k = tk();
-    const scalarField& kwc = k.boundaryField()[pI].patchInternalField();
-    const scalar kwcFI = kwc[fI];
-    return max(0.1,kwcFI);
-}
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::muw
-(
-    const label pI,
-	const label fI,
-    const momentumTransportModel& turbModel
-
-) const
-{
-    const tmp<scalarField> tmuw = turbModel.mu(pI);
-    const scalarField& muw = tmuw();
-    return muw[fI];
-}
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::nuw
-(
-    const label pI,
-	const label fI,
-    const momentumTransportModel& turbModel
-
-) const
-{
-    const tmp<scalarField> tnuw = turbModel.nu(pI);
-    const scalarField& nuw = tnuw();
-    return nuw[fI];
-}
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::nutw
-(
-    const label pI,
-	const label fI,
-    const momentumTransportModel& turbModel
-
-) const
-{
-    const tmp<scalarField> tnutw = turbModel.nut(pI);
-    const scalarField& nutw = tnutw();
-    return nutw[fI];
-}
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::mutw
-(
-    const label pI,
-	const label fI,
-    const momentumTransportModel& turbModel
-
-) const
-{
-    const tmp<scalarField> tmutw = turbModel.mut(pI);
-    const scalarField& mutw = tmutw();
-    return mutw[fI];
-}
-
-/*template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::y
-(
-    const label pI,
-	const label fI,
-    const momentumTransportModel& turbModel
-
-) const
-{
-    const scalarField& y = turbModel.y(pI);
-    return y[fI];
-}*/
-
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::HyCalc
-(
-	const scalar Dab,
-    const scalar rhoc,
-    const scalar kw,
-    const scalar nuw,
-    const scalar nutw,
-    const scalar yPlusF,
-    const scalar Cmu
-) const
-{
-    // Mass transfer Coefficient
-	scalar Hy = 0;
-
-    //Schmidt numbers
-    const scalar Sc = nuw/(Dab + rootVSmall); // Laminar
-    const scalar ScT = nutw/(Dab + rootVSmall); // Turbulent
-    
-    const scalar yPlusCrit = 11.05;
-    
-    const scalar num = rhoc*pow025(Cmu)*sqrt(kw);
-    
-    const scalar deny = yPlusF*Sc;
-    const scalar yRatio = yPlusF/yPlusCrit;
-
-    if (yPlusF > yPlusCrit)
-    {
-        Hy = num/(deny/yRatio + ScT/0.433*log(yRatio));
-    }
-    else
-    {
-        Hy = num/deny;
-    }
-    	
-    return Hy;
-}
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::HtCalc
-(
-
-    const scalar rhoc,
-    const scalar kappac,
-    const scalar Cpc,
-    const scalar kw,
-    const scalar muw,
-    const scalar mutw,
-    const scalar yPlusF,
-    const scalar Cmu
-) const
-{
-    // Heat transfer Coefficient w.o. mass transfer
-	scalar Ht = 0;
-	
-
-    //Prandtl numbers
-    const scalar Pr = muw*Cpc/(kappac + rootVSmall); // Laminar
-    const scalar PrT = mutw*Cpc/(kappac + rootVSmall); // Turbulent
-    
-    const scalar yPlusCrit = 11.05;
-    
-    const scalar num = rhoc*pow025(Cmu)*sqrt(kw);
-    
-    const scalar dent = yPlusF*Pr;
-    const scalar yRatio = yPlusF/yPlusCrit;
-
-    if (yPlusF > yPlusCrit)
-    {
-        Ht = Cpc*num/(dent/yRatio + PrT/0.433*log(yRatio));
-    }
-    else
-    {
-        Ht = Cpc*num/dent;
-    }
-
-    return Ht;
-
-}
-
-template<class CloudType>
-Foam::scalar Foam::ORourkeEvaporation<CloudType>::HtMassCalc
-(
-    const scalar rhoc,
-    const scalar kappac,
-    const scalar Cpc,
-    const scalar MVap,
-    const scalar kw,
-    const scalar muw,
-    const scalar mutw,
-    const scalar yPlusF,
-    const scalar Cmu
-) const
-{
-    // Heat transfer Coefficient w. mass transfer
-	scalar Ht1 = 0;
-	
-    //Prandtl numbers
-    const scalar Pr = muw*Cpc/(kappac + rootVSmall); // Laminar
-    const scalar PrT = mutw*Cpc/(kappac + rootVSmall); // Turbulent
-    
-    const scalar yPlusCrit = 11.05;
-    
-    const scalar num = rhoc*pow025(Cmu)*sqrt(kw);
-    const scalar MVapAd = MVap/(num + rootVSmall);
-    
-    const scalar dent = yPlusF*Pr;
-    const scalar yRatio = yPlusF/yPlusCrit;
-
-    if (yPlusF > yPlusCrit)
-    {       
-        scalar yRatioExp = MVapAd*PrT/0.433;
-        
-        Ht1 = Cpc*MVap/(exp(yPlusCrit*MVapAd*Pr)*Foam::pow(yRatio,yRatioExp) - 1);
-    }
-    else
-    {
-        Ht1 = Cpc*MVap/(exp(yPlusF*MVapAd*Pr) - 1);
-    }
-
-    return Ht1;
-
-}
-
-template<class CloudType>
 void Foam::ORourkeEvaporation<CloudType>::calculate
 (
     const scalar dt,
@@ -367,41 +144,6 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
     bool film
 ) 
 {
-    // access Turbulence
-	const objectRegistry& obr = this->owner().mesh();
-    const word turbName =
-        IOobject::groupName
-        (
-            momentumTransportModel::typeName,
-            this->owner().U().group()
-        );
- 	
-    if (!obr.foundObject<momentumTransportModel>(turbName))
-    {
-        FatalErrorInFunction
-            << "Turbulence model not found in mesh database" << nl
-            << "Database objects include: " << obr.sortedToc()
-            << abort(FatalError);
-    }
-
-    const momentumTransportModel& turbModel =
-        obr.lookupObject<momentumTransportModel>(turbName);
-
-    //access turbulence fields 
-    const scalar kwF = kw(pI,fI,turbModel);
-    const scalar muwF = muw(pI,fI,turbModel);
-    const scalar nuwF = nuw(pI,fI,turbModel);
-    const scalar mutwF = mutw(pI,fI,turbModel);
-    const scalar nutwF = nutw(pI,fI,turbModel);
-    //const scalar yF = y(pI,fI,turbModel);
-    const scalarField& y = turbModel.y()[pI];
-    const scalar yF = y[fI];
-    //Cmu coeff
-    const dictionary& turbCoeff = turbModel.coeffDict();
-    const scalar Cmu = turbCoeff.lookup<scalar>("Cmu");
-
-    const scalar yPlusF = pow025(Cmu)*yF*sqrt(kwF)/nuwF;
-
     // immediately evaporate mass that has reached critical condition
     if ((liquids_.Tc(X) - T) < small)
     {
@@ -423,15 +165,6 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 	const fvMesh& mesh = this->owner().mesh();
         
 	// Read impingement source terms
-	
-    const volScalarField& mDotImp = 
-    	mesh.lookupObject<volScalarField>(this->owner().name() + ":oldMassImpingementRate");
-    	
-    const volScalarField& qDotImp = 
-    	mesh.lookupObject<volScalarField>(this->owner().name() + ":oldThermalImpingementRate");
-    	
-    const volScalarField& hFilm = 
-    	mesh.lookupObject<volScalarField>(this->owner().name() + ":filmHeight");
     	 
     const volScalarField& TGas = 
     	mesh.lookupObject<volScalarField>("T");
@@ -458,7 +191,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 	    const label lid = liqToLiqMap_[i];
 
         //Face film height
-		const scalar hFilmFace = hFilm.boundaryField()[pI][fI];
+		const scalar hFilmFace = this->owner().patchInteraction().hFilm(pI,fI);
 
         scalar TNew = 0;
 
@@ -480,19 +213,33 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 	    // liquid conductivity
 	    const scalar kappal = liquids_.properties()[lid].kappa(pc, T);
 
-
-		
 		//Face heat impingement heat source
-		const scalar qDotFace = qDotImp.boundaryField()[pI][fI];
-		
-		//Face mass impingement heat source
-		const scalar mDotFace = mDotImp.boundaryField()[pI][fI];
-		
+		const scalar qDotFace = this->owner().patchInteraction().qDotImp(pI,fI);
+
+		//Face mass impingement heat source	
+        const scalar mDotFace = this->owner().patchInteraction().mDotImp(pI,fI);
+
 		//Wall  temperature
 		const scalar Tw = TGas.boundaryField()[pI][fI];
 
-		// heat transfer coefficient 
-		const scalar Ht = HtCalc(rhoc,kappac,Cpc,kwF,muwF,mutwF, yPlusF, Cmu);
+        scalar Hy = 0;
+        scalar Ht = 0;
+        bool dummy = false;
+
+        dummy = this->owner().nearWallInteraction().update
+        (
+            0.0,
+            rhoc,
+            kappac,
+            Cpc,
+            0.0,
+            celli,
+            pI,
+            fI,
+            Ht,
+            Hy
+        );
+            
 		// Equation coefficients 	
     	const scalar A = rhol*hFilmFace*Cpl/dt;
     	
@@ -527,8 +274,19 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 			// vapour diffusivity [m^2/s] VALUTARE CHE TEMPERATURA USARE
 			const scalar Dab = liquids_.properties()[lid].D(pc, TLim);
 		    
-			// mass transfer coefficient 
-			scalar Hy = HyCalc(Dab,rhoc,kwF,nuwF,nutwF,yPlusF,Cmu);
+            dummy = this->owner().nearWallInteraction().update
+            (
+                Dab,
+                rhoc,
+                kappac,
+                Cpc,
+                mDotVapP,
+                celli,
+                pI,
+                fI,
+                Ht,
+                Hy
+            );
 		   	
 		    const scalar pSat = liquids_.properties()[lid].pv(pc, TLim);
 		    
@@ -545,9 +303,20 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 		    		    
 		    // mass vaporization rate
 		    mDotVapP = Hy*log(1.0 + Xr);
-		    
-		    // heat transfer coefficient 
-			scalar Ht = HtMassCalc(rhoc,kappac,Cpc,mDotVapP,kwF,muwF,mutwF,yPlusF,Cmu);
+
+            bool dummy = this->owner().nearWallInteraction().update
+            (
+                Dab,
+                rhoc,
+                kappac,
+                Cpc,
+                mDotVapP,
+                celli,
+                pI,
+                fI,
+                Ht,
+                Hy
+            );
 
 			// heat transfer film-gas
 			scalar qDotGas = Ht*(Tc - Tsp);

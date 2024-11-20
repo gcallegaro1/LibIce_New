@@ -93,7 +93,6 @@ bool Foam::NoInteraction<CloudType>::correctFilmHeight
     return false;
 }
 
-
 template<class CloudType>
 bool Foam::NoInteraction<CloudType>::correct
 (

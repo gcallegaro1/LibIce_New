@@ -229,6 +229,20 @@ Foam::KinematicCloud<CloudType>::dispersion()
     return dispersionModel_();
 }
 
+template<class CloudType>
+inline const Foam::NearWallInteractionModel<Foam::KinematicCloud<CloudType>>&
+Foam::KinematicCloud<CloudType>::nearWallInteraction() const
+{
+    return nearWallInteractionModel_;
+}
+
+
+template<class CloudType>
+inline Foam::NearWallInteractionModel<Foam::KinematicCloud<CloudType>>&
+Foam::KinematicCloud<CloudType>::nearWallInteraction()
+{
+    return nearWallInteractionModel_();
+}
 
 template<class CloudType>
 inline const Foam::PatchInteractionModel<Foam::KinematicCloud<CloudType>>&

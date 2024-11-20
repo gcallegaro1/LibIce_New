@@ -26,6 +26,8 @@ License
 #include "meshToMesh0Ext.H"
 #include "volFields.H"
 #include "interpolationCellPoint.H"
+#include "interpolationCellPointFace.H"
+#include "interpolationCellPointWallModifiedPolimi.H"
 #include "SubField.H"
 #include "mixedFvPatchField.H"
 
@@ -64,7 +66,7 @@ void Foam::meshToMesh0Ext::interpolateField
     const CombineOp& cop
 ) const
 {
-    
+
     Info << "Foam::meshToMesh0Ext::interpolateField, 1" << endl;
 
     // Inverse volume weighted interpolation
@@ -104,31 +106,31 @@ void Foam::meshToMesh0Ext::interpolateField
 
     forAll(toF, celli)
     {
-        
+
         //Info << "celli = " << celli << ", toF.size() = " << toF.size() << endl;
-        
+
         if (adr[celli] != -1)
         {
             const labelList& neighbours = cc[adr[celli]];
             const scalarList& w = weights[celli];
-            
+
             //Info << "adr[celli] = " << adr[celli] << endl;
             //Info << "neighbours = " <<  cc[adr[celli]] << endl;
 
-            //Info << "fromVf.size() = " << fromVf.size() << ", adr[celli] = " << adr[celli] << ", w.size() " << w.size() << endl;  
-    
+            //Info << "fromVf.size() = " << fromVf.size() << ", adr[celli] = " << adr[celli] << ", w.size() " << w.size() << endl;
+
             Type f = fromVf[adr[celli]]*w[0];
 
             for (label ni = 1; ni < w.size(); ni++)
             {
                 //if( (fromVf.size() - 1) < (neighbours[ni - 1]) )
                 /*
-                {   
-                    Info << "fromVf.size() = " << fromVf.size() << ", neighbours[ni - 1] = " << neighbours[ni - 1] << endl;  
-                    Info << "ni = " << ni << ", w.size() = " << w.size() << endl;                      
+                {
+                    Info << "fromVf.size() = " << fromVf.size() << ", neighbours[ni - 1] = " << neighbours[ni - 1] << endl;
+                    Info << "ni = " << ni << ", w.size() = " << w.size() << endl;
                 }
                 */
-                
+
                 f += fromVf[neighbours[ni - 1]]*w[ni];
             }
 
@@ -153,8 +155,12 @@ void Foam::meshToMesh0Ext::interpolateField
 
     Info << "Foam::meshToMesh0Ext::interpolateField, 3" << endl;
 
+
+
     // Cell-Point interpolation
-    interpolationCellPoint<Type> interpolator(fromVf);
+    //interpolationCellPoint<Type> interpolator(fromVf);
+    //interpolationCellPointFace<Type> interpolator(fromVf);
+    interpolationCellPointWallModifiedPolimi<Type> interpolator(fromVf);
 
     forAll(toF, celli)
     {
@@ -171,6 +177,95 @@ void Foam::meshToMesh0Ext::interpolateField
             );
         }
     }
+
+
+/*
+
+    label nBoundaryCells = 0;
+    label nBoundaryCellsFrom = 0;
+    label totCells = toMesh_.cells().size();
+
+    List<bool> boundaryCell(toMesh_.cells().size(), false);
+
+    // set reference to boundary
+    const polyPatchList& patchesTo = toMesh_.boundaryMesh();
+
+    forAll(patchesTo, patchI)
+    {
+        // get reference to cells next to the boundary
+        const labelUList& bCells = patchesTo[patchI].faceCells();
+
+        forAll(bCells, faceI)
+        {
+            boundaryCell[bCells[faceI]] = true;
+            nBoundaryCells++;
+        }
+    }
+
+    List<bool> boundaryCellFrom(fromMesh_.cells().size(), false);
+
+    // set reference to boundary
+    const polyPatchList& patchesFrom = fromMesh_.boundaryMesh();
+
+    forAll(patchesFrom, patchI)
+    {
+        // get reference to cells next to the boundary
+        const labelUList& bCells = patchesFrom[patchI].faceCells();
+
+        forAll(bCells, faceI)
+        {
+            boundaryCellFrom[bCells[faceI]] = true;
+            nBoundaryCells++;
+        }
+    }
+
+    Info << "TotCells = " << totCells << ", boundary cells 1/2 = " << nBoundaryCells << endl;
+
+    const labelListList& cc = toMesh_.cellCells();
+
+    Info << "cc.size() = " << cc.size() << endl;
+
+
+    Info << "TotCells = " << totCells << ", boundary cells 2/2 = " << nBoundaryCells << endl;
+
+
+    // Cell-Point interpolation
+    interpolationCellPoint<Type> interpolator(fromVf);
+    //interpolationCellPointFace<Type> interpolator(fromVf);
+
+    label nNotBounded = 0;
+
+    forAll(toF, celli)
+    {
+        if (adr[celli] != -1)
+        {
+            if(!boundaryCell[celli])
+            {
+                toF[celli] = interpolator.interpolate
+                (
+                    centres[celli],
+                    adr[celli]
+                );
+            }
+            else
+            {
+                toF[celli] = fromVf[adr[celli]];
+            }
+
+            if(boundaryCellFrom[adr[celli]])
+            {
+                toF[celli] = fromVf[adr[celli]];
+            }
+
+            if(fromVf().mesh().primitiveMesh::pointInCell(toF.mesh, adr[celli])
+
+        }
+    }
+
+
+*/
+
+
 }
 
 
@@ -308,9 +403,9 @@ void Foam::meshToMesh0Ext::interpolate
 
                 case INTERPOLATE:
                 {
-                    
+
                     //Info << "case INTERPOLATE 1:" << endl;
-                    
+
                     interpolateField
                     (
                         toVfBf[patchi],

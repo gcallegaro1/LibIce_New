@@ -173,7 +173,6 @@ bool Foam::LocalInteraction<CloudType>::resetSourceTerms
     return true;
 }
 
-
 template<class CloudType>
 bool Foam::LocalInteraction<CloudType>::changeCellFilmCorrection 
 (
@@ -195,7 +194,6 @@ bool Foam::LocalInteraction<CloudType>::correctFilmHeight
 {
     return false;
 }
-
 
 template<class CloudType>
 bool Foam::LocalInteraction<CloudType>::correct

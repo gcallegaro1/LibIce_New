@@ -84,6 +84,7 @@ bool Foam::Rebound<CloudType>::correctFilmHeight
 {
     return false;
 }
+
 template<class CloudType>
 bool Foam::Rebound<CloudType>::correct
 (

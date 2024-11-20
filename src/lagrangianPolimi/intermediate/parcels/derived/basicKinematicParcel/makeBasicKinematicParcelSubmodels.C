@@ -34,7 +34,7 @@ License
 #include "makeParcelPatchInteractionModels.H"
 #include "makeParcelStochasticCollisionModels.H"
 #include "makeParcelSurfaceFilmModels.H"
-
+#include "makeParcelNearWallInteractionModels.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 makeParcelCloudFunctionObjects(basicKinematicCloud);
@@ -46,6 +46,6 @@ makeParcelInjectionModels(basicKinematicCloud);
 makeParcelPatchInteractionModels(basicKinematicCloud);
 makeParcelStochasticCollisionModels(basicKinematicCloud);
 makeParcelSurfaceFilmModels(basicKinematicCloud);
-
+makeParcelNearWallInteractionModels(basicKinematicCloud);
 
 // ************************************************************************* //

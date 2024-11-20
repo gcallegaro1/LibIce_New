@@ -50,7 +50,6 @@ Foam::LagrangianFilm<CloudType>::LagrangianFilm
     excludedPatches_(this->coeffDict().template lookup<wordList>("patchToExclude"))
 
 {
-    setRatePtr();
 }
 
 
@@ -69,9 +68,7 @@ Foam::LagrangianFilm<CloudType>::LagrangianFilm(const LagrangianFilm<CloudType>&
     momentum_(pim.momentum_),
     excludedPatches_(pim.excludedPatches_)
 
-{
-    setRatePtr();
-}
+{}
 
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
@@ -283,167 +280,6 @@ Foam::volScalarField& Foam::LagrangianFilm<CloudType>::filmHeight()
     return heightPtr_();
 }
 
-template<class CloudType>
-void Foam::LagrangianFilm<CloudType>::setRatePtr()
-{
-
-    Info << "SET RATE PTR" << endl;
-
-    if (!massImpRatePtr_.valid())
-    {
-        const fvMesh& mesh = this->owner().mesh();
-
-        massImpRatePtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":massImpingementRate",
-                    mesh.time().timeName(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimMass/(dimArea*dimTime), 0)
-            )
-        );
-    }
-
-    if (!momImpRatePtr_.valid())
-    {
-        const fvMesh& mesh = this->owner().mesh();
-
-        momImpRatePtr_.reset
-        (
-            new volVectorField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":momentumImpingementRate",
-                    mesh.time().timeName(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedVector(dimVelocity*dimMass/(dimArea*dimTime), vector::zero)
-            )
-        );
-    }
-
-    if (!thermImpRatePtr_.valid())
-    {
-        const fvMesh& mesh = this->owner().mesh();
-
-        thermImpRatePtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":thermalImpingementRate",
-                    mesh.time().timeName(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimEnergy*dimMass/(dimArea*dimTime), 0)
-            )
-        );
-    }
-    
-    if (!oldMassImpRatePtr_.valid())
-    {
-        const fvMesh& mesh = this->owner().mesh();
-
-        oldMassImpRatePtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":oldMassImpingementRate",
-                    mesh.time().timeName(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimMass/(dimArea*dimTime), 0)
-            )
-        );
-    }
-    if (!oldMomImpRatePtr_.valid())
-    {
-        const fvMesh& mesh = this->owner().mesh();
-
-        oldMomImpRatePtr_.reset
-        (
-            new volVectorField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":oldMomentumImpingementRate",
-                    mesh.time().timeName(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedVector(dimVelocity*dimMass/(dimArea*dimTime), vector::zero)
-            )
-        );
-    }
-    if (!oldThermImpRatePtr_.valid())
-    {
-        const fvMesh& mesh = this->owner().mesh();
-
-        oldThermImpRatePtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":oldThermalImpingementRate",
-                    mesh.time().timeName(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimEnergy*dimMass/(dimArea*dimTime), 0)
-            )
-        );
-    }
-
-    if (!heightPtr_.valid())
-    {
-        const fvMesh& mesh = this->owner().mesh();
-
-        heightPtr_.reset
-        (
-            new volScalarField
-            (
-                IOobject
-                (
-                    this->owner().name() + ":filmHeight",
-                    mesh.time().timeName(),
-                    mesh,
-                    IOobject::READ_IF_PRESENT,
-                    IOobject::AUTO_WRITE
-                ),
-                mesh,
-                dimensionedScalar(dimLength, 0)
-            )
-        );
-    }
-
-}
-
-
 
 template<class CloudType>
 bool Foam::LagrangianFilm<CloudType>::resetSourceTerms
@@ -514,6 +350,36 @@ bool Foam::LagrangianFilm<CloudType>::correctFilmHeight
 }
 
 template<class CloudType>
+Foam::scalar Foam::LagrangianFilm<CloudType>::mDotImp 
+(
+    const scalar pI,
+    const scalar fI
+) 
+{
+    return oldMassImpingementRate().boundaryFieldRef()[pI][fI];
+}
+
+template<class CloudType>
+Foam::scalar Foam::LagrangianFilm<CloudType>::qDotImp 
+(
+    const scalar pI,
+    const scalar fI
+) 
+{
+    return oldThermalImpingementRate().boundaryFieldRef()[pI][fI];
+}
+
+template<class CloudType>
+Foam::scalar Foam::LagrangianFilm<CloudType>::hFilm 
+(
+    const scalar pI,
+    const scalar fI
+) 
+{
+    return filmHeight().boundaryFieldRef()[pI][fI];
+}
+
+template<class CloudType>
 bool Foam::LagrangianFilm<CloudType>::correct
 (
     typename CloudType::parcelType& p,
@@ -551,8 +417,6 @@ bool Foam::LagrangianFilm<CloudType>::correct
 
                 // Return velocity to global space
                 U += Up;
-
-                WarningIn("Parcels should make film but patch " + pp.name() + " excluted from dict") <<  endl;
 
                 break;
             }

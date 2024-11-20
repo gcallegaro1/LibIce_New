@@ -541,7 +541,7 @@ void Foam::ReactingParcel<ParcelType>::calc
         //Parcel mapped in a cell without wall patch, reactivate it
         if (this->fI_ == -1)
         {
-            WarningIn("Parcel mapped in a cell without wall patch, reactivate it")  <<  endl;
+            //WarningIn("Parcel mapped in a cell without wall patch, reactivate it")  <<  endl;
             this->film_ = false;
             this->active_ = true;
         }
