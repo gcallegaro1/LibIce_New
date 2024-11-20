@@ -1,0 +1,7 @@
+interpolation = interpolation/interpolation
+
+$(interpolation)/interpolationCellPointWallModifiedPolimi/cellPointWeightWallModifiedPolimi.C
+$(interpolation)/interpolationCellPointWallModifiedPolimi/makeInterpolationCellPointWallModifiedPolimi.C
+
+
+LIB = $(POLIMI_LIBBIN)/libfiniteVolumePolimi
