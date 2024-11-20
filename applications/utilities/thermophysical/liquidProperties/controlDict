@@ -17,7 +17,7 @@ FoamFile
 //Tmax 450;
 liquids
 {
-    vdiNH3
+    //vdiNH3
     //CH3OH
     //C6H6
     //vdiC10H20
@@ -53,7 +53,7 @@ liquids
     //tabC10H12
     //gasoline
     //vdiC5H12
-    //gasoline     
+    gasoline     
     {
         defaultCoeffs on;
     }

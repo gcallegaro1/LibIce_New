@@ -61,7 +61,8 @@ Foam::meshToMesh0Ext::meshToMesh0Ext
     inverseDistanceWeightsPtr_(nullptr),
     inverseVolumeWeightsPtr_(nullptr),
     cellToCellAddressingPtr_(nullptr),
-    V_(0.0)
+    V_(0.0),
+    cellsOutOfAddressing_(0)
 {
     forAll(fromMesh_.boundaryMesh(), patchi)
     {
@@ -111,7 +112,7 @@ Foam::meshToMesh0Ext::meshToMesh0Ext
             );
         }
     }
-    
+
     // Create the target mesh subset, if specified
     if(mapToMeshSubset_)
     {
@@ -141,7 +142,8 @@ Foam::meshToMesh0Ext::meshToMesh0Ext
     inverseDistanceWeightsPtr_(nullptr),
     inverseVolumeWeightsPtr_(nullptr),
     cellToCellAddressingPtr_(nullptr),
-    V_(0.0)
+    V_(0.0),
+    cellsOutOfAddressing_(0)
 {
     // check whether both meshes have got the same number
     // of boundary patches
@@ -240,10 +242,10 @@ void Foam::meshToMesh0Ext::setToMeshSubset
         region[iter.key()] = 1;
         subsetCount++;
     }
-    
+
     toMeshCellSubset_.append(region);
     toMeshCellSubset_.setSize(region.size());
-    
+
     Info << "Created subset of " << subsetCount
          << " cells inside target mesh of " << toMeshCellSubset_.size()
          << " cells size." << endl;

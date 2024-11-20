@@ -85,13 +85,13 @@ class meshToMesh0Ext
 
         //- Boundary addressing
         labelListList boundaryAddressing_;
-        
+
         //- Is mapping fromMesh_ to a subset of toMesh_?
         bool mapToMeshSubset_;
-        
+
         //- Name of subset cells of toMesh_
         word toMeshSubsetName_;
-        
+
         //- Cell subset of toMesh_ (if needed)
         DynamicList<label> toMeshCellSubset_;
 
@@ -108,7 +108,9 @@ class meshToMesh0Ext
         mutable scalar V_;
 
         static const scalar cellCentreDistanceTol;
-        
+
+        mutable labelList cellsOutOfAddressing_;
+
     // Private Member Functions
 
         void calcAddressing();
@@ -134,14 +136,14 @@ class meshToMesh0Ext
         const scalarListList& inverseVolumeWeights() const;
 
         const labelListList& cellToCellAddressing() const;
-        
+
         //- Activate mapping fromMesh_ to a subset of toMesh_,
         //  identified by means of a cellSet name.
         void fromMeshToMeshSubset
         (
             const word& cellSetName
         );
-        
+
         //- Set cell subset of toMesh_, when fromMesh_
         //  needs to be mapped to a subset of toMesh_
         void setToMeshSubset
@@ -277,7 +279,7 @@ public:
                 return V_;
             }
 
-        
+
         // Interpolation
 
             //- Map field

@@ -28,6 +28,7 @@ License
 #include "interpolationCellPoint.H"
 #include "interpolationCellPointFace.H"
 #include "interpolationCellPointWallModifiedPolimi.H"
+#include "interpolationCellPointFacePolimi.H"
 #include "SubField.H"
 #include "mixedFvPatchField.H"
 
@@ -155,12 +156,7 @@ void Foam::meshToMesh0Ext::interpolateField
 
     Info << "Foam::meshToMesh0Ext::interpolateField, 3" << endl;
 
-
-
-    // Cell-Point interpolation
-    //interpolationCellPoint<Type> interpolator(fromVf);
-    //interpolationCellPointFace<Type> interpolator(fromVf);
-    interpolationCellPointWallModifiedPolimi<Type> interpolator(fromVf);
+    interpolationCellPointFacePolimi<Type> interpolator(fromVf);
 
     forAll(toF, celli)
     {
@@ -177,6 +173,16 @@ void Foam::meshToMesh0Ext::interpolateField
             );
         }
     }
+
+    forAll(cellsOutOfAddressing_, ci)
+    {
+        label celli = cellsOutOfAddressing_[ci];
+        {
+            cop(toF[celli], fromVf[adr[celli]]);
+        }
+    }
+
+
 
 
 /*

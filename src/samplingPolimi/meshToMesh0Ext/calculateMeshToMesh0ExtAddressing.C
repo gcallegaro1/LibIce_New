@@ -226,7 +226,7 @@ void Foam::meshToMesh0Ext::calcAddressing()
         InfoInFunction
             << "Finished calculating mesh-to-mesh cell addressing" << endl;
     }
-    
+
 }
 
 
@@ -261,6 +261,7 @@ void Foam::meshToMesh0Ext::cellAddresses
         dimensionedScalar("zero", dimless, 0.0)
     );
 
+    labelList cellOutOfAddressing(0);
 
     List<bool> boundaryCellTarget(toMesh_.cells().size(), false);
 
@@ -301,14 +302,14 @@ void Foam::meshToMesh0Ext::cellAddresses
          Info << "Check if points size " << points.size()
          << " is equal to cell labels of target mesh size  " << toMeshCellSubset_.size() << endl;
     }   ///<<<<<<<<
-    
+
     label nCellsMappedInSubset = 0;
-    
-    
+
+
     forAll(points, toI)
     {
         bool isPointToMap = true;
-        
+
         if
         (
             mapToMeshSubset_
@@ -429,8 +430,10 @@ void Foam::meshToMesh0Ext::cellAddresses
                     if (!found)
                     {
 
-                    /*                
-                    
+                        cellOutOfAddressing.append(toI);
+
+                    /*
+
                         // If still not found search the neighbour-neighbours
 
                         // set the current list of neighbouring cells
@@ -454,9 +457,9 @@ void Foam::meshToMesh0Ext::cellAddresses
                             }
                             if (found) break;
                         }
-                    
+
                     */
-                    
+
     //                    Info << "PRE oc.findInside(p) 2" << endl;
                         // Still not found so us the octree
     //                    cellAddressing_[toI] = oc.findInside(p);
@@ -494,12 +497,13 @@ void Foam::meshToMesh0Ext::cellAddresses
 
     //                    Info << "oc.findInside(p) 2" << endl;
 
-                        
+
                     }
-                    
+
 
                     if(cellAddressing_[toI] < 0)
                     {
+
                         cellAddressing_[toI] = fromMesh_.primitiveMesh::findCell(p);
     //                    Info << "fromMesh_.findCell(p)" << endl;
                     }
@@ -562,6 +566,7 @@ void Foam::meshToMesh0Ext::cellAddresses
     //                cellAddressing_[toI] = curCell;
 
                     nCellsOutsideAddressing++;
+                    cellsOutOfAddressing_.append(toI);
 
                     outOfAddressing[toI] = 1.0;
 
@@ -608,7 +613,7 @@ void Foam::meshToMesh0Ext::cellAddresses
 
                 if(cellAddressing_[toI] < 0)
                 {
-                    cellAddressing_[toI] = ms.findNearestCell(p);   
+                    cellAddressing_[toI] = ms.findNearestCell(p);
                 }
 
                 if(cellAddressing_[toI] < 0)
@@ -641,9 +646,9 @@ void Foam::meshToMesh0Ext::cellAddresses
                         // Still not found so us the octree
                         cellAddressing_[toI] = oc.findInside(p);
                     }
-    */                
+    */
             }
-            
+
             nCellsMappedInSubset++;
         }
         else
@@ -676,6 +681,11 @@ void Foam::meshToMesh0Ext::cellAddresses
         {
             outOfAddressing[celli] = 0;
         }
+    }
+
+    forAll(cellOutOfAddressing, ci)
+    {
+        outOfAddressing[cellOutOfAddressing[ci]] = 1;
     }
 
     outOfAddressing.write();
