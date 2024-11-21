@@ -34,6 +34,7 @@ License
 #include "StandardWallInteraction.H"
 #include "LagrangianFilm.H"
 #include "BaiLagrangianFilm.H"
+#include "BaiStick.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #define makeReactingParcelPatchInteractionModels(CloudType)                    \
@@ -45,7 +46,9 @@ License
     makePatchInteractionModelType(Rebound, CloudType);                         \
     makePatchInteractionModelType(StandardWallInteraction, CloudType);         \
     makePatchInteractionModelType(LagrangianFilm, CloudType); 					\
-    makePatchInteractionModelType(BaiLagrangianFilm, CloudType);    
+    makePatchInteractionModelType(BaiLagrangianFilm, CloudType); 					\
+    makePatchInteractionModelType(BaiStick, CloudType); 					
+        
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
