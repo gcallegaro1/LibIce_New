@@ -29,8 +29,10 @@ License
 #include "interpolationCellPointFace.H"
 #include "interpolationCellPointWallModifiedPolimi.H"
 #include "interpolationCellPointFacePolimi.H"
+#include "interpolationCellPointPolimi.H"
 #include "SubField.H"
 #include "mixedFvPatchField.H"
+#include "interpolationPointMVC.H"
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
@@ -154,9 +156,20 @@ void Foam::meshToMesh0Ext::interpolateField
 ) const
 {
 
-    Info << "Foam::meshToMesh0Ext::interpolateField, 3" << endl;
+    Info << "Foam::meshToMesh0Ext::interpolateField, 3; cellsOutOfAddressing_ = " << cellsOutOfAddressing_.size() << endl;
 
-    interpolationCellPointFacePolimi<Type> interpolator(fromVf);
+    //interpolationCellPoint<Type> interpolator(fromVf);
+
+    //interpolationCellPointFacePolimi<Type> interpolator(fromVf);
+    //interpolationCellPointWallModifiedPolimi<Type> interpolator(fromVf);
+    //interpolationCellPointPolimi<Type> interpolator(fromVf);
+    //interpolationPointMVC<Type> interpolator(fromVf);
+
+
+    //interpolationCellPoint<Type> interpolator(fromVf);
+    
+    // working
+    interpolationCellPointPolimi<Type> interpolator(fromVf);
 
     forAll(toF, celli)
     {
@@ -179,11 +192,90 @@ void Foam::meshToMesh0Ext::interpolateField
         label celli = cellsOutOfAddressing_[ci];
         {
             cop(toF[celli], fromVf[adr[celli]]);
+            //if(fromVf.name() == "N2")
+            //{
+            //    Info << "celli = "  << celli << ", adr = " << adr[celli] << ", size = " << fromVf.size() << ", value = " << fromVf[adr[celli]] << ", mapped = " << toF[celli] << endl;
+            //}
         }
     }
 
 
+    /*
+    forAll(cellsOutOfAddressing_, ci)
+    {
+        label celli = cellsOutOfAddressing_[ci];
+        {
+            cop(toF[celli], fromVf[adr[celli]]);
+            //if(fromVf.name() == "N2")
+            //{
+            //    Info << "celli = "  << celli << ", adr = " << adr[celli] << ", size = " << fromVf.size() << ", value = " << fromVf[adr[celli]] << ", mapped = " << toF[celli] << endl;
+            //}
+        }
+    }
 
+    forAll(cellsOutOfAddressing_, ci)
+    {
+        label celli = cellsOutOfAddressing_[ci];
+        forAll(toMesh().cellCells()[celli], cci)
+        {
+            label neiCell = toMesh().cellCells()[celli][cci];
+            cop(toF[neiCell], fromVf[adr[neiCell]]);
+            
+            forAll(toMesh().cellCells()[neiCell], ccci)
+            {
+                label neineiCell = toMesh().cellCells()[celli][ccci];
+                cop(toF[neineiCell], fromVf[adr[neineiCell]]);
+            }
+        }
+    }
+
+    label nBoundaryCells = 0;
+    label nBoundaryCellsFrom = 0;
+    label totCells = toMesh_.cells().size();
+
+    List<bool> boundaryCell(toMesh_.cells().size(), false);
+
+    // set reference to boundary
+    const polyPatchList& patchesTo = toMesh_.boundaryMesh();
+
+    forAll(patchesTo, patchI)
+    {
+        // get reference to cells next to the boundary
+        const labelUList& bCells = patchesTo[patchI].faceCells();
+
+        forAll(bCells, faceI)
+        {
+            boundaryCell[bCells[faceI]] = true;
+            nBoundaryCells++;
+        }
+    }
+
+    List<bool> boundaryCellFrom(fromMesh_.cells().size(), false);
+
+    // set reference to boundary
+    const polyPatchList& patchesFrom = fromMesh_.boundaryMesh();
+
+    forAll(patchesFrom, patchI)
+    {
+        // get reference to cells next to the boundary
+        const labelUList& bCells = patchesFrom[patchI].faceCells();
+
+        forAll(bCells, faceI)
+        {
+            boundaryCellFrom[bCells[faceI]] = true;
+            nBoundaryCells++;
+        }
+    }
+    
+    forAll(toF, celli)
+    {
+        if(boundaryCellFrom[adr[celli]])
+        {
+            toF[celli] = fromVf[adr[celli]];
+        }
+    }
+
+    */
 
 /*
 
@@ -321,6 +413,16 @@ void Foam::meshToMesh0Ext::interpolateInternalField
                 inverseDistanceWeights(),
                 cop
             );
+            
+            /*            
+            if(typeid(toF) == typeid(volScalarField))
+            {
+                Info << fromVf.name() << "is a scalarField" << endl;
+                const volScalarField& fromF = dynamic_cast<const volScalarField&>(fromVf);
+
+            }
+            */
+            
             break;
         }
         case CELL_POINT_INTERPOLATE:

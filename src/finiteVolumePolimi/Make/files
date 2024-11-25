@@ -4,5 +4,8 @@ $(interpolation)/interpolationCellPointWallModifiedPolimi/cellPointWeightWallMod
 $(interpolation)/interpolationCellPointWallModifiedPolimi/makeInterpolationCellPointWallModifiedPolimi.C
 $(interpolation)/interpolationCellPointFacePolimi/makeInterpolationCellPointFacePolimi.C
 
+$(interpolation)/interpolationCellPointPolimi/cellPointWeight/cellPointWeightPolimi.C
+$(interpolation)/interpolationCellPointPolimi/makeInterpolationCellPointPolimi.C
+
 
 LIB = $(POLIMI_LIBBIN)/libfiniteVolumePolimi
