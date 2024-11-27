@@ -468,11 +468,11 @@ void Foam::definedPSREGRflameletLibrary::updateComposition
     forAll(Z, celli)
     {
 
+        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar zi = min(max(Z[celli]/(1.0-egri), ZMin_), ZMax_);
         scalar Tui = min(max(Tu[celli], TMin_), TMax_);
         scalar pi = min(max(p[celli], pMin_), pMax_);
-        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         
         //Info << "EGR in cell = " << celli << " = " << egri << endl; // REMOVE!!  <------
 
@@ -591,11 +591,11 @@ void Foam::definedPSREGRflameletLibrary::updateComposition
     {
         forAll(Z.boundaryField()[patchi],facei)
         {
+            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
             scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
+            scalar zi = min(max(Z.boundaryField()[patchi][facei]/(1.0 - egri), ZMin_), ZMax_);
             scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
             scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
 
             label ipPrev, ipNext;
             getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -790,11 +790,12 @@ Foam::tmp<volScalarField> Foam::definedPSREGRflameletLibrary::pvSource
     forAll(Z, celli)
     {
 
+        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar zi = min(max(Z[celli]/(1.0 - egri), ZMin_), ZMax_);
         scalar Tui = min(max(Tu[celli], TMin_), TMax_);
         scalar pi = min(max(p[celli], pMin_), pMax_);
-        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
+
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1215,11 +1216,12 @@ Foam::volScalarField Foam::definedPSREGRflameletLibrary::dcdp
     forAll(Z, celli)
     {
 
+        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar zi = min(max(Z[celli]/(1.0 - egri), ZMin_), ZMax_);
         scalar Tui = min(max(Tu[celli], TMin_), TMax_);
         scalar pi = min(max(p[celli], pMin_), pMax_);
-        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
+
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1349,11 +1351,12 @@ Foam::tmp<volScalarField> Foam::definedPSREGRflameletLibrary::cMax
     forAll(Z, celli)
     {
 
+        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar zi = min(max(Z[celli]/(1.0 - egri), ZMin_), ZMax_);
         scalar Tui = min(max(Tu[celli], TMin_), TMax_);
         scalar pi = min(max(p[celli], pMin_), pMax_);
-        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
+
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1413,11 +1416,11 @@ Foam::tmp<volScalarField> Foam::definedPSREGRflameletLibrary::cMax
         forAll(Z.boundaryField()[patchi], facei)
         {
 
+            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
             scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
+            scalar zi = min(max(Z.boundaryField()[patchi][facei]/(1.0 - egri), ZMin_), ZMax_);
             scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
             scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
 
             label ipPrev, ipNext;
             getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1532,11 +1535,11 @@ Foam::tmp<volScalarField> Foam::definedPSREGRflameletLibrary::c0
     forAll(Z, celli)
     {
 
+        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar zi = min(max(Z[celli]/(1.0 - egri), ZMin_), ZMax_);
         scalar Tui = min(max(Tu[celli], TMin_), TMax_);
         scalar pi = min(max(p[celli], pMin_), pMax_);
-        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1598,11 +1601,11 @@ Foam::tmp<volScalarField> Foam::definedPSREGRflameletLibrary::c0
         forAll(Z.boundaryField()[patchi], facei)
         {
 
+            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
             scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
+            scalar zi = min(max(Z.boundaryField()[patchi][facei]/(1.0 - egri), ZMin_), ZMax_);
             scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
             scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
 
             label ipPrev, ipNext;
             getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1716,11 +1719,11 @@ Foam::volScalarField Foam::definedPSREGRflameletLibrary::ignDly
     forAll(Z, celli)
     {
 
+        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar zi = min(max(Z[celli]/(1.0 - egri), ZMin_), ZMax_);
         scalar Tui = min(max(Tu[celli], TMin_), TMax_);
         scalar pi = min(max(p[celli], pMin_), pMax_);
-        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1799,11 +1802,11 @@ Foam::volScalarField Foam::definedPSREGRflameletLibrary::ignDly
         forAll(Z.boundaryField()[patchi], facei)
         {
 
+            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
             scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
+            scalar zi = min(max(Z.boundaryField()[patchi][facei]/(1.0 - egri), ZMin_), ZMax_);
             scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
             scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
 
             label ipPrev, ipNext;
             getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -1935,11 +1938,11 @@ Foam::volScalarField Foam::definedPSREGRflameletLibrary::dlyFunc
     forAll(Z, celli)
     {
 
+        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
         scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
+        scalar zi = min(max(Z[celli], ZMin_)/(1.0 - egri), ZMax_);
         scalar Tui = min(max(Tu[celli], TMin_), TMax_);
         scalar pi = min(max(p[celli], pMin_), pMax_);
-        scalar egri = min(max(egr[celli], egrMin_), egrMax_);
 
         label ipPrev, ipNext;
         getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
@@ -2007,11 +2010,11 @@ Foam::volScalarField Foam::definedPSREGRflameletLibrary::dlyFunc
         forAll(Z.boundaryField()[patchi], facei)
         {
 
+            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
             scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
+            scalar zi = min(max(Z.boundaryField()[patchi][facei]/(1.0 - egri), ZMin_), ZMax_);
             scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
             scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-            scalar egri = min(max(egr.boundaryField()[patchi][facei], egrMin_), egrMax_);
 
             label ipPrev, ipNext;
             getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
