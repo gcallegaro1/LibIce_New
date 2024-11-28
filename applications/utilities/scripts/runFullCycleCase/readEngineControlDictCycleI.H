@@ -315,7 +315,17 @@ if(engineControlDict.found("fieldsMapperName"))
 {
     fieldMapperName = word(engineControlDict.lookup("fieldsMapperName"));
 }
-    
+
+Switch conservativeMapping(false);
+if(engineControlDict.found("conservativeMapping"))
+{
+    conservativeMapping = Switch(engineControlDict.lookup("conservativeMapping"));
+}
+
+if(conservativeMapping)
+{
+    Info << "Conservative mapping is active" << endl;
+}   
     
 //- Which map method do you want to use for the 'fieldMapperName'?
 word mapMethod("interpolate");

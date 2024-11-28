@@ -76,6 +76,8 @@ forAll(targetCasesNames, caseI)
         targetSubsetNamesCaseI.append("none");
     }
     
+    string mapCmd = "";
+    
     forAll(targetSubsetNamesCaseI, subsetI)
     {
         word targetCaseI = targetCasesNames[caseI];
@@ -105,6 +107,7 @@ forAll(targetCasesNames, caseI)
         
         cmd += " -mapMethod "; 
         cmd += mapMethod;
+        mapCmd = cmd;
         cmd += " > "+targetCaseI+"/"+fieldMapperName+"_from_";
         
         if(mappingToNextCycle)
@@ -120,7 +123,31 @@ forAll(targetCasesNames, caseI)
         }
         
         cmd += ".log";
+        
+        if(conservativeMapping)
+        {
+            string createHMapSource = "createHMap -case " + caseName + " > " + caseName + "/createHMap.log";
+            label createHSource = engineCycles.runCommand(createHMapSource, writeOnlyCommands);
 
+            if(createHSource != 0)
+            {
+                Info<< "Error, solver aborted at "
+                    << createHMapSource << " aborted" << endl;
+                return 1;
+            }        
+            
+            string createHMapTarget = "createHMap -case " + targetCaseI + " > " + targetCaseI + "/createHMap.log";            
+            label createHTarget = engineCycles.runCommand(createHMapTarget, writeOnlyCommands);
+
+            if(createHTarget != 0)
+            {
+                Info<< "Error, solver aborted at "
+                    << createHMapTarget << " aborted" << endl;
+                return 1;
+            }        
+
+        }
+        
         label iMap = engineCycles.runCommand(cmd, writeOnlyCommands);
 
         if(iMap != 0)
@@ -128,7 +155,64 @@ forAll(targetCasesNames, caseI)
             Info<< "Error, solver aborted at "
                 << cmd << " aborted" << endl;
             return 1;
+        }        
+
+        if(conservativeMapping)
+        {
+            string createTFromHTarget = "createTFromH -case " + targetCaseI + " > " + targetCaseI + "/createTFromH.log";            
+            label createTTarget = engineCycles.runCommand(createTFromHTarget, writeOnlyCommands);
+
+            if(createTTarget != 0)
+            {
+                Info<< "Error, solver aborted at "
+                    << createTFromHTarget << " aborted" << endl;
+                return 1;
+            }        
+
         }
+
+
+        /*
+        else
+        {
+            // run conservative mapping
+            string sourceString = caseName;
+            string targetString = targetCaseI;
+            string mapperString = cmd;
+            
+            string cfmCmd = "mapConservativeEngineFields " + sourceString + " " + targetString + " '" + mapperString + "' ";
+
+
+            cfmCmd += " > "+targetCaseI+"/mapConservativeEngineFields_from_";
+            
+            if(mappingToNextCycle)
+            {
+                cfmCmd += globalMeshPrefix+"_";
+            }
+            
+            cfmCmd += caseNamePrefix+"_"+startTimeName;
+            
+            if(mappingToSubset)
+            {
+                cfmCmd += "_subset_"+targetSubsetNamesCaseI[subsetI];
+            }
+            
+            cfmCmd += ".log";
+            
+
+            
+            label iMap = engineCycles.runCommand(cmd, writeOnlyCommands);
+
+            if(iMap != 0)
+            {
+                Info<< "Error, solver aborted at "
+                    << cmd << " aborted" << endl;
+                return 1;
+            }        
+            
+        }
+        */
+
     }
 }
 
