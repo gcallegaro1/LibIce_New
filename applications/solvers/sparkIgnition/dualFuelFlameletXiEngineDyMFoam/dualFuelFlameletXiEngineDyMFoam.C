@@ -67,7 +67,7 @@ Description
 #include "interpolateXY.H"
 //#include "flameletCombustionLibrary.H"
 #include "dualFuelFlameletCombustionLibrary.H"
-
+#include "premixedChemicalEquilibriumflameletLibrary.H"
 #include "scalarDissipationRate.H"
 
 //#include "mixtureFractionVarianceFunctions.H"
