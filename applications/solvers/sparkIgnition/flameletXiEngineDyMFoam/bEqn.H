@@ -1,26 +1,39 @@
 const dimensionedScalar smallSu("smallSu", dimLength/dimTime, SMALL);
 const dimensionedScalar smallFT("smallFT", dimensionSet(0, 1, 0, 0, 0, 0, 0), SMALL);
 
-forAll(Eqvr, celli)
+if(solveEGRTransport)
 {
-    scalar actualAFRatio = 1.0 / (Z[celli] + SMALL) - 1.0;
-    scalar stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
-    Eqvr[celli] = stoichAFRatio/(actualAFRatio+SMALL);
-    
-    if(solveEGRTransport)
-    {
-        actualEGR[celli] =  min(max(transpEGR()[celli], 0.0), 1.0);
-    }
-    else
-    {
-        actualEGR[celli] =
-                            1.0
-                            -
-                                (Ytracers[fuelIndex][celli]+Ytracers[o2Index][celli]*(1.0 + .766/.233))
-                                /
-                                (Ytracers[fuelIndex][celli]+Ytracers[o2Index][celli]+Ytracers[n2Index][celli]+Ytracers[co2Index][celli]+Ytracers[h2oIndex][celli]);
-    }
+        
+     actualEGR =  min(max(transpEGR(), 0.0), 1.0);
 }
+else
+{
+     // Compute EGR (NOTE: Z is the mass fraction of fuel!)
+    actualEGR = ::min(::max(dimensionedScalar("one", dimless, 1.0)  - Ytracers[o2Index]*(1.0 + .767/.233) - Z, 0.0), 1.0);
+}
+
+scalar stoichAFRatio;
+// Can be imporved changing all flameletCombustionLibrary consistently
+if (isA<premixedChemicalEquilibriumflameletLibrary>(*flamelets))
+{
+    const premixedChemicalEquilibriumflameletLibrary& flam = dynamic_cast<premixedChemicalEquilibriumflameletLibrary&>(*flamelets);
+    stoichAFRatio = flam.alphaSt();
+}
+else
+{
+    // NOTE: keeping for compatibility, but this is correct only without EGR. 
+    // Here I assume that the stoichiometricMixtureFraction of the tabulation is computed at 0% EGR
+    stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
+}
+
+Info << "Stoichiometric AF ratio = " << stoichAFRatio << endl;
+
+volScalarField actualAFRatio
+(
+    "actualAFRatio",
+    ::max((dimensionedScalar("one", dimless, 1.0) - actualEGR)/::max(Z, SMALL) - dimensionedScalar("one", dimless, 1.0), SMALL)
+);
+Eqvr = dimensionedScalar("alphaSt", dimless, stoichAFRatio)/actualAFRatio;
 
 Eqvr.correctBoundaryConditions();
 actualEGR.correctBoundaryConditions();

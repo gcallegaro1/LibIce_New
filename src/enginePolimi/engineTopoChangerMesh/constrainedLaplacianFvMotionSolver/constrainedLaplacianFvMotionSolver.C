@@ -33,6 +33,9 @@ License
 #include "interpolationCellPoint.H"
 #include "fixedValueFvPatchField.H"
 #include "fixedValuePointPatchFields.H"
+#include "interpolationCellPoint.H"
+#include "interpolationCellPointFace.H"
+
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
@@ -204,7 +207,14 @@ void Foam::constrainedLaplacianFvMotionSolver::solve()
     applyConstraints(motionEquation);
 
     motionEquation.solve();
-
+    /*
+    for(label nIter = 0; nIter < 10; nIter++)
+    {
+        motionEquation.solve("cellMotionUPartial");
+    }
+    motionEquation.solve("cellMotionUFinal");
+    */
+    
     clearConstraints();
 
 }

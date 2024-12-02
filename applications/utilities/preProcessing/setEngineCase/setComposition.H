@@ -21,7 +21,7 @@
             otherSpecies = wordList(initialConditions.lookup("otherSpecies"));
             otherSpeciesMassFractions = scalarField(initialConditions.lookup("otherSpeciesMassFractions"));
         }
-        
+
         scalar TPiston = readScalar(initialConditions.lookup("TPiston"));
         scalar TLiner = readScalar(initialConditions.lookup("TLiner"));
         scalar TCylinderHead = readScalar(initialConditions.lookup("TCylinderHead"));
@@ -62,6 +62,123 @@
             }
             setClosedValveCmd += " )' ";
         }                                        
+
+        // Set scalar fields
+        if(initialConditions.found("otherScalarFields"))
+        {
+            Info << "Setting additional scalar fields" << endl;
+            List<Tuple2<word,scalar>> fieldsToSet(initialConditions.lookup("otherScalarFields"));
+            
+            // Create time
+            Time caseRunTime
+            (
+                Time::controlDictName,
+                args.path(),
+                caseNamePath
+            );
+
+            // Create the mesh
+            Foam::fvMesh mesh
+            (
+                Foam::IOobject
+                (
+                    Foam::fvMesh::defaultRegion,
+                    caseRunTime.timeName(),
+                    caseRunTime,
+                    Foam::IOobject::MUST_READ
+                )
+            );
+
+            forAll(fieldsToSet, ii)
+            {
+                Info << fieldsToSet[ii] << endl;
+                volScalarField field
+                (
+                    IOobject
+                    (
+                        fieldsToSet[ii].first(),
+                        caseRunTime.timeName(),
+                        mesh,
+                        IOobject::MUST_READ,
+                        IOobject::NO_WRITE
+                    ),
+                    mesh
+                );
+
+                // Set internal field
+                field = fieldsToSet[ii].second();
+
+                // Set boundary field
+                forAll(field.boundaryField(), patchi)
+                {
+                    forAll(field.boundaryField()[patchi], facei)
+                    {
+                        field.boundaryFieldRef()[patchi][facei] = fieldsToSet[ii].second();
+                    }
+                }
+            
+                field.write();
+            }
+        }
+
+        // Set vector fields
+        if(initialConditions.found("otherVectorFields"))
+        {
+            Info << "Setting additional vector fields" << endl;
+            List<Tuple2<word,vector>> fieldsToSet(initialConditions.lookup("otherVectorFields"));
+            
+            // Create time
+            Time caseRunTime
+            (
+                Time::controlDictName,
+                args.path(),
+                caseNamePath
+            );
+
+            // Create the mesh
+            Foam::fvMesh mesh
+            (
+                Foam::IOobject
+                (
+                    Foam::fvMesh::defaultRegion,
+                    caseRunTime.timeName(),
+                    caseRunTime,
+                    Foam::IOobject::MUST_READ
+                )
+            );
+
+            forAll(fieldsToSet, ii)
+            {
+                Info << fieldsToSet[ii] << endl;
+
+                volVectorField field
+                (
+                    IOobject
+                    (
+                        fieldsToSet[ii].first(),
+                        caseRunTime.timeName(),
+                        mesh,
+                        IOobject::MUST_READ,
+                        IOobject::NO_WRITE
+                    ),
+                    mesh
+                );
+
+                // Set internal field
+                field = fieldsToSet[ii].second();
+
+                // Set boundary field
+                forAll(field.boundaryField(), patchi)
+                {
+                    forAll(field.boundaryField()[patchi], facei)
+                    {
+                        field.boundaryFieldRef()[patchi][facei] = fieldsToSet[ii].second();
+                    }
+                }
+
+                field.write();
+            }
+        }
 
         if(initialConditions.found("otherBoundaries"))
         {

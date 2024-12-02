@@ -65,6 +65,7 @@ Description
 
 #include "interpolateXY.H"
 #include "flameletCombustionLibrary.H"
+#include "premixedChemicalEquilibriumflameletLibrary.H"
 
 #include "scalarDissipationRate.H"
 
@@ -75,7 +76,6 @@ Description
 #include "cyclicFvPatch.H"
 #include "cyclicAMIFvPatch.H"
 #include "wedgeFvPatch.H"
-
 
 #include "AngelbergerWallFunctionFvPatchScalarField.H"
 #include "HanReitzWallFunctionFvPatchScalarField.H"

@@ -73,6 +73,8 @@ Description
 
 #include "scalarDissipationRate.H"
 
+#include "premixedChemicalEquilibriumflameletLibrary.H"
+
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -198,18 +200,53 @@ int main(int argc, char *argv[])
     #include "createRegrVarField.H"
     // - - - - - -
 
-    if(args.options().found("phi"))
     {
-        scalar eqvr = readScalar(IStringStream(args.options()["phi"])());
-        scalar zFromPhi = 0.0;
-        if(eqvr > SMALL)
+        scalar egr = 0.0;
+        scalar eqvr = 0.0;
+
+        if(args.options().found("egr"))
         {
-            zFromPhi = 1.0 / ((1.0 / flamelets->stoichiometricMixtureFraction() - 1) / eqvr + 1);
-            Info << "zFromPhi = " << zFromPhi << endl;
+            egr = readScalar(IStringStream(args.options()["egr"])());
+            Info << "Setting egr to " << egr << endl;
+
+            EGR = dimensionedScalar("egr", dimless, egr);
+            forAll(EGR.boundaryField(), patchi)
+            {
+                EGR.boundaryFieldRef()[patchi] = egr;
+            }
         }
-        Z.ref() = zFromPhi;
-        Z.correctBoundaryConditions();
-        Z.write();
+
+        if(args.options().found("phi"))
+        {
+            eqvr = readScalar(IStringStream(args.options()["phi"])());
+
+            scalar stoichAFRatio;
+            // Can be imporved changing all flameletCombustionLibrary consistently
+            if (isA<premixedChemicalEquilibriumflameletLibrary>(*flamelets))
+            {
+                const premixedChemicalEquilibriumflameletLibrary& flam = dynamic_cast<premixedChemicalEquilibriumflameletLibrary&>(*flamelets);
+                stoichAFRatio = flam.alphaSt();
+            }
+            else
+            {
+                // NOTE: keeping for compatibility, but this is correct only without EGR. 
+                // Here I assume that the stoichiometricMixtureFraction of the tabulation is computed at 0% EGR
+                stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
+            }
+            // Actual AFR
+            scalar alpha{stoichAFRatio/::max(eqvr, SMALL)};
+
+            Info << "Setting phi to " << eqvr << endl;
+            Info << "Stoichiometric AF ratio = " << stoichAFRatio << endl;
+            Info << "AF ratio = " << alpha << endl;
+
+            scalar z = (1. - egr)/(alpha + 1.);
+            Info << "z = " << z << endl;
+
+            Z.ref() = z;
+            Z.correctBoundaryConditions();
+            Z.write();
+        }
     }
 
     if(args.options().found("scaleZ"))
@@ -318,7 +355,7 @@ int main(int argc, char *argv[])
 
 
 
-    #   include "updateComposition.H"
+        #include "updateComposition.H"
 
         forAll(Y, ns)
         {

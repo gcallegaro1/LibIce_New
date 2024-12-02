@@ -1,11 +1,11 @@
 Info << "--> Initialize EGR from mixture stratification" << endl;
-          
 Info << "Starting Z: max = " << max(Z).value() << ", min = " << min(Z).value() << endl;
 
-
+// Compute EGR (NOTE: Z is the mass fraction of fuel!)
+EGR = ::min(::max(dimensionedScalar("one", dimless, 1.0)  - composition.Y("O2")*(1.0 + .767/.233) - Z, 0.0), 1.0);
+Info << "Initialized EGR: max = " << max(EGR).value() << " , min = " << min(EGR).value() << endl;
 
 //- Eqvr and Lambda calculation for output
-
 volScalarField Eqvr
 (
     IOobject
@@ -21,15 +21,28 @@ volScalarField Eqvr
     zeroGradientFvPatchScalarField::typeName
 );
 
-scalar stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
-
-forAll(Eqvr, celli)
+scalar stoichAFRatio;
+// Can be imporved changing all flameletCombustionLibrary consistently
+if (isA<premixedChemicalEquilibriumflameletLibrary>(*flamelets))
 {
-    scalar actualAFRatio = 1.0 / (Z[celli] + SMALL) - 1.0;
-    Eqvr[celli] = stoichAFRatio/(actualAFRatio+SMALL); 
+    const premixedChemicalEquilibriumflameletLibrary& flam = dynamic_cast<premixedChemicalEquilibriumflameletLibrary&>(*flamelets);
+    stoichAFRatio = flam.alphaSt();
+}
+else
+{
+    // NOTE: keeping for compatibility, but this is correct only without EGR. 
+    // Here I assume that the stoichiometricMixtureFraction of the tabulation is computed at 0% EGR
+    stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
 }
 
-Eqvr.correctBoundaryConditions();
+Info << "Stoichiometric AF ratio = " << stoichAFRatio << endl;
+
+volScalarField actualAFRatio
+(
+    "actualAFRatio",
+    ::max((dimensionedScalar("one", dimless, 1.0) - EGR)/::max(Z, SMALL) - dimensionedScalar("one", dimless, 1.0), SMALL)
+);
+Eqvr = dimensionedScalar("alphaSt", dimless, stoichAFRatio)/actualAFRatio;
 
 volScalarField Lambda
 (
@@ -44,32 +57,14 @@ volScalarField Lambda
     1.0/Eqvr
 );
 
-Lambda.correctBoundaryConditions();
-
 Info << "Resulting Lambda: max = " << max(Lambda).value() << ", min = " << min(Lambda).value() << endl;
 Info << "Resulting Eqvr: max = " << max(Eqvr).value() << ", min = " << min(Eqvr).value() << endl;
 
-
-
-//- EGR calculation
-
-word fuelName = fuelNames[0];
-
-forAll(EGR, celli)
-{
-    EGR[celli] = (1.0 - (composition.Y(fuelName)[celli] + composition.Y("O2")[celli]*(1.0 + .766/.233)));
-}
-
-EGR.max(0.0);
-EGR.min(1.0);
-        
+// Limit phi and lambda
 EGR.correctBoundaryConditions();
+Lambda.correctBoundaryConditions();
+Lambda.correctBoundaryConditions();
+
 EGR.write();
-
-Info << "Initialized EGR: max = " << max(EGR).value() << " , min = " << min(EGR).value() << endl;
-
-                                
-                                
-                                
-                                
-
+Eqvr.write();
+Lambda.write();

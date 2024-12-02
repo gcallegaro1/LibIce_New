@@ -20,6 +20,8 @@ FGMLibrary/FGMflameletLibrary.C
 FGMLibrary5D/FGMflameletLibrary5D.C
 definedChemEq//definedChemEqflameletLibrary.C
 
+premixedChemicalEquilibrium/premixedChemicalEquilibriumflameletLibrary.C
+
 pollutants/NOx/NOxLibrary/NOxLibrary.C
 pollutants/NOx/NOxLibrary/NOxLibraryNew.C
 pollutants/NOx/noNOxLibrary/noNOxLibrary.C
