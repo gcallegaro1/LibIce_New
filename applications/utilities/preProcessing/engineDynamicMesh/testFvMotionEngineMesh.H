@@ -178,7 +178,8 @@ forAll(userDefDiffusionNames, di)
     else
     {
         scalar endTime = -GREAT;
-        scalar fTime = std::fmod(iTime, engineCycles.cycleDuration());        
+        scalar fTime = std::fmod(iTime, engineCycles.cycleDuration());
+        word meshTypePrefix = "case";        
 
         #include "calcEndTimeMeshDeformation.H"
         

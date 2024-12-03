@@ -5,6 +5,7 @@ Info<< "    Writing maximum duration of static mesh" << endl;
     //- Get the maximum duration as "endTime" of the current engine phase.
     scalar endTime = -GREAT;
     scalar fTime = std::fmod(iTime, engineCycles.cycleDuration());
+    word meshTypePrefix = closedManIMeshName;
 
     #include "calcEndTimeMeshDeformation.H"
     

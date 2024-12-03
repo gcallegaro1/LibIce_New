@@ -11,3 +11,8 @@ if
 {
     notModifiableMeshStartTime = true;
 }
+
+if(userImposedCurTimeForDynamicMeshGen)
+{
+    notModifiableMeshStartTime = true;
+}

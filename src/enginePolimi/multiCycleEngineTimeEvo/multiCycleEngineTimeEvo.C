@@ -3317,6 +3317,108 @@ Foam::word Foam::multiCycleEngineTimeEvo::readDynamicMeshApproachForMeshI
     return dynamicMeshApproachForMeshI;
 }
 
+//SONO QUI!!---->The output should be: e.g.: "143.7" inside "case (130.2 143.7 150);" (next time inside dynamic list of scalar for a specific mexh type)
+Foam::scalar Foam::multiCycleEngineTimeEvo::readUserImposedNextTimeForMeshGen
+(
+    const fileName& timeForMeshGenFileNameToRead,   //e.g.: fileName of 'system/engineControlDict'
+    const word& timeForMeshGenDictNameToRead,       //e.g.: forceMeshGeneration
+    const scalar& meshTime,                         //- Current time of mesh generation --> needed to detect next imposed time for mesh generation
+    const word& meshPrefix,                         //e.g.: "case" or "closedExhaust"
+    const bool& debug
+)
+{
+    scalar timeForMeshGen = -1.0;
+    scalar tol = 0.001;
+    
+    // * * * * Read variable dictionary and its default value * * * * //
+    IFstream timeForMeshGenFile(timeForMeshGenFileNameToRead);
+    dictionary timeForMeshGenGlobalDict(timeForMeshGenFile);
+    
+    //- Read, if present, the sub-dictionary of imposed mesh generation
+    if(timeForMeshGenGlobalDict.found(timeForMeshGenDictNameToRead))
+    {    
+        dictionary timeForMeshGenDict(timeForMeshGenGlobalDict.subDict(timeForMeshGenDictNameToRead));
+            
+        // * * * * Read user-imposed time for current mesh type where next mesh is forced to be created * * * * //
+
+        //- Read, if present, for current mesh type, identified with its "meshPrefix"
+        if (timeForMeshGenDict.found(meshPrefix))
+        {  
+            //---> List of user-imposed times for mesh generation
+            List<scalar> userImposedTimes(timeForMeshGenDict.lookup< List<scalar> >(meshPrefix));
+
+            //- Get the first value after meshTime
+            scalar minDelayFromMeshTime = GREAT;
+            
+            forAll(userImposedTimes, valI)
+            {
+                scalar userDefTimeForMeshGenI = roundScalar(userImposedTimes[valI],1,debug);
+                
+                //- Raise error if values <= 0 are specified by the user
+                if(userDefTimeForMeshGenI < tol)
+                {
+                    FatalErrorIn("multiCycleEngineTimeEvo.C")
+                            << "In reading '" << timeForMeshGenDictNameToRead << "' entry:" << nl
+                            << "---> For '" << timeForMeshGenDictNameToRead
+                            << "." << meshPrefix << "' mesh type:" << nl
+                            << "---> The value = " << typeToWord(userDefTimeForMeshGenI) << " is NOT GREATER than 0. Values lower or equal to 0 are not allowed!"
+                            << exit(FatalError);
+                }
+                
+                if(userDefTimeForMeshGenI > meshTime)
+                {
+                    //- Calculate delay between the detected time and the mesh time
+                    scalar delayFromMeshTimeI = userDefTimeForMeshGenI - meshTime;
+                    delayFromMeshTimeI = roundScalar(delayFromMeshTimeI,1,debug);
+                    
+                    //- Store the detected time only if minimum distance from mesh time
+                    //  (Avoid to store already allocated times - case of equal times inserted in list)
+                    if((delayFromMeshTimeI+tol) < minDelayFromMeshTime)
+                    {
+                        minDelayFromMeshTime = delayFromMeshTimeI;
+                        timeForMeshGen = userDefTimeForMeshGenI;
+                    }
+                }
+            }
+        }
+    }
+    
+    if(debug)
+    {
+        if(timeForMeshGenGlobalDict.found(timeForMeshGenDictNameToRead))
+        {
+            dictionary timeForMeshGenDict(timeForMeshGenGlobalDict.subDict(timeForMeshGenDictNameToRead));
+            
+            if (timeForMeshGenDict.found(meshPrefix))
+            {
+                Info << nl << "readUserImposedNextTimeForMeshGen:" << endl;
+                Info << tab << "For the meshes with prefix '" << meshPrefix 
+                     << "' after current meshTime = " << meshTime << " [CAD] '"
+                     << "' the mesh will be surely generated at " << timeForMeshGen 
+                     << " [CAD], as imposed by the user." << endl;
+            }
+            else
+            {
+                Info << nl << "readUserImposedNextTimeForMeshGen:" << endl;
+                Info << tab << "For the meshes with prefix '" << meshPrefix 
+                     << "' no specified times for imposed mesh generation are detected inside '"
+                     << timeForMeshGenDictNameToRead << "' sub-dictionary. The value = " << timeForMeshGen
+                     << "' will be provided as output." << endl;
+            }
+        }
+        else
+        {
+            Info << nl << "readUserImposedNextTimeForMeshGen:" << endl;
+            Info << tab << "No sub-dictionary called '" << timeForMeshGenDictNameToRead 
+                 << "' is available inside '" << timeForMeshGenFileNameToRead
+                 << "' dictionary. The value = " << timeForMeshGen
+                 << "' will be provided as output." << endl;
+        }
+    }
+    
+    return timeForMeshGen;
+}
+
 
 //- CHECK FOLLOWING FUNCTIONS! ------>
 
@@ -3395,7 +3497,8 @@ int Foam::multiCycleEngineTimeEvo::systemc
 Foam::label Foam::multiCycleEngineTimeEvo::runCommand
 (
     const std::string& cmd, 
-    const bool& writeOnly
+    const bool& writeOnly,
+    bool verbose
 )
 {
 
@@ -3406,7 +3509,11 @@ Foam::label Foam::multiCycleEngineTimeEvo::runCommand
     }
     else
     {
-        Info << "Running: " << cmd << endl;
+        if(verbose)
+        {
+            Info << "Running: " << cmd << endl;
+        }
+        
         label kk = Foam::system(cmd);
         return kk;
     }
@@ -3453,13 +3560,16 @@ bool Foam::multiCycleEngineTimeEvo::emptyFile
 
 bool Foam::multiCycleEngineTimeEvo::fileExist
 (
-    string fileName
+    string fileName,
+    bool verbose
 )
 {   
     struct stat   buffer;
     
-    //Info << "fileName = " << fileName << endl;
-    Info << "fileName str = " << fileName.c_str() << endl;
+    if(verbose)
+    {
+        Info << "fileName str = " << fileName.c_str() << endl;
+    }
     
     return (stat (fileName.c_str(), &buffer) == 0);
 }

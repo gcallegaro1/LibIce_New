@@ -109,3 +109,9 @@ scalar backTimeInterval(engineControlDict.lookupOrDefault<scalar>("backTimeInter
 
 
 
+// * * User-imposed times for dynamic mesh generation * * //
+
+//- Define variable to store previous user-imposed time for dynamic mesh generation only
+scalar OLDUserEndTimeForDynamicMesh = -1.0;
+
+

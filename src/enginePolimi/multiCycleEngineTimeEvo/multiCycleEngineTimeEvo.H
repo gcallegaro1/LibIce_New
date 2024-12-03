@@ -865,6 +865,22 @@ public:
             const word& meshPrefix="case",
             const bool& debug=false
         );
+        
+        //- Read the next time for meshI (meshTime) where mesh 
+        //  generation is imposed, according to a user-defined 
+        //  list of times specified inside:
+        //  -) filename 'timeForMeshGenFileNameToRead' (e.g. 'system/engineControlDict')
+        //  -) dictionary 'timeForMeshGenDictNameToRead' inside filename
+        //  for each mesh type.
+        //  Provide the detected imposed next time as output.
+        scalar readUserImposedNextTimeForMeshGen
+        (
+            const fileName& timeForMeshGenFileNameToRead,
+            const word& timeForMeshGenDictNameToRead,
+            const scalar& meshTime,
+            const word& meshPrefix,
+            const bool& debug=false
+        );
                
                 
                 
@@ -912,7 +928,8 @@ public:
             label runCommand
             (
                 const std::string& cmd, 
-                const bool& writeOnly = false
+                const bool& writeOnly = false,
+                bool verbose = false
             );
             
             //- Check if a directory exist.
@@ -924,7 +941,11 @@ public:
             bool emptyFile(std::ifstream& pFile);
             
             //- Check if a file exists
-            bool fileExist(string fileName);
+            bool fileExist
+            (
+                string fileName,
+                bool verbose = false
+            );
             
             //- Check if two files are identical
             bool identicalFiles

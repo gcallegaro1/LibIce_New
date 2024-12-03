@@ -34,6 +34,87 @@ else
 
 
 
+//- Is there a user-imposed next time for mesh generation (hence, end-time for current mesh duration)
+//  for each mesh type?
+fileName timeForMeshGenSubDictFileName(args.rootPath()+"/"+args.caseName()+"/system/engineControlDict");
+word timeForMeshGenSubDict = "forceMeshGeneration";
+
+//---> Dynamic mesh
+//------> First detect if iTime is a previously user-imposed time for mesh generation (only for dynamic meshes)
+bool userImposedCurTimeForDynamicMeshGen = false;
+
+{
+    scalar tol = 0.001;
+    
+    if
+    (
+        (iTime < (OLDUserEndTimeForDynamicMesh+tol))
+        &&
+        (iTime > (OLDUserEndTimeForDynamicMesh-tol))
+    )
+    {
+        userImposedCurTimeForDynamicMeshGen = true;
+    }
+}
+
+//------> Then, updated imposed user end-time and OLD user end-time (if different)
+scalar userEndTimeForDynamicMesh = engineCycles.readUserImposedNextTimeForMeshGen
+                                    (
+                                        timeForMeshGenSubDictFileName,
+                                        timeForMeshGenSubDict,
+                                        iTime,
+                                        "case",
+                                        debug
+                                    );
+                                    
+if(userEndTimeForDynamicMesh > 0)
+{
+    Info<< tab << "---> Read next user-imposed time for 'case' mesh generation = " << userEndTimeForDynamicMesh << " [CAD]" << endl;
+    
+    scalar tol = 0.001;
+    
+    if((userEndTimeForDynamicMesh-tol) > OLDUserEndTimeForDynamicMesh)
+    {
+        OLDUserEndTimeForDynamicMesh = userEndTimeForDynamicMesh;
+    }
+}
+
+
+//---> Exhaust closed manifold
+scalar userEndTimeForClosedExhaustMesh = engineCycles.readUserImposedNextTimeForMeshGen
+                                    (
+                                        timeForMeshGenSubDictFileName,
+                                        timeForMeshGenSubDict,
+                                        iTime,
+                                        "closedExhaust",
+                                        debug
+                                    );
+                                    
+if(userEndTimeForClosedExhaustMesh > 0)
+{
+    Info<< tab << "---> Read next user-imposed time for 'closedExhaust' mesh generation = " << userEndTimeForClosedExhaustMesh << " [CAD]" << endl;
+}
+
+
+//---> Intake closed manifold                              
+scalar userEndTimeForClosedIntakeMesh = engineCycles.readUserImposedNextTimeForMeshGen
+                                    (
+                                        timeForMeshGenSubDictFileName,
+                                        timeForMeshGenSubDict,
+                                        iTime,
+                                        "closedIntake",
+                                        debug
+                                    );
+                                    
+if(userEndTimeForClosedIntakeMesh > 0)
+{
+    Info<< tab << "---> Read next user-imposed time for 'closedIntake' mesh generation = " << userEndTimeForClosedIntakeMesh << " [CAD]" << endl;
+}
+
+
+
+
+
 // * * Mesh diffusivity approaches * * //
 
 //- Defined available mesh diffusivity approaches

@@ -1,0 +1,17 @@
+EXE_INC = \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(POLIMI_SRC)/enginePolimi/lnInclude \
+    -I$(LIB_SRC)/dynamicMesh/lnInclude \
+    -I$(LIB_SRC)/topoChangerFvMesh/lnInclude \
+    -I$(LIB_SRC)/dynamicFvMesh/lnInclude \
+    -I$(POLIMI_UTIL)/preProcessing/engineDynamicMesh \
+    -I$(LIB_SRC)/meshTools/lnInclude 
+	
+EXE_LIBS = \
+    -lfiniteVolume \
+    -ldynamicFvMesh \
+    -ldynamicMesh \
+    -lmeshTools \
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi 
+   
