@@ -34,7 +34,7 @@ if(runSetPressureLaplacian[iMesh] == true)
         
         cmd = "rm -rf "+caseNameLaplacian;
         
-        label iSetPL0 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+        label iSetPL0 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
         if(iSetPL0 != 0)
         {
             Info<< "Error, solver aborted at "
@@ -46,7 +46,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "cp -r "+caseName;
     cmd += " "+caseNameLaplacian;
     
-    label iSetPL1 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL1 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL1 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -62,7 +62,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd += caseLaplacianSystemFolder+"/fvSolution ";
     cmd += caseLaplacianSystemFolder+"/controlDict";
     
-    label iSetPL2 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL2 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL2 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -74,7 +74,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "cp -r constant/include/setupLaplacian/* ";
     cmd += caseLaplacianConstantFolder;
     
-    label iSetPL3 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL3 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL3 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -86,7 +86,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "cp -r system/include/setupLaplacian/* ";
     cmd += caseLaplacianSystemFolder;
     
-    label iSetPL4 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL4 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL4 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -148,7 +148,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "setPressureLaplacian -case "+caseNameLaplacian;
     cmd += " > "+caseNameLaplacian+"/setPressureLaplacian.log";
 
-    label iSetPL5 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL5 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL5 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -164,7 +164,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "mv "+caseName+"/"+startTimeSetPLName+"/T ";
     cmd += caseName+"/"+startTimeSetPLName+"/T_pre_Laplacian";
     
-    label iSetPL6 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL6 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL6 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -176,7 +176,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "mv "+caseName+"/"+startTimeSetPLName+"/p ";
     cmd += caseName+"/"+startTimeSetPLName+"/p_pre_Laplacian";
     
-    label iSetPL7 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL7 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL7 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -192,7 +192,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "cp "+caseNameLaplacian+"/"+endTimeSetPLName+"/T ";
     cmd += caseName+"/"+startTimeSetPLName+"/T";
     
-    label iSetPL8 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL8 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL8 != 0)
     {
         Info<< "Error, solver aborted at "
@@ -204,7 +204,7 @@ if(runSetPressureLaplacian[iMesh] == true)
     cmd = "cp "+caseNameLaplacian+"/"+endTimeSetPLName+"/p ";
     cmd += caseName+"/"+startTimeSetPLName+"/p";
     
-    label iSetPL9 = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label iSetPL9 = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(iSetPL9 != 0)
     {
         Info<< "Error, solver aborted at "

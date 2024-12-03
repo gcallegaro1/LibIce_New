@@ -38,7 +38,7 @@ forAll(targetCasesNames, caseI)
         }
         cmd += "/uniform";
 
-        label copyUniform = engineCycles.runCommand(cmd, writeOnlyCommands);   
+        label copyUniform = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
         if(copyUniform != 0)
         {
             Info<< "Error, solver aborted at "

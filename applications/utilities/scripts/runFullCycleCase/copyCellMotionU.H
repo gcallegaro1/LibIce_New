@@ -10,7 +10,7 @@
     cmd = "cp init/0/cellMotionU ";
     cmd += caseName+"/"+startTimeName;
 
-    label copyCellMotionU = engineCycles.runCommand(cmd, writeOnlyCommands);   
+    label copyCellMotionU = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
     if(copyCellMotionU != 0)
     {
         Info<< "Error, solver aborted at "

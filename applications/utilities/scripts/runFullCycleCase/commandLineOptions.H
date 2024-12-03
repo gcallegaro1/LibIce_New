@@ -10,6 +10,12 @@ argList::addBoolOption
 
 argList::addBoolOption
 (
+    "silent",
+    "hide additional outputs"
+);
+
+argList::addBoolOption
+(
     "writeOnlyCommands",
     "write only the commands, without executing them"
 );

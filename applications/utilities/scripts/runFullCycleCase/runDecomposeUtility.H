@@ -9,7 +9,7 @@ cmd += " -case "+caseName;
 cmd += " -force";
 cmd += " > "+caseName+"/"+decomposeUtilityName+".log";
 
-label iDecompose = engineCycles.runCommand(cmd, writeOnlyCommands);
+label iDecompose = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);
 
 if(iDecompose != 0)
 {

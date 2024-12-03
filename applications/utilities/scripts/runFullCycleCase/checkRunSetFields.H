@@ -9,7 +9,7 @@ if(setTheFields[iMesh] == true)
     cmd = "setFields -case "+caseName;
     cmd += " > "+caseName+"/setFields.log";
 
-    label iSetField = engineCycles.runCommand(cmd, writeOnlyCommands);
+    label iSetField = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);
     
     if(iSetField != 0)
     {

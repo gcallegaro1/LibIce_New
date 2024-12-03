@@ -10,7 +10,7 @@
     cmd = "setTabulatedFlameletFields -fullCycleInit -case "+caseName;
     cmd += " > "+caseName+"/setTabulatedFlameletFields.log";
 
-    label iSetTabFF = engineCycles.runCommand(cmd, writeOnlyCommands);
+    label iSetTabFF = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);
     
     if(iSetTabFF != 0)
     {

@@ -8,7 +8,7 @@ cmd = reconstructUtilityName;
 cmd += " -case "+caseName;
 cmd += " > "+caseName+"/"+reconstructUtilityName+".log";
 
-label iReconstruct = engineCycles.runCommand(cmd, writeOnlyCommands);
+label iReconstruct = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);
 
 if(iReconstruct != 0)
 {

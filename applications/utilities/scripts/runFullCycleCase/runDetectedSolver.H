@@ -34,7 +34,7 @@
     cmd += " -case "+caseName;
     cmd += " > "+caseName+"/"+solverName+".log";
     
-    label iSolver = engineCycles.runCommand(cmd, writeOnlyCommands);
+    label iSolver = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);
 
     if(iSolver != 0)
     {

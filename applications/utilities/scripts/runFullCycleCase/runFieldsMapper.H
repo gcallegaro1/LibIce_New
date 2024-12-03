@@ -127,7 +127,7 @@ forAll(targetCasesNames, caseI)
         if(conservativeMapping)
         {
             string createHMapSource = "createHMap -case " + caseName + " > " + caseName + "/createHMap.log";
-            label createHSource = engineCycles.runCommand(createHMapSource, writeOnlyCommands);
+            label createHSource = engineCycles.runCommand(createHMapSource, writeOnlyCommands, verbose);
 
             if(createHSource != 0)
             {
@@ -137,7 +137,7 @@ forAll(targetCasesNames, caseI)
             }        
             
             string createHMapTarget = "createHMap -case " + targetCaseI + " > " + targetCaseI + "/createHMap.log";            
-            label createHTarget = engineCycles.runCommand(createHMapTarget, writeOnlyCommands);
+            label createHTarget = engineCycles.runCommand(createHMapTarget, writeOnlyCommands, verbose);
 
             if(createHTarget != 0)
             {
@@ -148,7 +148,7 @@ forAll(targetCasesNames, caseI)
 
         }
         
-        label iMap = engineCycles.runCommand(cmd, writeOnlyCommands);
+        label iMap = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);
 
         if(iMap != 0)
         {
@@ -160,7 +160,7 @@ forAll(targetCasesNames, caseI)
         if(conservativeMapping)
         {
             string createTFromHTarget = "createTFromH -case " + targetCaseI + " > " + targetCaseI + "/createTFromH.log";            
-            label createTTarget = engineCycles.runCommand(createTFromHTarget, writeOnlyCommands);
+            label createTTarget = engineCycles.runCommand(createTFromHTarget, writeOnlyCommands, verbose);
 
             if(createTTarget != 0)
             {
@@ -201,7 +201,7 @@ forAll(targetCasesNames, caseI)
             
 
             
-            label iMap = engineCycles.runCommand(cmd, writeOnlyCommands);
+            label iMap = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);
 
             if(iMap != 0)
             {

@@ -9,7 +9,7 @@ word startTimeName = Foam::name(caseStartTime);
 cmd = "cp "+caseName+"/"+startTimeName+"/T ";
 cmd += caseName+"/"+startTimeName+"/Tu";
 
-label copyTtoTu = engineCycles.runCommand(cmd, writeOnlyCommands);   
+label copyTtoTu = engineCycles.runCommand(cmd, writeOnlyCommands, verbose);   
 if(copyTtoTu != 0)
 {
     Info<< "Error, solver aborted at "
