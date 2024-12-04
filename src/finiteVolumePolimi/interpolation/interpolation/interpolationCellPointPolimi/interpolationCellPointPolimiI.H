@@ -39,21 +39,40 @@ inline Type Foam::interpolationCellPointPolimi<Type>::interpolate
     t += psip_[faceVertices[1]]*weights[2];
     t += psip_[faceVertices[2]]*weights[3];
     
+    //static label nBoundedT = 0;
+    scalar tol = 1e-6;
+    
     if
     (   
-        mag(weights[0]) > 1 
+        (mag(weights[0]) > (1.0-tol))
         || 
-        mag(weights[0]) > 1 
+        (mag(weights[1]) > (1.0-tol))
         ||
-        mag(weights[0]) > 1 
+        (mag(weights[2]) > (1.0-tol))
         ||
-        mag(weights[0]) > 1 
+        (mag(weights[3]) > (1.0-tol))
+        ||
+        (weights[0] < 0.0)
+        || 
+        (weights[1] < 0.0)
+        ||
+        (weights[2] < 0.0)
+        ||
+        (weights[3] < 0.0)
     )
     {
         t = this->psi_[cpw.cell()];
+        
+        /*
+        if(this->psi_.name() == "T")
+        {
+            nBoundedT++;
+            Info << "Enter in " << nBoundedT << " bounding! --> field = " << t << endl;            
+        }
+        */
     }
     
-    /*
+/*
     static label nIter = 0;
         
     if(typeid(this->psi_) == typeid(volScalarField))
@@ -77,6 +96,10 @@ inline Type Foam::interpolationCellPointPolimi<Type>::interpolate
                 Info << "w1 = " << weights[1] << endl;
                 Info << "w2 = " << weights[2] << endl;
                 Info << "w3 = " << weights[3] << endl;
+                
+                Info << "cpw.cell() = " << cpw.cell() << endl;
+                Info << "this->psi_.size() = " << this->psi_.size() << endl;
+                Info << "this->psi_[cpw.cell()] = " << this->psi_[cpw.cell()] << endl;
             }
             
             if(nIter < 2)
@@ -92,7 +115,7 @@ inline Type Foam::interpolationCellPointPolimi<Type>::interpolate
         }        
 
     }
-    */
+*/
 
     return t;
 }

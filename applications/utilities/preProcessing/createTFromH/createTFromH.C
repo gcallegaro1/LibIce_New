@@ -54,6 +54,39 @@ Description
 #include "LibICECFD.H"
 #include "engineTimes.H"
 
+#include "cellSet.H"
+
+
+// * * * * * * * * * * * * * * * Functions  * * * * * * * * * * * * * //
+
+void getMeshSubset
+(
+    const word& cellSetName,
+    const fvMesh& meshObject,
+    DynamicList<label>& meshCellSubset   
+)
+{
+    //- Set the meshObject subset
+    cellSet currentSet(meshObject, cellSetName);
+    
+    meshCellSubset.clear();
+    
+    labelList region(meshObject.nCells(), 0);
+    label subsetCount = 0;
+
+    forAllConstIter(labelHashSet, currentSet, iter)
+    {
+        region[iter.key()] = 1;
+        subsetCount++;
+    }
+
+    meshCellSubset.append(region);
+    meshCellSubset.setSize(region.size());
+
+    Info << "Created subset of " << subsetCount
+         << " cells inside mesh of " << meshCellSubset.size()
+         << " cells size." << endl;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -66,6 +99,13 @@ int main(int argc, char *argv[])
     #define _localheatTransfer
     #define _splitHeatTransfer
 
+    argList::addOption
+    (
+        "cellSet",
+        "word",
+        "create T from H only inside a subset of cells, specified as cellSet name"
+    );
+    
     #include "postProcess.H"
 
     #include "addTimeStepControlOptions.H"
@@ -94,7 +134,7 @@ int main(int argc, char *argv[])
     #include "createGasProperties.H"
 
     #include "createZZ2.H"
-
+    
     dictionary LibICEOutputSets
     (
         runTime.controlDict().subDict
@@ -102,9 +142,25 @@ int main(int argc, char *argv[])
             "LibICEOutputSets"
         )
     );
+    
+    
+    // * * * *  Create cell subset of the mesh (if needed)
+    
+    DynamicList<label> meshSubset(0);
+    List<bool> activeCell(rho.size(), true);      
+    #include "createMeshSubset.H"
 
 
 
+    // * * * *  Create reference to enthalpy in "thermo" object
+    
+    volScalarField& he = thermo.he();
+    
+    
+    
+    // * * * *  Read basic fields
+
+    //- h
     volScalarField hMap
     (
         IOobject
@@ -118,19 +174,7 @@ int main(int argc, char *argv[])
         mesh
     );
 
-    volScalarField rhohMap
-    (
-        IOobject
-        (
-            "rhohMap",
-            runTime.timeName(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        ),
-        mesh
-    );
-
+    //- rho
     volScalarField rhoMap
     (
         IOobject
@@ -143,15 +187,65 @@ int main(int argc, char *argv[])
         ),
         mesh
     );
+    
+    //- rho*h
+    volScalarField rhohMap
+    (
+        IOobject
+        (
+            "rhohMap",
+            runTime.timeName(),
+            mesh,
+            IOobject::MUST_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh
+    );    
+    
+    //- rho*Z
+    volScalarField rhoZMap
+    (
+        IOobject
+        (
+            "rhoZMap",
+            runTime.timeName(),
+            mesh,
+            IOobject::MUST_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh
+    );
+    
+    //- rho*U
+    volVectorField rhoUMap
+    (
+        IOobject
+        (
+            "rhoUMap",
+            runTime.timeName(),
+            mesh,
+            IOobject::MUST_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh
+    );
 
-    volScalarField& he = thermo.he();
 
+
+    // * * * *  Modify fields
+    
+    //- h --> enthalpy in "thermo" object
     forAll(hMap, celli)
     {
-        //he[celli] = hMap[celli];
-        he[celli] = rhohMap[celli]/rhoMap[celli];
+        if(activeCell[celli])
+        {
+            he[celli] = rhohMap[celli]/rhoMap[celli];
+        }
     }
 
+
+    //- Create and modify species mass fractions Y
+    //---> From mapped fields
     forAll(Y, i)
     {
         volScalarField rhoY
@@ -171,97 +265,128 @@ int main(int argc, char *argv[])
 
         forAll(Yi, celli)
         {
-            Yi[celli] = rhoY[celli]/rhoMap[celli];
+            if(activeCell[celli])
+            {
+                Yi[celli] = rhoY[celli]/rhoMap[celli];
+            }
         }
     }
     
+    //---> Ensure species normalization
     forAll(rho, celli)
     {
-        scalar sumY = 0;
-        forAll(Y, ns)
+        if(activeCell[celli])
         {
-            sumY += Y[ns][celli];
+            scalar sumY = 0;
+            
+            forAll(Y, ns)
+            {
+                sumY += Y[ns][celli];
+            }
+            
+            forAll(Y, ns)
+            {
+                Y[ns][celli] /= sumY;
+            }       
         }
-        
-        forAll(Y, ns)
-        {
-            Y[ns][celli] /= sumY;
-        }       
-       
     }
 
+
+    //- Modify enthalpy on the basis of estimated T
     forAll(rho, celli)
     {
-        gasHThermoPhysics cellGas = 0.0 * gasProperties[0];
-        forAll(Y, ns)
+        if(activeCell[celli])
         {
-            cellGas += Y[ns][celli] * gasProperties[ns];
-        }
-        scalar Tcell = p[celli]  / (constant::thermodynamic::RR / cellGas.W()) / rhoMap[celli]; 
-        he[celli] = cellGas.Hs(p[celli], Tcell);        
+            gasHThermoPhysics cellGas = 0.0 * gasProperties[0];
+            forAll(Y, ns)
+            {
+                cellGas += Y[ns][celli] * gasProperties[ns];
+            }
+            scalar Tcell = p[celli]  / (constant::thermodynamic::RR / cellGas.W()) / rhoMap[celli]; 
+            he[celli] = cellGas.Hs(p[celli], Tcell);  
+        }      
     }
-
-
-    forAll(Y, ns)
-    {
-        Y[ns].write();
-    }
-
-    volScalarField rhoZMap
-    (
-        IOobject
-        (
-            "rhoZMap",
-            runTime.timeName(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        ),
-        mesh
-    );
     
-
+    //- Update T on the basis of the modified enthalpy
+    //---> Create a T field where only cells inside the active domain
+    //     are modified
+    volScalarField TModified = T;
+    
+    //---> Update T field
+    thermo.correct();
+    
+    //---> Modify T values on TModified field
+    forAll(TModified, celli)
+    {
+        if(activeCell[celli])
+        {
+            TModified[celli] = T[celli];
+        }
+    }
+    
+    
+    //- Update rho on the basis of the modified enthalpy (necessary???)
+    //---> Backup of rho field
+    volScalarField rhoBackup = rho;
+    
+    //---> Update rho field
+    rho = thermo.rho();
+    
+    //---> Restore initial rho value on non-active domain
+    forAll(rho, celli)
+    {
+        if(!activeCell[celli])
+        {
+            rho[celli] = rhoBackup[celli];
+        }
+    } 
+    
+      
+    //- Z
     forAll(rhoZMap, celli)
     {
-        //he[celli] = hMap[celli];
-        Z[celli] = rhoZMap[celli]/rhoMap[celli];
+        if(activeCell[celli])
+        {
+            //he[celli] = hMap[celli];
+            Z[celli] = rhoZMap[celli]/rhoMap[celli];
+        }
     }
-    
-    //Info << "MAP Total  fuel is : " << fvc::domainIntegrate(rhoMap*Z).value() << " kg" << endl;
-
-    Z.write();
 
 
-
-    thermo.correct();
-    T.write();
-    rho = thermo.rho();
-
-    volVectorField rhoUMap
-    (
-        IOobject
-        (
-            "rhoUMap",
-            runTime.timeName(),
-            mesh,
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE
-        ),
-        mesh
-    );
-    
-
+    //- U
     forAll(rhoUMap, celli)
     {
-        //he[celli] = hMap[celli];
-        U[celli] = rhoUMap[celli]/rhoMap[celli];
+        if(activeCell[celli])
+        {
+            //he[celli] = hMap[celli];
+            U[celli] = rhoUMap[celli]/rhoMap[celli];
+        }
     }
     
-    //Info << "MAP Total  fuel is : " << fvc::domainIntegrate(rhoMap*Z).value() << " kg" << endl;
+    
 
+
+    // * * * *  Write fields
+    
+    Info << nl << "Writing fields:" << endl;
+    
+    forAll(Y, ns)
+    {
+        Info << "--> " << Y[ns].name() << ": max = " << max(Y[ns]).value() << ", min = " << min(Y[ns]).value() << endl;
+        Y[ns].write();
+    }
+    
+    Info << "--> T: max = " << max(TModified).value() << ", min = " << min(TModified).value() << endl;
+    Info << "--> Z: max = " << max(Z).value() << ", min = " << min(Z).value() << endl;
+    Info << "--> U: max = " << max(U).value() << ", min = " << min(U).value() << endl;
+    
+    TModified.write();
+    Z.write();
     U.write();
-
-
+    
+    
+    // * * * *  Info on outputZoneName
+    
     word zoneName = LibICEOutputSets.lookup("outputZoneName");
 
     label outputZoneIndex = mesh.cellZones().findZoneID(zoneName);
@@ -272,17 +397,6 @@ int main(int argc, char *argv[])
         const cellZone& cz = mesh.cellZones()[outputZoneIndex];
 
         scalar massZone = 0.0;
-
-        forAll(cz, ci)
-        {
-            label celli = cz[ci];
-            massZone += mesh.V()[celli]*rho[celli];
-        }
-
-        Info << "Total cylinder mass is : " << massZone << " kg" << endl;
-
-
-        massZone = 0.0;
         scalar volZone = 0.0;
         scalar fuelZone = 0.0;
 
@@ -294,12 +408,50 @@ int main(int argc, char *argv[])
             fuelZone += mesh.V()[celli]*rho[celli]*Z[celli];
         }
 
-        Info << "Total cylinder mass is : " << massZone << " kg" << endl;
-        Info << "Total cylinder volume is : " << volZone << " m3" << endl;
-        Info << "Total cylinder fuel is : " << fuelZone << " kg" << endl;
-        Info << "Total  fuel is : " << fvc::domainIntegrate(rho*Z).value() << " kg" << endl;
-    
+        Info << nl << "Inside the zone called '" << zoneName << "':" << endl;
+        Info << "--> Total mass is : " << massZone << " kg" << endl;
+        Info << "--> Total volume is : " << volZone << " m3" << endl;
+        Info << "--> Total fuel is : " << fuelZone << " kg" << endl;  
     }
+    
+    
+    
+    // * * * *  Info on overall active domain
+    
+    scalar massTot = 0.0;
+    scalar volTot = 0.0;
+    scalar fuelTot = 0.0;
+
+    forAll(activeCell, celli)
+    {
+        if(activeCell[celli])
+        {
+            massTot += mesh.V()[celli]*rho[celli];
+            volTot += mesh.V()[celli];
+            fuelTot += mesh.V()[celli]*rho[celli]*Z[celli];
+        }
+    }
+
+    if(calcOnCellSet)
+    {
+        Info << nl << "Inside the cellSet called '" << cellSetName << "':" << endl;
+    }
+    else
+    {
+        Info << nl << "Inside the complete mesh volume:" << endl;
+    }
+    
+    Info << "--> Total mass is : " << massTot << " kg" << endl;
+    Info << "--> Total volume is : " << volTot << " m3" << endl;
+    Info << "--> Total fuel is : " << fuelTot << " kg" << endl;
+    
+    if(!calcOnCellSet)
+    {
+        Info << "--> Total fuel with 'domainIntegrate' is : " << fvc::domainIntegrate(rho*Z).value() << " kg" << endl;
+    }
+        
+    // * * * * *
+    
 
     Info<< "End\n" << endl;
 

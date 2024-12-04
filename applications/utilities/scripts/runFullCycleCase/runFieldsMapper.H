@@ -159,7 +159,23 @@ forAll(targetCasesNames, caseI)
 
         if(conservativeMapping)
         {
-            string createTFromHTarget = "createTFromH -case " + targetCaseI + " > " + targetCaseI + "/createTFromH.log";            
+            string createTFromHTarget = "createTFromH";
+            createTFromHTarget += " -case "+targetCaseI;
+            
+            if(mappingToSubset)
+            {
+                createTFromHTarget += " -cellSet "+targetSubsetNamesCaseI[subsetI];
+            }
+            
+            createTFromHTarget += " > "+targetCaseI+"/createTFromH";
+            
+            if(mappingToSubset)
+            {
+                createTFromHTarget += "_subset_"+targetSubsetNamesCaseI[subsetI];
+            }
+            
+            createTFromHTarget += ".log";
+                 
             label createTTarget = engineCycles.runCommand(createTFromHTarget, writeOnlyCommands, verbose);
 
             if(createTTarget != 0)

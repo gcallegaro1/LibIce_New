@@ -96,7 +96,23 @@ int main(int argc, char *argv[])
 
     #include "readMeshFluxOptions.H"
     #include "readTotalEnergyOptions.H"
+    
+    dictionary LibICEOutputSets
+    (
+        runTime.controlDict().subDict
+        (
+            "LibICEOutputSets"
+        )
+    );
+    
+    // * * * *  Create reference to enthalpy in "thermo" object
+    
+    volScalarField& he = thermo.he();
+    
+    
+    // * * * *  Create basic fields
 
+    //- rho
     volScalarField rhoMap
     (
         IOobject
@@ -112,15 +128,7 @@ int main(int argc, char *argv[])
         zeroGradientFvPatchScalarField::typeName
     );
 
-
-    forAll(rhoMap, celli)
-    {
-        rhoMap[celli] = rho[celli];
-    }
-
-    rhoMap.write();
-
-
+    //- h
     volScalarField hMap
     (
         IOobject
@@ -135,18 +143,8 @@ int main(int argc, char *argv[])
         dimensionedScalar("zero", dimEnergy/dimMass, 0.0),
         zeroGradientFvPatchScalarField::typeName
     );
-
-    volScalarField& he = thermo.he();
-
-    forAll(hMap, celli)
-    {
-        hMap[celli] = he[celli];
-    }
-
-    hMap.correctBoundaryConditions();
-
-    hMap.write();
-
+    
+    //- rho*h
     volScalarField rhohMap
     (
         IOobject
@@ -162,17 +160,7 @@ int main(int argc, char *argv[])
         zeroGradientFvPatchScalarField::typeName
     );
 
-
-    forAll(rhohMap, celli)
-    {
-        rhohMap[celli] = rho[celli]*he[celli];
-    }
-
-    rhohMap.correctBoundaryConditions();
-
-    rhohMap.write();
-
-
+    //- rho*Z
     volScalarField rhoZMap
     (
         IOobject
@@ -187,17 +175,8 @@ int main(int argc, char *argv[])
         dimensionedScalar("zero", dimDensity, 0.0),
         zeroGradientFvPatchScalarField::typeName
     );
-
-
-    forAll(rhoZMap, celli)
-    {
-        rhoZMap[celli] = rho[celli]*Z[celli];
-    }
-
-    rhoZMap.correctBoundaryConditions();
-
-    rhoZMap.write();
-
+    
+    //- rho*U
     volVectorField rhoUMap
     (
         IOobject
@@ -214,6 +193,43 @@ int main(int argc, char *argv[])
     );
 
 
+    // * * * *  Modify fields
+    
+    //- rho
+    forAll(rhoMap, celli)
+    {
+        rhoMap[celli] = rho[celli];
+    }
+
+
+    //- h --> enthalpy in "thermo" object
+    forAll(hMap, celli)
+    {
+        hMap[celli] = he[celli];
+    }
+
+    hMap.correctBoundaryConditions();
+
+
+    //- rho*h --> enthalpy in "thermo" object
+    forAll(rhohMap, celli)
+    {
+        rhohMap[celli] = rho[celli]*he[celli];
+    }
+
+    rhohMap.correctBoundaryConditions();
+
+    
+    //- rho*Z
+    forAll(rhoZMap, celli)
+    {
+        rhoZMap[celli] = rho[celli]*Z[celli];
+    }
+
+    rhoZMap.correctBoundaryConditions();
+
+    
+    //- rho*U
     forAll(rhoUMap, celli)
     {
         rhoUMap[celli] = rho[celli]*U[celli];
@@ -221,9 +237,12 @@ int main(int argc, char *argv[])
 
     rhoUMap.correctBoundaryConditions();
 
-    rhoUMap.write();
-
-
+    
+    
+    Info << nl << "Writing fields:" << endl;
+    
+    
+    //- Create, modify and write species mass fractions Y
     forAll(Y, i)
     {
         volScalarField rhoY
@@ -250,44 +269,84 @@ int main(int argc, char *argv[])
 
         rhoY.correctBoundaryConditions();
 
+        Info << "--> " << rhoY.name() << ": max = " << max(rhoY).value() << ", min = " << min(rhoY).value() << endl;
         rhoY.write();
-
     }
-
-
-    dictionary LibICEOutputSets
-    (
-        runTime.controlDict().subDict
-        (
-            "LibICEOutputSets"
-        )
-    );
-
+    
+    
+    
+    
+    // * * * *  Write fields
+    
+    
+    Info << "--> rhoMap: max = " << max(rhoMap).value() << ", min = " << min(rhoMap).value() << endl;
+    Info << "--> hMap: max = " << max(hMap).value() << ", min = " << min(hMap).value() << endl;
+    Info << "--> rhohMap: max = " << max(rhohMap).value() << ", min = " << min(rhohMap).value() << endl;
+    Info << "--> rhoZMap: max = " << max(rhoZMap).value() << ", min = " << min(rhoZMap).value() << endl;
+    Info << "--> rhoUMap: max = " << max(rhoUMap).value() << ", min = " << min(rhoUMap).value() << endl;
+    
+    
+    rhoMap.write();
+    hMap.write();
+    rhohMap.write();
+    rhoZMap.write();
+    rhoUMap.write();
+    
+    
+    
+        
+    // * * * *  Info on outputZoneName
+    
     word zoneName = LibICEOutputSets.lookup("outputZoneName");
 
     label outputZoneIndex = mesh.cellZones().findZoneID(zoneName);
-    
+
     if(outputZoneIndex > -1)
-    {
+    {    
 
         const cellZone& cz = mesh.cellZones()[outputZoneIndex];
 
         scalar massZone = 0.0;
         scalar volZone = 0.0;
-
+        scalar fuelZone = 0.0;
 
         forAll(cz, ci)
         {
             label celli = cz[ci];
             massZone += mesh.V()[celli]*rho[celli];
             volZone += mesh.V()[celli];
+            fuelZone += mesh.V()[celli]*rho[celli]*Z[celli];
         }
 
-        Info << "Total cylinder mass is : " << massZone << " kg" << endl;
-        Info << "Total cylinder volume is : " << volZone << " kg" << endl;
-        Info << "Total  fuel is : " << fvc::domainIntegrate(rho*Z).value() << " kg" << endl;
-
+        Info << nl << "Inside the zone called '" << zoneName << "':" << endl;
+        Info << "--> Total mass is : " << massZone << " kg" << endl;
+        Info << "--> Total volume is : " << volZone << " m3" << endl;
+        Info << "--> Total fuel is : " << fuelZone << " kg" << endl;  
     }
+    
+    
+    
+    // * * * *  Info on overall active domain
+    
+    scalar massTot = 0.0;
+    scalar volTot = 0.0;
+    scalar fuelTot = 0.0;
+
+    forAll(rho, celli)
+    {
+        massTot += mesh.V()[celli]*rho[celli];
+        volTot += mesh.V()[celli];
+        fuelTot += mesh.V()[celli]*rho[celli]*Z[celli];
+    }
+
+    Info << nl << "Inside the complete mesh volume:" << endl;
+    
+    Info << "--> Total mass is : " << massTot << " kg" << endl;
+    Info << "--> Total volume is : " << volTot << " m3" << endl;
+    Info << "--> Total fuel is : " << fuelTot << " kg" << endl;
+    Info << "--> Total fuel with 'domainIntegrate' is : " << fvc::domainIntegrate(rho*Z).value() << " kg" << endl;
+        
+    // * * * * *
     
     Info<< "End\n" << endl;
 
