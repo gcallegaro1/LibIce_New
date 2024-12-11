@@ -232,7 +232,6 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) 
             }
 
 
-
             reduce(foundCyclics, orOp<bool>());
 
             if(!foundCyclics)
@@ -261,6 +260,9 @@ Foam::scalar Foam::freePistonLinearGenerator::pistonPosition(const scalar time) 
                 pistonArea += pistonPatch.magSf()[facei]/volFrac;
                 pistonForce +=  pistonPatch.magSf()[facei] * p.boundaryField()[pistonPatchID][facei]/volFrac;
             }
+            
+            reduce(pistonArea, sumOp<scalar>());
+            reduce(pistonForce, sumOp<scalar>());
 
             Info << "Cylinder gas force = " << pistonForce << endl;
 
