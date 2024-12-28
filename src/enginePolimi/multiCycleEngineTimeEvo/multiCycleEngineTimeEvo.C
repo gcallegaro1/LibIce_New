@@ -2508,11 +2508,83 @@ void Foam::multiCycleEngineTimeEvo::setCurrCycleSimulationFeatures
 {
     Info << "--------------------------------" << endl;
     Info << tab << "Start updating simluation features of current cycle!" << nl << endl;
-        
+    
+    //- Create a backup of previous detected mesh names
+        DynamicList< DynamicList<word> > meshNamesMTBAK(meshNamesMT_);
+    
+    //- Create a backup of previously saved variables
+    //  which need to be written into dictionaries of all meshes
+    
+        //- 1) adjustTimeStep
+        DynamicList< DynamicList<bool> > adjustTimeStepMTBAK(adjustTimeStepMT_); 
+            
+        //- 2) maxCo
+        DynamicList< DynamicList<scalar> > maxCoMTBAK(maxCoMT_);
+            
+        //- 3) maxDeltaT
+        DynamicList< DynamicList<scalar> > maxDeltaTMTBAK(maxDeltaTMT_);
+            
+        //- 4) maxDi
+        DynamicList< DynamicList<scalar> > maxDiMTBAK(maxDiMT_);
+            
+        //- 5) multipleTimeSteps
+        DynamicList< DynamicList<bool> > multipleTimeStepsMTBAK(multipleTimeStepsMT_);
+            
+        //- 6) startTimes
+        DynamicList< DynamicList< DynamicList<scalar> > > startTimesForTimeStepsMTBAK(startTimesForTimeStepsMT_);
+            
+        //- 7) timeSteps
+        DynamicList< DynamicList< DynamicList<scalar> > > timeStepsMTBAK(timeStepsMT_);
+            
+        //- 8) writeIntervals
+        DynamicList< DynamicList< DynamicList<scalar> > > writeIntervalsForTimeStepsMTBAK(writeIntervalsForTimeStepsMT_);
+            
+        //- 9) timeStepList
+        DynamicList< DynamicList<bool> > timeStepListMTBAK(timeStepListMT_);
+            
+        //- 10) timeStepValues
+        DynamicList< DynamicList< DynamicList<scalar> > > timeStepValuesToWriteMTBAK(timeStepValuesToWriteMT_);
+            
+        //- 11) startTime
+        DynamicList< DynamicList<scalar> > startTimesMTBAK(startTimesMT_);
+                        
+        //- 12) endTime
+        DynamicList< DynamicList<scalar> > endTimesMTBAK(endTimesMT_);
+            
+        //- 13) writeInterval
+        DynamicList< DynamicList<scalar> > writeIntervalForAdjustMTBAK(writeIntervalForAdjustMT_);
+
+    
+    //- Check if variables that need to be written
+    //  needed to be compared to previously saved variables.
+    //  (e.g. At simulation start and when a new cycle
+    //  is started, no check is needed and all variables
+    //  need to be written)
+    bool checkDiff = false;
+    
+    label prevInitMeshTypes = multipleTimeStepsMT_.size();
+    
+    if
+    (
+        (prevInitMeshTypes > 0)
+        &&
+        (curCycle_ == curCycleNow)
+    )
+    {
+        Info << "Only modified variables will be written, as:" << nl
+             << "---> Current cycle has not changed: prevCycle = " << curCycle_ 
+             << " and curCycle = " << curCycleNow << nl
+             << "---> A previous initialization of meshes is available:"
+             << " prevInitializedMeshTypes = " << prevInitMeshTypes << nl << endl;
+                    
+        checkDiff = true;
+    }   
+    
+       
     //- Update curCycle identifiers
     updateCurCycleIdentifiers(curCycleNow);
     
-    //- Clena DynamicLists created in loop
+    //- Clean DynamicLists created in loop
     multipleTimeStepsMT_.clear();
     writeIntervalsForTimeStepsMT_.clear();
     timeStepListMT_.clear();
@@ -2757,6 +2829,53 @@ void Foam::multiCycleEngineTimeEvo::setCurrCycleSimulationFeatures
             
         //- Write all variables into dictionaries of all meshes of meshTypeI 
 
+        //--- Check if list of meshes of typeI is identical to previous detected one.
+        //    If not, rewrite everything.
+        
+        //--- a) Same length
+        label oldMeshNamesLength = meshNamesMTBAK[meshTypeI].size();
+        label newMeshNamesLength = meshNamesMT_[meshTypeI].size();
+        
+        if(newMeshNamesLength == oldMeshNamesLength)
+        {
+            //--- b) Same names
+            forAll(meshNamesMT_[meshTypeI], meshI)
+            {
+                word oldMeshName = meshNamesMTBAK[meshTypeI][meshI];
+                word newMeshName = meshNamesMT_[meshTypeI][meshI];
+        
+                if(newMeshName != oldMeshName)
+                {
+                    if(checkDiff)
+                    {
+                        Info << nl << "---> For meshes of type '" << meshTypePrefixI 
+                             << "' detected a mesh called '" << newMeshName << "' which is DIFFERENT from previous '" 
+                             << oldMeshName << "' name." << nl
+                             << tab << " All variables will be RE-WRITTEN inside all meshes dictionaries!" << nl << endl;
+                              
+                        checkDiff = false;
+                    }
+                    
+                    break;
+                }
+            }
+        }
+        else
+        {
+            if(checkDiff)
+            {                
+                Info << nl << "---> The n. of detected meshes of type '" << meshTypePrefixI 
+                     << "' is " << newMeshNamesLength << ", which is DIFFERENT from previous n." 
+                     << oldMeshNamesLength << " of meshes." << nl
+                     << tab << " All variables will be RE-WRITTEN inside all meshes dictionaries!" << nl << endl;
+                   
+                checkDiff = false;
+            }
+        }
+        
+        
+        
+        //--- Write
         forAll(meshNamesMT_[meshTypeI], meshI)
         {
             //- a) controlDict
@@ -2765,171 +2884,353 @@ void Foam::multiCycleEngineTimeEvo::setCurrCycleSimulationFeatures
             //- 1) adjustTimeStep
             fileName entryName = "adjustTimeStep";
             fileName newEntryVal = typeToWord(adjustTimeStepMT_[meshTypeI][meshI]);
+            bool writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(adjustTimeStepMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 2) maxCo
             entryName = "maxCo";
             newEntryVal = typeToWord(maxCoMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(maxCoMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 3) maxDeltaT
             entryName = "maxDeltaT";
             newEntryVal = typeToWord(maxDeltaTMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(maxDeltaTMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 4) maxDi
             entryName = "maxDi";
             newEntryVal = typeToWord(maxDiMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(maxDiMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 5) multipleTimeSteps
             entryName = "multipleTimeSteps";
             newEntryVal = typeToWord(multipleTimeStepsMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(multipleTimeStepsMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 6) startTimes
             entryName = "startTimes";
             newEntryVal = typeListToWord(startTimesForTimeStepsMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeListToWord(startTimesForTimeStepsMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 7) timeSteps
             entryName = "timeSteps";
             newEntryVal = typeListToWord(timeStepsMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeListToWord(timeStepsMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 8) writeIntervals
             entryName = "writeIntervals";
             newEntryVal = typeListToWord(writeIntervalsForTimeStepsMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeListToWord(writeIntervalsForTimeStepsMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 9) timeStepList
             entryName = "timeStepList";
             newEntryVal = typeToWord(timeStepListMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(timeStepListMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 10) timeStepValues
             entryName = "timeStepValues";
             newEntryVal = typeListToWord(timeStepValuesToWriteMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeListToWord(timeStepValuesToWriteMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 11) startTime
             entryName = "startTime";
             newEntryVal = typeToWord(startTimesMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(startTimesMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
                         
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
+                  
             //- 12) endTime
             entryName = "endTime";
             newEntryVal = typeToWord(endTimesMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(endTimesMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
             
             //- 13) writeInterval
             entryName = "writeInterval";
             newEntryVal = typeToWord(writeIntervalForAdjustMT_[meshTypeI][meshI]);
+            writeEntry = true;
             
-            setEntryToDict
-            (
-                fileToEdit,
-                entryName,
-                newEntryVal,
-                test,
-                debug
-            );
+            if(checkDiff)
+            {
+                fileName oldEntryVal = typeToWord(writeIntervalForAdjustMTBAK[meshTypeI][meshI]);
+                
+                if(newEntryVal == oldEntryVal)
+                {
+                    writeEntry = false;
+                }  
+            }
+                        
+            if(writeEntry)
+            {
+                setEntryToDict
+                (
+                    fileToEdit,
+                    entryName,
+                    newEntryVal,
+                    test,
+                    debug
+                );
+            }
         }
     }
     
@@ -2992,7 +3293,7 @@ void Foam::multiCycleEngineTimeEvo::setCurrCyclePostProcessingFeatures
     //- Update curCycle identifiers
     updateCurCycleIdentifiers(curCycleNow);
     
-    //- Clena DynamicLists created in loop
+    //- Clean DynamicLists created in loop
     multipleTimeStepsMT_.clear();
     writeIntervalsForTimeStepsMT_.clear();
     timeStepListMT_.clear();
