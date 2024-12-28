@@ -41,3 +41,12 @@ dimensionedScalar rScZ2 = 1.0 / ScZ2;
 #ifdef _directChemistryIntegration
 scalar stoichiometricMixtureFraction = readScalar(combustionProperties.lookup("stoichiometricMixtureFraction"));
 #endif
+
+
+//
+Switch includeSctIntoYEqn(false);
+
+if(combustionProperties.found("includeSctIntoYEqn"))
+{
+    includeSctIntoYEqn = Switch(combustionProperties.lookup("includeSctIntoYEqn"));
+}

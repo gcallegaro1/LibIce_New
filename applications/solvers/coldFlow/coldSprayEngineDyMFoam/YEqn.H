@@ -60,28 +60,58 @@ forAll(Y, i)
             
             //Info << "max " << Yi.name() <<  " PRE = " << max(Yii) << ", min " << Yi.name() << "  PRE = " << min(Yii) << ", mass = " << fvc::domainIntegrate(rho*Yii).value() << endl;
             
-            fvScalarMatrix YEqn
-            (
-                fvm::ddt(rho, Yi)
-              + mvConvection->fvmDiv(phi, Yi)
-              - fvm::laplacian(turbulence->muEff(), Yi)
-             ==
-                fvOptions(rho, Yi)
-                #ifdef _withSpray
-              +  parcels.SYi(i, Yi)
-                #endif
-            );
+            if(includeSctIntoYEqn)
+            {
+                fvScalarMatrix YEqn
+                (
+                    fvm::ddt(rho, Yi)
+                  + mvConvection->fvmDiv(phi, Yi)
+                  - fvm::laplacian((thermo.mu()+rSct * turbulence->mut()), Yi)
+                 ==
+                    fvOptions(rho, Yi)
+                    #ifdef _withSpray
+                  +  parcels.SYi(i, Yi)
+                    #endif
+                );
 
-            YEqn.relax();
+                YEqn.relax();
 
-            fvOptions.constrain(YEqn);
+                fvOptions.constrain(YEqn);
 
-            YEqn.solve("Yi");
+                YEqn.solve("Yi");
 
-            fvOptions.correct(Yi);
+                fvOptions.correct(Yi);
 
-            Yi.max(0.0);
-            Yt += Yi;
+                Yi.max(0.0);
+                Yt += Yi;
+            }
+            else
+            {
+                //- Maintained ONLY for consistency with previous simulations, but it should be
+                //  deprecated !!
+                fvScalarMatrix YEqn
+                (
+                    fvm::ddt(rho, Yi)
+                  + mvConvection->fvmDiv(phi, Yi)
+                  - fvm::laplacian(turbulence->muEff(), Yi)
+                 ==
+                    fvOptions(rho, Yi)
+                    #ifdef _withSpray
+                  +  parcels.SYi(i, Yi)
+                    #endif
+                );
+
+                YEqn.relax();
+
+                fvOptions.constrain(YEqn);
+
+                YEqn.solve("Yi");
+
+                fvOptions.correct(Yi);
+
+                Yi.max(0.0);
+                Yt += Yi;
+            }
 
             //Info << "max " << Yi.name() <<  " POST = " << max(Yii) << ", min " << Yi.name() << "  POST = " << min(Yii) << ", mass = " << fvc::domainIntegrate(rho*Yii).value() << endl;
 
