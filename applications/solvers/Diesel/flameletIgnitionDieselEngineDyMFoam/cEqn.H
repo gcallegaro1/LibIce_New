@@ -129,7 +129,7 @@
         cEqn.solve("Yi");
         
         Info << "post cEqn, max = " << max(c).value() << ", min = " << min(c).value() << endl;
-
+        /*
         fvScalarMatrix cForRREqn
         (
             fvm::ddt(rho, cForRR)
@@ -139,6 +139,7 @@
             pvS
         );
         cForRREqn.solve("c");
+        */
     }
 
 

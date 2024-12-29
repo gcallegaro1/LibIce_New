@@ -685,7 +685,7 @@ Foam::scalar Foam::ReactingCloud<CloudType>::vaporPenetration
 ) const
 {
 
-    Info << "Vapor penetration, 1" << endl;
+    //Info << "Vapor penetration, 1" << endl;
        
     typedef typename CloudType::kinematicCloudType kinematicCloudType;
 

@@ -47,7 +47,8 @@
 
 	Info << "normalizedC max after READ " << max(normalizedC).value() << endl;
 	Info << "normalizedC min after READ" << min(normalizedC).value() << endl;
-
+    
+    /*
 	volScalarField cForRR
 	(
 		IOobject
@@ -75,7 +76,7 @@
 		),
 		normalizedC
 	);
-
+    */
 
 	forAll(Y, i)
 	{

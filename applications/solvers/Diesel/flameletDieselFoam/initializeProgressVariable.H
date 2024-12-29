@@ -48,6 +48,7 @@
     Info << "normalizedC max after READ " << max(normalizedC).value() << endl;
     Info << "normalizedC min after READ" << min(normalizedC).value() << endl;
 
+    /*
     volScalarField cForRR
     (
         IOobject
@@ -75,7 +76,7 @@
         ),
         normalizedC
     );
-
+    */
 
     forAll(Y, i)
     {
@@ -83,6 +84,10 @@
     }
 
     Info << "PRE, max T = " << max(thermo.T()).value() << ", min T = " << min(thermo.T()).value() << endl;
+
+
+
+
 
     volScalarField tuCut
     (

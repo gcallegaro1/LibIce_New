@@ -257,7 +257,8 @@
         //    mesh.solver("c")
         );
         cEqn.solve("Yi");
-
+        
+        /*
         fvScalarMatrix cForRREqn
         (
             fvm::ddt(rho, cForRR)
@@ -274,7 +275,8 @@
        //     mesh.solver("c")
         );
         cForRREqn.solve("c");
-
+        */
+        
     }
     else if(whatToTabulate=="sensibleEnthalpy")
     {
@@ -300,7 +302,8 @@
             //pvS
         );
         cEqn.solve("Yi");
-
+        
+        /*
         fvScalarMatrix cForRREqn
         (
             fvm::ddt(rho, cForRR)
@@ -318,6 +321,7 @@
         );
 
         cForRREqn.solve("c");
+        */
     }
     else if(whatToTabulate=="h298")
     {
@@ -379,7 +383,8 @@
         );
         cEqn.solve("Yi");
         Info << "post cEqn, max = " << max(c).value() << ", min = " << min(c).value() << endl;
-
+        
+        /*
         fvScalarMatrix cForRREqn
         (
             fvm::ddt(rho, cForRR)
@@ -389,6 +394,7 @@
           //  pvS
         );
         cForRREqn.solve("c");
+        */
     }
 
 

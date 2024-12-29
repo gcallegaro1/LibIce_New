@@ -51,7 +51,8 @@
 
     //Info << "c0, max = " << max(c0).value() << ", c0 min = " << min(c0) << endl;
 
-
+    
+    /*
     Info << "Computing normalizedCForRR, internalField" << endl;
 
     forAll(rho, celli)
@@ -132,7 +133,7 @@
         cForRR.correctBoundaryConditions();
 
     }
-
+    */
 
     Info << "Computing normalizedC, internalField" << endl;
 

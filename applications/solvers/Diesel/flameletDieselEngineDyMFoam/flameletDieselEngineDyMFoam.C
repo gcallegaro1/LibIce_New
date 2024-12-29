@@ -339,11 +339,7 @@ int main(int argc, char *argv[])
         }
         dieselSoot->calculate();
 
-        Info << "computeNOx" << endl;
-
         #include "computeNOx.H"
-
-        Info << "compute NOx post" << endl;
         #include "computeNOxFromLibrary.H"
 
         meshFlux = fvc::interpolate(rho) * fvc::meshPhi(rho, U);

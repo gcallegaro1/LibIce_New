@@ -1,6 +1,6 @@
 {
 
-
+    /*
     Info << "Entering h equation" << endl;
 
     forAll(Y, ns)
@@ -9,7 +9,8 @@
     }
 
     Info << "PRE solve h, max = " << max(h.internalField()).value() << ", min h = " << min(h.internalField()).value() << endl;
-
+    */
+    
     //volScalarField alphaEff = thermophysicalTransport->alphaEff();
     //alphaEff.correctBoundaryConditions(); 
 

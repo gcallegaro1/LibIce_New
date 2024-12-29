@@ -1,4 +1,5 @@
-
+    
+    /*
     Info << "Y = " << Y[0].size() << ", Youtput = " << Youtput[0].size()
             << ", Z = " << Z.size() << ", segZ2 = " << segZ2.size()
             << ", c = " << c.size() << ", segC2 = " << segC2.size()
@@ -6,7 +7,8 @@
             << ", Chi = " << Chi.size() << ", Tu = " << Tu.size()
             << ", p = " << p.size() << endl;
 
-
+    */
+    
     //volScalarField cCut = c;
 
     forAll(tuCut, celli)
@@ -21,7 +23,7 @@
     volScalarField& pCut = tpCut.ref();
 
 
-    Info << "Computing cMax" << endl;
+    //Info << "Computing cMax" << endl;
     cMax = flamelets->cMax
     (
         runTime.deltaTValue(),
@@ -35,7 +37,7 @@
         ShSource
     );
 
-    Info << "Computing c0" << endl;
+    //Info << "Computing c0" << endl;
     c0 = flamelets->c0
     (
         runTime.deltaTValue(),
@@ -51,7 +53,8 @@
 
     //Info << "c0, max = " << max(c0).value() << ", c0 min = " << min(c0) << endl;
 
-
+    
+    /*
     Info << "Computing normalizedCForRR, internalField" << endl;
 
     forAll(rho, celli)
@@ -76,7 +79,7 @@
 
     Info << "Computing normalizedCForRR, boundaryField" << endl;
     volScalarField::Boundary& normalizedCForRRBoundary = normalizedCForRR.boundaryFieldRef();
-
+    
     forAll(cForRR.boundaryField(), patchi)
     {
         forAll(cForRR.boundaryField()[patchi], facei)
@@ -132,16 +135,11 @@
         cForRR.correctBoundaryConditions();
 
     }
-
+    */
+    
 
     Info << "Computing normalizedC, internalField" << endl;
 
-/*
-    forAll(c, celli)
-    {
-        c[celli] = min(c[celli], cMax[celli]-c0[celli]);
-    }
-*/
 
     //Info << "Computing normalizedC, internalField" << endl;
     forAll(c, celli)
@@ -266,7 +264,7 @@
         p
     );
     
-    Info << "Updating composition end" << endl;
+    //Info << "Updating composition end" << endl;
     
     {
 

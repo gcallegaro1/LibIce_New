@@ -99,7 +99,7 @@
             zeroGradientFvPatchScalarField::typeName
         );
         
-        Info << "post evapForHu, 1" << endl;
+        //Info << "post evapForHu, 1" << endl;
         
         volScalarField::Internal STotE = parcels.STotEnthalpy()();
         
@@ -108,7 +108,7 @@
             evapForHu[celli] = rho[celli]/rhou[celli] * STotE[celli] + (rho[celli]/rhou[celli] * DpDt[celli]);
         }
 
-        Info << "post evapForHu, 2" << endl;
+        //Info << "post evapForHu, 2" << endl;
                 
 //        alphaTu == alphaEffTurb;
                                 
@@ -127,7 +127,7 @@
 //        }
         
 
-        Info << "pre eqn" << endl;
+        //Info << "pre eqn" << endl;
                         
         fvScalarMatrix huEqn
         (
@@ -139,7 +139,7 @@
           evapForHu
         );
 
-        Info << "post eqn" << endl;
+        //Info << "post eqn" << endl;
         huEqn.solve();
         Info << "post hu: max = " << max(hu).value() << ", min = " << min(hu).value() << endl;
 
