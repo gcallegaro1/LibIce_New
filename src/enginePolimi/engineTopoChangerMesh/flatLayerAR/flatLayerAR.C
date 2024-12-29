@@ -196,7 +196,10 @@ Foam::flatLayerAR::flatLayerAR
     offSet_(readScalar(engTime().engineDict().lookup("offSet"))),
     pistonPosition_(-GREAT),
     virtualPistonPosition_(-GREAT),
-    deckHeight_(GREAT)
+    deckHeight_(GREAT),
+    clearanceDeformation_(engTime().engineDict().lookupOrDefault("clearanceDeformation", false)),
+    minClearance_(engTime().engineDict().lookupOrDefault("minClearance", 0.0))
+    
 {
     if(addZonesAndMods)
     {

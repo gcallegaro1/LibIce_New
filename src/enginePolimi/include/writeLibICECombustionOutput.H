@@ -150,13 +150,24 @@ v1Work = gSum(mesh.V())*nSectors;
     curWork += pdV;
     curAhrrWork=(gammaAhrr*pdV+Vdp)/(gammaAhrr-1.0)/runTime.deltaTValue();
     cumAhrrWork += curAhrrWork*runTime.deltaTValue();
+    
+    scalar totCylMoles = 0.0;
+    
+    forAll(Y, i)
+    {
+        totCylMoles += fvc::domainIntegrate(rho*Y[i]).value()/gasProperties[i].W();
+    }
+    
+    scalar cylW = fvc::domainIntegrate(rho).value() / totCylMoles  ;
+    
+
 
     if(Pstream::master() || !Pstream::parRun())
     {
         #ifdef _isEngineSolver
-            cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  curAhrrWork/(runTime.rpm().value()*6.0) << "\t" << cumAhrrWork << endl;
+            cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  curAhrrWork/(runTime.rpm().value()*6.0) << "\t" << cumAhrrWork << "\t" << cylW << endl;
         #else
-            cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  0 << "\t" << cumAhrrWork << endl;
+            cylWork << runTime.timeName() << "\t" << curWork << "\t" << curAhrrWork << "\t" <<  0 << "\t" << cumAhrrWork << "\t" << cylW << endl;
         #endif
     }
 }

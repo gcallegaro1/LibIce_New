@@ -78,7 +78,13 @@ class flatLayerAR
 
         //- deckHeight
         scalar deckHeight_;
-
+        
+        //- deform with clearance
+        Switch clearanceDeformation_;
+        
+        //- min clearance
+        scalar minClearance_;
+        
     // Private Member Functions
 
         //- Disallow default bitwise copy construct
@@ -173,6 +179,7 @@ public:
         {
             return deckHeight_;
         }
+        
 
 
         const simpleEnginePiston& piston() const
@@ -183,7 +190,15 @@ public:
         //- Return true for mesh deformation mode
         bool deformation() const
         {    
-
+    
+            if(clearanceDeformation_)
+            {
+                if((deckHeight() - pistonPosition()) < minClearance_)
+                {
+                    return true;
+                }
+            }        
+            
             if ( isA<crankConRod>(engTime()) )
             {
             

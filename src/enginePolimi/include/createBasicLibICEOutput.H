@@ -207,3 +207,9 @@ Switch writeFullCylinderData(true);
 
 bool firstWriteBasicLibICEOutput = true;
 
+scalar volAtSimulationStart = nSectors*gSum(mesh.V());
+
+
+
+
+

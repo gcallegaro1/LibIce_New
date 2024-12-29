@@ -235,7 +235,8 @@ if(!firstTimeStep)
 
     if(procToWrite)
     {
-        ahrrOut << runTime.timeName() << "\t" << ahrr1 << "\t" << ahrr2 << "\t" << ahrr3 << "\t" << ahrr4 << endl;
+        ahrrOut << runTime.timeName() << "\t" << ahrr1 << "\t" << ahrr2 << "\t" << ahrr3 << "\t" << ahrr4 
+        << "\t" << kMean << "\t" << cpMean << endl;
     }
 }
 

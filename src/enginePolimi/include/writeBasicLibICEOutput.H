@@ -118,6 +118,22 @@
     scalar totFuel = fvc::domainIntegrate(rho*Z).value();
     scalar totVol = gSum(mesh.V()) ;
 
+    scalar clearanceDist = 0;
+    
+    label pistonPatchID = mesh.boundaryMesh().findPatchID("piston");
+    label headPatchID = mesh.boundaryMesh().findPatchID("cylinderHead");
+    
+    if((pistonPatchID > -1) && (headPatchID > -1))
+    {
+        scalar pistonZMax = max(mesh.boundary()[pistonPatchID].patch().localPoints()).z(); 
+        scalar headZMin = min(mesh.boundary()[headPatchID].patch().localPoints()).z(); 
+        reduce(pistonZMax, maxOp<scalar>());
+        reduce(headZMin, minOp<scalar>());
+        clearanceDist = (headZMin - pistonZMax);    
+    }
+   
+    
+
     if(Pstream::master())
     {
         massBalOut << runTime.timeName();
@@ -130,6 +146,9 @@
 
         cylVolOut << runTime.timeName();
         cylVolOut << tab << totVol*nSectors;
+        cylVolOut << tab << totVol*nSectors/volAtSimulationStart;
+        cylVolOut << tab << 1.0/(totVol*nSectors/volAtSimulationStart);
+        cylVolOut << tab << clearanceDist;
         cylVolOut << endl;
 
         CoNumOut << runTime.timeName();
