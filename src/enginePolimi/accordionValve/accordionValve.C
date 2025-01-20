@@ -147,7 +147,7 @@ Foam::accordionValve::accordionValve
         (
 //            mesh.time().path()/mesh.time().constant()/
             mesh.time().path()/mesh.time().caseConstant()/
-            word(dict.lookup("liftProfileFile"))
+            string(dict.lookup("liftProfileFile"))
         )()
     ),
     liftProfileStart_(min(liftProfile_.x())),
