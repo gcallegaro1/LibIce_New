@@ -84,15 +84,69 @@
         )
     );
 
+	Switch multiHoleSpray
+    (
+        chemistryProperties.lookupOrDefault
+        (
+            "multiHoleSpray",
+            false
+        )
+    );
+    
+    if(multiHoleSpray)
+    {
+        Info << "Multi-hole spray option is ON" << endl;
+    }
+
+    labelList parentNozzles(0);
+
+    PtrList<labelList> childNozzles(0);
+
+	if(multiHoleSpray)
+	{
+		parentNozzles = labelList(chemistryProperties.lookup("parentNozzles"));
+
+		childNozzles.setSize(parentNozzles.size());
+
+		forAll(parentNozzles, pi)
+		{
+			word parentNozzleName = "nozzle" + Foam::name(parentNozzles[pi]) + "ChildNozzles";
+
+			childNozzles.set
+			(
+				pi,
+				new labelList(chemistryProperties.lookup(parentNozzleName))
+			);
+		}
+
+	}
+
+
     if(sum(nFlameletsPerInjector) != nFlamelets)
     {
         FatalErrorIn("The sum of number of flamelets per injector does not match the total number of flamelets") << abort(FatalError);
     }
 
-    if(nFlameletsPerInjector.size() != parcels.injectors().size())
-    {
-        FatalErrorIn("The size of nFlameletsPerInjector does not match the total number of available injectors") << abort(FatalError);
-    }
+	if(!multiHoleSpray)
+	{
+		if(nFlameletsPerInjector.size() != parcels.injectors().size())
+		{
+			FatalErrorIn("The size of nFlameletsPerInjector does not match the total number of available injectors") << abort(FatalError);
+		}
+	}
+	else
+	{
+		label nTotalHoles = parentNozzles.size();
+		forAll(childNozzles, ci)
+		{
+			nTotalHoles += childNozzles[ci].size();
+		}
+
+		if(nTotalHoles != parcels.injectors().size())
+		{
+			FatalErrorIn("The estimated number of holes does not match the total number of available injectors") << abort(FatalError);
+		}
+	}
 
     scalar cFuel
     (
@@ -160,7 +214,7 @@
         (cFuel + hFuel/4.0 - oFuel/2.0) * 32.0 * (1.0 + .766/.233) // O2 + N2 in air
         /
         (cFuel*12.0 + hFuel + oFuel*16.0 + nFuel*14.0);
-    
+
     if(oFuel == 0 && nFuel == 0)
     {
         Info << "Fuel is C" << cFuel << "H" << hFuel << endl;
@@ -181,7 +235,7 @@
         Info << "Fuel is C" << cFuel << "H" << hFuel << "O" << oFuel << "N" << nFuel << endl;
         Info << "Stoichiometric air/fuel ratio is = " << stoichiometricMassAirFuelRatio << endl;
     }
-    
+
 
 
 /*
@@ -574,7 +628,7 @@
 
     }
 
-    
+
     /*
 
     wordList rhozBoundaryTypes(Z.boundaryField().size());

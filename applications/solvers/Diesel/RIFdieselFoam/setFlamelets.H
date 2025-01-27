@@ -3,7 +3,6 @@ Info << "Setting flamelets" << endl;
 
 Info << "Current flamelet index is = " << curFlameletIndex << endl;
 
-//scalar totFuelI = fvc::domainIntegrate(rho*Z*If[curFlameletIndex]).value();
 scalar totFuelI = fvc::domainIntegrate(rho*Fi[curFlameletIndex]).value();
 
 if(twoDSpray)
@@ -55,105 +54,224 @@ while(!foundInjector)
 
 }
 
-curInjector = flameletInjectorAddressing[curFlameletIndex];
-
-Info << "Current injector used is " << curInjector << endl;
 
 label nPastFlamelets = 0;
+label curFlameletInjector = 0;
 
-for(label kk = 0; kk < curInjector; kk++)
+if(!multiHoleSpray)
 {
-    nPastFlamelets += nFlameletsPerInjector[kk];
+	curInjector = flameletInjectorAddressing[curFlameletIndex];
+
+	Info << "Current injector used is " << curInjector << endl;
+
+	for(label kk = 0; kk < curInjector; kk++)
+	{
+		nPastFlamelets += nFlameletsPerInjector[kk];
+	}
+
+	curFlameletInjector = curFlameletIndex - nPastFlamelets;
+
+	Info << "Local flamelet index is " << curFlameletInjector << endl;
+}
+else
+{
+	curInjector = flameletInjectorAddressing[parentNozzles[curFlameletIndex]];
+
+	for(label kk = 0; kk < curParentHole; kk++)
+	{
+		nPastFlamelets += nFlameletsPerInjector[kk];
+	}
+
+	curFlameletInjector = curFlameletIndex - nPastFlamelets;
+
 }
 
-label curFlameletInjector = curFlameletIndex - nPastFlamelets;
+scalar injMass = 0;
 
-Info << "Local flamelet index is " << curFlameletInjector << endl;
-
-scalar injMass = parcels.injectors()[curInjector].massTotal();
-
-bool newInjector = false;
-
-Info << "Total Fuel in current flamelet = " << totFuelI << ", total mass in the flamelet = " << flameletMass[curFlameletIndex] << endl;
-
-
-if(totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999)
+if(!multiHoleSpray)
 {
-    curFlameletInjector++;
-    if(curFlameletInjector >= nFlameletsPerInjector[curInjector])
+    injMass = parcels.injectors()[curInjector].massTotal();
+}
+else
+{
+    injMass = parcels.injectors()[parentNozzles[curParentHole]].massTotal();
+    forAll(childNozzles[curParentHole], ci)
     {
-        newInjector = true;
+        injMass += parcels.injectors()[childNozzles[curParentHole][ci]].massTotal();
     }
 }
 
-bool tryNewFlamelet = false;
-if(totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999)
-{
-    tryNewFlamelet = true;
-}
-
-label newInjectorIndex = curInjector + 1;
-
-if(newInjector)
-{
-    Info << "searching for new injector when creating the new flamelet, curInjector = " << newInjectorIndex << endl;
-    if(newInjectorIndex < parcels.injectors().size())
-    {
-        if(!(runTime.value() >= parcels.injectors()[newInjectorIndex].timeStart()))
-        {
-            tryNewFlamelet = false;
-            Info    << "Flamelet not created, SOI is at = " << runTime.timeToUserTime(parcels.injectors()[curFlameletInjector].timeStart())
-                    << ", current time = " << runTime.timeToUserTime(runTime.value()) << " s" << endl;
-        }
-    }
-    else
-    {
-        tryNewFlamelet = false;
-        Info << "Flamelet not created, maximum number of injections reached" << endl;
-    }
-}
-
-bool newFlamelet = false;
-
+if(!multiHoleSpray)
 {
 
-    if
-    (
-        tryNewFlamelet
-//        totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999
-    )
-    {
-//      add a new flamelet
-        curFlameletIndex++;
+	bool newInjector = false;
 
-        Info << "Adding a new flamelet, current flamelet index is " << curFlameletIndex  << ", nFlamelets = " << nFlamelets << endl;
-        newFlamelet = true;
+	Info << "Total Fuel in current flamelet = " << totFuelI << ", total mass in the flamelet = " << flameletMass[curFlameletIndex] << endl;
 
-        if(curFlameletIndex < nFlamelets)
-        {
+	if(totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999)
+	{
+		curFlameletInjector++;
+		if(curFlameletInjector >= nFlameletsPerInjector[curInjector])
+		{
+			newInjector = true;
+		}
+	}
 
-            // clone only flamelets belonging to the same injection event
+	bool tryNewFlamelet = false;
+	if(totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999)
+	{
+		tryNewFlamelet = true;
+	}
 
-            if(cloneFlamelet[curFlameletIndex])
-            {
-                Info << "Cloning flamelet " << curFlameletIndex << endl;
-                flamelets[curFlameletIndex]().cloneFlamelet(flamelets[curFlameletIndex-1]);
-                clonedFlamelet[curFlameletIndex] = true;
-                Info << "Flamelet " << curFlameletIndex  << " cloned" << endl;
-            }
+	label newInjectorIndex = curInjector + 1;
 
-        }
-        else
-        {
-            Info << "Maximum number of flamelets reached, no more flamelets added" << endl;
-            curFlameletIndex--;
-        }
+	if(newInjector)
+	{
+		Info << "searching for new injector when creating the new flamelet, curInjector = " << newInjectorIndex << endl;
+		if(newInjectorIndex < parcels.injectors().size())
+		{
+			if(!(runTime.value() >= parcels.injectors()[newInjectorIndex].timeStart()))
+			{
+				tryNewFlamelet = false;
+				Info    << "Flamelet not created, SOI is at = " << runTime.timeToUserTime(parcels.injectors()[curFlameletInjector].timeStart())
+						<< ", current time = " << runTime.timeToUserTime(runTime.value()) << " s" << endl;
+			}
+		}
+		else
+		{
+			tryNewFlamelet = false;
+			Info << "Flamelet not created, maximum number of injections reached" << endl;
+		}
+	}
 
-    }
+	bool newFlamelet = false;
+
+	{
+
+		if
+		(
+			tryNewFlamelet
+	//        totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999
+		)
+		{
+	//      add a new flamelet
+			curFlameletIndex++;
+
+			Info << "Adding a new flamelet, current flamelet index is " << curFlameletIndex  << ", nFlamelets = " << nFlamelets << endl;
+			newFlamelet = true;
+
+			if(curFlameletIndex < nFlamelets)
+			{
+
+				// clone only flamelets belonging to the same injection event
+
+				if(cloneFlamelet[curFlameletIndex])
+				{
+					Info << "Cloning flamelet " << curFlameletIndex << endl;
+					flamelets[curFlameletIndex]().cloneFlamelet(flamelets[curFlameletIndex-1]);
+					clonedFlamelet[curFlameletIndex] = true;
+					Info << "Flamelet " << curFlameletIndex  << " cloned" << endl;
+				}
+
+			}
+			else
+			{
+				Info << "Maximum number of flamelets reached, no more flamelets added" << endl;
+				curFlameletIndex--;
+			}
+
+		}
+	}
+
+	Info << "setting flamelets END" << endl;
+
 }
+else
+{
 
-Info << "setting flamelets END" << endl;
+	bool newInjector = false;
 
+	Info << "Total Fuel in current flamelet = " << totFuelI << ", total mass in the flamelet = " << flameletMass[curFlameletIndex] << endl;
+
+	if(totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999)
+	{
+		curFlameletInjector++;
+		if(curFlameletInjector >= nFlameletsPerInjector[curInjector])
+		{
+			newInjector = true;
+		}
+	}
+
+	bool tryNewFlamelet = false;
+	if(totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999)
+	{
+		tryNewFlamelet = true;
+	}
+
+	label newInjectorIndex = curParentHole + 1;
+
+	if(newInjector)
+	{
+		Info << "searching for new injector when creating the new flamelet, curInjector = " << newInjectorIndex << endl;
+		if(newInjectorIndex < parentNozzles.size())
+		{
+			if(!(runTime.value() >= parcels.injectors()[parentNozzles[newInjectorIndex]].timeStart()))
+			{
+				tryNewFlamelet = false;
+				Info    << "Flamelet not created, SOI is at = "
+						<< runTime.timeToUserTime(parcels.injectors()[parentNozzles[curFlameletInjector]].timeStart())
+						<< ", current time = " << runTime.timeToUserTime(runTime.value()) << " s" << endl;
+			}
+		}
+		else
+		{
+			tryNewFlamelet = false;
+			Info << "Flamelet not created, maximum number of injections reached" << endl;
+		}
+	}
+
+	bool newFlamelet = false;
+
+	{
+
+		if
+		(
+			tryNewFlamelet
+	//        totFuelI/(flameletMass[curFlameletIndex]+SMALL) > .999
+		)
+		{
+	//      add a new flamelet
+			curFlameletIndex++;
+
+			Info << "Adding a new flamelet, current flamelet index is " << curFlameletIndex  << ", nFlamelets = " << nFlamelets << endl;
+			newFlamelet = true;
+
+			if(curFlameletIndex < nFlamelets)
+			{
+
+				// clone only flamelets belonging to the same injection event
+
+				if(cloneFlamelet[curFlameletIndex])
+				{
+					Info << "Cloning flamelet " << curFlameletIndex << endl;
+					flamelets[curFlameletIndex]().cloneFlamelet(flamelets[curFlameletIndex-1]);
+					clonedFlamelet[curFlameletIndex] = true;
+					Info << "Flamelet " << curFlameletIndex  << " cloned" << endl;
+				}
+
+			}
+			else
+			{
+				Info << "Maximum number of flamelets reached, no more flamelets added" << endl;
+				curFlameletIndex--;
+			}
+
+		}
+	}
+
+	Info << "setting flamelets - multi-hole - END" << endl;
+
+}
 
 Info << "Flamelet summary" << endl;
 

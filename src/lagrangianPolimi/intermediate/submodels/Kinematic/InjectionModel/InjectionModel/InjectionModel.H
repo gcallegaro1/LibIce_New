@@ -405,6 +405,11 @@ public:
             {
                 return vector::zero;
             }
+            
+            virtual label nHoles() const
+            {
+                return 1;
+            }
 
         // I-O
 

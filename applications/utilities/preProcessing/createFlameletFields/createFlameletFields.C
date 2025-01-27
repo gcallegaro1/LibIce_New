@@ -84,11 +84,19 @@ int main(int argc, char *argv[])
         chemistryProperties.add("nFlamelets", nFlamelets);
 
         chemistryProperties.remove("nFlameletsPerInjector");
-//        chemistryProperties.add("nFlameletsPerInjector", nFlameletsPerInjector);
+
         chemistryProperties.remove("nFlameletsFuel2");
 
-        chemistryProperties.regIOobject::write();
+        Switch multiHoleSpray(flameletControlDict.lookupOrDefault("multiHoleSpray",false));
+        if(multiHoleSpray)
+        {
+            chemistryProperties.add("multiHoleSpray", "true");
+        }
 
+
+        chemistryProperties.regIOobject::write();        
+        
+        // check for multi hole sprays
 
         string flameletsPerInjector;
         flameletsPerInjector += "nFlameletsPerInjector ";
@@ -103,8 +111,77 @@ int main(int argc, char *argv[])
         Info << flameletsPerInjector << endl;
 
         string command = "sed -i '/nFlamelets/ a " + flameletsPerInjector + " ' " + args.path() + "/constant/chemistryProperties";
+        
         Info << "Command 1 = " << command << endl;
-        system(command);
+        
+        system(command);        
+        
+        if(multiHoleSpray)
+        {
+
+            labelList parentNozzles = flameletControlDict.lookup("parentNozzles");
+            string parentNozzleString;
+            parentNozzleString += "'(";
+            for(label kk = 0; kk < parentNozzles.size(); kk++)
+            {
+                parentNozzleString += Foam::name(parentNozzles[kk]);
+                parentNozzleString += " ";
+            }
+            parentNozzleString += ")'";
+            //parentNozzleString += ")";
+            Info << parentNozzleString << endl;
+
+            string foamDictionaryParent = "foamDictionary "; 
+            foamDictionaryParent += (args.path() + "/constant/chemistryProperties");
+            foamDictionaryParent += " -entry ";
+            foamDictionaryParent += " parentNozzles -set ";
+            foamDictionaryParent += parentNozzleString;
+           
+            Info << "foamDictionaryParent = " << foamDictionaryParent << endl;
+            system(foamDictionaryParent);
+
+
+		    forAll(parentNozzles, pi)
+		    {
+			    word parentNozzleName = "nozzle" + Foam::name(parentNozzles[pi]) + "ChildNozzles";
+                
+                labelList childNozzleLabels = flameletControlDict.lookup(parentNozzleName);
+                                
+                string childNozzleString;
+                childNozzleString += "'(";
+                for(label kk = 0; kk < childNozzleLabels.size(); kk++)
+                {
+                    childNozzleString += Foam::name(childNozzleLabels[kk]);
+                    childNozzleString += " ";
+                }
+                childNozzleString += ")'";
+
+                Info << childNozzleString << endl;
+
+
+                string foamDictionaryChild = "foamDictionary "; 
+                foamDictionaryChild += (args.path() + "/constant/chemistryProperties");
+                foamDictionaryChild += " -entry ";
+                foamDictionaryChild += parentNozzleName;
+                foamDictionaryChild += " -set ";
+                foamDictionaryChild += childNozzleString;
+               
+                Info << "foamDictionaryChild = " << foamDictionaryChild << endl;
+                system(foamDictionaryChild);
+
+
+
+		    }
+              
+        }
+        
+
+        
+        /*
+        chemistryProperties.remove("nFlameletsPerInjector");
+        chemistryProperties.add("nFlameletsPerInjector", nFlameletsPerInjector);
+        */
+        
         
         if(dualFuel)
         {
@@ -336,6 +413,8 @@ int main(int argc, char *argv[])
     );
 
     cNp.write();
+
+
 
     Info<< "\n end\n";
 
