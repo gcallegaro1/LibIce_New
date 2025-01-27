@@ -18,10 +18,10 @@ const scalar exhaustMinLift = readScalar(engineGeometryDict.lookup("exhaustValve
 
 //- Load intake/exhaust valves lift laws
 
-fileName intakeLiftFileName(args.rootPath()+"/"+args.caseName()+"/constant/intakeValveLift");
+fileName intakeLiftFileName(args.rootPath()+"/"+args.caseName()+"/constant/liftProfiles/"+intakeValveLiftProfileName);
 IFstream intakeLifts(intakeLiftFileName);
 
-fileName exhaustLiftFileName(args.rootPath()+"/"+args.caseName()+"/constant/exhaustValveLift");
+fileName exhaustLiftFileName(args.rootPath()+"/"+args.caseName()+"/constant/liftProfiles/"+exhaustValveLiftProfileName);
 IFstream exhaustLifts(exhaustLiftFileName);
 
 if (!intakeLifts.good())
@@ -40,7 +40,7 @@ if (!exhaustLifts.good())
 
 graph liftProfileIntake
 (
-    "intakeValveLift",
+    intakeValveLiftProfileName,
     "theta",
     "lift",
     intakeLifts
@@ -48,7 +48,7 @@ graph liftProfileIntake
 
 graph liftProfileExhaust
 (
-    "exhaustValveLift",
+    exhaustValveLiftProfileName,
     "theta",
     "lift",
     exhaustLifts

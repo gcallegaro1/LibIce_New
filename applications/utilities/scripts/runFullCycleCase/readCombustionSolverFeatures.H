@@ -123,6 +123,8 @@ if(combustionEnabled)
     scalar  IVO = 0;
     scalar  IVC = 0;
 
+    word exhaustValveLiftProfileName(engineControlDict.lookupOrDefault<word>("exhaustValveLiftProfileName", "exhaustValveLift"));
+    word intakeValveLiftProfileName(engineControlDict.lookupOrDefault<word>("intakeValveLiftProfileName", "intakeValveLift"));
     Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClose",false)); //REMOVE ASAP!!
     
     if(calcValvesOpenClose)

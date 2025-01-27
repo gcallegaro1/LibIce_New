@@ -17,3 +17,7 @@ Switch calcInjectionStartEnd(engineControlDict.lookupOrDefault("calcInjectionSta
 //              Only injector inlet patch can be opened and meshes at SOI adn EOI will be
 //              anyway generated.
 Switch injectorMeshes(engineCycles.engineDict().lookupOrDefault("injectorMeshes",false));
+
+
+//- What is the name of the INJECTOR lift profile on which SOI and EOI need to be calculated?
+word injectorLiftProfileName(engineControlDict.lookupOrDefault<word>("injectorLiftProfileName", "injectorLift"));

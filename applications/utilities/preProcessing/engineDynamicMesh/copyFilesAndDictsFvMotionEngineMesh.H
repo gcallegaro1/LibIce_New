@@ -31,27 +31,25 @@ else
 
 //- --> Clean "constant" folder
 cmd = "mv "+caseConstantFolder+"/engineGeometry ";
-cmd += caseConstantFolder+"/exhaustValveLift ";
 cmd += caseConstantFolder+"/fvOptions ";
 cmd += caseConstantFolder+"/include ";
-cmd += caseConstantFolder+"/intakeValveLift ";
-if(gasInjection)
-{
-    cmd += caseConstantFolder+"/injectorLift* ";
-}
+cmd += caseConstantFolder+"/liftProfiles ";
+cmd += caseConstantFolder+"/pistonFeaturesDict ";
+cmd += caseConstantFolder+"/portFeaturesDict ";
+cmd += caseConstantFolder+"/refinementFeaturesDict ";
+cmd += caseConstantFolder+"/valveFeaturesDict ";
 cmd += caseName;
 systemc(cmd);
 cmd = "rm -rf "+caseConstantFolder+"/*";
 systemc(cmd);
 cmd = "mv "+caseName+"/engineGeometry ";
-cmd += caseName+"/exhaustValveLift ";
 cmd += caseName+"/fvOptions ";
 cmd += caseName+"/include ";
-cmd += caseName+"/intakeValveLift ";
-if(gasInjection)
-{
-    cmd += caseName+"/injectorLift* ";
-}
+cmd += caseName+"/liftProfiles ";
+cmd += caseName+"/pistonFeaturesDict ";
+cmd += caseName+"/portFeaturesDict ";
+cmd += caseName+"/refinementFeaturesDict ";
+cmd += caseName+"/valveFeaturesDict ";
 cmd += caseConstantFolder;
 systemc(cmd);
 
@@ -96,12 +94,16 @@ systemc(cmd);
 
 
 
-// * * Prepare files and dict for "createEngineSTL" (STL generation)
+
+// * * Prepare files and dict for STL generation
 
 //- --> Create triSurface subfolder
 cmd = "mkdir "+caseConstantFolder+"/triSurface";   
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
+
+
+/* //<------- DEPRECATED entries - TO BE REMOVED!!
 
 //- --> Create the link to the raw STL file, which needs to be moved
 cmd = "ln -sf ../../../../constant/triSurface/"+currPhaseSTLName+" ";
@@ -124,6 +126,7 @@ cmd += " "+caseSystemFolder+"/createEngineSTLDict";
 Info << "cmd = " << cmd << endl;
 systemc(cmd);
 
+*///<------- DEPRECATED entries - TO BE REMOVED!!
 
 
 
@@ -280,6 +283,7 @@ else
 
 
 
+/* //<------- DEPRECATED entries - TO BE REMOVED!!
 
 // * * Modfiy engineControlDict to create STL at imposed crankAngle (ONLY for mesh tests)
 
@@ -323,10 +327,8 @@ if(meshTest)
     tempCreateEngineSTLDict.add("crankAngles",angleString);
 
     tempCreateEngineSTLDict.regIOobject::write();
-    /*
-    OFstream engineSTLDictStream(args.rootPath()+"/"+args.caseName()+"/"+caseSystemFolder+"/include/createEngineSTLDict_"+currPhaseName+"_temp");
-    tempCreateEngineSTLDict.writeData(engineSTLDictStream);
-    */
+    //OFstream engineSTLDictStream(args.rootPath()+"/"+args.caseName()+"/"+caseSystemFolder+"/include/createEngineSTLDict_"+currPhaseName+"_temp");
+    //tempCreateEngineSTLDict.writeData(engineSTLDictStream);
 
     cmd = "mv 0/createEngineSTLDict_meshTest";
     cmd += " "+caseSystemFolder;
@@ -338,4 +340,5 @@ if(meshTest)
     systemc(cmd);
 }
 
+*///<------- DEPRECATED entries - TO BE REMOVED!!
 

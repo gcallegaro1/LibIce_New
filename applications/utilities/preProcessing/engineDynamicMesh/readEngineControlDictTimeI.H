@@ -117,13 +117,12 @@ if(userEndTimeForClosedIntakeMesh > 0)
 
 // * * Mesh diffusivity approaches * * //
 
-//- Defined available mesh diffusivity approaches
-wordList diffusionNames(2);
-diffusionNames[0] = "uniform";
-diffusionNames[1] = "inversePD";
-
-//- List of user-defined diffusion types to test
-List<word> readUserMeshDiffList(engineControlDict.lookup< List<word> >("meshDiffApproaches"));
+//- User-defined "default" diffusion type
+//  and list of additional user-defined diffusion types
+//  to test, in case on non-satisfactory mesh duration.
+word readUserMeshDiff = "none";
+DynamicList<word> readUserAddMeshDiffNames(0);
+DynamicList<scalar> readUserAddMeshDiffLimits(0);
 
 if
 (
@@ -132,42 +131,116 @@ if
     testMeshMotion
 )
 {
-    Info<< tab << "---> Reading user-defined methodologies for testing mesh diffusion" << endl;
-    
-    label totalUserDefDiff = readUserMeshDiffList.size();
+    //- Define location of all dictonaries for mesh diffusion
+    string dynamicMeshDictsPath = "constant/dynamicDict";
 
-    if(totalUserDefDiff > 0)
+
+    //- Read the user-defined "default" diffusion type
+    readUserMeshDiff = engineControlDict.lookup<word>("meshDiffApproach"); 
+    
+    Info<< tab << "---> Read the following methodology for testing mesh diffusion: '" << readUserMeshDiff << "'" << endl;
+    
+    //--- Handle not defined dictionaries for each engine phase
+    DynamicList<word> missingMeshDiffDicts(0);
+    
+    for(label phaseI = INTAKE; phaseI <= COMPRESSION; phaseI++)
     {
-        forAll(readUserMeshDiffList, di)
+        //- Define the dictionary name for the engine phaseI 
+        enginePhase enginePhaseI = static_cast<enginePhase>(phaseI);
+        word enginePhaseNameI = word(enginePhaseName[enginePhaseI]);
+                
+        string dynamicMeshDictNameI = "dynamicMeshDict_" + readUserMeshDiff + "_" + enginePhaseNameI;
+        string dynamicMeshDictFileI = dynamicMeshDictsPath+"/"+dynamicMeshDictNameI;
+        
+        //- Check if the file dictionary exists
+        bool dynamicMeshDictExists(false);         
+        dynamicMeshDictExists = fileExist(dynamicMeshDictFileI, verbose);
+
+        if(!dynamicMeshDictExists)
         {
-            word userDefDiffI = readUserMeshDiffList[di];
-            bool wrongName = true;
+            missingMeshDiffDicts.append(dynamicMeshDictNameI);
+        }
+    }
+    
+    if(missingMeshDiffDicts.size() > 0)
+    {
+        FatalErrorIn("engineDynamicMesh/readEngineControlDictTimeI.H") << endl
+            << "For the user-specified 'meshDiffApproach' called '" 
+            << readUserMeshDiff << "' the following dictionaries '"
+            << missingMeshDiffDicts << "' are not available inside folder '"
+            << dynamicMeshDictsPath << "'." << endl
+            << "Please provide each missing dictionary!" << endl
+            << exit(FatalError);
+    }
+    
+    
+    //- Read the additional user-defined diffusion types and when they need to be tested 
+    List< Tuple2< word,scalar > > userDefMeshDiffs(engineControlDict.lookup< List< Tuple2< word,scalar > > >("additionalMeshDiffApproaches"));
+    
+    forAll(userDefMeshDiffs, valI)
+    {
+        word meshDiffNameI = userDefMeshDiffs[valI].first();        
+        scalar limitI = userDefMeshDiffs[valI].second(); 
+        
+        limitI = engineCycles.roundScalar(limitI,1,debug);
+        
+        
+        //--- Store dictionary names and mesh duration limits
+        //    for each additional user-defined diffusion type
+        readUserAddMeshDiffNames.append(meshDiffNameI);
+        readUserAddMeshDiffLimits.append(limitI);
+        
+        
+        
+        //--- Handle not defined dictionaries for each engine phase
+        DynamicList<word> missingMeshDiffDicts(0);
+        
+        for(label phaseI = INTAKE; phaseI <= COMPRESSION; phaseI++)
+        {
+            //- Define the dictionary name for the engine phaseI 
+            enginePhase enginePhaseI = static_cast<enginePhase>(phaseI);
+            word enginePhaseNameI = word(enginePhaseName[enginePhaseI]);
             
-            forAll(diffusionNames, nameI)
+            string dynamicMeshDictNameI = "dynamicMeshDict_" + meshDiffNameI + "_" + enginePhaseNameI;
+            string dynamicMeshDictFileI = dynamicMeshDictsPath+"/"+dynamicMeshDictNameI;
+            
+            //- Check if the file dictionary exists
+            bool dynamicMeshDictExists(false);         
+            dynamicMeshDictExists = fileExist(dynamicMeshDictFileI, verbose);
+
+            if(!dynamicMeshDictExists)
             {
-                word diffNameI = diffusionNames[nameI];
-                if(userDefDiffI == diffNameI)
-                {
-                    wrongName = false;
-                    break;
-                }
+                missingMeshDiffDicts.append(dynamicMeshDictNameI);
             }
-            
-            if(wrongName)
-            {
-                FatalErrorIn("engineDynamicMesh/readEngineControlDictTimeI.H") << endl
-                << "User-specified diffusion name '" << userDefDiffI << "' is not handled by the routine!" << endl
-                << "Please specify one among the followings: " << diffusionNames << endl
+        }
+        
+        if(missingMeshDiffDicts.size() > 0)
+        {
+            FatalErrorIn("engineDynamicMesh/readEngineControlDictTimeI.H") << endl
+                << "For the user-specified 'additionalMeshDiffApproaches' called '" 
+                << meshDiffNameI << "' the following dictionaries '"
+                << missingMeshDiffDicts << "' are not available inside folder '"
+                << dynamicMeshDictsPath << "'." << endl
+                << "Please provide each missing dictionary!" << endl
                 << exit(FatalError);
-            }
+        }
+    }
+    
+    
+    if(readUserAddMeshDiffNames.size() > 0)
+    {
+        Info<< tab << "---> Read the following additional methodologies for testing mesh diffusion:" << endl;
+        
+        forAll(readUserAddMeshDiffNames, diffI)
+        {
+            Info << tab << tab << " '" << readUserAddMeshDiffNames[diffI] 
+                 << "', which will be tested if mesh duration is < "
+                 << readUserAddMeshDiffLimits[diffI] << " [CAD]" << endl;
         }
     }
     else
     {
-        FatalErrorIn("engineDynamicMesh/readEngineControlDictTimeI.H") << endl
-                << "Not specified any mesh diffusivity approach!" << endl
-                << "Please specify one among the followings: " << diffusionNames << endl
-                << exit(FatalError);
+        Info<< tab << "---> No additional methodologies are read for testing mesh diffusion" << endl;
     }
 }
 

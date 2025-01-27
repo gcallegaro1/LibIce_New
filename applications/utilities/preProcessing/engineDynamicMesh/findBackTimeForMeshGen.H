@@ -79,7 +79,12 @@ if(iTimeNew < (minCALimitCurrPhase+tol))
 //- Get list of meshes already created between iTimeNew and iTimeOld
 //  and store validity range of last mesh before iTimeNew.
 
-DynamicList<word> meshesToDelete(0); 
+//- Define list of meshes to delete, starting from mesh at iTimeOld
+DynamicList<word> meshesToDelete(0);
+DynamicList<scalar> meshesToDeleteStartTime(0);
+
+meshesToDelete.append(caseName);
+meshesToDeleteStartTime.append(iTime);
 
 //- Start time of previous mesh with respect to iTimeNew
 scalar prevMeshTimeStart = -1;
@@ -105,10 +110,78 @@ scalar prevMeshTimeEnd = -1;
             if(lastMeshTimeVal > iTimeNew)
             {
                 //- Store mesh name to delete afterwards
-                meshesToDelete.append(lastMeshName);                                       
+                string lastMeshNamePath = pathForPrevMesh+lastMeshName;
+                meshesToDelete.append(lastMeshNamePath);
+                meshesToDeleteStartTime.append(lastMeshTimeVal);
             }
             else
             {
+                //- Handle the case when lastMeshTimeVal == iTimeNew:
+                //  the backTimeInterval must be modified otherwise
+                //  same final invalid mesh will be achieved!
+                if
+                (
+                    (lastMeshTimeVal < (iTimeNew+tol))
+                    &&
+                    (lastMeshTimeVal > (iTimeNew-tol))
+                )
+                {
+                    //- Limit iTimeNew to iTimeNew + minBackInt
+                    iTimeNew = iTimeNew + minBackInt;
+                    iTimeNew = roundScalar(iTimeNew,1,debug);
+    
+                    //- Set iTimeNew in between previous iTimeNew + minBackInt
+                    //  and the max mesh duration at iTimeNew (namely, prevMeshMaxDuration)
+                                        
+                    scalar newBackTimeInt = iTime-iTimeNew;
+                    
+                    Info << "    ---> WARNING: backTimeInterval limited to " << newBackTimeInt
+                     << " [CAD] to avoid generating a mesh again at " << lastMeshTimeVal << " [CAD]" << endl;
+                     
+                    //- Check if new iTime is equal to a previously detected mesh to delete.
+                    //  If yes, raise an error.
+                    forAll(meshesToDeleteStartTime, meshI)
+                    {
+                        scalar startTimeMeshI = meshesToDeleteStartTime[meshI];
+                        
+                        if
+                        (
+                            (iTimeNew < (startTimeMeshI+tol))
+                            &&
+                            (iTimeNew > (startTimeMeshI-tol))
+                        )
+                        {                            
+                            FatalErrorIn("engineDynamicMesh.C")
+                                << "Failed attempt in generating a mesh back-in-time, because also at " 
+                                << iTimeNew << " [CAD] already exist a mesh!" << nl
+                                << "Hence the mesh duration at "
+                                << lastMeshTimeVal << " is too short (only " << minBackInt << " [CAD])!" << nl
+                                << "    --> Suggested to IMPROVE MESH DICTIONARIES and RE-CREATE the MESH at Crank Angle = " << lastMeshTimeVal << " [CAD]" << nl << nl
+                                << exit(FatalError);
+                        }
+                        
+                    }
+                     
+                    
+                    //- Check if 
+                    scalar halvedLastMeshDuration = prevMeshMaxDuration - lastMeshTimeVal;
+                    halvedLastMeshDuration /= 2.0;
+                    halvedLastMeshDuration = roundScalar(halvedLastMeshDuration,1,debug);
+                    
+                    if(halvedLastMeshDuration > minBackInt)
+                    {
+                        scalar timeShift = halvedLastMeshDuration - minBackInt;
+                        
+                        iTimeNew = iTimeNew + timeShift;
+                        iTimeNew = roundScalar(iTimeNew,1,debug);
+                        
+                        newBackTimeInt = iTime-iTimeNew;
+                    }
+                    
+                    Info << "    ---> ACTUAL backTimeInterval used = " << newBackTimeInt << " [CAD]" << endl;
+                    Info << "    ---> NEW mesh will be created at = " << iTimeNew << " [CAD]" << endl;
+                }
+
                 //- Found previous mesh to iTimeNew!
                 break;
             }

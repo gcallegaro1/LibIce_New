@@ -15,6 +15,11 @@ ignition/ignitionIO.C
 ignition/ignitionSite.C
 ignition/ignitionSiteIO.C
 
+engineSTLChanger/engineValveSTL/engineValveSTL.C
+engineSTLChanger/crankConRodPistonSTL/crankConRodPistonSTL.C
+engineSTLChanger/enginePortSTL/enginePortSTL.C
+engineSTLChanger/engineSTLChanger/engineSTLChanger.C
+
 engineValve/engineValve.C
 accordionValve/accordionValve.C
 

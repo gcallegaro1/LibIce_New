@@ -7,6 +7,7 @@ bool topoSetTest  = args.optionFound("topoSetTest");
 bool changeDictCreatePatchTest  = args.optionFound("changeDictCreatePatchTest");
 bool testMeshMotion  = args.optionFound("testMeshMotion");
 bool createBafflesTest  = args.optionFound("createBafflesTest");
+bool verbose  = args.optionFound("verbose");
 
 
 //- Variables for "meshTest" with option "testMeshMotion"

@@ -297,10 +297,15 @@ int main(int argc, char *argv[])
         #include "handleAlreadyExistingCase.H"
 
         Info<< "--------------------------------" << endl;
-        Info << "    Creating case " << caseName << endl;
+        Info<< tab << "Creating case " << caseName << endl;
         
         //- Define phase and STL names
-        #include "definePhaseSTLNames.H"
+        //#include "definePhaseSTLNames.H" //<------- DEPRECATED entry - TO BE REMOVED!!
+        
+        //- Define phase name
+        string currPhaseName = word(enginePhaseName[currentPhase]);
+        Info<< "--------------------------------" << endl;
+        Info<< tab << "Current phase name: " << currPhaseName << endl;
         
         //- Copy files and dicts necessary for the desired mesh generation
         switch(currDynamicMesh)

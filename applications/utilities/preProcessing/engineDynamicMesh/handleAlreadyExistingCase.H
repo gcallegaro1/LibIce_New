@@ -4,12 +4,19 @@
 //     If yes:
 //     -) normal operation: clean it!
 //     -) meshTest operation: check if has the moved STL file. 
-//                            If yes, clean up but keep createEngineSTLDict_meshTest and STL
+//                            If yes, clean up but keep the STL
 
 bool caseDirExists = dirExist(caseName);
-bool STLFileExists(false);
 
+
+//- Variables for the engine STL file
+bool STLFileExists(false);
 word oldSTLFileName = caseConstantFolder+"/triSurface/geometry.stl";
+
+
+//- Detect all previously generated STL files for mesh refinement
+DynamicList<word> oldSTLMeshRefFileNameList(0);
+
                 
 if(caseDirExists)
 {
@@ -19,11 +26,12 @@ if(caseDirExists)
     if(meshTest)
     {
         //- Check if "geometry.stl" file exists
-        STLFileExists = fileExist(oldSTLFileName);
+        STLFileExists = fileExist(oldSTLFileName, verbose);
         
         if(STLFileExists)
         {
-            Info<< "---> Backup of 'crankAngle_XXX.stl', 'geometry.stl' and 'createEngineSTLDict_meshTest'" << endl;
+            //Info<< "---> Backup of 'crankAngle_XXX.stl', 'geometry.stl' and 'createEngineSTLDict_meshTest'" << endl; //<------- DEPRECATED entries - TO BE REMOVED!!
+            Info<< "---> Backup of 'crankAngle_XXX.stl' and 'geometry.stl'" << endl;
             
             cmd = "mkdir "+caseName+"Backup ";
             cmd += caseName+"Backup/constant ";
@@ -42,11 +50,61 @@ if(caseDirExists)
             Info << "cmd = " << cmd << endl;
             systemc(cmd);
             
+            /* //<------- DEPRECATED entries - TO BE REMOVED!!
             cmd = "mv "+caseSystemFolder+"/createEngineSTLDict_meshTest ";
             cmd += caseName+"Backup/system";
             Info << "cmd = " << cmd << endl;
             systemc(cmd);
+            *///<------- DEPRECATED entries - TO BE REMOVED!!
+        
+        
+        
+            //- Check for previously generated STL files for mesh refinement
+            //  ONLY if the engineSTL file is already available
+            DynamicList<word> detectedSTLFilesNames(0);
+            word pathForSTLFiles = caseConstantFolder+"/triSurface/";
+
+            bool debug = false; //REMOVE when embedded as terminal entry to the utility
+            bool writeOnlyCommands = false; //REMOVE when embedded as terminal entry to the utility 
+             
+            #include "readSTLFiles.H"
+            
+            //- Store all file names except:
+            //  -) "geometry.stl"
+            //  -) "crankAngle_"+angle+".stl"
+            forAll(detectedSTLFilesNames, fileI)
+            {
+                word STLNameI = detectedSTLFilesNames[fileI];
+                
+                if
+                (
+                    (STLNameI != "geometry.stl")
+                    &&
+                    (STLNameI != "crankAngle_"+angle+".stl")
+                )
+                {
+                    oldSTLMeshRefFileNameList.append(STLNameI);
+                }
+            }
+            
+            if(oldSTLMeshRefFileNameList.size() > 0)
+            {
+                Info<< "---> Backup of the following STL files for mesh refinement: " 
+                    << oldSTLMeshRefFileNameList << endl;
+            }
+
+            //- Backup of detected STL files for mesh refinement
+            forAll(oldSTLMeshRefFileNameList, fileI)
+            {
+                word STLNameI = oldSTLMeshRefFileNameList[fileI];
+                
+                cmd = "mv "+caseConstantFolder+"/triSurface/"+STLNameI+" ";
+                cmd += caseName+"Backup/constant/triSurface";
+                Info << "cmd = " << cmd << endl;
+                systemc(cmd);
+            }
         }
+        
     }
     
     Info<< "---> Removing directory " << caseName << endl;

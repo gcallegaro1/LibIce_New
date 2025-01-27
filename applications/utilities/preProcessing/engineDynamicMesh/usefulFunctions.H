@@ -67,12 +67,18 @@ bool identicalFiles(word filePathA, word filePathB, word basicFolderPath, bool f
 
 
 
-bool fileExist(string fileName)
+bool fileExist
+(   
+    string fileName,
+    bool verbose=true
+)
 {   
     struct stat   buffer;
     
-    //Info << "fileName = " << fileName << endl;
-    Info << "fileName str = " << fileName.c_str() << endl;
+    if(verbose)
+    {
+        Info << "fileName str = " << fileName.c_str() << endl;
+    }
     
     return (stat (fileName.c_str(), &buffer) == 0);
 }

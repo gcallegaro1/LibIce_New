@@ -22,7 +22,7 @@ multiCycleEngineTimeEvo engineCycles
 fileName FCInfoFileName(args.rootPath()+"/"+args.caseName()+"/fullCycleInfo.txt");
 
 bool FCInfoFileExists(false); 
-FCInfoFileExists = fileExist(FCInfoFileName);
+FCInfoFileExists = fileExist(FCInfoFileName, false);
 
 if(!FCInfoFileExists)
 {
@@ -37,6 +37,20 @@ if(!FCInfoFileExists)
 
 //- What is the folder name of the initial "default" case?
 word initialCase = engineControlDict.lookup("initialCase");
+
+
+//- What is the STL name of the engine with:
+//  a) piston at TDC
+//  b) valves at minimum lift?
+word engineSTLName(engineControlDict.lookupOrDefault<word>("engineSTLName", "engineSTL"));
+
+
+//- What is the name of the EXHAUST valve lift profile on which the engine phases need to be calculated?
+word exhaustValveLiftProfileName(engineControlDict.lookupOrDefault<word>("exhaustValveLiftProfileName", "exhaustValveLift"));
+
+
+//- What is the name of the INTAKE valve lift profile on which the engine phases need to be calculated?
+word intakeValveLiftProfileName(engineControlDict.lookupOrDefault<word>("intakeValveLiftProfileName", "intakeValveLift"));
 
 
 //- Do you want to calculate EVO,EVC,IVO,IVC from valvesLift laws?

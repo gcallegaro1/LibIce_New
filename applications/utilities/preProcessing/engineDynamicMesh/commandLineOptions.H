@@ -73,3 +73,9 @@ argList::addBoolOption
     "(available only under 'meshTest' mode with ports)"
 );
 
+argList::addBoolOption
+(
+    "verbose",
+    "print additional outputs"
+);
+

@@ -15,7 +15,7 @@ const scalar injectorMinLift = readScalar(engineGeometryDict.lookup("injectorMin
 
 //- Load injection lift profile
 
-fileName injectorLiftFileName(args.rootPath()+"/"+args.caseName()+"/constant/injectorLift");
+fileName injectorLiftFileName(args.rootPath()+"/"+args.caseName()+"/constant/liftProfiles/"+injectorLiftProfileName);
 IFstream injectorLifts(injectorLiftFileName);
 
 if (!injectorLifts.good())
@@ -27,7 +27,7 @@ if (!injectorLifts.good())
 
 graph liftProfileInjector
 (
-    "injectorLift",
+    injectorLiftProfileName,
     "theta",
     "lift",
     injectorLifts

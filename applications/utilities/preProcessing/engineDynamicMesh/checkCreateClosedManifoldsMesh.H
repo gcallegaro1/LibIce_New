@@ -123,8 +123,8 @@ if(totalClosedManifolds > 0)
             Info << "---> Check if " << closedManifoldsMeshNames[meshI] << " needs to be remeshed" << endl;
             
             word fileNewPath = pathForSnappyDicts+lastSnappyDictForClosedManI;
-            word fileOldPath = lastClosedManifoldsMeshNames[meshI]+"/system/snappyHexMeshDict";
-            word basicFolderPath = lastClosedManifoldsMeshNames[meshI];  
+            word fileOldPath = globalMeshPrefix+"/"+lastClosedManifoldsMeshNames[meshI]+"/system/snappyHexMeshDict";
+            word basicFolderPath = globalMeshPrefix+"/"+lastClosedManifoldsMeshNames[meshI];  
 
             bool identicalDicts = identicalFiles(fileNewPath, fileOldPath, basicFolderPath, true);
             
