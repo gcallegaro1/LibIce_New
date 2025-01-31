@@ -188,7 +188,7 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
             forAllConstIter(Cloud<passiveParticle>, sourceParcels, iter)
             {
                 bool foundCell = false;
-
+                
                 // Assume that cell from read parcel is the correct one...
                 if (iter().cell() >= 0)
                 {
@@ -198,7 +198,6 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                     // Particle probably in one of the targetcells. Try
                     // all by tracking from their cell centre to the parcel
                     // position.
-
                     forAll(targetCells, i)
                     {
                         // Track from its cellcentre to position to make sure.
@@ -213,10 +212,11 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                                 1
                             )
                         );
+
                         passiveParticle& newP = newPtr();
-
-                        newP.track(iter().position() - newP.position(), 0);
-
+                       
+                        newP.track(iter().position() - newP.position(), 0);                        
+                        
                         if (!newP.onFace())
                         {
                             // Hit position.
@@ -227,7 +227,7 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                         }
                     }
                 }
-
+                
                 if (!foundCell)
                 {
                     // Store for closer analysis
