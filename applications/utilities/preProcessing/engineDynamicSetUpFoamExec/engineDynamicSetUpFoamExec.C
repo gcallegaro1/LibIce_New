@@ -298,6 +298,7 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * //
     
     word ofVersionForSnappyHexMesh(engineControlDict.lookup("OFVersionForSnappyHexMesh"));
+    string ofPrefixForSnappyHexMesh(engineControlDict.lookupOrDefault<string>("OFPrefixForSnappyHexMesh", "none"));
 
     Switch hostFile(engineControlDict.lookupOrDefault("useHostFile",false));
 

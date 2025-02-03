@@ -15,6 +15,11 @@ Info<< tab << "---> Creating the mesh" << endl;
 //- Run snappyHexMesh
 cmd = "foamExec -version "+ofVersionForSnappyHexMesh;
 
+if(!(ofPrefixForSnappyHexMesh == "none"))
+{
+    cmd += " -prefix "+ofPrefixForSnappyHexMesh;
+}
+
 if(np > 1)
 {
     cmd += " mpirun -x LD_LIBRARY_PATH -x PATH -x MPI_BUFFER_SIZE -x WM_PROJECT_INST_DIR -x WM_PROJECT_DIR -x WM_PROJECT_VERSION -x FOAM_ETC";

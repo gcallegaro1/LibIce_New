@@ -61,6 +61,10 @@ Switch calcValvesOpenClose(engineControlDict.lookupOrDefault("calcValvesOpenClos
 word ofVersionForSnappyHexMesh(engineControlDict.lookup("OFVersionForSnappyHexMesh"));
 
 
+//- Alternative installation prefix for OpenFOAM version for running snappyHexMesh
+string ofPrefixForSnappyHexMesh(engineControlDict.lookupOrDefault<string>("OFPrefixForSnappyHexMesh", "none"));
+
+
 //- Do you need to use an hostFile?
 Switch hostFile(engineControlDict.lookupOrDefault("useHostFile",false));
 
