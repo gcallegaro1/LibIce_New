@@ -13,6 +13,16 @@ int systemc(const std::string& command, bool funcDebug=false, bool writeOnly = f
     int res = -1;
 
     res = system(command);
+    
+    //- Check if error in command. If yes, stop the process.
+    label foundCommandError = res;
+    if(foundCommandError != 0)
+    {
+        FatalErrorIn("engineDynamicMesh/usefulFunctions.H") << endl
+                << "Error, process aborted at "
+                << command << " command." << endl
+                << exit(FatalError);
+    }
 
     return res;
 }

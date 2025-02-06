@@ -22,6 +22,13 @@ if(meshTest)
 }
 else
 {
+    //- --> Remove all initial fields before creating initial mesh
+    //      to avoid errors in case patches are not found.
+    cmd = "rm -rf "+caseName+"/0/*";
+    Info << "cmd = " << cmd << endl;
+    systemc(cmd);
+
+    //- --> Rename "0" folder to angleTime
     cmd = "mv "+caseName+"/0 "+caseName+"/"+angleTime;
     Info << "cmd = " << cmd << endl;
     systemc(cmd);

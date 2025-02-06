@@ -126,13 +126,13 @@ forAll(userDefDiffusionNames, di)
             //Copy sets inside constant/polyMesh directory
             cmd = "cp -r " + caseName + "/" + Foam::name(angleFound) + "/polyMesh/sets " + caseName + "/constant/polyMesh" ;
             Info << "cmd = " << cmd << endl;
-            systemc(cmd);
-            
-            //Copy the cellMotionU
-            cmd = "cp init/0/cellMotionU " + caseName + "/" + Foam::name(iTime);
-            Info << "cmd = " << cmd << endl;
-            systemc(cmd);
+            systemc(cmd);   
         }
+        
+        //Copy the cellMotionU
+        cmd = "cp init/0/cellMotionU " + caseName + "/" + Foam::name(iTime);
+        Info << "cmd = " << cmd << endl;
+        systemc(cmd);
         
         //Copy the dynamicMeshDict for mesh motion
         cmd = "cp constant/dynamicDict/dynamicMeshDict_" + userDefDiffusionNames[di] + "_" +word(enginePhaseName[currentPhase])+" ";
