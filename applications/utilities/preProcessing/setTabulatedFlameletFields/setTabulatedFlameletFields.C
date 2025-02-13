@@ -73,8 +73,6 @@ Description
 
 #include "scalarDissipationRate.H"
 
-#include "premixedChemicalEquilibriumflameletLibrary.H"
-
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -220,19 +218,7 @@ int main(int argc, char *argv[])
         {
             eqvr = readScalar(IStringStream(args.options()["phi"])());
 
-            scalar stoichAFRatio;
-            // Can be imporved changing all flameletCombustionLibrary consistently
-            if (isA<premixedChemicalEquilibriumflameletLibrary>(*flamelets))
-            {
-                const premixedChemicalEquilibriumflameletLibrary& flam = dynamic_cast<premixedChemicalEquilibriumflameletLibrary&>(*flamelets);
-                stoichAFRatio = flam.alphaSt();
-            }
-            else
-            {
-                // NOTE: keeping for compatibility, but this is correct only without EGR. 
-                // Here I assume that the stoichiometricMixtureFraction of the tabulation is computed at 0% EGR
-                stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
-            }
+            scalar stoichAFRatio = flamelets->alphaSt();
             // Actual AFR
             scalar alpha{stoichAFRatio/::max(eqvr, SMALL)};
 

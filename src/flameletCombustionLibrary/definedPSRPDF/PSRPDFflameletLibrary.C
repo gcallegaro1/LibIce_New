@@ -486,7 +486,6 @@ void Foam::PSRPDFflameletLibrary::updateComposition
 
         forAll(Z.boundaryField()[patchi], facei)
         {
-
             scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1);
             scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
             scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);

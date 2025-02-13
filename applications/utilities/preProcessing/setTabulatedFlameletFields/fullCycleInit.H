@@ -21,20 +21,7 @@ volScalarField Eqvr
     zeroGradientFvPatchScalarField::typeName
 );
 
-scalar stoichAFRatio;
-// Can be imporved changing all flameletCombustionLibrary consistently
-if (isA<premixedChemicalEquilibriumflameletLibrary>(*flamelets))
-{
-    const premixedChemicalEquilibriumflameletLibrary& flam = dynamic_cast<premixedChemicalEquilibriumflameletLibrary&>(*flamelets);
-    stoichAFRatio = flam.alphaSt();
-}
-else
-{
-    // NOTE: keeping for compatibility, but this is correct only without EGR. 
-    // Here I assume that the stoichiometricMixtureFraction of the tabulation is computed at 0% EGR
-    stoichAFRatio = 1.0 / (flamelets->stoichiometricMixtureFraction()) - 1.0;
-}
-
+scalar stoichAFRatio = flamelets->alphaSt();
 Info << "Stoichiometric AF ratio = " << stoichAFRatio << endl;
 
 volScalarField actualAFRatio

@@ -377,7 +377,7 @@ public:
     {
         return scalarField(0);
     }
-
+    
     virtual scalar stoichiometricMixtureFraction() const = 0;
     
     virtual scalar stoichiometricMixtureFraction1() const = 0;
@@ -389,6 +389,13 @@ public:
         return dict_;
     }
 
+    inline scalar alphaSt() const
+    {
+        // NOTE: keeping for compatibility, but this is correct only without EGR. 
+        // Here I assume that the stoichiometricMixtureFraction of the tabulation is computed at 0% EGR
+        // In Derived class this should be redefined loading alphaSt from table properties
+        return 1.0 / (stoichiometricMixtureFraction()) - 1.0;
+    } 
 };
 
 

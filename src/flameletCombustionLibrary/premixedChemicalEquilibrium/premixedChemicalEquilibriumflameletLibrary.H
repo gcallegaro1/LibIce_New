@@ -38,7 +38,8 @@ SourceFiles
 #ifndef premixedChemicalEquilibriumflameletLibrary_H
 #define premixedChemicalEquilibriumflameletLibrary_H
 
-#include "flameletCombustionLibrary.H"
+#include "phiEgrBasedFlameletsFlameletLibrary.H"
+#include "tabulation.H"
 #include "scalarIOList.H"
 #include "IFstream.H"
 #include "flameletCombustionLibraryFunctions.H"
@@ -53,174 +54,36 @@ namespace Foam
 
 class premixedChemicalEquilibriumflameletLibrary
 :
-    public flameletCombustionLibrary
+    public phiEgrBasedFlameletsFlameletLibrary, tabulation
 {
 
+public:
+    enum tableVariables {pressure, temperature, equivalenceRatio, egr, progressVariable};
+    static const wordList variables_;
+
+    static const word c0Name_; // Name of the c0 field
+    static const word cMaxName_; // Name of the cMax field
 private:
 
-        enum tableVariables {pressure, temperature, equivalenceRatio, egr, progressVariable, tableEnd_};
+        wordList species_; // Species
+        scalarField speciesW_; // Molar mass of species
+    
+        Switch useChemicalEquilibrium_; // Use chemical equilibrium or adiabatic flame temperature
 
-        static const label nDimensions_;
+        wordList tableFieldsEq_; // Fields for equilibrium
+        wordList tableFieldsAdf_; // Fields for adiabatic flame temperature
 
-        fileName masterDir_;
-        fileName tableName_;
-        fileName libraryPath_;
+        mutable bool updatedSpeciesAddressing_; // Flag to check if the species addressing has been updated
+        mutable labelList speciesToY_; // Addressing of species mass fractions
 
-        // The time of the table
-        Time tableTime_;
-
-        IFstream settingsFile_;
-        dictionary settingsDict_;
-
-        wordList species_;
-        wordList outputSpecies_;
-        scalarField speciesW_;
-        scalarField outputSpeciesW_;
-
-        scalarField egrInterval_;
-        scalarField phiInterval_;
-        scalarField tInterval_;
-        scalarField pInterval_;
-        scalarField cInterval_;
-
-        label nEgrIntervals_;
-        label nPhiIntervals_;
-        label nTIntervals_;
-        label nPIntervals_;
-        label nCIntervals_;
-
-        scalar pvMin_;
-        scalar pvMax_;
-
-        scalar egrMin_;
-        scalar egrMax_;
-
-        scalar phiMin_;
-        scalar phiMax_;
-
-        scalar TMin_;
-        scalar TMax_;
-
-        scalar pMin_;
-        scalar pMax_;
-
-        Switch useChemicalEquilibrium_;
-
-        word egrFieldName_;         //- Name of the EGR field
-
-        scalar alphaSt_;
-        scalar equivMaxForLibrary_;
-        scalar equivMinForLibrary_;
-
-        volScalarField* const alphaPtr_;
-        volScalarField* const phiPtr_;
-        volScalarField* const ZstPtr_;
-        volScalarField* const egrStarPtr_;
-
-        PtrList<scalarIOList> tableDataEq_;
-        PtrList<scalarIOList> tableDataAdf_;
-
-        scalarIOList c0_;
-        scalarIOList cMax_;
-
-        PtrList<scalarField> dataIntervals_;
-
-        mutable bool updatedSpeciesAddressing_;
-        mutable labelList speciesToY_;
-
-        scalar cThreshold_;
+        scalar cThreshold_; // Threshold for the progress variable to use equilibrium or adiabatic flame temperature
 
         //- Construct as copy (not implemented)
         premixedChemicalEquilibriumflameletLibrary(const premixedChemicalEquilibriumflameletLibrary&);
 
         void operator=(const premixedChemicalEquilibriumflameletLibrary&);
 
-        scalar multiLinearInterpolation
-        (
-            label icPrev,
-            label icNext,
-            label iegrPrev,
-            label iegrNext,
-            label iphiPrev,
-            label iphiNext,
-            label ituPrev,
-            label ituNext,
-            label ipPrev,
-            label ipNext,
-            scalar p,
-            scalar T,
-            scalar phi,
-            scalar egr,
-            scalar c,
-            const scalarIOList& dataField
-        ) const;
-
-        scalarField multiLinearInterpolation
-        (
-            label icPrev,
-            label icNext,
-            label iegrPrev,
-            label iegrNext,
-            label iphiPrev,
-            label iphiNext,
-            label ituPrev,
-            label ituNext,
-            label ipPrev,
-            label ipNext,
-            scalar p,
-            scalar T,
-            scalar phi,
-            scalar egr,
-            scalar c,
-            const PtrList<scalarIOList>& dataFields
-        ) const;
-
-        const std::tuple<scalarList,List<labelList>> computeWeightsAndNodes
-        (
-            const labelList& lowerLims,
-            const labelList& higherLims,
-            const scalarList& queryPoint
-        ) const;
-
-        inline label getTableFullIndex
-        (
-            label pIndex,
-            label tIndex,
-            label phiIndex,
-            label egrIndex,
-            label cIndex
-        ) const
-        {
-            label fullI = cIndex + nCIntervals_*(egrIndex + nEgrIntervals_*(phiIndex + nPhiIntervals_*(tIndex + nTIntervals_*(pIndex))));
-            return fullI;
-        }
-
-
-        inline label getTableFullIndex
-        (
-            labelList index
-        ) const
-        {
-            // TODO: full extension to n-dimensionality
-            labelList nIntervals(nDimensions_);
-            nIntervals[tableVariables::pressure] = nPIntervals_;
-            nIntervals[tableVariables::temperature] = nTIntervals_;
-            nIntervals[tableVariables::equivalenceRatio] = nPhiIntervals_;
-            nIntervals[tableVariables::egr] = nEgrIntervals_;
-            nIntervals[tableVariables::progressVariable] = nCIntervals_;
-            
-            // Backwards looping over variables
-            label fullI = 0;    // THIS MUST START FROM 0: first looping variable sees not shift, all the others impose the shift
-            forAll(nIntervals, ii)
-            {
-                fullI = fullI*nIntervals[ii] + index[ii];
-            }
-            return fullI;
-        }
-
         void createSpeciesToYAddressing(const PtrList<volScalarField>& Y) const;
-
-        void updateZst(const volScalarField&) const;
 
 public:
 
@@ -238,57 +101,50 @@ public:
     //- Destructor
     ~premixedChemicalEquilibriumflameletLibrary();
 
-
     virtual inline const scalarField& cInterval() const
     {
-        return cInterval_;
+        return range(progressVariable);
     }
     virtual inline const scalarField& phiInterval() const
     {
-        return phiInterval_;
+        return range(equivalenceRatio);
     }
     virtual inline const scalarField& egrInterval() const
     {
-        return egrInterval_;
+        return range(egr);
     }
     virtual inline const scalarField& tInterval() const
     {
-        return tInterval_;
+        return range(temperature);
     }
     virtual inline const scalarField& pInterval() const
     {
-        return pInterval_;
+        return range(pressure);
     }
 
+    const wordList& species() const
+    {
+        return species_;
+    }
+
+    const wordList& tableFieldsEq() const
+    {
+        return tableFieldsEq_;
+    }
+
+    const wordList& tableFieldsAdf() const
+    {
+        return tableFieldsAdf_;
+    }
 
     const wordList& outputSpecies() const
     {
-        return outputSpecies_;
+        return species_; // No distinction for this class
     }
 
     scalarField outputSpeciesW() const
     {
-        return outputSpeciesW_;
-    }
-
-    scalar alphaSt() const
-    {
-        return alphaSt_;
-    }
-
-    const volScalarField& phi() const
-    {
-        return *phiPtr_;
-    }
-
-    const volScalarField& alpha() const
-    {
-        return *alphaPtr_;
-    }
-
-    const volScalarField& Zst() const
-    {
-        return *ZstPtr_;
+        return speciesW_; // No distinction for this class
     }
 
     virtual void updateComposition
@@ -307,7 +163,7 @@ public:
     // Not used variables
     virtual inline const scalarField& zInterval() const
     {
-        FatalErrorIn("z variables not an input variable of the tabulation.") << abort(FatalError);        
+        FatalErrorIn("z variables not an input variable of the tabulation.") << abort(FatalError); 
     }
     virtual inline const scalarField& z2Interval() const
     {
@@ -435,12 +291,6 @@ public:
     virtual Switch rhoInPvSource() const
     {
         return false;
-    }
-
-    virtual scalar stoichiometricMixtureFraction() const
-    {
-        Info << typeName << "::stoichiometricMixtureFraction(): Warning - Returning stoichiometric mixture fraction at 0% EGR" << endl;
-        return 1./(1. + alphaSt());
     }
 
     virtual scalar stoichiometricMixtureFraction1() const
