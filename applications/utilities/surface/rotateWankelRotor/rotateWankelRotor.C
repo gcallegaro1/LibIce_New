@@ -56,8 +56,16 @@ using namespace Foam::constant::mathematical;
 
 int main(int argc, char *argv[])
 {
-    #include "removeCaseOptions.H"
 
+    argList::addOption
+    (
+        "offset",
+        "scalar",
+        "angular offset with respect to the reference rotor. Usual values are 0, 360, 720"
+    );
+
+
+    #include "removeCaseOptions.H"
 
     argList::noParallel();
     argList::validArgs.append("surface file");
@@ -67,6 +75,11 @@ int main(int argc, char *argv[])
     argList::validOptions.insert("angle", "Rotation angle");
 
     argList args(argc, argv);
+
+    scalar thetaOffset = args.optionLookupOrDefault("offset", 0.0);
+
+    thetaOffset = thetaOffset*constant::mathematical::pi/180.0;
+
 
     const fileName surfFileName = args[1];
     const fileName outFileName  = args[2];
@@ -111,8 +124,8 @@ int main(int argc, char *argv[])
         //scalar npx=-ecc*::cos(3.0*angle)+px*::cos(angle)+pz*::sin(angle);       
         //scalar npz=ecc*::sin(3.0*angle)-px*::sin(angle)+pz*::cos(angle);       
 
-        scalar npx=-ecc*::cos(angle)+px*::cos(angle/3.0)+pz*::sin(angle/3.0);       
-        scalar npz=ecc*::sin(angle)-px*::sin(angle/3.0)+pz*::cos(angle/3.0);       
+        scalar npx=-ecc*::cos(angle+thetaOffset)+px*::cos((angle+thetaOffset)/3.0)+pz*::sin((angle+thetaOffset)/3.0);       
+        scalar npz=ecc*::sin(angle+thetaOffset)-px*::sin((angle+thetaOffset)/3.0)+pz*::cos((angle+thetaOffset)/3.0);       
 
         points[pointi].x() = npx;
         points[pointi].z() = npz;                                

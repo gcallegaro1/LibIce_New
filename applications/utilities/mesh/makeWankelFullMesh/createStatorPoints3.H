@@ -2,6 +2,10 @@ scalarField thetaStator3(pLineResolution+1);
 scalar ts03 = 3.0*constant::mathematical::pi - curTheta;
 scalar ts13 = 5.0*constant::mathematical::pi - curTheta;
 
+
+ts03 += 6.0*apexAngle*constant::mathematical::pi/180.0;
+ts13 -= 6.0*apexAngle*constant::mathematical::pi/180.0;
+
 thetaStator3 *= constant::mathematical::pi/180.0;
 
 scalar deltaThetaStator3 = (ts13-ts03)/pLineResolution;

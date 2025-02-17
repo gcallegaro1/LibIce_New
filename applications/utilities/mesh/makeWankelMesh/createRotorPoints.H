@@ -66,8 +66,8 @@ forAll(rotorPolyLines, spli)
 
         scalar z0 = T1z + T2z + T3z;
 
-        scalar px = -ecc*::cos(curTheta) + x0*::cos(curTheta/3.0) + z0*::sin(curTheta/3.0);
-        scalar pz = ecc*::sin(curTheta) - x0*::sin(curTheta/3.0) +  z0*::cos(curTheta/3.0);
+        scalar px = -ecc*::cos(curTheta+thetaOffset) + x0*::cos((curTheta+thetaOffset)/3.0) + z0*::sin((curTheta+thetaOffset)/3.0);
+        scalar pz = ecc*::sin(curTheta+thetaOffset) - x0*::sin((curTheta+thetaOffset)/3.0) +  z0*::cos((curTheta+thetaOffset)/3.0);
 
         rotorPolyLines[spli][thetai] = (point(px, py, pz));
 

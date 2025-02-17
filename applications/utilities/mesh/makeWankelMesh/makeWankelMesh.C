@@ -41,6 +41,15 @@ int main(int argc, char *argv[])
 
     argList::validOptions.insert("theta", "current angle");
 
+
+    argList::addOption
+    (
+        "offset",
+        "scalar",
+        "angular offset with respect to the reference rotor. Usual values are 0, 360, 720"
+    );
+
+
     #include "addTimeOptions.H"
     #include "setRootCase.H"
 
@@ -52,7 +61,10 @@ int main(int argc, char *argv[])
     scalar curTheta = readScalar(IStringStream(args.options()["theta"])());
 
     curTheta = curTheta*constant::mathematical::pi/180.0;
-    //curTheta = 3.0*curTheta;
+
+    scalar thetaOffset = args.optionLookupOrDefault("offset", 0.0);
+
+	thetaOffset = thetaOffset*constant::mathematical::pi/180.0;
 
     #include "createStatorPoints.H"
     #include "createRotorPoints.H"

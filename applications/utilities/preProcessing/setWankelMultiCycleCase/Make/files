@@ -1,0 +1,3 @@
+setWankelMultiCycleCase.C
+
+EXE = $(POLIMI_APPBIN)/setWankelMultiCycleCase

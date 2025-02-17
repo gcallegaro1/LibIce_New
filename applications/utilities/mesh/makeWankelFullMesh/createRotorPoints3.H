@@ -2,8 +2,8 @@ scalarField thetaRotor3(pLineResolution+1);
 scalar tr03 = constant::mathematical::pi*3.0/2.0;
 scalar tr13 = constant::mathematical::pi*11.0/6.0;
 
-//tr03 += apexAngle*constant::mathematical::pi/180.0;
-//tr13 -= apexAngle*constant::mathematical::pi/180.0;
+tr03 += apexAngle*constant::mathematical::pi/180.0;
+tr13 -= apexAngle*constant::mathematical::pi/180.0;
 
 scalar deltaThetaRotor3 = (tr13-tr03)/pLineResolution;
 
