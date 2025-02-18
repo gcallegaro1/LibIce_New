@@ -48,6 +48,8 @@ Switch mergeMesh(caseSMG.lookup("mergeMesh"));
 Switch includeRotorGeometry(caseSMG.lookup("includeRotorGeometry"));
 Switch snapHead(caseSMG.lookup("snapHead"));
 
+Switch useAlternativeCreateBaffles(caseSMG.lookup("useAlternativeCreateBaffles"));
+
 Switch checkMeshDuringMotion(caseSMG.lookup("checkMeshDuringMotion"));
 
 
@@ -179,6 +181,9 @@ if(!test)
     engineGeometry.subDict("meshParameters").add("nLayersExtrudeExhaust",nLayersExtrudeExhaust);
     engineGeometry.subDict("meshParameters").remove("lExtrudeExhaust");
     engineGeometry.subDict("meshParameters").add("lExtrudeExhaust",lExtrudeExhaust);
+
+    engineGeometry.subDict("meshParameters").remove("useAlternativeCreateBaffles");
+    engineGeometry.subDict("meshParameters").add("useAlternativeCreateBaffles",useAlternativeCreateBaffles);
 
     //engineGeometry.add(meshParametersDict);
 	engineGeometry.remove("checkMesh");

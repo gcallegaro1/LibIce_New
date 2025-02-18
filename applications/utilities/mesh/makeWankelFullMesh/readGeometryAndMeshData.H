@@ -61,6 +61,12 @@ if(mergeMesh)
     ofSnappyVersion = word(meshParametersDict.lookup("ofSnappyVersion"));
 }
 
+Switch useAlternativeCreateBaffles(false);
+if(meshParametersDict.found("useAlternativeCreateBaffles"))
+{
+    useAlternativeCreateBaffles = Switch(meshParametersDict.lookup("useAlternativeCreateBaffles"));
+}
+
 Switch setACMI(false);
 if(mergeMesh)
 {

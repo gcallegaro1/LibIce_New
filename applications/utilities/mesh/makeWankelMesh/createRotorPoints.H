@@ -74,8 +74,9 @@ forAll(rotorPolyLines, spli)
     }
 }
 
-Info << "rotorPolyLines" << endl;
+//Info << "rotorPolyLines" << endl;
 
+/*
 forAll(rotorPolyLines, rpli)
 {
     Info << "Level " << rpli << endl;
@@ -88,7 +89,7 @@ forAll(rotorPolyLines, rpli)
                 << rotorPolyLines[rpli][thetai].z() << endl;
     }
 }
-
+*/
 
 
 PtrList<pointField>  rotorPolyLinesInv(2);

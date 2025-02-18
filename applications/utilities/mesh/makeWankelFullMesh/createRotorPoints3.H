@@ -74,6 +74,7 @@ forAll(rotorPolyLines3, spli)
     }
 }
 
+/*
 Info << "rotorPolyLines3" << endl;
 
 forAll(rotorPolyLines3, rpli)
@@ -88,7 +89,7 @@ forAll(rotorPolyLines3, rpli)
                 << rotorPolyLines3[rpli][thetai].z() << endl;
     }
 }
-
+*/
 
 
 PtrList<pointField>  rotorPolyLinesInv3(2);

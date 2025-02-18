@@ -54,6 +54,7 @@ forAll(statorPolyLines1, spli)
     }
 }
 
+/*
 Info << "statorPolyLines" << endl;
 
 forAll(statorPolyLines1, spli)
@@ -67,7 +68,7 @@ forAll(statorPolyLines1, spli)
                 << statorPolyLines1[spli][thetai].z() << endl;
     }
 }
-
+*/
 
 PtrList<pointField> statorPolyLinesInv1(2);
 
