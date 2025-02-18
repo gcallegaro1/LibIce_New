@@ -70,9 +70,7 @@ Foam::premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumfla
     // Specie
     species_ = tableProperties().lookup<wordList>("species");
     speciesW_ = tableProperties().lookup<scalarList>("speciesW");
-
-    // Tables of compositions
-    speciesToY_ = labelList{species_.size(), -1};
+    speciesToY_ = labelList(species_.size(), -1);
 
     //Other data
     alphaSt_ = tableProperties().lookup<scalar>("alphaSt");
@@ -360,7 +358,7 @@ Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::cMax
     // Update alpha, phi, egrStar, and Zst from Z and Egr
     updateZst(Z);
 
-    volScalarField zero
+    const volScalarField zeroField
     (
         IOobject
         (
@@ -376,13 +374,13 @@ Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::cMax
     );
 
     // Create a list of pointers to the fields
-    PtrList<volScalarField> x{};
-    x.append(p);
-    x.append(Tu);
-    x.append(phi());
-    x.append(egrStar());
-    x.append(zero);
-    tmp<volScalarField> tmaxC = interpolate( x,cMaxName_);
+    List<const volScalarField*> x{};
+    x.append(&p);
+    x.append(&Tu);
+    x.append(&phi());
+    x.append(&egrStar());
+    x.append(&zeroField);
+    tmp<volScalarField> tmaxC = interpolate(x,cMaxName_);
 
     volScalarField& maxC = tmaxC.ref();
     maxC.correctBoundaryConditions();
@@ -406,7 +404,7 @@ Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::c0
     // Update alpha, phi, egrStar, and Zst from Z and Egr
     updateZst(Z);
 
-    volScalarField zero
+    const volScalarField zeroField
     (
         IOobject
         (
@@ -422,13 +420,15 @@ Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::c0
     );
 
     // Create a list of pointers to the fields
-    PtrList<volScalarField> x{};
-    x.append(p);
-    x.append(Tu);
-    x.append(phi());
-    x.append(egrStar());
-    x.append(zero);
-    tmp<volScalarField> tc0 = interpolate( x,c0Name_);
+    Info << "Here" << endl;
+    List<const volScalarField*> x{};
+    x.append(&p);
+    x.append(&Tu);
+    x.append(&phi());
+    x.append(&egrStar());
+    x.append(&zeroField);
+    tmp<volScalarField> tc0 = interpolate(x, c0Name_);
+    
 
     volScalarField& c0 = tc0.ref();
     c0.correctBoundaryConditions();

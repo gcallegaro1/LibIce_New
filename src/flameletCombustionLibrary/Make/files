@@ -18,8 +18,9 @@ ADFParallelLibrary/ADFParallelflameletLibrary.C
 definedADFPDF/ADFPDFflameletLibrary.C
 FGMLibrary/FGMflameletLibrary.C
 FGMLibrary5D/FGMflameletLibrary5D.C
-definedChemEq//definedChemEqflameletLibrary.C
+//definedChemEq/definedChemEqflameletLibrary.C
 
+phiEgrBasedFlamelets/phiEgrBasedFlameletsFlameletLibrary.C
 premixedChemicalEquilibrium/premixedChemicalEquilibriumflameletLibrary.C
 
 pollutants/NOx/NOxLibrary/NOxLibrary.C

@@ -137,27 +137,44 @@ Foam::tabulation::tabulation
     fields_ = tableProperties_.lookup<wordList>("fields");
     
     // Out of bounds handling
-    if (tableProperties_.found("outOfBounds"))
+    if (dict.found("outOfBounds"))
     {
-        dictionary boundsDict = tableProperties_.subDict("outOfBounds");
+        dictionary boundsDict = dict.subDict("outOfBounds");
         boundsHandling_ = boundsHandlingNames_.read(boundsDict.lookup("handling"));
         if (boundsHandling_ == FIXED)
         {
-            outOfBoundsValue_ = boundsDict.lookup<scalar>("value");
+            dictionary OoBValues = boundsDict.subDict("values");
+            // Set the out of bounds value for each field
+            for (const auto& field : fields())
+            {
+                if (OoBValues.found(field))
+                {
+                    outOfBoundsValues_.insert(field, OoBValues.lookup<scalar>(field));
+                }
+                else if (OoBValues.found("default"))
+                {
+                    outOfBoundsValues_.insert(field, OoBValues.lookup<scalar>("default"));
+                }
+                else
+                {
+                    FatalErrorInFunction
+                        << "No out of bounds value found for field " << field 
+                        << ". Either specify a value for this field or a default value" << endl;
+                }
+            }
         }
         outOfBoundsVerbosity_ = verbosityNames_.read(boundsDict.lookup("verbosity"));
     }
     else
     {
         boundsHandling_ = CLAMP;
-        outOfBoundsValue_ = 0.0;
         outOfBoundsVerbosity_ = WARNING;
     }
 
     Info << "Out of bounds handling: " << boundsHandlingNames_[boundsHandling_] << endl;
     if (boundsHandling_ == FIXED)
     {
-        Info << "Out of bounds value: " << outOfBoundsValue_ << endl;
+        Info << "Out of bounds values: " << outOfBoundsValues_ << endl;
     }
     Info << "Out of bounds verbosity: " << verbosityNames_[outOfBoundsVerbosity_] << endl;
 
@@ -306,7 +323,7 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
     
     // Normalize the query point to convert into a unit-volume domain
     scalarList normQueryPoint(nDimensions_, 0.0);
-    scalarList conjNormQueryPoint(nDimensions_, 0.0); // The conjugate (1. - normQueryPoint)
+    scalarList conjNormQueryPoint(nDimensions_, 1.0); // The conjugate (1. - normQueryPoint)
 
     // Compute total volume and active dimensions
     labelList activeDimensions(nDimensions_, 0);    //Using int as bool
@@ -317,6 +334,8 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
         const label& lowerLim = std::get<0>(interval);
         const label& higherLim = std::get<1>(interval);
 
+        Info << "Dimension: " << jj << " x: " << queryPoint[jj] << " Lower: " << lowerLim << " Higher: " << higherLim << endl;
+
         // Skip dipension if it has 1-length
         if (lowerLim != higherLim)
         {
@@ -324,7 +343,7 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
             normQueryPoint[jj] = 
             (queryPoint[jj] - range(jj)[lowerLim])
             /
-            (range(jj)[lowerLim] - range(jj)[higherLim]);
+            (range(jj)[higherLim] - range(jj)[lowerLim]);
             conjNormQueryPoint[jj] = 1. - normQueryPoint[jj];
             
             // Check if the query-point collapses on one boundary
@@ -349,6 +368,8 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
             dimensionBound[jj] = lowerLim; // Bound to lower limit
         }
     }
+    Info << "Query point: " << queryPoint << endl;
+    Info << "Active dimensions: " << activeDimensions << endl;
 
     // Compute the weights of active nodes
     scalarList weights(pow(2, sum(activeDimensions)), 1.0);
@@ -486,7 +507,7 @@ Foam::scalar Foam::tabulation::interpolate(const List<scalar>& x, const word& fi
         {
             if (std::get<0>(intervals[jj]) == std::get<1>(intervals[jj]))
             {
-                return outOfBoundsValue_;
+                return outOfBoundsValue(field);
             }
         }
     }
@@ -546,7 +567,12 @@ Foam::scalarList Foam::tabulation::interpolate(const List<scalar>& x, const word
         {
             if (std::get<0>(intervals[jj]) == std::get<1>(intervals[jj]))
             {
-                return scalarList(fields.size(),outOfBoundsValue_);
+                scalarList OoBValues(fields.size(), 0.0);
+                forAll(fields, kk)
+                {
+                    OoBValues[kk] = outOfBoundsValue(fields[kk]);
+                }
+                return OoBValues;
             }
         }
     }
@@ -569,7 +595,7 @@ Foam::scalarList Foam::tabulation::interpolate(const List<scalar>& x, const word
     return results;
 }
 
-Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const PtrList<volScalarField>& x, const word& field) const
+Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const List<const volScalarField*>& x, const word& field) const
 {
     // Check if the field is found
     if (!data_.found(field))
@@ -595,12 +621,12 @@ Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const PtrList<volS
             IOobject
             (
                 typeName + "::" + field,
-                x[0].time().timeName(),
-                x[0].time(),
+                x[0]->time().timeName(),
+                x[0]->time(),
                 IOobject::NO_READ,
                 IOobject::NO_WRITE
             ),
-            x[0].mesh(),
+            x[0]->mesh(),
             dimensionedScalar("zero", dimless, 0.0)
         )
     );
@@ -609,10 +635,10 @@ Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const PtrList<volS
     forAll(data->internalField(), ii)
     {
         // Get the coordinates
-        List<scalar> coordinates;
+        List<scalar> coordinates(nDimensions_, 0.0);
         forAll(x, jj)
         {
-            coordinates.append(x[jj][ii]);
+            coordinates[jj] = (*(x[jj]))[ii];
         }
 
         // Interpolate
@@ -625,10 +651,10 @@ Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const PtrList<volS
         forAll(data->boundaryField()[patchi], facei)
         {
             // Get the coordinates
-            List<scalar> coordinates;
+            List<scalar> coordinates(nDimensions_, 0.0);
             forAll(x, jj)
             {
-                coordinates.append(x[jj].boundaryField()[patchi][facei]);
+                coordinates[jj] = (x[jj]->boundaryField())[patchi][facei];
             }
 
             // Interpolate
@@ -639,7 +665,7 @@ Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const PtrList<volS
     return data;
 }
 
-Foam::List<Foam::tmp<Foam::volScalarField>> Foam::tabulation::interpolate(const PtrList<volScalarField>& x, const wordList& fields) const
+Foam::List<Foam::tmp<Foam::volScalarField>> Foam::tabulation::interpolate(const List<const volScalarField*>& x, const wordList& fields) const
 {
     // Check if the fields are found
     for (const auto& field : fields)
@@ -673,12 +699,12 @@ Foam::List<Foam::tmp<Foam::volScalarField>> Foam::tabulation::interpolate(const 
                     IOobject
                     (
                         typeName + "::" + field,
-                        x[0].time().timeName(),
-                        x[0].time(),
+                        x[0]->time().timeName(),
+                        x[0]->time(),
                         IOobject::NO_READ,
                         IOobject::NO_WRITE
                     ),
-                    x[0].mesh(),
+                    x[0]->mesh(),
                     dimensionedScalar("zero", dimless, 0.0)
                 )
             )
@@ -729,7 +755,7 @@ Foam::List<Foam::tmp<Foam::volScalarField>> Foam::tabulation::interpolate(const 
             List<scalar> coordinates;
             forAll(x, jj)
             {
-                coordinates.append(x[jj].boundaryField()[patchi][facei]);
+                coordinates.append(x[jj]->boundaryField()[patchi][facei]);
             }
 
             // Get the intervals

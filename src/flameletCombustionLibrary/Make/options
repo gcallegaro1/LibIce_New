@@ -8,7 +8,8 @@ EXE_INC = \
     -I$(LIB_SRC)/thermophysicalModels/reactionThermo/lnInclude \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/progressVariable/lnInclude \
     -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
-    /*-DFULLDEBUG -g -O0*/ 
+    -I$(POLIMI_SRC)/base/dataStructures/lnInclude
+
 LIB_LIBS = \
     -lOpenFOAM  \
     -lfiniteVolume  \
@@ -18,4 +19,5 @@ LIB_LIBS = \
     -lfluidThermoMomentumTransportModels \
     -lmeshTools \
     -L$(POLIMI_LIBBIN) \
-    -lprogressVariable
+    -lprogressVariable \
+    -ldataStructuresPolimi \

@@ -116,7 +116,7 @@ private:
         boundsHandlingType boundsHandling_;
 
         // Value for fixed bounds handling
-        scalar outOfBoundsValue_;
+        ListHashTable<scalar> outOfBoundsValues_;
 
         // Verbosity level for out of bounds
         verbosityType outOfBoundsVerbosity_;
@@ -169,6 +169,31 @@ public:
         ~tabulation();
 
     // Member Functions
+        // Get the index of a given input variable
+        inline label getVariableIndex(const word& variable) const
+        {
+            label index = findIndex(variables_, variable);
+
+            if (index == -1)
+            {
+                FatalErrorIn("tabulation") << "Variable " << variable << " not found. Available variables are:\n" << variables_ << exit(FatalError);
+            }
+
+            return index;
+        }
+
+        // Get the index of a given output field
+        inline label getFieldIndex(const word& field) const
+        {
+            label index = findIndex(fields_, field);
+
+            if (index == -1)
+            {
+                FatalErrorIn("tabulation") << "Field " << field << " not found. Available fields are:\n" << fields_ << exit(FatalError);
+            }
+
+            return index;
+        }
 
         // Interpolate the table of a given output field
         scalar interpolate
@@ -187,14 +212,14 @@ public:
         // Interpolate the table of a given output field
         tmp<volScalarField> interpolate
         (
-            const PtrList<volScalarField>& x,
+            const List<const volScalarField*>& x,
             const word& field
         ) const;
 
         // Interpolate the table of a given list of output fields at a given point
         List<tmp<volScalarField>> interpolate
         (
-            const PtrList<volScalarField>& x,
+            const List<const volScalarField*>& x,
             const wordList& fields
         ) const;
 
@@ -259,12 +284,6 @@ public:
             return tableProperties_;
         }
 
-        // Get the ranges for each variable
-        inline const ListHashTable<scalarField>& ranges() const
-        {
-            return ranges_;
-        }
-
         // Get range of a variable (by name)
         inline const scalarField& range(const word& variable) const
         {
@@ -275,12 +294,6 @@ public:
         inline const scalarField& range(const label& index) const
         {
             return ranges_[variables_[index]];
-        }
-
-        // Get the number of sampling points for each variable
-        inline const ListHashTable<label>& nPoints() const
-        {
-            return nPoints_;
         }
 
         // Get the number of sampling points for a variable (by name)
@@ -295,12 +308,12 @@ public:
             return nPoints_[variables_[index]];
         }
 
-        // Get the data of an output field
-        inline const ListHashTable<scalarList >& data() const
+        // Get the data
+        inline const ListHashTable<scalarList>& data() const
         {
             return data_;
         }
-
+        
         // Get the data of an output field (by name)
         inline const scalarList& data(const word& field) const
         {
@@ -319,10 +332,16 @@ public:
             return boundsHandling_;
         }
 
-        // Get the value for fixed bounds handling
-        inline scalar outOfBoundsValue() const
+        // Get the value for fixed bounds handling (by name)
+        inline scalar outOfBoundsValue(const word& field) const
         {
-            return outOfBoundsValue_;
+            return outOfBoundsValues_[field];
+        }
+
+        // Get the value for fixed bounds handling (by index)
+        inline scalar outOfBoundsValue(const label& index) const
+        {
+            return outOfBoundsValues_[fields_[index]];
         }
 
         // Get the verbosity level for out of bounds
