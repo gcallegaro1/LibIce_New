@@ -87,7 +87,8 @@ namespace Foam
 
 Foam::tabulation::tabulation
 (
-    const dictionary& dict
+    const dictionary& dict,
+    const bool read
 )
 :
     nDimensions_(0),
@@ -103,39 +104,6 @@ Foam::tabulation::tabulation
         IFstream(tableTime_.path()/"tableProperties")()
     )
 {
-    Info << "Reading tabulation from " << path() << endl;
-
-    // Read table properties
-    Info << "Reading table properties" << endl;
-
-    // Read the names of the input variables
-    variables_ = tableProperties_.lookup<wordList>("inputVariables");
-    Info << "Input variables: " << variables_ << endl;
-
-    // Shape and number of dimensions
-    shape_ = labelList(variables_.size(), 0);
-    nDimensions_ = variables_.size();
-    
-    // Read the ranges for each variable
-    label ii = 0;
-    for (const auto& variable : variables_)
-    {
-        ranges_.insert(variable,tableProperties_.lookup<scalarField>(variable + "Values"));
-        Info << "Range for " << variable << ": " << ranges_[variable] << endl;
-        nPoints_.insert(variable,ranges_[variable].size());
-        shape_[ii] = nPoints_[variable];
-        ii++;
-    }
-
-    // The overall size of the table
-    size_ = std::accumulate(shape_.begin(), shape_.end(), 1, std::multiplies<label>());
-
-    Info << "Table shape: " << shape_ << endl;
-    Info << "Table size: " << size_ << endl;
-
-    // Read the output fields
-    fields_ = tableProperties_.lookup<wordList>("fields");
-    
     // Out of bounds handling
     if (dict.found("outOfBounds"))
     {
@@ -178,11 +146,11 @@ Foam::tabulation::tabulation
     }
     Info << "Out of bounds verbosity: " << verbosityNames_[outOfBoundsVerbosity_] << endl;
 
-    Info << "Reading fields" << endl;
-    // Read fields
-    for (const auto& field : fields())
+    // Read the table properties and fields
+    if (read)
     {
-        readTable(field);
+        readTableProperties();
+        readFields();
     }
 }
 
@@ -193,6 +161,51 @@ Foam::tabulation::~tabulation()
 }
 
 // * * * * * * * * * * * * * * Member functions * * * * * * * * * * * * * * //
+void Foam::tabulation::readTableProperties()
+{
+    Info << "Reading tabulation from " << path() << endl;
+
+    // Read table properties
+    Info << "Reading table properties" << endl;
+
+    // Read the names of the input variables
+    variables_ = tableProperties_.lookup<wordList>("inputVariables");
+    Info << "Input variables: " << variables_ << endl;
+
+    // Shape and number of dimensions
+    shape_ = labelList(variables_.size(), 0);
+    nDimensions_ = variables_.size();
+    
+    // Read the ranges for each variable
+    label ii = 0;
+    for (const auto& variable : variables_)
+    {
+        ranges_.insert(variable,tableProperties_.lookup<scalarField>(variable + "Values"));
+        Info << "Range for " << variable << ": " << ranges_[variable] << endl;
+        nPoints_.insert(variable,ranges_[variable].size());
+        shape_[ii] = nPoints_[variable];
+        ii++;
+    }
+
+    // The overall size of the table
+    size_ = std::accumulate(shape_.begin(), shape_.end(), 1, std::multiplies<label>());
+
+    Info << "Table shape: " << shape_ << endl;
+    Info << "Table size: " << size_ << endl;
+
+    // Read the output fields
+    fields_ = tableProperties_.lookup<wordList>("fields");
+}
+
+void Foam::tabulation::readFields()
+{
+    Info << "Reading fields" << endl;
+    // Read fields
+    for (const auto& field : fields())
+    {
+        readTable(field);
+    }
+}
 
 void Foam::tabulation::readTable(const fileName& file)
 {

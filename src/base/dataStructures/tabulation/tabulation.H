@@ -154,6 +154,18 @@ protected:
         // Read a table from a given file in constant folder
         void readTable(const fileName& file);
 
+        // Read table properties
+        void readTableProperties();
+
+        // Read fields
+        void readFields();
+
+        // Write access to tableProperties_ (only for child classes)
+        inline dictionary& tableProperties()
+        {
+            return tableProperties_;
+        }
+
 public:
     
     TypeName("tabulation");
@@ -162,7 +174,8 @@ public:
         //- Construct from dictionary
         tabulation
         (
-            const dictionary& dict
+            const dictionary& dict,
+            const bool read = true
         );
     
     //- Destructor
