@@ -64,8 +64,18 @@ Foam::premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumfla
 )
 :
     phiEgrBasedFlameletsFlameletLibrary(dict, T),
-    tabulation(dict)
+    tabulation(dict, false) // Do not read the table yet (backward compatibility)
 {
+    // Backward compatibility: If inputVariables is not found, overwrite it with the variables_ static member
+    if (!tableProperties().found("inputVariables"))
+    {
+        tableProperties().set("inputVariables", variables_);
+    }
+
+    // Read the table
+    readTableProperties();
+    readFields();
+
     // Read data from tableProperties
     // Specie
     species_ = tableProperties().lookup<wordList>("species");
