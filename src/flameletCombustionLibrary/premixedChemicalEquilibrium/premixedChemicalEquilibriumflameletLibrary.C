@@ -30,9 +30,6 @@ License
 #include <algorithm>
 #include <vector>
 
-#include <numeric>    // std::accumulate
-#include <functional> // std::multiplies
-
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
@@ -316,8 +313,6 @@ Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::pvSo
             zeroGradientFvPatchScalarField::typeName
         )
     );
-
-    volScalarField& pvDot = tpvDot.ref();
     return tpvDot;
 }
 
@@ -460,6 +455,7 @@ Foam::volScalarField Foam::premixedChemicalEquilibriumflameletLibrary::ignDly
 ) const
 {
     FatalErrorIn("Ignition delay not tabulated.") << abort(FatalError);
+    return Z;
 }
 
 Foam::volScalarField Foam::premixedChemicalEquilibriumflameletLibrary::dlyFunc
@@ -476,6 +472,7 @@ Foam::volScalarField Foam::premixedChemicalEquilibriumflameletLibrary::dlyFunc
 ) const
 {
     FatalErrorIn("Ignition delay not tabulated.") << abort(FatalError);
+    return Z;
 }
 
 void Foam::premixedChemicalEquilibriumflameletLibrary::createSpeciesToYAddressing

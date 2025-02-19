@@ -110,8 +110,11 @@ public:
 
     virtual scalar stoichiometricMixtureFraction() const
     {
-        Info << typeName << "::stoichiometricMixtureFraction(): Warning - Returning stoichiometric mixture fraction at 0% EGR" << endl;
-        return 1./(1. + alphaSt());
+        // NOTE: keeping for compatibility, but this is correct only without EGR. 
+        // Here I return the Zst of the tabulation is computed at 0% EGR
+        WarningInFunction << "Stoichiometric mixture fraction is EGR dependent, this should not be accessed with " << typeName << " flamelet model" << endl;
+        
+        return 1.0 / (alphaSt() + 1.0);
     }
 };
 

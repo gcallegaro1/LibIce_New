@@ -99,209 +99,220 @@ public:
         );
 
     //- Destructor
-    ~premixedChemicalEquilibriumflameletLibrary();
+        ~premixedChemicalEquilibriumflameletLibrary();
 
-    virtual inline const scalarField& cInterval() const
-    {
-        return range(progressVariable);
-    }
-    virtual inline const scalarField& phiInterval() const
-    {
-        return range(equivalenceRatio);
-    }
-    virtual inline const scalarField& egrInterval() const
-    {
-        return range(egr);
-    }
-    virtual inline const scalarField& tInterval() const
-    {
-        return range(temperature);
-    }
-    virtual inline const scalarField& pInterval() const
-    {
-        return range(pressure);
-    }
+    // Access
+        virtual inline const scalarField& cInterval() const
+        {
+            return range(progressVariable);
+        }
+        virtual inline const scalarField& phiInterval() const
+        {
+            return range(equivalenceRatio);
+        }
+        virtual inline const scalarField& egrInterval() const
+        {
+            return range(egr);
+        }
+        virtual inline const scalarField& tInterval() const
+        {
+            return range(temperature);
+        }
+        virtual inline const scalarField& pInterval() const
+        {
+            return range(pressure);
+        }
 
-    const wordList& species() const
-    {
-        return species_;
-    }
+        const wordList& species() const
+        {
+            return species_;
+        }
 
-    const wordList& tableFieldsEq() const
-    {
-        return tableFieldsEq_;
-    }
+        const wordList& tableFieldsEq() const
+        {
+            return tableFieldsEq_;
+        }
 
-    const wordList& tableFieldsAdf() const
-    {
-        return tableFieldsAdf_;
-    }
+        const wordList& tableFieldsAdf() const
+        {
+            return tableFieldsAdf_;
+        }
 
-    const wordList& outputSpecies() const
-    {
-        return species_; // No distinction for this class
-    }
+        const wordList& outputSpecies() const
+        {
+            return species_; // No distinction for this class
+        }
 
-    scalarField outputSpeciesW() const
-    {
-        return speciesW_; // No distinction for this class
-    }
+        scalarField outputSpeciesW() const
+        {
+            return speciesW_; // No distinction for this class
+        }
+        bool assumeMixingLine() const
+        {
+            return false;
+        }
 
-    virtual void updateComposition
-    (
-        PtrList<volScalarField>& Y,
-        PtrList<volScalarField>& Youtput,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p
-    ) const;
+        scalar TFuelMixingLine() const
+        {
+            FatalErrorIn("Mixing line not used.") << abort(FatalError);
+            return 0;
+        }
 
-    // Not used variables
-    virtual inline const scalarField& zInterval() const
-    {
-        FatalErrorIn("z variables not an input variable of the tabulation.") << abort(FatalError); 
-    }
-    virtual inline const scalarField& z2Interval() const
-    {
-        FatalErrorIn("z2 variables not an input variable of the tabulation.") << abort(FatalError);
-    }
-    virtual inline const scalarField& c2Interval() const
-    {
-        FatalErrorIn("c2 variables not an input variable of the tabulation.") << abort(FatalError);
-    }
-    virtual inline const scalarField& ChiInterval() const
-    {
-        FatalErrorIn("Chi variables not an input variable of the tabulation.") << abort(FatalError);
-    }
-    bool includeFuelEvaporation() const
-    {
-        return false;
-    }
+        virtual Switch rhoInPvSource() const
+        {
+            return false;
+        }
 
-    virtual tmp<volScalarField> pvSource
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        const volScalarField& rho,
-        const PtrList<volScalarField>& Y,
-        const volScalarField& h,
-        volScalarField& Sh
-    ) const;
+        virtual scalar stoichiometricMixtureFraction1() const
+        {
+            FatalErrorIn("No stoichiometric mixture fraction 1") << abort(FatalError);
+            return 0;
+        }
 
-    virtual volScalarField pv2Source
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        const volScalarField& cDot,
-        volScalarField& Sh
-    ) const;
+        virtual scalar stoichiometricMixtureFraction2() const
+        {
+            FatalErrorIn("No stoichiometric mixture fraction 2") << abort(FatalError);
+            return 0;
+        }
 
-    virtual volScalarField dcdp
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh,
-        const volScalarField& pvs
-    ) const;
+        virtual inline const scalarField& zInterval() const
+        {
+            FatalErrorIn("z is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
 
-    virtual tmp<volScalarField> cMax
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
+        virtual inline const scalarField& z2Interval() const
+        {
+            FatalErrorIn("z2 is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
 
-    virtual tmp<volScalarField> c0
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
+        virtual inline const scalarField& c2Interval() const
+        {
+            FatalErrorIn("c2 is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
 
-    virtual volScalarField ignDly
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
+        virtual inline const scalarField& ChiInterval() const
+        {
+            FatalErrorIn("Chi is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
 
-    virtual volScalarField dlyFunc
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
+        bool includeFuelEvaporation() const
+        {
+            return false;
+        }
 
-    bool assumeMixingLine() const
-    {
-        return false;
-    }
+    // Interpolation
+        virtual void updateComposition
+        (
+            PtrList<volScalarField>& Y,
+            PtrList<volScalarField>& Youtput,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p
+        ) const;
+        
+        virtual tmp<volScalarField> pvSource
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            const volScalarField& rho,
+            const PtrList<volScalarField>& Y,
+            const volScalarField& h,
+            volScalarField& Sh
+        ) const;
 
-    scalar TFuelMixingLine() const
-    {
-        FatalErrorIn("Mixing line not used.") << abort(FatalError);
-    }
+        virtual volScalarField pv2Source
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            const volScalarField& cDot,
+            volScalarField& Sh
+        ) const;
 
-    virtual Switch rhoInPvSource() const
-    {
-        return false;
-    }
+        virtual volScalarField dcdp
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh,
+            const volScalarField& pvs
+        ) const;
 
-    virtual scalar stoichiometricMixtureFraction1() const
-    {
-        FatalErrorIn("No stoichiometric mixture fraction 1") << abort(FatalError);
-    }
+        virtual tmp<volScalarField> cMax
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
 
-    virtual scalar stoichiometricMixtureFraction2() const
-    {
-        FatalErrorIn("No stoichiometric mixture fraction 2") << abort(FatalError);
-    }
+        virtual tmp<volScalarField> c0
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
+
+        virtual volScalarField ignDly
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
+
+        virtual volScalarField dlyFunc
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
