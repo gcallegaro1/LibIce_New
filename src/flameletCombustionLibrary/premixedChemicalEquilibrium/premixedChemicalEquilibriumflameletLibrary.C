@@ -25,10 +25,8 @@ License
 
 #include "premixedChemicalEquilibriumflameletLibrary.H"
 #include "addToRunTimeSelectionTable.H"
-#include "IFstream.H"
-#include "SortableList.H"
-#include <algorithm>
-#include <vector>
+#include "zeroGradientFvPatchFields.H"
+#include "fixedValueFvPatchFields.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -61,23 +59,42 @@ Foam::premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumfla
 )
 :
     phiEgrBasedFlameletsFlameletLibrary(dict, T),
-    tabulation(dict, false) // Do not read the table yet (backward compatibility)
+    tabulation(dict, false), // Do not read the table yet (backward compatibility)
+    updatedSpeciesAddressing_(false)
 {
-    // Backward compatibility: If inputVariables is not found, overwrite it with the variables_ static member
-    if (!tableProperties().found("inputVariables"))
-    {
-        tableProperties().set("inputVariables", variables_);
-    }
-
-    // Read the table
-    readTableProperties();
-    readFields();
-
     // Read data from tableProperties
-    // Specie
     species_ = tableProperties().lookup<wordList>("species");
     speciesW_ = tableProperties().lookup<scalarList>("speciesW");
     speciesToY_ = labelList(species_.size(), -1);
+
+    // Construct the names of the fields
+    for(label ns = 0; ns < species_.size(); ns++)
+    {
+        word speciesName = species_[ns];
+
+        tableFieldsEq_.append("Y"+speciesName+"Eq");
+        tableFieldsAdf_.append("Y"+speciesName+"Adf");
+    }
+
+    // Backward compatibility: If inputVariables is not found, overwrite it with the variables_ static member
+    if (!tableProperties().found("inputVariables"))
+    {
+        //Input variables
+        tableProperties().set("inputVariables", variables_);
+    }
+    // Backward compatibility: If output fields is not found, overwrite it with what is expected
+    if (!tableProperties().found("fields"))
+    {
+        wordList fields = tableFieldsAdf_;
+        fields.append(tableFieldsEq_);
+        fields.append(c0Name_);
+        fields.append(cMaxName_);
+        tableProperties().set("fields",fields);
+    }
+    
+    // Load the tabulation
+    readTableProperties();
+    readFields();
 
     //Other data
     alphaSt_ = tableProperties().lookup<scalar>("alphaSt");
@@ -87,16 +104,17 @@ Foam::premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumfla
     Info << "AlphaSt: " << alphaSt_ << endl;
 
     // Data from dictionary
-    updatedSpeciesAddressing_ = false;
     cThreshold_ = dict_.lookup<scalar>("cThreshold");
     useChemicalEquilibrium_ = dict_.lookupOrDefault("useChemicalEquilibrium", true);
     Info << "Use chemical equilibrium: " << useChemicalEquilibrium_ << endl;
     Info << "Threshold for c: " << cThreshold_ << endl;
 
+    // ************ Sanity checks ************ //
+
     // Check consistency of input variables
     if (variables() != premixedChemicalEquilibriumflameletLibrary::variables_)
     {
-        FatalErrorIn("premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumflameletLibrary") << "The input variables of the table must be " << premixedChemicalEquilibriumflameletLibrary::variables_ << " (" << variables() << " was found)" << abort(FatalError);
+        FatalErrorIn(typeName + "::" + typeName) << "The input variables of the table must be " << premixedChemicalEquilibriumflameletLibrary::variables_ << " (" << variables() << " was found)" << abort(FatalError);
     }
 
     // Assert that the table has only 2 values in c direction: [0, 1]
@@ -106,15 +124,6 @@ Foam::premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumfla
         << "cValues must be of length 2 with values (0 1). Tabulation only of unburnt and burnt mixture." 
         << " (" << cInterval() << " was found)"
         << abort(FatalError);
-    }
-    
-    // Read the specie arrays
-    for(label ns = 0; ns < species_.size(); ns++)
-    {
-        word speciesName = species_[ns];
-
-        tableFieldsEq_.append("Y"+speciesName+"Eq");
-        tableFieldsAdf_.append("Y"+speciesName+"Adf");
     }
 
     // Check consistency of output fields
@@ -126,7 +135,7 @@ Foam::premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumfla
     {
         if (!data().found(*field))
         {
-            FatalErrorIn("premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumflameletLibrary") << "Field " << *field << " not found in the table." << abort(FatalError);
+            FatalErrorIn(typeName + "::" + typeName) << "Field " << *field << " not found in the table." << abort(FatalError);
         }
     }
 }
@@ -280,7 +289,7 @@ Foam::volScalarField Foam::premixedChemicalEquilibriumflameletLibrary::pv2Source
 }
 
 // Set to zero
-Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::pvSource
+Foam::tmp<Foam::volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::pvSource
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -347,7 +356,7 @@ Foam::volScalarField Foam::premixedChemicalEquilibriumflameletLibrary::dcdp
     return dcdp;
 }
 
-Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::cMax
+Foam::tmp<Foam::volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::cMax
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -393,7 +402,7 @@ Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::cMax
     return tmaxC;
 }
 
-Foam::tmp<volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::c0
+Foam::tmp<Foam::volScalarField> Foam::premixedChemicalEquilibriumflameletLibrary::c0
 (
     const scalar& deltaT,
     const volScalarField& Z,

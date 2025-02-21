@@ -40,9 +40,7 @@ SourceFiles
 
 #include "phiEgrBasedFlameletsFlameletLibrary.H"
 #include "tabulation.H"
-#include "scalarIOList.H"
-#include "IFstream.H"
-#include "flameletCombustionLibraryFunctions.H"
+#include "volFieldsFwd.H"
 
 #include <tuple>
 
