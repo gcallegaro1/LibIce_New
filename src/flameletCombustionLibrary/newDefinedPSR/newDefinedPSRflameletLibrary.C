@@ -23,426 +23,142 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "definedPSRflameletLibrary.H"
+#include "newDefinedPSRflameletLibrary.H"
 #include "addToRunTimeSelectionTable.H"
 #include "zeroGradientFvPatchFields.H"
-#include "IFstream.H"
-#include "SortableList.H"
-#include <algorithm>
-#include <vector>
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
 
-    defineTypeNameAndDebug(definedPSRflameletLibrary, 0);
+    defineTypeNameAndDebug(newDefinedPSRflameletLibrary, 0);
 
     addToRunTimeSelectionTable
     (
         flameletCombustionLibrary,
-        definedPSRflameletLibrary,
+        newDefinedPSRflameletLibrary,
         dictionary
     );
 
-}
+    const word newDefinedPSRflameletLibrary::c0Name_ = "c0";
+    const word newDefinedPSRflameletLibrary::cMaxName_ = "cMax";
+    const word newDefinedPSRflameletLibrary::cDotName_ = "cDot";
+    const word newDefinedPSRflameletLibrary::ignDelayName_ = "ignDly";
+    const word newDefinedPSRflameletLibrary::CFIgnDelayName_ = "ITau";
+    const word newDefinedPSRflameletLibrary::pvTimeName_ = "pvTime";
 
-const label definedPSRflameletLibrary::nDimensions_(4);
+    const wordList newDefinedPSRflameletLibrary::VirtualSpecies_ = wordList
+    {
+        "VirtualSpecies" + Foam::name(virtualIndexing::fuel),  // fuel
+        "VirtualSpecies" + Foam::name(virtualIndexing::CO2),   // CO2
+        "VirtualSpecies" + Foam::name(virtualIndexing::H2O),   // H2O
+        "VirtualSpecies" + Foam::name(virtualIndexing::O2),    // O2
+        "VirtualSpecies" + Foam::name(virtualIndexing::N2),    // N2
+        "VirtualSpecies" + Foam::name(virtualIndexing::CO),    // CO
+        "VirtualSpecies" + Foam::name(virtualIndexing::H2)     // H2
+    };
+
+    const wordList newDefinedPSRflameletLibrary::variables_ = wordList
+    {
+        "p", "t", "eqvr", "egr", "c"
+    };
+}
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::definedPSRflameletLibrary::definedPSRflameletLibrary
+Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
 (
     dictionary dict, const Time& T
 )
 :
-    flameletCombustionLibrary(dict, T),
-    libraryDict_(dict),
-    masterDir_(fileName(libraryDict_.lookup("masterDir")).expand()),
-    tableName_(libraryDict_.lookup("tableName")),
-    PSRlibraryPath_(fileName(masterDir_/tableName_)),
-    PSRTableName_(tableName_),
-    PSRTime_
-    (
-        Time::controlDictName,
-        masterDir_,
-        PSRTableName_
-    ),
+    phiEgrBasedFlameletsFlameletLibrary(dict, T),
+    tabulation(dict, false), // Do not read the table yet (backward compatibility)
+    
+    assumeMixingLine_(tableProperties().lookup("assumeMixingLine")),
+    includeFuelEvaporation_(false),
+    TFuelMixingLine_(300.),
 
-    settingsFile_(PSRlibraryPath_/"tableProperties"),
-    settingsDict_(settingsFile_),
-    includeFuelEvaporation_(settingsDict_.lookup("includeFuelEvaporation")),
-    assumeMixingLine_(settingsDict_.lookup("assumeMixingLine")),
-    TFuelMixingLine_(settingsDict_.lookupOrDefault("TFuelMixingLine", 300)),
+    outputSpecies_(tableProperties().lookup<wordList>("outputSpecies")),
+    outputSpeciesW_(tableProperties().lookup<scalarList>("outputSpeciesW")),
 
-    rhoInPvSource_(settingsDict_.lookupOrDefault("rhoInPvSource", false)),
+    equivMaxForLibrary_(dict_.lookup<scalar>("equivMaxForLibrary")),
+    equivMinForLibrary_(dict_.lookup<scalar>("equivMinForLibrary")),
+    
+    pvSourceFromTime_(dict_.lookup<Switch>("pvSourceFromTime")),
 
-    outputSpecies_(settingsDict_.lookup("outputSpecies")),
-
-    zInterval_(settingsDict_.lookup("zValues")),
-    tInterval_(settingsDict_.lookup("tValues")),
-    pInterval_(settingsDict_.lookup("pValues")),
-
-    ZMin_(min(zInterval_)),
-    ZMax_(max(zInterval_)),
-    TMin_(min(tInterval_)),
-    TMax_(max(tInterval_)),
-    pMin_(min(pInterval_)),
-    pMax_(max(pInterval_)),
-
-    nSubCycles_(libraryDict_.lookupOrDefault("nSubCycles" , 1)),
-
-    cInterval_(settingsDict_.lookup("cValues")),
-    c2Interval_(0),
-    z2Interval_(0),
-    ChiInterval_(0),
-
-    nZIntervals_(zInterval_.size()),
-    nTIntervals_(tInterval_.size()),
-    nPIntervals_(pInterval_.size()),
-    cSize_(cInterval_.size()),
-
-    stoichiometricMixtureFraction_(readScalar(settingsDict_.lookup("stoichiometricMixtureFraction"))),
-
-    equivMaxForLibrary_(readScalar(libraryDict_.lookup("equivMaxForLibrary"))),
-    equivMinForLibrary_(readScalar(libraryDict_.lookup("equivMinForLibrary"))),
-
-    tableData_(0),
-
-    dataIntervals_(4),
-
-    logTime_(libraryDict_.lookup("logTime")),
-    logTemperature_(libraryDict_.lookup("logTemperature")),
-    minCForCDot_(readScalar(libraryDict_.lookup("minCForCDot"))),
-    pvSourceFromTime_(libraryDict_.lookup("pvSourceFromTime")),
-    useNormalizedC_(false),
-
-    limitIgnitionRange_(false),
-    limitPVSourceWithDelay_(false),
-
-    minZIgnitionRange_(ZMinForLibrary_),
-    maxZIgnitionRange_(ZMaxForLibrary_),
-    minCOutOfIgnitionRange_(0.0),
-
-    outputSpeciesW_(settingsDict_.lookup("outputSpeciesW")),
-
-    ATOL_(readScalar(libraryDict_.lookup("ATOL"))),
-
-    limitRRInPhiRange_(libraryDict_.lookupOrDefault("limitRRInPhiRange", false))
+    ATOL_(dict_.lookup<scalar>("ATOL"))
 {
-
-    if(libraryDict_.found("useNormalizedC"))
+    // Backward compatibility: If inputVariables is not found, overwrite it with the variables_ static member
+    if (!tableProperties().found("inputVariables"))
     {
-        useNormalizedC_ = Switch(libraryDict_.lookup("useNormalizedC"));
+        tableProperties().set("inputVariables", variables_);
+    }
+    // Backward compatibility: If output fields is not found, overwrite it with what is expected
+    if (!tableProperties().found("fields"))
+    {
+        wordList fields = VirtualSpecies_;
+        fields.append(outputSpecies_);
+        fields.append(c0Name_);
+        fields.append(cMaxName_);
+        fields.append(cDotName_);
+        fields.append(ignDelayName_);
+        fields.append(CFIgnDelayName_);
+        tableProperties().set("fields",fields);
     }
 
-    if(libraryDict_.found("tMinForLibrary"))
-    {
-        tMinForLibrary_ = readScalar(libraryDict_.lookup("tMinForLibrary"));
-    }
+    // Read the table
+    readTableProperties();
+    readFields();
 
-    if(libraryDict_.found("tMaxForLibrary"))
+    // Mixing line
+    if (assumeMixingLine_)
     {
-        tMaxForLibrary_ = readScalar(libraryDict_.lookup("tMaxForLibrary"));
-    }
-
-/*
-    if(libraryDict_.found("ZMinForLibrary"))
-    {
-        ZMinForLibrary_ = readScalar(libraryDict_.lookup("ZMinForLibrary"));
-    }
-
-    if(libraryDict_.found("ZMaxForLibrary"))
-    {
-        ZMaxForLibrary_ = readScalar(libraryDict_.lookup("ZMaxForLibrary"));
-    }
-*/
-    ZMinForLibrary_ =  equivMinForLibrary_/(equivMinForLibrary_ - 1.0 + 1.0/stoichiometricMixtureFraction_);
-    ZMaxForLibrary_ =  equivMaxForLibrary_/(equivMaxForLibrary_ - 1.0 + 1.0/stoichiometricMixtureFraction_);
-
-    ZMinForRange_ = ZMinForLibrary_;
-    ZMaxForRange_ = ZMaxForLibrary_;
+        Info << "Assuming mixing line" << endl;
+        TFuelMixingLine_ = tableProperties().lookup<scalar>("TFuelMixingLine");
+        includeFuelEvaporation_ = tableProperties().lookup<Switch>("includeFuelEvaporation");
     
-    if(limitRRInPhiRange_)
-    {
-        scalar equivMaxForRange(readScalar(libraryDict_.lookup("equivMaxForRange")));
-        scalar equivMinForRange(readScalar(libraryDict_.lookup("equivMinForRange")));
-
-        ZMinForRange_ =  equivMinForRange/(equivMinForRange - 1.0 + 1.0/stoichiometricMixtureFraction_);
-        ZMaxForRange_ =  equivMaxForRange/(equivMaxForRange - 1.0 + 1.0/stoichiometricMixtureFraction_);
-
-    }
-    
-    Info << "ZMaxForLibrary = " << ZMaxForLibrary_ << ", ZMinForLibrary = " << ZMinForLibrary_ << endl;
-
-    if(libraryDict_.found("tabulateEnthalpy"))
-    {
-        tabulateEnthalpy_ = Switch(libraryDict_.lookup("tabulateEnthalpy"));
+        Info << "TFuelMixingLine: " << TFuelMixingLine_ << endl;
+        Info << "Include fuel evaporation: " << includeFuelEvaporation_ << endl;
     }
 
-    if(libraryDict_.found("limitIgnitionRange"))
+    // Limit T range
+    tMinForLibrary_ = dict_.lookup<scalar>("tMinForLibrary");
+    tMaxForLibrary_ = dict_.lookup<scalar>("tMaxForLibrary");
+
+    // ************ Sanity checks ************ //
+
+    // Check consistency of input variables
+    if (variables() != newDefinedPSRflameletLibrary::variables_)
     {
-        limitIgnitionRange_ = Switch(libraryDict_.lookup("limitIgnitionRange"));
+        FatalErrorIn(typeName + "::" + typeName) << "The input variables of the table must be " << newDefinedPSRflameletLibrary::variables_ << " (" << variables() << " was found)" << abort(FatalError);
     }
 
-    if(libraryDict_.found("minZIgnitionRange"))
+    // Check consistency of output fields
+    wordList fields = VirtualSpecies_;
+    fields.append(outputSpecies_);
+    fields.append(c0Name_);
+    fields.append(cMaxName_);
+    fields.append(cDotName_);
+    fields.append(ignDelayName_);
+    fields.append(CFIgnDelayName_);
+    forAllConstIter(wordList, fields, field)
     {
-        minZIgnitionRange_ = readScalar(libraryDict_.lookup("minZIgnitionRange"));
+        if (!data().found(*field))
+        {
+            FatalErrorIn(typeName + "::" + typeName) << "Field " << *field << " not found in the table." << abort(FatalError);
+        }
     }
-    if(libraryDict_.found("limitPVSourceWithDelay"))
-    {
-        limitPVSourceWithDelay_ = Switch(libraryDict_.lookup("limitPVSourceWithDelay"));
-    }
-
-
-    if(libraryDict_.found("maxZIgnitionRange"))
-    {
-        maxZIgnitionRange_ = readScalar(libraryDict_.lookup("maxZIgnitionRange"));
-    }
-
-    if(libraryDict_.found("minCOutOfIgnitionRange"))
-    {
-        minCOutOfIgnitionRange_ = readScalar(libraryDict_.lookup("minCOutOfIgnitionRange"));
-    }
-
-    Info << "ZMinForLibrary is " << ZMinForLibrary_ << endl;
-
-
-
-    label nOutputSpecies = outputSpecies_.size();
-
-    label curLabel = 0;
-
-    label curSize = tableData_.size();
-    tableData_.setSize(curSize+1);
-
-    tableData_.set
-    (
-        curSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "cDot",
-                PSRTime_.constant(),
-                PSRTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
-
-    curLabel++;
-
-    curSize = tableData_.size();
-    tableData_.setSize(curSize+1);
-
-    tableData_.set
-    (
-        curSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "tableSh",
-                PSRTime_.constant(),
-                PSRTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
-
-    curLabel++;
-
-    scalar curEnd = curLabel + nVirtualSpecies;
-
-    label localLabel = 0;
-
-    for(label i = curLabel; i < curEnd; i++)
-    {
-
-        curSize = tableData_.size();
-        tableData_.setSize(curSize+1);
-
-        tableData_.set
-        (
-            curSize,
-            new scalarIOList
-            (
-                IOobject
-                (
-                    "virtualSpecies"+Foam::name(localLabel),
-                    PSRTime_.constant(),
-                    PSRTime_,
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
-                )
-            )
-        );
-
-        localLabel++;
-
-    }
-
-    curLabel = curEnd;
-    curEnd = curLabel + nOutputSpecies;
-
-    localLabel = 0;
-
-    for(label i = curLabel; i < curEnd; i++)
-    {
-
-        curSize = tableData_.size();
-        tableData_.setSize(curSize+1);
-
-        tableData_.set
-        (
-            curSize,
-            new scalarIOList
-            (
-                IOobject
-                (
-                    "outputSpecies"+outputSpecies_[localLabel],
-                    PSRTime_.constant(),
-                    PSRTime_,
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
-                )
-            )
-        );
-
-        localLabel++;
-
-    }
-
-    curSize = tableData_.size();
-    tableData_.setSize(curSize+1);
-
-    word pvTimeName = "pvTime";
-    if(libraryDict_.found("pvTimeName"))
-    {
-        pvTimeName = word(libraryDict_.lookup("pvTimeName"));
-    }
-
-    tableData_.set
-    (
-        curSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                pvTimeName,
-                PSRTime_.constant(),
-                PSRTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
-
-
-    curSize = tableData_.size();
-    tableData_.setSize(curSize+1);
-
-    tableData_.set
-    (
-        curSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "tauDly",
-                PSRTime_.constant(),
-                PSRTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
-
-
-    curLabel++;
-
-    curSize = tableData_.size();
-    tableData_.setSize(curSize+1);
-
-    tableData_.set
-    (
-        curSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "ITau",
-                PSRTime_.constant(),
-                PSRTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
-
-    curLabel++;
-
-
-    curSize = tableData_.size();
-    tableData_.setSize(curSize+1);
-
-    tableData_.set
-    (
-        curSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "cMax",
-                PSRTime_.constant(),
-                PSRTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
-
-
-    curSize = tableData_.size();
-    tableData_.setSize(curSize+1);
-
-    tableData_.set
-    (
-        curSize,
-        new scalarIOList
-        (
-            IOobject
-            (
-                "cMin",
-                PSRTime_.constant(),
-                PSRTime_,
-                IOobject::MUST_READ,
-                IOobject::NO_WRITE
-            )
-        )
-    );
-
-    dataIntervals_.set(0, cInterval_);
-    dataIntervals_.set(1, zInterval_);
-    dataIntervals_.set(2, tInterval_);
-    dataIntervals_.set(3, pInterval_);
-
-    Info << "TABLE DATA SIZE = " << tableData_.size() << endl;
-
-
 }
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::definedPSRflameletLibrary::~definedPSRflameletLibrary()
+Foam::newDefinedPSRflameletLibrary::~newDefinedPSRflameletLibrary()
 {}
 
 // * * * * * * * * * * * * * * Member functions * * * * * * * * * * * * * * //
 
-void Foam::definedPSRflameletLibrary::updateComposition
+void Foam::newDefinedPSRflameletLibrary::updateComposition
 (
     PtrList<volScalarField>& Y,
     PtrList<volScalarField>& Youtput,
@@ -456,49 +172,31 @@ void Foam::definedPSRflameletLibrary::updateComposition
 ) const
 {
 
+
+    // Update alpha, phi, egrStar, and Zst from Z and Egr
+    updateZst(Z);
+
+    wordList fields = VirtualSpecies_;
+    fields.append(outputSpecies_);
+
+    // Update cell values
     forAll(Z, celli)
     {
-
-        scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
-        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
-        scalar pi = min(max(p[celli], pMin_), pMax_);
-
-        label ipPrev, ipNext;
-        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-        label icPrev, icNext;
-        getClosestIndexes(icPrev, icNext, ci, cInterval_, 0, 1);
-
-        label izPrev, izNext;
-        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-        label ituPrev, ituNext;
-        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-        scalarField interpData = multiLinearInterpolation
+        const scalarList interpData = interpolate
         (
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            pi,
-            Tui,
-            zi,
-            ci,
-            tableData_
+            scalarList
+            {
+                p[celli], 
+                Tu[celli],
+                phi()[celli], 
+                egrStar()[celli], 
+                C[celli]
+            },
+            fields
         );
 
-        forAll(Y, i)
-        {
-            Y[i][celli] = 0.0;
-        }
-
-        Y[fuelIndexes_[0]][celli] = interpData[2+virtualIndexing::fuel];
+        // Virtual species
+        Y[fuelIndexes_[0]][celli] = interpData[virtualIndexing::fuel];
         Y[o2Index_][celli] = interpData[2+virtualIndexing::O2];
         Y[n2Index_][celli] = interpData[2+virtualIndexing::N2];
         Y[co2Index_][celli] = interpData[2+virtualIndexing::CO2];
@@ -506,141 +204,55 @@ void Foam::definedPSRflameletLibrary::updateComposition
         Y[h2Index_][celli] = interpData[2+virtualIndexing::H2];
         Y[coIndex_][celli] = interpData[2+virtualIndexing::CO];
 
+        // Output species
         forAll(Youtput, i)
         {
-            Youtput[i][celli] = interpData[2+nVirtualSpecies+i];
+            Youtput[i][celli] = interpData[VirtualSpecies_.size() + i];
         }
     }
 
-    PtrList<PtrList<scalarField>> bY(Y.size());
-    PtrList<PtrList<scalarField>> bYOutput(Youtput.size());
-
-    forAll(bY, ns)
-    {
-
-        bY.set
-        (
-            ns,
-            new PtrList<scalarField>(Y[ns].boundaryField().size())
-        );
-
-        forAll(bY[ns],  bfi)
-        {
-            bY[ns].set
-            (
-                bfi,
-                new scalarField(Y[ns].boundaryField()[bfi].size(), 0)
-            );
-        }
-    }
-
-    forAll(bYOutput, ns)
-    {
-
-        bYOutput.set
-        (
-            ns,
-            new PtrList<scalarField>(Youtput[ns].boundaryField().size())
-        );
-
-        forAll(bYOutput[ns],  bfi)
-        {
-            bYOutput[ns].set
-            (
-                bfi,
-                new scalarField(Youtput[ns].boundaryField()[bfi].size(), 0)
-            );
-        }
-    }
-
+    // Update boundaries
     forAll(Z.boundaryField(), patchi)
     {
         forAll(Z.boundaryField()[patchi],facei)
         {
-            scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
-            scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
-            scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-
-            label ipPrev, ipNext;
-            getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-            label icPrev, icNext;
-            getClosestIndexes(icPrev, icNext, ci, cInterval_, 0, 1);
-
-            label izPrev, izNext;
-            getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-            label ituPrev, ituNext;
-            getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-            scalarField interpData = multiLinearInterpolation
+            const scalarList interpData = interpolate
             (
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                zi,
-                ci,
-                tableData_
+                scalarList
+                {
+                    p.boundaryField()[patchi][facei], 
+                    Tu.boundaryField()[patchi][facei],
+                    phi().boundaryField()[patchi][facei], 
+                    egrStar().boundaryField()[patchi][facei], 
+                    C.boundaryField()[patchi][facei]
+                },
+                fields
             );
 
-
-            (bY[fuelIndexes_[0]])[patchi][facei] = interpData[2+virtualIndexing::fuel];
-            (bY[o2Index_])[patchi][facei] = interpData[2+virtualIndexing::O2];
-            (bY[n2Index_])[patchi][facei] = interpData[2+virtualIndexing::N2];
-            (bY[co2Index_])[patchi][facei] = interpData[2+virtualIndexing::CO2];
-            (bY[h2oIndex_])[patchi][facei] = interpData[2+virtualIndexing::H2O];
-            (bY[h2Index_])[patchi][facei] = interpData[2+virtualIndexing::H2];
-            (bY[coIndex_])[patchi][facei] = interpData[2+virtualIndexing::CO];
-
+            // Virtual species
+            Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::fuel];
+            Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::O2];
+            Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::N2];
+            Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO2];
+            Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2O];
+            Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2];
+            Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO];
+    
+            // Output species
             forAll(Youtput, i)
             {
-                (bYOutput[i])[patchi][facei] = interpData[2+nVirtualSpecies+i];
-            }
-
-        }
-    }
-
-    forAll(Y, i)
-    {
-        volScalarField::Boundary& Yib =  Y[i].boundaryFieldRef();
-        forAll(Yib, patchi)
-        {
-            forAll(Yib[patchi], facei)
-            {
-                Yib[patchi][facei] = bY[i][patchi][facei];
+                Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[VirtualSpecies_.size() + i];
             }
         }
     }
-
-    forAll(Youtput, i)
-    {
-        volScalarField::Boundary& Yib =  Youtput[i].boundaryFieldRef();
-        forAll(Yib, patchi)
-        {
-            forAll(Yib[patchi], facei)
-            {
-                Yib[patchi][facei] = bYOutput[i][patchi][facei];
-            }
-        }
-    }
-
 
     forAll(Y, i)
     {
         Y[i].correctBoundaryConditions();
     }
-
 }
 
-Foam::volScalarField Foam::definedPSRflameletLibrary::pv2Source
+Foam::volScalarField Foam::newDefinedPSRflameletLibrary::pv2Source
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -658,7 +270,7 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::pv2Source
     (
         IOobject
         (
-            "definedPSRflameletLibrary::pv2s",
+            typeName + "::pv2s",
             Z.time().timeName(),
             Z.time(),
             IOobject::NO_READ,
@@ -671,7 +283,7 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::pv2Source
     return pv2Dot;
 }
 
-Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
+Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::pvSource
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -693,7 +305,7 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
         (
             IOobject
             (
-                "definedPSRflameletLibrary::pvs",
+                typeName + "::pvs",
                 Z.time().timeName(),
                 Z.time(),
                 IOobject::NO_READ,
@@ -704,389 +316,182 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::pvSource
             zeroGradientFvPatchScalarField::typeName
         )
     );
-
-
     volScalarField& pvDot = tpvDot.ref();
 
-    scalarIOList nonNormalizedCdot
-    (
-        IOobject
-        (
-            "tauDly",
-            PSRTime_.constant(),
-            PSRTime_,
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        tableData_[0] * (tableData_[tableData_.size() - 2] - tableData_[tableData_.size() - 1]) // modified
-    );
+    // Update alpha, phi, egrStar, and Zst from Z and Egr
+    updateZst(Z);
 
     forAll(Z, celli)
     {
-
-        scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
-        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
-        scalar pi = min(max(p[celli], pMin_), pMax_);
-
-        label ipPrev, ipNext;
-        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-        label icPrev, icNext;
-
-        label izPrev, izNext;
-        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-        label ituPrev, ituNext;
-        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-        // multi-linear interpolation
-
-        scalar pv0 = ci;
-        scalar pv00 = ci;
-        scalar pv1 = ci;
-
-        scalar pv1Normalized = pv1;
-
-        bool canIgnite = true;
-
-        if(limitIgnitionRange_)
-        {
-            canIgnite = bool
-            (
-                (
-                    (
-                        zi > minZIgnitionRange_
-                        &&
-                        zi < maxZIgnitionRange_
-                    )
-                    ||
-                    (
-                        zi < minZIgnitionRange_
-                        &&
-                        zi > maxZIgnitionRange_
-                        &&
-                        ci > minCOutOfIgnitionRange_
-                    )
-                )
-            );
-        }
-
-        if
+        bool canIgnite
         (
-            zi > ZMinForLibrary_
+            phi()[celli] >= equivMinForLibrary_
             &&
-            zi < ZMaxForLibrary_
+            phi()[celli] <= equivMaxForLibrary_
             &&
-            Tui > TMin_ -1.0
+            (1. - C[celli]) <= SMALL // Complete combustion
             &&
-            Tui > tMinForLibrary_ -1.0
+            Tu[celli] >= tMinForLibrary_
             &&
-            canIgnite
-        )
-        {
+            Tu[celli] <= tMaxForLibrary_
+        );
 
-            getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
+        // Skip cells that are not in the ignition range
+        if (!canIgnite) {continue;}
 
-            if(!rhoInPvSource_)
+        // Interpolate c0, cMin
+        scalarList minMax = 
+        interpolate
+        (
+            scalarList
             {
-                scalar cMin = multiLinearInterpolation
-                (
-                    icPrev,
-                    icNext,
-                    izPrev,
-                    izNext,
-                    ituPrev,
-                    ituNext,
-                    ipPrev,
-                    ipNext,
-                    pi,
-                    Tui,
-                    zi,
-                    pv0,
-                    tableData_[tableData_.size() - 1] // modified
-                );
+                p[celli],
+                Tu[celli],
+                phi()[celli],
+                egrStar()[celli],
+                0.0 // constant with respect to c
+            },
+            wordList
+            {
+                c0Name_,
+                cMaxName_
+            }
+        );
 
-                scalar cMax = multiLinearInterpolation
-                (
-                    icPrev,
-                    icNext,
-                    izPrev,
-                    izNext,
-                    ituPrev,
-                    ituNext,
-                    ipPrev,
-                    ipNext,
-                    pi,
-                    Tui,
-                    zi,
-                    pv0,
-                    tableData_[tableData_.size() - 2] // modified
-                );
+        scalar cMin = minMax[0];
+        scalar cMax = minMax[1];
+        
+        // Progress variable at beginning and end of time integration
+        scalar pv0 = C[celli]*(cMax - cMin) + cMin;
+        scalar pv1 = C[celli]*(cMax - cMin) + cMin;
 
-                pv0 *= (cMax - cMin);
-                pv00 *= (cMax - cMin);
-                pv1 *= (cMax - cMin);
-
-                scalar timeLeft = deltaT;
-
-                scalar curDt = deltaT;
-
-                label nSteps = 0;
-
-                while(timeLeft > SMALL)
-                {
-
-                    curDt = min(timeLeft, (ATOL_*deltaT));
-
-                    getClosestIndexes(icPrev, icNext, max(pv1Normalized, minCForCDot_), cInterval_, 0, 1);
-
-                    label icPost = icNext;
-
-                    if(icNext == icPrev)
-                    {
-                        icPost = icPrev+1;
-                    }
-
-                    scalar cDot = 0;
-                    bool jumped = false;
-                    
-                    scalar ziForCdot = max(ZMinForRange_,min(zi, ZMaxForRange_));
-
-                    if(pvSourceFromTime_)
-                    {
-
-                        scalar t0 = interpolateCDot
-                        (
-                            icPrev,
-                            icPrev,
-                            izPrev,
-                            izNext,
-                            ituPrev,
-                            ituNext,
-                            ipPrev,
-                            ipNext,
-                            pi,
-                            Tui,
-                            ziForCdot,
-                            //zi,
-                            cInterval_[icPrev],
-                            tableData_[tableData_.size()-5] // modified
-                        );
-
-                        scalar t1 = interpolateCDot
-                        (
-                            min(cInterval_.size()-1, icPost),
-                            min(cInterval_.size()-1, icPost),
-                            izPrev,
-                            izNext,
-                            ituPrev,
-                            ituNext,
-                            ipPrev,
-                            ipNext,
-                            pi,
-                            Tui,
-                            ziForCdot,
-                            //zi,
-                            cInterval_[min(cInterval_.size()-1, max(icNext, icPrev+1))],
-                            tableData_[tableData_.size()-5] // modified
-                        );
-
-                        scalar c1 = cInterval_[min(cInterval_.size()-1, icPost)];
-                        scalar c0 = cInterval_[icPrev];
-
-                        //preC1 = c1;
-                        //preC0 = c0;
-
-                        if(!useNormalizedC_)
-                        {
-                            c1 *= (cMax - cMin);
-                            c1 += cMin;
-
-                            c0 *= (cMax - cMin);
-                            c0 += cMin;
-                        }
-
-                        if( mag(t1 - t0) < VSMALL)
-                        {
-                            t1 = t0;
-                            cDot = 0;
-                        }
-                        else
-                        {
-                            cDot = (c1-c0)/((t1-t0)+VSMALL);
-                        }
-
-
-                        scalar pv1Star = pv0 + cDot * curDt;
-
-                        if(pv1Star > c1)
-                        {
-                            /*
-                            scalar dtStar = (c1-pv0)*(t1-t0)/max((c1-c0), SMALL);
-                            //curDt = min(timeLeft, max(1e-2*deltaT, dtStar));
-                            curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
-                            */
-
-                            scalar dtStar = 0 ;
-                            if(pv1Star >= cInterval_[cInterval_.size()-1]*(cMax - cMin))
-                            {
-                                dtStar = GREAT;
-                            }
-                            else
-                            {
-                                dtStar = (c1-pv0)/max(cDot, VSMALL);
-                            }
-
-
-                            //curDt = min(timeLeft, max(SMALL,min(ATOL_*deltaT, dtStar)));
-
-                            curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
-                            //curDt = min(timeLeft, ATOL_*deltaT);
-                            jumped = true;
-
-                            //pv1 = c1 + VSMALL;
-                            
-                            /*
-                            Pout << "pv1Star > c1 - VSMALL, pv1 = " << pv1Star
-                                    << ", c1 = " << c1
-                                    << ", dtStar = " << dtStar
-                                    << ", cDot = " << cDot
-                                    << ", Z = " <<  zi
-                                    << ", pv1 = " <<  pv1
-                                    << ", pv0 = " <<  pv0
-                                    << ", celli = " <<  celli
-                                    << ", t0 = " << t0
-                                    << ", t1 = " << t1
-                                    << endl;
-                            */
-                            
-                        }
-
-                        if(mag(t1 - t0) < SMALL)
-                        {
-                            cDot = 0.0;
-                        }
-
-                    }
-                    else
-                    {
-
-
-                        cDot = interpolateCDot
-                        (
-                            icPrev,
-                            icNext,
-                            izPrev,
-                            izNext,
-                            ituPrev,
-                            ituNext,
-                            ipPrev,
-                            ipNext,
-                            pi,
-                            Tui,
-                            ziForCdot,
-                            //zi,
-                            cInterval_[icPrev],
-    //                        pv1Normalized,
-                            nonNormalizedCdot // modified
-                        );
-
-                        scalar c1 = cInterval_[min(cInterval_.size()-1, icPost)] * (cMax - cMin);
-                        //scalar c0 = cInterval_[icPrev]  * (cMax - cMin);
-
-
-                        scalar pv1Star = pv0 + cDot * curDt;
-
-                        if(pv1Star > c1)
-                        {
-                            
-                            /*
-                            Pout << "pv1Star > c1 - VSMALL, pv1 = " << pv1Star
-                                    << ", c1 = " << c1
-                                    //<< ", dtStar = " << dtStar
-                                    << ", cDot = " << cDot
-                                    << ", Z = " <<  zi
-                                    << ", pv1 = " <<  pv1
-                                    << ", pv0 = " <<  pv0
-                                    << ", celli = " <<  celli
-                                    << endl;
-                            */
-                            
-                            scalar dtStar = 0;
-
-                            if(pv1Star >= cInterval_[cInterval_.size()-1]*(cMax - cMin))
-                            {
-                                dtStar = GREAT;
-                            }
-                            else
-                            {
-                                dtStar = (c1-pv0)/max(cDot, SMALL);
-                            }
-                            //Pout << "dtStar = " << dtStar << endl;
-
-                            //curDt = min(timeLeft, max(SMALL,min(ATOL_*deltaT, dtStar)));
-
-                            curDt = min(timeLeft, min(ATOL_*deltaT, dtStar));
-                            //curDt = min(timeLeft, ATOL_*deltaT);
-                            jumped = true;
-
-                            //pv1 = c1 + VSMALL;
-
-
-                        }
-
-                    }
-
-                    pv0 = pv1;
-
-                    pv1 = pv1 + cDot * curDt;
-
-                    pv1Normalized = (pv1)/max(cMax-cMin, SMALL);
-                    pv1Normalized = max(min(pv1Normalized, 1.0), 0.0);
-
-                    timeLeft -= curDt;
-
-                    nSteps++;
-
-                }
-
-                pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)/deltaT;
-
-                if(useNormalizedC_)
-                {
-                    pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv00)/max(cMax - cMin, SMALL)/deltaT;
-                }
-
+        // Perform time integration to compute the effective source term
+        scalar timeLeft = deltaT;
+        scalar curDt = min(timeLeft, (ATOL_*deltaT));
+        std::tuple<int,int> oldInterval{-1,-1}; // Interval of the progress variable
+                                        // (used to check if shifting to next
+                                        // interval during time integration)
+        while(timeLeft > SMALL)
+        {
+            // If pv1 has reached maximum value, stop time integration
+            if((pv1 - cMax) > SMALL)
+            {
+                break;
             }
 
+            // The interval of the progress variable
+            const std::tuple<int,int> interval = 
+                getInterval(C[celli], variables_[progressVariable]);
+            
+            // Check if the interval has changed
+            bool jumped = (std::get<0>(interval) != std::get<0>(oldInterval));
+            
+            scalar cDot = 0; // progress variable derivative within time step
+            if(pvSourceFromTime_)
+            {
+                // Compute cDot as 
+                // cDot = (c1-c0)/(t1-t0)
+                // where c0 and c1 are the left and right values in the progress variable interval
+                // and t0 and t1 are the times at which the progress variable values are reached
+                scalar c0 = 0, c1 = 0 , t0 = 0, t1 = 0;
+                
+                if (jumped)
+                {
+                    // Update c0, c1, t0, t1
+                    c0 = cInterval()[std::get<0>(interval)];
+                    c1 = cInterval()[std::get<1>(interval)];
+
+                    // Interpolate t0 and t1
+                    t0 = interpolate
+                    (
+                        scalarList
+                        {
+                            p[celli],
+                            Tu[celli],
+                            phi()[celli],
+                            egrStar()[celli],
+                            c0
+                        },
+                        pvTimeName_
+                    );
+
+                    t1 = interpolate
+                    (
+                        scalarList
+                        {
+                            p[celli],
+                            Tu[celli],
+                            phi()[celli],
+                            egrStar()[celli],
+                            c1
+                        },
+                        pvTimeName_
+                    );
+                    
+                    // De-normalize c0 and c1
+                    c1 *= (cMax - cMin);
+                    c1 += cMin;
+                    c0 *= (cMax - cMin);
+                    c0 += cMin;
+                }
+
+                // Compute cDot
+                if( mag(t1 - t0) > VSMALL)
+                {
+                    cDot = (c1-c0)/(t1-t0);
+                }
+            }
+            else
+            {
+                scalar c0 = cInterval()[std::get<0>(interval)];
+                cDot = interpolate
+                (
+                    scalarList
+                    {
+                        p[celli],
+                        Tu[celli],
+                        phi()[celli],
+                        egrStar()[celli],
+                        c0  // backwards integration
+                    },
+                    cDotName_
+                );
+
+                // De-normalize
+                cDot *= (cMax - cMin);
+            }
+
+            // Try computing next pv
+            scalar pv1Star = pv1 + cDot * curDt;
+            
+            // Check if we would skip to c interval, clamp the time-step
+            scalar c1 = cInterval()[std::get<1>(interval)];
+            if(pv1Star > c1)
+            {
+                curDt = min(curDt, (c1 - pv1)/max(cDot, VSMALL));
+            }
+
+            // Update pv1
+            pv1 += cDot * curDt;
+
+            // Update the time left and time step
+            timeLeft -= curDt;
+            curDt = min(timeLeft, (ATOL_*deltaT));
         }
 
-        if(zi < ZMinForLibrary_)
-        {
-            pvDot[celli] = 0.0;
-        }
-        if(zi > ZMaxForLibrary_)
-        {
-            pvDot[celli] = 0.0;
-        }
-        if(Tui < TMin_)
-        {
-            pvDot[celli] = 0.0;
-        }
+        pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv0)/deltaT;
+
         if(pvDot[celli] < 0.0)
         {
             pvDot[celli] = 0.0;
         }
-
     }
 
     return tpvDot;
-
 }
 
 
-Foam::volScalarField Foam::definedPSRflameletLibrary::dcdp
+volScalarField Foam::newDefinedPSRflameletLibrary::dcdp
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1104,7 +509,7 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::dcdp
     (
         IOobject
         (
-            "definedPSRflameletLibrary::dcdp",
+            typeName + "::dcdp",
             Z.time().timeName(),
             Z.time(),
             IOobject::NO_READ,
@@ -1115,93 +520,47 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::dcdp
         zeroGradientFvPatchScalarField::typeName
     );
 
-    //scalar maxPVS = -GREAT;
-    //scalar minPVS = GREAT;
-    //scalar cAtMaxPVS = 0;
-    //scalar ZATMaxPVS = 0;
-    //scalar TATMaxPVS = 0;
-
-    //scalar cAtMinPVS = 0;
-    //scalar ZATMinPVS = 0;
-    //scalar TATMinPVS = 0;
-
     forAll(Z, celli)
     {
-
-        scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
-        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
-        scalar pi = min(max(p[celli], pMin_), pMax_);
-
-        label ipPrev, ipNext;
-        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-        label icPrev, icNext;
-
-        label izPrev, izNext;
-        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-        label ituPrev, ituNext;
-        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-        // multi-linear interpolation
-
-        scalar pv0 = ci;
-        //scalar pv00 = ci;
-        //scalar pv1 = ci;
-
-        getClosestIndexes(icPrev, icNext, pv0, cInterval_, 0, 1);
-
         scalar dp = 1e5;
         scalar p0 = p[celli] - dp;
         scalar p1 = p[celli] + dp;
 
-        scalar t0 = interpolateCDot
+        scalar t0 = interpolate
         (
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            p0,
-            Tui,
-            zi,
-            pv0,
-            tableData_[tableData_.size()-3] // modified
+            scalarList
+            {
+                p0,
+                Tu[celli],
+                phi()[celli],
+                egrStar()[celli],
+                C[celli]
+            },
+            pvTimeName_
         );
 
-        scalar t1 = interpolateCDot
+        scalar t1 = interpolate
         (
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            p1,
-            Tui,
-            zi,
-            pv0,
-            tableData_[tableData_.size()-3] // modified
+            scalarList
+            {
+                p1,
+                Tu[celli],
+                phi()[celli],
+                egrStar()[celli],
+                C[celli]
+            },
+            pvTimeName_
         );
-
 
         scalar dtdp = (t0 - t1)/(p0 - p1);
-
         dcdp[celli] = dtdp*pvS[celli];
     }
-
     return dcdp;
 }
 
 
 
-Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::cMax
+Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::cMax
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1214,159 +573,25 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::cMax
     volScalarField& Sh
 ) const
 {
+    List<const volScalarField*> x;
+    x.append(&p);
+    x.append(&Tu);
+    x.append(&phi());
+    x.append(&egrStar());
+    x.append(&C);
 
-    tmp<volScalarField> tmaxC
+    tmp<volScalarField> tmaxC = interpolate
     (
-        new volScalarField
-        (
-            IOobject
-            (
-                "flameletCombustionLibrary::cMax",
-                Z.time().timeName(),
-                Z.time(),
-                IOobject::NO_READ,
-                IOobject::NO_WRITE
-            ),
-            Z.mesh(),
-            dimensionedScalar("zero", dimless, 0.0),
-            fixedValueFvPatchScalarField::typeName
-        )
+        x,
+        cMaxName_
     );
-    volScalarField& maxC = tmaxC.ref();
-    volScalarField::Boundary& bmaxC = maxC.boundaryFieldRef();
 
-    //Info << "Foam::definedPSRflameletLibrary::cMax, maxC size = " << maxC.size() << ", Tu size = " << Tu.size() << endl;
-
-    //scalar maxPVS = -GREAT;
-    //scalar minPVS = GREAT;
-    //scalar cAtMaxPVS = 0;
-    //scalar ZATMaxPVS = 0;
-    //scalar TATMaxPVS = 0;
-
-    //scalar cAtMinPVS = 0;
-    //scalar ZATMinPVS = 0;
-    //scalar TATMinPVS = 0;
-
-    forAll(Z, celli)
-    {
-
-        scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
-        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
-        scalar pi = min(max(p[celli], pMin_), pMax_);
-
-        label ipPrev, ipNext;
-        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-        label icPrev, icNext;
-
-        label izPrev, izNext;
-        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-        label ituPrev, ituNext;
-        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-        // multi-linear interpolation
-
-        scalar pv0 = ci;
-        scalar pv1 = ci;
-
-        getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-        //label icPost = icNext;
-
-        //if(icNext == icPrev)
-        //{
-        //    icPost = icPrev+1;
-        //}
-
-        maxC[celli] = multiLinearInterpolation
-        (
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            pi,
-            Tui,
-            zi,
-            pv0,
-            tableData_[tableData_.size() - 2] // modified
-        );
-
-
-    }
-
-
-    forAll(Z.boundaryField(), patchi)
-    {
-
-        forAll(Z.boundaryField()[patchi], facei)
-        {
-
-            scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
-            scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
-            scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-
-            label ipPrev, ipNext;
-            getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-            label icPrev, icNext;
-
-            label izPrev, izNext;
-            getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-            label ituPrev, ituNext;
-            getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-            // multi-linear interpolation
-
-            scalar pv0 = ci;
-            scalar pv1 = ci;
-
-
-            getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-            //label icPost = icNext;
-
-            //if(icNext == icPrev)
-            //{
-            //    icPost = icPrev+1;
-            //}
-
-            bmaxC[patchi][facei] = multiLinearInterpolation
-            (
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                zi,
-                pv0,
-                tableData_[tableData_.size() - 2] // modified
-            );
-
-        }
-
-    }
-
-    maxC.correctBoundaryConditions();
+    tmaxC.ref().correctBoundaryConditions();
 
     return tmaxC;
-
 }
 
-
-Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::c0
+Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::c0
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1379,168 +604,25 @@ Foam::tmp<volScalarField> Foam::definedPSRflameletLibrary::c0
     volScalarField& Sh
 ) const
 {
-    tmp<volScalarField> tinitC
-    (
-        new volScalarField
-        (
-            IOobject
-            (
-                "definedPSRflameletLibrary::initC",
-                Z.time().timeName(),
-                Z.time(),
-                IOobject::NO_READ,
-                IOobject::NO_WRITE
-            ),
-            Z.mesh(),
-            dimensionedScalar("zero", dimless, 0.0),
-            fixedValueFvPatchScalarField::typeName
-    //        zeroGradientFvPatchScalarField::typeName
-        )
+    List<const volScalarField*> x;
+    x.append(&p);
+    x.append(&Tu);
+    x.append(&phi());
+    x.append(&egrStar());
+    x.append(&C);
 
+    tmp<volScalarField> tinitC = interpolate
+    (
+        x,
+        c0Name_
     );
 
-    volScalarField& initC = tinitC.ref();
+    tinitC.ref().correctBoundaryConditions();
 
-    volScalarField::Boundary& binitC = initC.boundaryFieldRef();
-
-    //scalar maxPVS = -GREAT;
-    //scalar minPVS = GREAT;
-    //scalar cAtMaxPVS = 0;
-    //scalar ZATMaxPVS = 0;
-    //scalar TATMaxPVS = 0;
-
-    //scalar cAtMinPVS = 0;
-    //scalar ZATMinPVS = 0;
-    //scalar TATMinPVS = 0;
-
-    forAll(Z, celli)
-    {
-
-        scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
-        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
-        scalar pi = min(max(p[celli], pMin_), pMax_);
-
-        label ipPrev, ipNext;
-        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-        label icPrev, icNext;
-
-        label izPrev, izNext;
-        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-        label ituPrev, ituNext;
-        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-        // multi-linear interpolation
-
-        scalar pv0 = ci;
-        scalar pv1 = ci;
-
-        getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-        label icPost = icNext;
-
-        if(icNext == icPrev)
-        {
-            icPost = icPrev+1;
-        }
-
-        //scalar minPV = 0;
-
-        initC[celli] = multiLinearInterpolation
-        (
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            pi,
-            Tui,
-            zi,
-            pv0,
-            tableData_[tableData_.size() - 1] // modified
-        );
-
-    }
-
-//  boundary field
-
-    forAll(Z.boundaryField(), patchi)
-    {
-
-        forAll(Z.boundaryField()[patchi], facei)
-        {
-
-            scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
-            scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
-            scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-
-            label ipPrev, ipNext;
-            getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-            label icPrev, icNext;
-
-            label izPrev, izNext;
-            getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-            label ituPrev, ituNext;
-            getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-            // multi-linear interpolation
-
-            scalar pv0 = ci;
-            scalar pv1 = ci;
-
-            getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-            label icPost = icNext;
-
-            if(icNext == icPrev)
-            {
-                icPost = icPrev+1;
-            }
-
-            binitC[patchi][facei] = multiLinearInterpolation
-            (
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                zi,
-                pv0,
-                tableData_[tableData_.size() - 1] // modified
-            );
-
-        }
-
-    }
-
-    initC.correctBoundaryConditions();
-/*
-    forAll(initC.boundaryField(), patchi)
-    {
-        Info << "name = " << initC.mesh().boundary()[patchi].name() << ", value = " << initC.boundaryField()[patchi] << endl;
-    }
-*/
     return tinitC;
-
 }
 
-
-
-
-Foam::volScalarField Foam::definedPSRflameletLibrary::ignDly
+volScalarField Foam::newDefinedPSRflameletLibrary::ignDly
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1553,196 +635,25 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::ignDly
     volScalarField& Sh
 ) const
 {
-    volScalarField tauDelay
+    List<const volScalarField*> x;
+    x.append(&p);
+    x.append(&Tu);
+    x.append(&phi());
+    x.append(&egrStar());
+    x.append(&C);
+
+    tmp<volScalarField> tauDelay = interpolate
     (
-        IOobject
-        (
-            "definedPSRflameletLibrary::tauDelay",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimTime, 0),
-        fixedValueFvPatchScalarField::typeName
+        x,
+        ignDelayName_
     );
 
-    volScalarField::Boundary& btauDelay = tauDelay.boundaryFieldRef();
+    tauDelay.ref().correctBoundaryConditions();
 
-    //scalar maxPVS = -GREAT;
-    //scalar minPVS = GREAT;
-    //scalar cAtMaxPVS = 0;
-    //scalar ZATMaxPVS = 0;
-    //scalar TATMaxPVS = 0;
-
-    //scalar cAtMinPVS = 0;
-    //scalar ZATMinPVS = 0;
-    //scalar TATMinPVS = 0;
-
-    forAll(Z, celli)
-    {
-
-        scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
-        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
-        scalar pi = min(max(p[celli], pMin_), pMax_);
-
-        label ipPrev, ipNext;
-        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-        label icPrev, icNext;
-
-        label izPrev, izNext;
-        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-        label ituPrev, ituNext;
-        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-        // multi-linear interpolation
-
-        scalar pv0 = ci;
-        scalar pv1 = ci;
-
-        //scalar timeLeft = deltaT;
-        //scalar cSize = cInterval_.size();
-        //scalar dPv1 = GREAT;
-
-        getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-        //label icPost = icNext;
-
-        //if(icNext == icPrev)
-        //{
-        //    icPost = icPrev+1;
-        //}
-
-        scalar curTauDelay = 0;
-
-        curTauDelay = multiLinearInterpolation
-        (
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            pi,
-            Tui,
-            zi,
-            pv0,
-            tableData_[tableData_.size() - 4] // modified
-        );
-
-        tauDelay[celli] = curTauDelay;
-        if
-        (
-            Z[celli] > ZMaxForLibrary_
-            ||
-            Z[celli] < ZMinForLibrary_
-            ||
-            Tui < tMinForLibrary_
-        )
-        {
-            tauDelay[celli] =  0;
-        }
-
-    }
-
-//  boundary field
-
-    forAll(Z.boundaryField(), patchi)
-    {
-
-        forAll(Z.boundaryField()[patchi], facei)
-        {
-
-            scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
-            scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
-            scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-
-            label ipPrev, ipNext;
-            getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-            label icPrev, icNext;
-
-            label izPrev, izNext;
-            getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-            label ituPrev, ituNext;
-            getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-            // multi-linear interpolation
-
-            scalar pv0 = ci;
-            scalar pv1 = ci;
-
-            //scalar timeLeft = deltaT;
-            //scalar cSize = cInterval_.size();
-            //scalar dPv1 = GREAT;
-
-            getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-            //label icPost = icNext;
-
-            //if(icNext == icPrev)
-            //{
-            //    icPost = icPrev+1;
-            //}
-
-            scalar curTauDelay = 0;
-
-            curTauDelay = multiLinearInterpolation
-            (
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                zi,
-                pv0,
-                tableData_[tableData_.size() - 4] // modified
-            );
-
-            btauDelay[patchi][facei] = curTauDelay;
-
-            if
-            (
-                Z.boundaryField()[patchi][facei] > ZMaxForLibrary_
-                ||
-                Z.boundaryField()[patchi][facei] < ZMinForLibrary_
-                ||
-                Tui < tMinForLibrary_
-            )
-            {
-                btauDelay[patchi][facei] =  0;
-            }
-
-
-        }
-
-    }
-
-    tauDelay.correctBoundaryConditions();
-
-    //Info << "tauDelay max = " << max(tauDelay).value() << ", tauDelay min = " << min(tauDelay).value() << endl;
-
-    return tauDelay;
+    return tauDelay.ref();
 }
 
-
-
-
-
-Foam::volScalarField Foam::definedPSRflameletLibrary::dlyFunc
+volScalarField Foam::newDefinedPSRflameletLibrary::dlyFunc
 (
     const scalar& deltaT,
     const volScalarField& Z,
@@ -1755,659 +666,19 @@ Foam::volScalarField Foam::definedPSRflameletLibrary::dlyFunc
     volScalarField& Sh
 ) const
 {
-    volScalarField delayI
+    List<const volScalarField*> x;
+    x.append(&p);
+    x.append(&Tu);
+    x.append(&phi());
+    x.append(&egrStar());
+    x.append(&C);
+
+    tmp<volScalarField> delayI = interpolate
     (
-        IOobject
-        (
-            "definedPSRflameletLibrary::delayI",
-            Z.time().timeName(),
-            Z.time(),
-            IOobject::NO_READ,
-            IOobject::NO_WRITE
-        ),
-        Z.mesh(),
-        dimensionedScalar("zero", dimless, GREAT),
-        fixedValueFvPatchScalarField::typeName
+        x,
+        CFIgnDelayName_
     );
 
-    volScalarField::Boundary& bdelayI = delayI.boundaryFieldRef();
-
-    //scalar maxPVS = -GREAT;
-    //scalar minPVS = GREAT;
-    //scalar cAtMaxPVS = 0;
-    //scalar ZATMaxPVS = 0;
-    //scalar TATMaxPVS = 0;
-
-    //scalar cAtMinPVS = 0;
-    //scalar ZATMinPVS = 0;
-    //scalar TATMinPVS = 0;
-
-    forAll(Z, celli)
-    {
-
-        scalar ci = min(max(C[celli], 0), 1.0);
-        scalar zi = min(max(Z[celli], ZMin_), ZMax_);
-        scalar Tui = min(max(Tu[celli], TMin_), TMax_);
-        scalar pi = min(max(p[celli], pMin_), pMax_);
-
-        label ipPrev, ipNext;
-        getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-        label icPrev, icNext;
-
-        label izPrev, izNext;
-        getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-        label ituPrev, ituNext;
-        getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-        // multi-linear interpolation
-
-        scalar pv0 = ci;
-        scalar pv1 = ci;
-
-        //scalar timeLeft = deltaT;
-        //scalar cSize = cInterval_.size();
-        //scalar dPv1 = GREAT;
-
-        getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-        //label icPost = icNext;
-
-        //if(icNext == icPrev)
-        //{
-        //    icPost = icPrev+1;
-        //}
-
-        scalar curIFunc = 0;
-
-        curIFunc = multiLinearInterpolation
-        (
-            icPrev,
-            icNext,
-            izPrev,
-            izNext,
-            ituPrev,
-            ituNext,
-            ipPrev,
-            ipNext,
-            pi,
-            Tui,
-            zi,
-            pv0,
-            tableData_[tableData_.size() - 3] // modified
-        );
-
-        delayI[celli] = curIFunc;
-
-    }
-
-//  boundary field
-
-    forAll(Z.boundaryField(), patchi)
-    {
-
-        forAll(Z.boundaryField()[patchi], facei)
-        {
-
-            scalar ci = min(max(C.boundaryField()[patchi][facei], 0), 1.0);
-            scalar zi = min(max(Z.boundaryField()[patchi][facei], ZMin_), ZMax_);
-            scalar Tui = min(max(Tu.boundaryField()[patchi][facei], TMin_), TMax_);
-            scalar pi = min(max(p.boundaryField()[patchi][facei], pMin_), pMax_);
-
-            label ipPrev, ipNext;
-            getClosestIndexes(ipPrev, ipNext, pi, pInterval_, pMin_, pMax_);
-
-            label icPrev, icNext;
-
-            label izPrev, izNext;
-            getClosestIndexes(izPrev, izNext, zi, zInterval_, ZMin_, ZMax_);
-
-            label ituPrev, ituNext;
-            getClosestIndexes(ituPrev, ituNext, Tui, tInterval_, TMin_, TMax_);
-
-            // multi-linear interpolation
-
-            scalar pv0 = ci;
-            scalar pv1 = ci;
-
-            //scalar timeLeft = deltaT;
-            //scalar cSize = cInterval_.size();
-            //scalar dPv1 = GREAT;
-
-            getClosestIndexes(icPrev, icNext, max(pv1, minCForCDot_), cInterval_, 0, 1);
-
-            //label icPost = icNext;
-
-            //if(icNext == icPrev)
-            //{
-            //    icPost = icPrev+1;
-            //}
-
-            scalar curIFunc = 0;
-
-            curIFunc = multiLinearInterpolation
-            (
-                icPrev,
-                icNext,
-                izPrev,
-                izNext,
-                ituPrev,
-                ituNext,
-                ipPrev,
-                ipNext,
-                pi,
-                Tui,
-                zi,
-                pv0,
-                tableData_[tableData_.size() - 3] // modified
-            );
-
-            bdelayI[patchi][facei] = curIFunc;
-
-        }
-
-    }
-
-    delayI.correctBoundaryConditions();
-
-    return delayI;
+    delayI.ref().correctBoundaryConditions();
+    return delayI.ref();
 }
-
-
-
-Foam::scalar Foam::definedPSRflameletLibrary::interpolateCDot
-(
-    label icPrev,
-    label icNext,
-    label izPrev,
-    label izNext,
-    label itPrev,
-    label itNext,
-    label ipPrev,
-    label ipNext,
-    scalar p,
-    scalar T,
-    scalar Z,
-    scalar c,
-    const scalarIOList& dataField
-) const
-{
-
-
-    scalarField queryPoint(nDimensions_, 0);
-
-    queryPoint[pressure] = p;
-    queryPoint[mixtureFraction] = Z;
-    queryPoint[temperature] = T;
-    queryPoint[progressVariable] = c;
-
-    #include "getDefinedPSRIndexes.H"
-
-    if(tableIndexesSize == 1)
-    {
-        // compute index and return exact point location
-        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, izPrev, icPrev);
-        return dataField[curIndexInTable];
-    }
-
-    PtrList<labelList> fullIndexes(4);
-    forAll(fullIndexes, i)
-    {
-        fullIndexes.set
-        (
-            i,
-            new labelList(2, -1)
-        );
-    }
-
-//    Info << "7" << endl;
-
-    fullIndexes[pressure][0] = ipPrev;
-    fullIndexes[pressure][1] = ipNext;
-
-    fullIndexes[mixtureFraction][0] = izPrev;
-    fullIndexes[mixtureFraction][1] = izNext;
-
-    fullIndexes[progressVariable][0] = icPrev;
-    fullIndexes[progressVariable][1] = icNext;
-
-    fullIndexes[temperature][0] = itPrev;
-    fullIndexes[temperature][1] = itNext;
-
-    scalar totalVolume = 1;
-
-    forAll(activeCoord, i)
-    {
-        activeCoord[i]?
-            totalVolume *= mag(dataIntervals_[i][fullIndexes[i][0]] - dataIntervals_[i][fullIndexes[i][1]])
-            :
-            totalVolume *= 1.0
-            ;
-
-        /*
-        if(activeCoord[i])
-        {
-
-            label prev = fullIndexes[i][0];
-            label next = fullIndexes[i][1];
-
-            if(i == temperature && logTemperature_)
-            {
-                totalVolume *= mag(log(dataIntervals_[i][prev]) - log(dataIntervals_[i][next]));
-            }
-            else
-            {
-                totalVolume *= mag(dataIntervals_[i][prev] - dataIntervals_[i][next]);
-            }
-        }
-        */
-    }
-
-    scalarField weights(tableIndexes.size(), 1);
-//    scalarField valueAtDataIndex(tableIndexes.size());
-//    labelList valueIndexes(tableIndexes.size());
-    scalar interpolatedValue = 0;
-
-    forAll(weights, i)
-    {
-        forAll(activeCoord, j)
-        {
-
-            activeCoord[j]?
-                weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
-                :
-                weights[i] *= 1.0
-            ;
-
-/*
-            if(activeCoord[j])
-            {
-//                weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]]);
-
-                if(j == temperature && logTemperature_)
-                {
-                    weights[i] *= mag(log(queryPoint[j]) - log(dataIntervals_[j][oppositeIndexes[i][j]]));
-                }
-                else
-                {
-                    weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]]);
-                }
-            }
-*/
-        }
-
-        interpolatedValue +=
-                                weights[i]
-                                *
-                                dataField
-                                [
-                                    getTableFullIndex
-                                    (
-                                        tableIndexes[i][pressure],
-                                        tableIndexes[i][temperature],
-                                        tableIndexes[i][mixtureFraction],
-                                        tableIndexes[i][progressVariable]
-                                    )
-                                ];
-
-
-/*
-        label curIndexInTable = getTableFullIndex
-        (
-            tableIndexes[i][pressure],
-            tableIndexes[i][temperature],
-            tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable]
-        );
-*/
-
-        //valueAtDataIndex[i] = dataField[curIndexInTable];
-
-/*
-        if(!logTime_)
-        {
-            valueAtDataIndex[i] = dataField[curIndexInTable];
-        }
-        else
-        {
-            valueAtDataIndex[i] = log(max(dataField[curIndexInTable], 1e-10));
-        }
-*/
-    }
-
-//    scalar interpolatedValue = sum(weights*valueAtDataIndex)/totalVolume;
-
-/*
-    scalar interpolatedValue = 0;
-    forAll(weights, i)
-    {
-        interpolatedValue += weights[i]*dataField[valueIndexes[i]];
-    }
-*/
-
-    return interpolatedValue/totalVolume;
-
-    //return sum(weights*valueAtDataIndex)/totalVolume;
-
-/*
-    if(!logTime_)
-    {
-        return sum(weights*valueAtDataIndex)/totalVolume;
-    }
-    else
-    {
-        return exp(sum(weights*valueAtDataIndex)/totalVolume);
-    }
-*/
-
-//    return sum(weights*valueAtDataIndex)/totalVolume;
-}
-
-Foam::scalar Foam::definedPSRflameletLibrary::multiLinearInterpolation
-(
-    label icPrev,
-    label icNext,
-    label izPrev,
-    label izNext,
-    label itPrev,
-    label itNext,
-    label ipPrev,
-    label ipNext,
-    scalar p,
-    scalar T,
-    scalar Z,
-    scalar c,
-    const scalarIOList& dataField
-) const
-{
-
-//    Info << "start" << endl;
-//    Info << "icPrev = " << icPrev << endl;
-//    Info << "icNext = " << icNext << endl;
-//    Info << "izPrev = " << izPrev << endl;
-//    Info << "izNext = " << izNext << endl;
-//    Info << "itPrev = " << itPrev << endl;
-//    Info << "itNext = " << itNext << endl;
-//    Info << "ipPrev = " << ipPrev<< endl;
-//    Info << "p = " << p << ", T = " << T << ", Z = " << Z << ", c = " << c << endl;
-
-
-    scalarField queryPoint(nDimensions_, 0);
-
-    queryPoint[pressure] = p;
-    queryPoint[mixtureFraction] = Z;
-    queryPoint[temperature] = T;
-    queryPoint[progressVariable] = c;
-
-    #include "getDefinedPSRIndexesPVSource.H"
-
-    if(tableIndexesSize == 1)
-    {
-        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, izPrev, icPrev);
-        return dataField[curIndexInTable];
-    }
-
-    #include "calcDefinedPSRWeightsPVSource.H"
-
-    scalarField weights(tableIndexes.size(), 1);
-    //scalarField valueAtDataIndex(tableIndexes.size());
-    //labelList valueIndexes(tableIndexes.size());
-
-    scalar interpolatedValue = 0;
-
-    forAll(weights, i)
-    {
-        forAll(activeCoord, j)
-        {
-
-            activeCoord[j]?
-                weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
-                :
-                weights[i] *= 1.0
-            ;
-
-/*
-            if(activeCoord[j])
-            {
-                if(j == temperature && logTemperature_)
-                {
-                    weights[i] *= mag(log(queryPoint[j]) - log(dataIntervals_[j][oppositeIndexes[i][j]]));
-                }
-                else
-                {
-                    weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]]);
-                }
-            }
-*/
-        }
-
-/*
-        label curIndexInTable = getTableFullIndex
-        (
-            tableIndexes[i][pressure],
-            tableIndexes[i][temperature],
-            tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable]
-        );
-*/
-/*
-        valueAtDataIndex[i] = dataField
-        [
-            getTableFullIndex
-            (
-                tableIndexes[i][pressure],
-                tableIndexes[i][temperature],
-                tableIndexes[i][mixtureFraction],
-                tableIndexes[i][progressVariable]
-            )
-        ];
-*/
-
-/*
-        valueIndexes[i] = getTableFullIndex
-        (
-            tableIndexes[i][pressure],
-            tableIndexes[i][temperature],
-            tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable]
-        );
-*/
-
-        interpolatedValue +=
-                                weights[i]
-                                *
-                                dataField
-                                [
-                                    getTableFullIndex
-                                    (
-                                        tableIndexes[i][pressure],
-                                        tableIndexes[i][temperature],
-                                        tableIndexes[i][mixtureFraction],
-                                        tableIndexes[i][progressVariable]
-                                    )
-                                ];
-
-    }
-
-//    scalar interpolatedValue = sum(weights*valueAtDataIndex)/totalVolume;
-
-//    return sum(weights*valueAtDataIndex)/totalVolume;
-
-/*
-    forAll(weights, i)
-    {
-        interpolatedValue += weights[i]*dataField[valueIndexes[i]];
-    }
-*/
-
-    return interpolatedValue/totalVolume;
-
-
-}
-
-Foam::scalarField Foam::definedPSRflameletLibrary::multiLinearInterpolation
-(
-    label icPrev,
-    label icNext,
-    label izPrev,
-    label izNext,
-    label itPrev,
-    label itNext,
-    label ipPrev,
-    label ipNext,
-    scalar p,
-    scalar T,
-    scalar Z,
-    scalar c,
-    const PtrList<scalarIOList>& dataFields
-) const
-{
-
-    scalarField queryPoint(nDimensions_, 0);
-
-    queryPoint[pressure] = p;
-    queryPoint[mixtureFraction] = Z;
-    queryPoint[temperature] = T;
-    queryPoint[progressVariable] = c;
-
-    #include "getDefinedPSRIndexes.H"
-
-    if(tableIndexesSize == 1)
-    {
-        // compute index and return exact point location
-        label curIndexInTable = getTableFullIndex(ipPrev, itPrev, izPrev, icPrev);
-
-        scalarField interpolatedData(dataFields.size());
-        forAll(interpolatedData, kk)
-        {
-            interpolatedData[kk] = dataFields[kk][curIndexInTable];
-        }
-
-        return interpolatedData;
-    }
-
-    #include "calcDefinedPSRWeights.H"
-
-    scalarField weights(tableIndexes.size(), 1);
-
-
-    //labelList valueIndexes(tableIndexes.size());
-    scalarField interpolatedValues(dataFields.size(), 0.0);
-
-/*
-    PtrList<scalarField> valuesAtDataIndex(dataFields.size());
-
-    forAll(valuesAtDataIndex, kk)
-    {
-        valuesAtDataIndex.set
-        (
-            kk,
-            new scalarField(tableIndexes.size(), 0.0)
-        );
-    }
-*/
-
-    forAll(weights, i)
-    {
-        forAll(activeCoord, j)
-        {
-
-            activeCoord[j]?
-            weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]])
-            :
-            weights[i] *= 1.0
-            ;
-
-            /*
-            if(activeCoord[j])
-            {
-                if(j == temperature && logTemperature_)
-                {
-                    weights[i] *= mag(log(queryPoint[j]) - log(dataIntervals_[j][oppositeIndexes[i][j]]));
-                }
-                else
-                {
-                    weights[i] *= mag(queryPoint[j] - dataIntervals_[j][oppositeIndexes[i][j]]);
-                }
-            }
-            */
-        }
-
-/*
-        valueIndexes[i] = getTableFullIndex
-        (
-            tableIndexes[i][pressure],
-            tableIndexes[i][temperature],
-            tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable]
-        );
-*/
-
-        label curTableIndex = getTableFullIndex
-                                            (
-                                                tableIndexes[i][pressure],
-                                                tableIndexes[i][temperature],
-                                                tableIndexes[i][mixtureFraction],
-                                                tableIndexes[i][progressVariable]
-                                            );
-
-        forAll(interpolatedValues, ns)
-        {
-            interpolatedValues[ns] +=
-                                        weights[i]
-                                        *
-                                        dataFields
-                                        [ns]
-                                        [curTableIndex];
-        }
-
-/*
-        label curIndexInTable = getTableFullIndex
-        (
-            tableIndexes[i][pressure],
-            tableIndexes[i][temperature],
-            tableIndexes[i][mixtureFraction],
-            tableIndexes[i][progressVariable]
-        );
-
-        forAll(valuesAtDataIndex, kk)
-        {
-            valuesAtDataIndex[kk][i] = dataFields[kk][curIndexInTable];
-        }
-*/
-    }
-
-/*
-    forAll(interpolatedValues, i)
-    {
-        forAll(weights, kk)
-        {
-            interpolatedValues[i] += weights[kk]*dataFields[i][valueIndexes[kk]];
-        }
-    }
-*/
-    return interpolatedValues/totalVolume;
-
-
-}
-
-/*
-Foam::label Foam::definedPSRflameletLibrary::getTableFullIndex
-(
-    label pIndex,
-    label tIndex,
-    label zIndex,
-    label cIndex
-) const
-{
-
-    label fullI =   cIndex + cSize_*(zIndex+nZIntervals_*(tIndex + pIndex*nTIntervals_));
-
-    return fullI;
-
-}
-*/
-
-
-

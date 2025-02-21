@@ -18,17 +18,16 @@ ADFParallelLibrary/ADFParallelflameletLibrary.C
 definedADFPDF/ADFPDFflameletLibrary.C
 FGMLibrary/FGMflameletLibrary.C
 FGMLibrary5D/FGMflameletLibrary5D.C
-//definedChemEq/definedChemEqflameletLibrary.C
 
 phiEgrBasedFlamelets/phiEgrBasedFlameletsFlameletLibrary.C
 premixedChemicalEquilibrium/premixedChemicalEquilibriumflameletLibrary.C
+newDefinedPSR/newDefinedPSRflameletLibrary.C
 
 pollutants/NOx/NOxLibrary/NOxLibrary.C
 pollutants/NOx/NOxLibrary/NOxLibraryNew.C
 pollutants/NOx/noNOxLibrary/noNOxLibrary.C
 pollutants/NOx/PSRNOxLibrary/PSRNOxLibrary.C
 pollutants/NOx/PSRPDFNOxLibrary/PSRPDFNOxLibrary.C
-
 
 dualFuelFlameletCombustionLibrary/dualFuelFlameletCombustionLibrary.C
 tripleFuelFlameletCombustionLibrary/tripleFuelFlameletCombustionLibrary.C

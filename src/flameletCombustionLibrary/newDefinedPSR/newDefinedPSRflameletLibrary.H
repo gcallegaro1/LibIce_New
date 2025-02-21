@@ -35,12 +35,10 @@ SourceFiles
 #ifndef newDefinedPSRflameletLibrary_H
 #define newDefinedPSRflameletLibrary_H
 
-#include "flameletCombustionLibrary.H"
+#include "phiEgrBasedFlameletsFlameletLibrary.H"
 #include "tabulation.H"
-#include "scalarIOList.H"
-#include "getVirtualSpeciesComposition.H"
 #include "IFstream.H"
-#include "flameletCombustionLibraryFunctions.H"
+#include "getVirtualSpeciesComposition.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -49,126 +47,39 @@ namespace Foam
 
 class newDefinedPSRflameletLibrary
 :
-    public flameletCombustionLibrary, tabulation
+    public phiEgrBasedFlameletsFlameletLibrary, tabulation
 {
+public:
+    enum tableVariables {pressure, temperature, equivalenceRatio, egr, progressVariable};
+    static const wordList variables_;   // Table variables
+
+    // Field names
+    static const word c0Name_;      // minimum progress variable
+    static const word cMaxName_;    // maximum progress variable
+    static const word cDotName_;    // progress variable rate
+    static const word ignDelayName_;    // ignition delay
+    static const word CFIgnDelayName_;  // cold flame ignition delay
+    static const wordList VirtualSpecies_; // Virtual species (now hardcoded)
+    static const word pvTimeName_;    // times at iso-pv
 
 private:
+    Switch assumeMixingLine_; // Assume mixing line
+    Switch includeFuelEvaporation_; // Include fuel evaporation
+    scalar TFuelMixingLine_; // Temperature of the mixing line
 
-        
+    wordList outputSpecies_; // Output species
+    scalarList outputSpeciesW_; // Output species weights
 
-        label nSubCycles_;
+    scalar equivMaxForLibrary_; // Maximum equivalence ratio for accessing the library
+    scalar equivMinForLibrary_; // Minimum equivalence ratio for accessing the library
+    
+    Switch pvSourceFromTime_; // Use the time interpolation for the progress variable source computation
+    scalar ATOL_; // Relative size of time step for time integration of the progress variable source
+    
+    //- Construct as copy (not implemented)
+    newDefinedPSRflameletLibrary(const newDefinedPSRflameletLibrary&);
 
-        scalarField c2Interval_;
-        scalarField z2Interval_;
-        scalarField ChiInterval_;
-
-        scalar equivMaxForLibrary_;
-        scalar equivMinForLibrary_;
-
-        scalar minCForCDot_;
-
-        Switch limitIgnitionRange_;
-        Switch limitPVSourceWithDelay_;
-
-        scalar minZIgnitionRange_;
-        scalar maxZIgnitionRange_;
-        scalar minCOutOfIgnitionRange_;
-
-        scalar ATOL_;
-        
-        Switch limitRRInPhiRange_;
-        scalar ZMinForRange_;
-        scalar ZMaxForRange_;
-
-        //- Construct as copy (not implemented)
-        definedPSRflameletLibrary(const definedPSRflameletLibrary&);
-
-        void operator=(const definedPSRflameletLibrary&);
-
-        scalar multiLinearInterpolation
-        (
-            label icPrev,
-            label icNext,
-            label izPrev,
-            label izNext,
-            label ituPrev,
-            label ituNext,
-            label ipPrev,
-            label ipNext,
-            scalar p,
-            scalar T,
-            scalar Z,
-            scalar c,
-            const scalarIOList& dataField
-        ) const;
-
-        scalarField multiLinearInterpolation
-        (
-            label icPrev,
-            label icNext,
-            label izPrev,
-            label izNext,
-            label itPrev,
-            label itNext,
-            label ipPrev,
-            label ipNext,
-            scalar p,
-            scalar T,
-            scalar Z,
-            scalar c,
-            const PtrList<scalarIOList>& dataFields
-        ) const;
-
-        scalar interpolateCDot
-        (
-            label icPrev,
-            label icNext,
-            label izPrev,
-            label izNext,
-            label ituPrev,
-            label ituNext,
-            label ipPrev,
-            label ipNext,
-            scalar p,
-            scalar T,
-            scalar Z,
-            scalar c,
-            const scalarIOList& dataField
-        ) const;
-
-        scalar interpolateCMax
-        (
-            label icPrev,
-            label icNext,
-            label izPrev,
-            label izNext,
-            label ituPrev,
-            label ituNext,
-            label ipPrev,
-            label ipNext,
-            scalar p,
-            scalar T,
-            scalar Z,
-            scalar c,
-            const scalarIOList& dataField
-        ) const;
-
-        scalar interpolateC0
-        (
-            label icPrev,
-            label icNext,
-            label izPrev,
-            label izNext,
-            label ituPrev,
-            label ituNext,
-            label ipPrev,
-            label ipNext,
-            scalar p,
-            scalar T,
-            scalar Z,
-            scalar c,
-            const scalarIOList& dataField
-        ) const;
+    void operator=(const newDefinedPSRflameletLibrary&);
 
 public:
 
@@ -178,243 +89,224 @@ public:
     // Constructors
 
         //- Construct from dictionary and hhuCombustionThermo
-        definedPSRflameletLibrary
+        newDefinedPSRflameletLibrary
         (
             dictionary dict, const Time& T
         );
 
 
     //- Destructor
-    virtual ~definedPSRflameletLibrary();
-
-    virtual inline const scalarField& cInterval() const
-    {
-        return cInterval_;
-    }
-    virtual inline const scalarField& zInterval() const
-    {
-        return zInterval_;
-    }
-    virtual inline const scalarField& tInterval() const
-    {
-        return tInterval_;
-    }
-    virtual inline const scalarField& pInterval() const
-    {
-        return pInterval_;
-    }
-    virtual inline const scalarField& z2Interval() const
-    {
-        return z2Interval_;
-    }
-    virtual inline const scalarField& c2Interval() const
-    {
-        return c2Interval_;
-    }
-    virtual inline const scalarField& ChiInterval() const
-    {
-        return ChiInterval_;
-    }
-
-    virtual tmp<volScalarField> pvSource
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        const volScalarField& rho,
-        const PtrList<volScalarField>& Y,
-        const volScalarField& h,
-        volScalarField& Sh
-    ) const;
-
-    virtual void RRi
-    (
-        const scalar& deltaT,    
-        volScalarField& pvS,        
-        PtrList<volScalarField>& RRi,
-        PtrList<volScalarField>& RROi,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        const volScalarField& rho,
-        const PtrList<volScalarField>& Y
-    ) const; 
-
-    virtual volScalarField pv2Source
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        const volScalarField& cDot,
-        volScalarField& Sh
-    ) const;
-
-    virtual volScalarField dcdp
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh,
-        const volScalarField& pvs
-    ) const;
-
-    virtual void updateComposition
-    (
-        PtrList<volScalarField>& Y,
-        PtrList<volScalarField>& Youtput,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p
-    ) const;
-
-    virtual tmp<volScalarField> cMax
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
-
-    virtual tmp<volScalarField> c0
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
-
-    virtual volScalarField ignDly
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
-
-    virtual volScalarField dlyFunc
-    (
-        const scalar& deltaT,
-        const volScalarField& Z,
-        const volScalarField& Z2,
-        const volScalarField& C,
-        const volScalarField& C2,
-        const volScalarField& ChiSt,
-        const volScalarField& Tu,
-        const volScalarField& p,
-        volScalarField& Sh
-    ) const;
-
-    const wordList& outputSpecies() const
-    {
-        return outputSpecies_;
-    }
-
-    bool assumeMixingLine() const
-    {
-        return assumeMixingLine_;
-    }
-    bool includeFuelEvaporation() const
-    {
-        return includeFuelEvaporation_;
-    }
-    scalar TFuelMixingLine() const
-    {
-        return TFuelMixingLine_;
-    }
-
-    virtual Switch rhoInPvSource() const
-    {
-        return rhoInPvSource_;
-    }
-
-    Switch limitIgnitionRange() const
-    {
-        return limitIgnitionRange_;
-    }
-
-    virtual Switch limitPVSourceWithDelay() const
-    {
-        return limitPVSourceWithDelay_;
-    }
-
-    scalar minZIgnitionRange() const
-    {
-        return minZIgnitionRange_;
-    }
-
-    scalar maxZIgnitionRange() const
-    {
-        return maxZIgnitionRange_;
-    }
-
-    scalar minCOutOfIgnitionRange() const
-    {
-        return minCOutOfIgnitionRange_;
-    }
-
-    Switch useNormalizedC() const
-    {
-        return useNormalizedC_;
-    }
-
-    virtual scalarField outputSpeciesW() const
-    {
-        return outputSpeciesW_;
-    }
-
-    virtual scalar stoichiometricMixtureFraction() const
-    {
-        return stoichiometricMixtureFraction_;
-    }
-
-
-    virtual scalar stoichiometricMixtureFraction1() const
-    {
-        return 0;
-    }
+        virtual ~newDefinedPSRflameletLibrary();
     
-    virtual scalar stoichiometricMixtureFraction2() const
-    {
-        return 0;
-    }
+    // Access
+        virtual inline const scalarField& cInterval() const
+        {
+            return range(progressVariable);
+        }
+        virtual inline const scalarField& phiInterval() const
+        {
+            return range(equivalenceRatio);
+        }
+        virtual inline const scalarField& egrInterval() const
+        {
+            return range(egr);
+        }
+        virtual inline const scalarField& tInterval() const
+        {
+            return range(temperature);
+        }
+        virtual inline const scalarField& pInterval() const
+        {
+            return range(pressure);
+        }
+        
+        virtual inline const scalarField& zInterval() const
+        {
+            FatalErrorIn("z is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
+        virtual inline const scalarField& z2Interval() const
+        {
+            FatalErrorIn("z2 is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
+        virtual inline const scalarField& c2Interval() const
+        {
+            FatalErrorIn("c2 is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
+        virtual inline const scalarField& ChiInterval() const
+        {
+            FatalErrorIn("Chi is not an input variable of ") << typeName << abort(FatalError); 
+            return range(0);
+        }
+        
+        inline const wordList& outputSpecies() const
+        {
+            return outputSpecies_;
+        }
+    
+        virtual scalarField outputSpeciesW() const
+        {
+            return scalarField(outputSpeciesW_);
+        }
+    
+        bool assumeMixingLine() const
+        {
+            return assumeMixingLine_;
+        }
+        bool includeFuelEvaporation() const
+        {
+            return includeFuelEvaporation_;
+        }
+        scalar TFuelMixingLine() const
+        {
+            return TFuelMixingLine_;
+        }
+
+        virtual Switch limitPVSourceWithDelay() const
+        {
+            return false;
+        }
+    
+        virtual scalar stoichiometricMixtureFraction1() const
+        {
+            FatalErrorIn("No stoichiometric mixture fraction 1") << abort(FatalError);
+            return 0;
+        }
+        
+        virtual scalar stoichiometricMixtureFraction2() const
+        {
+            FatalErrorIn("No stoichiometric mixture fraction 1") << abort(FatalError);
+            return 0;
+        }
+
+    // Interpolation
+        virtual tmp<volScalarField> pvSource
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            const volScalarField& rho,
+            const PtrList<volScalarField>& Y,
+            const volScalarField& h,
+            volScalarField& Sh
+        ) const;
+
+        virtual void RRi
+        (
+            const scalar& deltaT,    
+            volScalarField& pvS,        
+            PtrList<volScalarField>& RRi,
+            PtrList<volScalarField>& RROi,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            const volScalarField& rho,
+            const PtrList<volScalarField>& Y
+        ) const; 
+
+        virtual volScalarField pv2Source
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            const volScalarField& cDot,
+            volScalarField& Sh
+        ) const;
+
+        virtual volScalarField dcdp
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh,
+            const volScalarField& pvs
+        ) const;
+
+        virtual void updateComposition
+        (
+            PtrList<volScalarField>& Y,
+            PtrList<volScalarField>& Youtput,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p
+        ) const;
+
+        virtual tmp<volScalarField> cMax
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
+
+        virtual tmp<volScalarField> c0
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
+
+        virtual volScalarField ignDly
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
+
+        virtual volScalarField dlyFunc
+        (
+            const scalar& deltaT,
+            const volScalarField& Z,
+            const volScalarField& Z2,
+            const volScalarField& C,
+            const volScalarField& C2,
+            const volScalarField& ChiSt,
+            const volScalarField& Tu,
+            const volScalarField& p,
+            volScalarField& Sh
+        ) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
