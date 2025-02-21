@@ -82,6 +82,7 @@ int main(int argc, char *argv[])
 {
 
     argList::validOptions.insert("phi", "EquivalenceRatio");
+    argList::validOptions.insert("egr", "EGR mass fraction");
 
     argList::validOptions.insert("scaleZ", "Z scale factor");
     argList::validOptions.insert("scaleT", "T scale factor");
