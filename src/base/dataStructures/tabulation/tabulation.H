@@ -38,7 +38,7 @@ SourceFiles
 #include "NamedEnum.H"
 #include "IOdictionary.H"
 #include "Time.H"
-#include "ListHashTable.H"
+#include "HashTable.H"
 #include "scalarIOList.H"
 #include "IFstream.H"
 #include "volFieldsFwd.H"
@@ -101,22 +101,22 @@ private:
         dictionary tableProperties_;
 
         // The ranges for each variable
-        ListHashTable<scalarField> ranges_;
+        HashTable<scalarField> ranges_;
 
         // The number of sampling points for each variable
-        ListHashTable<label> nPoints_;
+        HashTable<label> nPoints_;
 
         // The output fields
         wordList fields_;
 
         // The data of the output fields
-        ListHashTable<scalarList> data_;
+        HashTable<scalarList> data_;
 
         // The bounds handling
         boundsHandlingType boundsHandling_;
 
         // Value for fixed bounds handling
-        ListHashTable<scalar> outOfBoundsValues_;
+        HashTable<scalar> outOfBoundsValues_;
 
         // Verbosity level for out of bounds
         verbosityType outOfBoundsVerbosity_;
@@ -322,7 +322,7 @@ public:
         }
 
         // Get the data
-        inline const ListHashTable<scalarList>& data() const
+        inline const HashTable<scalarList>& data() const
         {
             return data_;
         }
