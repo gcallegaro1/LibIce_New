@@ -22,6 +22,7 @@ FGMLibrary5D/FGMflameletLibrary5D.C
 phiEgrBasedFlamelets/phiEgrBasedFlameletsFlameletLibrary.C
 premixedChemicalEquilibrium/premixedChemicalEquilibriumflameletLibrary.C
 newDefinedPSR/newDefinedPSRflameletLibrary.C
+newDefinedPSR/newDefinedPSRflameletLibraryRRi.C
 
 pollutants/NOx/NOxLibrary/NOxLibrary.C
 pollutants/NOx/NOxLibrary/NOxLibraryNew.C

@@ -41,22 +41,22 @@ namespace Foam
         dictionary
     );
 
-    const word newDefinedPSRflameletLibrary::c0Name_ = "c0";
+    const word newDefinedPSRflameletLibrary::c0Name_ = "cMin";
     const word newDefinedPSRflameletLibrary::cMaxName_ = "cMax";
     const word newDefinedPSRflameletLibrary::cDotName_ = "cDot";
-    const word newDefinedPSRflameletLibrary::ignDelayName_ = "ignDly";
+    const word newDefinedPSRflameletLibrary::ignDelayName_ = "tauDly";
     const word newDefinedPSRflameletLibrary::CFIgnDelayName_ = "ITau";
     const word newDefinedPSRflameletLibrary::pvTimeName_ = "pvTime";
 
     const wordList newDefinedPSRflameletLibrary::VirtualSpecies_ = wordList
     {
-        "VirtualSpecies" + Foam::name(virtualIndexing::fuel),  // fuel
-        "VirtualSpecies" + Foam::name(virtualIndexing::CO2),   // CO2
-        "VirtualSpecies" + Foam::name(virtualIndexing::H2O),   // H2O
-        "VirtualSpecies" + Foam::name(virtualIndexing::O2),    // O2
-        "VirtualSpecies" + Foam::name(virtualIndexing::N2),    // N2
-        "VirtualSpecies" + Foam::name(virtualIndexing::CO),    // CO
-        "VirtualSpecies" + Foam::name(virtualIndexing::H2)     // H2
+        "virtualSpecies" + Foam::name(virtualIndexing::fuel),  // fuel
+        "virtualSpecies" + Foam::name(virtualIndexing::CO2),   // CO2
+        "virtualSpecies" + Foam::name(virtualIndexing::H2O),   // H2O
+        "virtualSpecies" + Foam::name(virtualIndexing::O2),    // O2
+        "virtualSpecies" + Foam::name(virtualIndexing::N2),    // N2
+        "virtualSpecies" + Foam::name(virtualIndexing::CO),    // CO
+        "virtualSpecies" + Foam::name(virtualIndexing::H2)     // H2
     };
 
     const wordList newDefinedPSRflameletLibrary::variables_ = wordList
@@ -89,6 +89,12 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
 
     ATOL_(dict_.lookup<scalar>("ATOL"))
 {
+    // Output species names
+    forAll(outputSpecies_, i)
+    {
+        outputSpeciesNames_.append("outputSpecies" + outputSpecies_[i]);
+    }
+
     // Backward compatibility: If inputVariables is not found, overwrite it with the variables_ static member
     if (!tableProperties().found("inputVariables"))
     {
@@ -98,7 +104,7 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
     if (!tableProperties().found("fields"))
     {
         wordList fields = VirtualSpecies_;
-        fields.append(outputSpecies_);
+        fields.append(outputSpeciesNames_);
         fields.append(c0Name_);
         fields.append(cMaxName_);
         fields.append(cDotName_);
@@ -136,7 +142,7 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
 
     // Check consistency of output fields
     wordList fields = VirtualSpecies_;
-    fields.append(outputSpecies_);
+    fields.append(outputSpeciesNames_);
     fields.append(c0Name_);
     fields.append(cMaxName_);
     fields.append(cDotName_);
@@ -177,7 +183,7 @@ void Foam::newDefinedPSRflameletLibrary::updateComposition
     updateZst(Z);
 
     wordList fields = VirtualSpecies_;
-    fields.append(outputSpecies_);
+    fields.append(outputSpeciesNames_);
 
     // Update cell values
     forAll(Z, celli)

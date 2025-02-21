@@ -68,6 +68,7 @@ private:
     scalar TFuelMixingLine_; // Temperature of the mixing line
 
     wordList outputSpecies_; // Output species
+    wordList outputSpeciesNames_; // Output species
     scalarList outputSpeciesW_; // Output species weights
 
     scalar equivMaxForLibrary_; // Maximum equivalence ratio for accessing the library
