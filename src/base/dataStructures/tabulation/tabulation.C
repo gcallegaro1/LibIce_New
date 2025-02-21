@@ -306,11 +306,6 @@ std::tuple<Foam::label, Foam::label> Foam::tabulation::getInterval(const scalar&
     label upperIndex = std::distance(variableData.begin(), upper);
     label lowerIndex = upperIndex - 1;
 
-    // Info << "Variable: " << variable << endl;
-    // Info << "Range: " << range << endl;
-    
-    // Info << " x: " << x << " lower: " << variableData[lowerIndex] << " upper: " << variableData[upperIndex] << endl;
-
     return std::make_tuple(lowerIndex, upperIndex);
 }
 
@@ -347,8 +342,6 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
         const label& lowerLim = std::get<0>(interval);
         const label& higherLim = std::get<1>(interval);
 
-        Info << "Dimension: " << jj << " x: " << queryPoint[jj] << " Lower: " << lowerLim << " Higher: " << higherLim << endl;
-
         // Skip dipension if it has 1-length
         if (lowerLim != higherLim)
         {
@@ -381,8 +374,6 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
             dimensionBound[jj] = lowerLim; // Bound to lower limit
         }
     }
-    Info << "Query point: " << queryPoint << endl;
-    Info << "Active dimensions: " << activeDimensions << endl;
 
     // Compute the weights of active nodes
     scalarList weights(pow(2, sum(activeDimensions)), 1.0);
