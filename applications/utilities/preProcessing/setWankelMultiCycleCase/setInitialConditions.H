@@ -94,7 +94,7 @@ if(setInitialConditions)
     string setTexhaust= "foamDictionary -entry Texhaust -set " + Foam::name(Texhaust) + " " + initDataFileName;
     runCommand(setTexhaust, test);
 
-    string setPexhaust= "foamDictionary -entry pexh -set " + Foam::name(pExhaust) + " " + initDataFileName;
+    string setPexhaust= "foamDictionary -entry pexhaust -set " + Foam::name(pExhaust) + " " + initDataFileName;
     runCommand(setPexhaust, test);
 
     string setTintake= "foamDictionary -entry Tintake -set " + Foam::name(Tintake) + " " + initDataFileName;
