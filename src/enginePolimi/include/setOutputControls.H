@@ -43,6 +43,18 @@ if(!writeFullOutputData)
                 
                 Info << "   volScalarField " << fieldNameI << " FOUND and it will not be written" << endl;
             }
+            else if (runTime.foundObject<volScalarField>(fieldNameI))
+            {
+                volScalarField& fieldI =
+                const_cast<volScalarField&>
+                (
+                    runTime.lookupObject<volScalarField>(fieldNameI)
+                );
+                
+                fieldI.writeOpt() = IOobject::NO_WRITE;
+                
+                Info << "   volScalarField " << fieldNameI << " FOUND and it will not be written" << endl;
+            }
             else
             {
                 Info << "   volScalarField " << fieldNameI << " NOT FOUND!" << endl;
@@ -81,6 +93,18 @@ if(runTime.controlDict().found("writeFields"))
             const_cast<volScalarField&>
             (
                 mesh.lookupObject<volScalarField>(fieldNameI)
+            );
+            
+            fieldI.writeOpt() = IOobject::AUTO_WRITE;
+            
+            Info << "   volScalarField " << fieldNameI << " FOUND and it will be written" << endl;
+        }
+        else if (runTime.foundObject<volScalarField>(fieldNameI))
+        {
+            volScalarField& fieldI =
+            const_cast<volScalarField&>
+            (
+                runTime.lookupObject<volScalarField>(fieldNameI)
             );
             
             fieldI.writeOpt() = IOobject::AUTO_WRITE;
