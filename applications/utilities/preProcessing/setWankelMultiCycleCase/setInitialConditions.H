@@ -171,9 +171,17 @@ if(setInitialConditions)
 
     forAll(IPCTimes, nipci)
     {
-        label rotorIndex = whichRotor[nipci];
-        string copyIPC = "cp " + IPCFieldsDir + "/* " + singleChamberCaseNames[rotorIndex] + "/" + Foam::name(IPCTimes[nipci]);
-        runCommand(copyIPC, test);
+        if
+        (
+            IPCTimes[nipci] >= startTime
+            &&
+            IPCTimes[nipci] <= endTime
+        )
+        {
+            label rotorIndex = whichRotor[nipci];
+            string copyIPC = "cp " + IPCFieldsDir + "/* " + singleChamberCaseNames[rotorIndex] + "/" + Foam::name(IPCTimes[nipci]);
+            runCommand(copyIPC, test);
+        }
     }
 
 }
