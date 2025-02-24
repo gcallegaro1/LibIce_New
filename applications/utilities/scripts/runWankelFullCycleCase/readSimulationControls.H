@@ -94,7 +94,6 @@ boolList isIPC(0);
 simulationTimes.append(startTime);
 simulationTimes.append(endTime);
 
-
 labelList rotorOrder(0);
 
 forAll(IPCTimes, timei)
@@ -186,3 +185,5 @@ wordList resetZDicts(simulControls.lookup("resetZDicts"));
 
 scalarField resetEPCTimes(simulControls.lookup("resetEPCTimes"));
 wordList resetEPCDicts(simulControls.lookup("resetEPCDicts"));
+
+Switch restartOnCombustion(simulControls.lookup("restartOnCombustion"));

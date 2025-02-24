@@ -113,6 +113,8 @@ int main(int argc, char *argv[])
 
     #include "setInitialConditions.H"
 
+    #include "setSimulationControls.H"
+
 
 /*
     #include "createNewCase.H"

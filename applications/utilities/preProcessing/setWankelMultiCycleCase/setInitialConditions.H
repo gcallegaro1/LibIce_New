@@ -125,10 +125,56 @@ if(setInitialConditions)
 
     fileName IPCFieldsDir = initialConditions.lookup("IPCFieldsDir");
 
+
+    /*
     for(label i = 0; i < 3; i++)
     {
         string copyIPC = "cp " + IPCFieldsDir + "/* " + singleChamberCaseNames[i] + "/" + Foam::name(IPC);
         runCommand(copyIPC, test);
+    }
+    */
+
+    scalarField IPCTimes(0);
+
+    scalar curIPC = IPC;
+
+    label curRotorIndex = 0;
+
+    labelList whichRotor(0);
+
+    label globalIPC = 0;
+
+    for(label nc = 0; nc < nCycles+1; nc++)
+    {
+        scalar curIPC = IPC;
+
+        for(label nr = 0; nr < 3; nr++)
+        {
+            IPCTimes.append(curIPC + 1080*nc);
+
+            globalIPC++;
+
+            curIPC -= 360;
+
+            if(curRotorIndex == 0)
+            {
+                whichRotor.append(curRotorIndex);
+                curRotorIndex = 2;
+            }
+            else
+            {
+                whichRotor.append(curRotorIndex);
+                curRotorIndex -= 1;
+            }
+        }
+    }
+
+    forAll(IPCTimes, nipci)
+    {
+        label rotorIndex = whichRotor[nipci];
+        string copyIPC = "cp " + IPCFieldsDir + "/* " + singleChamberCaseNames[rotorIndex] + "/" + Foam::name(IPCTimes[nipici]);
+        runCommand(copyIPC, test);
+
     }
 
 

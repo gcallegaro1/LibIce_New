@@ -43,63 +43,84 @@ for(label nc = 0; nc < 3; nc++)
 
 }
 
+bool firstCase = true;
 label curSimulationIndex = 0;
 
 for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 {
 
-    Info << "**************************************************" << endl;
+    forAll(IPCTimes, timei)
+    {
+        if(simulationTimes[nt] == IPCTimes[timei])
+        {
+            if(restartOnCombustion && firstCase)
+            {
+                restartOnCombustion = true;
+            }
+            else
+            {
+                restartOnCombustion = false;
+            }
+        }
+    }
 
-    Info << "Running cold flow from: " << simulationTimes[nt] << " to : " << simulationTimes[nt+1] << endl;
+    if(!restartOnCombustion)
+    {
 
+        Info << "**************************************************" << endl;
 
-    // set start, endTime and deltaT, full geometry
-
-    string setStartTime =
-                                "foamDictionary -entry startTime -set "
-                                +
-                                Foam::name(simulationTimes[nt])
-                                + " " + fullGeometryCaseName + "/system/controlDict";
-
-    runCommand(setStartTime, test);
-
-
-    string setEndTime =
-                                "foamDictionary -entry endTime -set "
-                                +
-                                Foam::name(simulationTimes[nt+1])
-                                + " " + fullGeometryCaseName + "/system/controlDict";
-
-    runCommand(setEndTime, test);
-
-    string setDeltaT =
-                                "foamDictionary -entry deltaT -set "
-                                +
-                                Foam::name(deltaTFullRotor)
-                                + " " + fullGeometryCaseName + "/system/controlDict";
-
-    runCommand(setDeltaT, test);
-
-    string setWriteInterval =
-                                "foamDictionary -entry writeInterval -set "
-                                +
-                                Foam::name(writeIntervalFullRotor)
-                                + " " + fullGeometryCaseName + "/system/controlDict";
-
-    runCommand(setWriteInterval, test);
+        Info << "Running cold flow from: " << simulationTimes[nt] << " to : " << simulationTimes[nt+1] << endl;
 
 
-    // run case:
+        // set start, endTime and deltaT, full geometry
 
-    string runFullChamber = "mpirun -np " + Foam::name(nCoresFullRotor) + " " + coldFlowSolver + " -parallel -case " + fullGeometryCaseName + " > " + fullGeometryCaseName + ".log." + Foam::name(nt+1) + "-" + Foam::name(simulationTimes.size());
+        string setStartTime =
+                                    "foamDictionary -entry startTime -set "
+                                    +
+                                    Foam::name(simulationTimes[nt])
+                                    + " " + fullGeometryCaseName + "/system/controlDict";
 
-    runCommand(runFullChamber, test);
+        runCommand(setStartTime, test);
 
-    // reconstruct last time step
 
-    string reconstructFullGeometryEndTime = "reconstructPar -case " + fullGeometryCaseName + " -time " + Foam::name(simulationTimes[nt+1])
-                                        + " > " + fullGeometryCaseName + ".reconstruct." + Foam::name(simulationTimes[nt+1]) + ".log" ;
-    runCommand(reconstructFullGeometryEndTime, test);
+        string setEndTime =
+                                    "foamDictionary -entry endTime -set "
+                                    +
+                                    Foam::name(simulationTimes[nt+1])
+                                    + " " + fullGeometryCaseName + "/system/controlDict";
+
+        runCommand(setEndTime, test);
+
+        string setDeltaT =
+                                    "foamDictionary -entry deltaT -set "
+                                    +
+                                    Foam::name(deltaTFullRotor)
+                                    + " " + fullGeometryCaseName + "/system/controlDict";
+
+        runCommand(setDeltaT, test);
+
+        string setWriteInterval =
+                                    "foamDictionary -entry writeInterval -set "
+                                    +
+                                    Foam::name(writeIntervalFullRotor)
+                                    + " " + fullGeometryCaseName + "/system/controlDict";
+
+        runCommand(setWriteInterval, test);
+
+
+        // run case:
+
+        string runFullChamber = "mpirun -np " + Foam::name(nCoresFullRotor) + " " + coldFlowSolver + " -parallel -case " + fullGeometryCaseName + " > " + fullGeometryCaseName + ".log." + Foam::name(nt+1) + "-" + Foam::name(simulationTimes.size());
+
+        runCommand(runFullChamber, test);
+
+        // reconstruct last time step
+
+        string reconstructFullGeometryEndTime = "reconstructPar -case " + fullGeometryCaseName + " -time " + Foam::name(simulationTimes[nt+1])
+                                            + " > " + fullGeometryCaseName + ".reconstruct." + Foam::name(simulationTimes[nt+1]) + ".log" ;
+        runCommand(reconstructFullGeometryEndTime, test);
+
+    }
 
     /*
         IPC check:
@@ -302,5 +323,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
         }
     }
+
+    firstCase = false;
 
 }
