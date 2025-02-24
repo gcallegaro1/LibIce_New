@@ -195,6 +195,24 @@ void Foam::tabulation::readTableProperties()
 
     // Read the output fields
     fields_ = tableProperties_.lookup<wordList>("fields");
+
+    // ****** Sanity checks ****** //
+    // Check that ranges are sorted and of size >= 1
+    for (const auto& variable : variables_)
+    {
+        if (ranges_[variable].size() < 1)
+        {
+            FatalErrorInFunction
+                << "Variable " << variable << " has less than 1 value" << endl
+                << exit(FatalError);
+        }
+        if (!std::is_sorted(ranges_[variable].begin(), ranges_[variable].end()))
+        {
+            FatalErrorInFunction
+                << "Values for variable " << variable << " are not sorted" << endl
+                << exit(FatalError);
+        }
+    }
 }
 
 void Foam::tabulation::readFields()
@@ -258,6 +276,12 @@ std::tuple<Foam::label, Foam::label> Foam::tabulation::getInterval(const scalar&
     // The range of the variable
     const scalarField& range = ranges_[variable];
 
+    // Check if 1-length dimension
+    if (range.size() == 1)
+    {
+        return std::make_tuple(0, 0);
+    }
+
     // If out of bounds, return either the first or last index
     if (x < range[0])
     {
@@ -315,6 +339,19 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
     const scalarList& queryPoint
 ) const
 {
+    if (queryPoint.size() != nDimensions_)
+    {
+        FatalErrorInFunction
+            << "Number of input coordinates (" << queryPoint.size() << ") does not match the number of dimensions (" << nDimensions_ << ")" << endl
+            << exit(FatalError);
+    }
+    if (intervals.size() != nDimensions_)
+    {
+        FatalErrorInFunction
+            << "Number of intervals (" << intervals.size() << ") does not match the number of dimensions (" << nDimensions_ << ")" << endl
+            << exit(FatalError);
+    }
+
     // The computation is performed as follows:
     // 1) splitting the space in 2^n sub-volumens, where n is the number of input coordinates
     // 2) The weith of each node is given by the volume of the opposit diagonal sub-volume devided by the total volume
@@ -328,7 +365,7 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
     //      W(1,...,1,1,1) = (x_{0,max} - p_{0})*...*(x_{n-1,max} - p_{n-1})*(x_{n,max} - p_{n})/prod_{i}(x_{i,max} - x_{i,min})
     //
     //      W_ii = W((ii)_2) = w_0 * w_1 * ... * w_ii for ii = {0..(2^n - 1)}
-    
+
     // Normalize the query point to convert into a unit-volume domain
     scalarList normQueryPoint(nDimensions_, 0.0);
     scalarList conjNormQueryPoint(nDimensions_, 1.0); // The conjugate (1. - normQueryPoint)
