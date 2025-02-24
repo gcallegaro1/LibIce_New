@@ -117,6 +117,9 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
     readTableProperties();
     readFields();
 
+    // Alpha st
+    alphaSt_ = tableProperties().lookup<scalar>("alphaSt");
+
     // Mixing line
     if (assumeMixingLine_)
     {
@@ -203,12 +206,12 @@ void Foam::newDefinedPSRflameletLibrary::updateComposition
 
         // Virtual species
         Y[fuelIndexes_[0]][celli] = interpData[virtualIndexing::fuel];
-        Y[o2Index_][celli] = interpData[2+virtualIndexing::O2];
-        Y[n2Index_][celli] = interpData[2+virtualIndexing::N2];
-        Y[co2Index_][celli] = interpData[2+virtualIndexing::CO2];
-        Y[h2oIndex_][celli] = interpData[2+virtualIndexing::H2O];
-        Y[h2Index_][celli] = interpData[2+virtualIndexing::H2];
-        Y[coIndex_][celli] = interpData[2+virtualIndexing::CO];
+        Y[o2Index_][celli] = interpData[virtualIndexing::O2];
+        Y[n2Index_][celli] = interpData[virtualIndexing::N2];
+        Y[co2Index_][celli] = interpData[virtualIndexing::CO2];
+        Y[h2oIndex_][celli] = interpData[virtualIndexing::H2O];
+        Y[h2Index_][celli] = interpData[virtualIndexing::H2];
+        Y[coIndex_][celli] = interpData[virtualIndexing::CO];
 
         // Output species
         forAll(Youtput, i)
