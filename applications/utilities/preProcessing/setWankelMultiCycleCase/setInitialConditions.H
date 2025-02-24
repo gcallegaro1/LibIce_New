@@ -172,11 +172,9 @@ if(setInitialConditions)
     forAll(IPCTimes, nipci)
     {
         label rotorIndex = whichRotor[nipci];
-        string copyIPC = "cp " + IPCFieldsDir + "/* " + singleChamberCaseNames[rotorIndex] + "/" + Foam::name(IPCTimes[nipici]);
+        string copyIPC = "cp " + IPCFieldsDir + "/* " + singleChamberCaseNames[rotorIndex] + "/" + Foam::name(IPCTimes[nipci]);
         runCommand(copyIPC, test);
-
     }
-
 
 }
 
