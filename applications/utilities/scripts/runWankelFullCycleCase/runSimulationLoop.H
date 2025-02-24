@@ -1,3 +1,4 @@
+/*
 string setCoresFullChamber =
                             "foamDictionary -entry numberOfSubdomains -set "
                             +
@@ -42,6 +43,7 @@ for(label nc = 0; nc < 3; nc++)
     runCommand(decomposeSingleChamber, test);
 
 }
+*/
 
 bool firstCase = true;
 label curSimulationIndex = 0;
