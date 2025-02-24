@@ -114,25 +114,32 @@ void Foam::phiEgrBasedFlameletsFlameletLibrary::updateZst
     const volScalarField& Z
 ) const
 {
+    Info << typeName << "::updateZst()" << endl;
+
     // lookup EGR and initialize mixture properties
     const volScalarField& egr = Z.mesh().lookupObject<volScalarField>(egrFieldName_);
+    Info << "egr min = " << min(egr).value() << ", max = " << max(egr).value() << endl;
 
     // Initialize mixture properties
 
     // Compute alpha and phi from Z and EGR
-    alpha_ = max((dimensionedScalar("one", dimless, 1.0) - egr)/max(Z, SMALL) - dimensionedScalar("one", dimless, 1.0), SMALL);
+    alpha_ = max(max(dimensionedScalar("one", dimless, 1.0) - egr, 0.0)/max(Z, SMALL) - dimensionedScalar("one", dimless, 1.0), SMALL);
     alpha_.correctBoundaryConditions();
+    Info << "alpha min = " << min(alpha_).value() << ", max = " << max(alpha_).value() << endl;
 
     phi_ = alphaSt()/alpha_;
     phi_.correctBoundaryConditions();
+    Info << "phi min = " << min(phi_).value() << ", max = " << max(phi_).value() << endl;
 
     // Compute egrStar defined as (m_egr/(m_air + m_egr))
     egrStar_ = min(max(egr/max((dimensionedScalar("one", dimless, 1.0) - Z), SMALL), 0.0), 1.0);
     egrStar_.correctBoundaryConditions();
+    Info << "egrStar min = " << min(egrStar_).value() << ", max = " << max(egrStar_).value() << endl;
 
     // Compute stoichiometric mixture fraction
     Zst_ = (dimensionedScalar("one", dimless, 1.0) - egr)/(dimensionedScalar("one", dimless, 1.0) + alphaSt());
     Zst_.correctBoundaryConditions();
+    Info << "Zst min = " << min(Zst_).value() << ", max = " << max(Zst_).value() << endl;
 }
 
 
