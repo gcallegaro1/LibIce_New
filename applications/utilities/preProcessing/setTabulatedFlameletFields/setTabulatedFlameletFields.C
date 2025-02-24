@@ -186,7 +186,22 @@ int main(int argc, char *argv[])
             egrFieldName,
             runTime.timeName(),
             mesh,
-            IOobject::NO_READ,
+            IOobject::READ_IF_PRESENT,
+            IOobject::NO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    );
+    //- Eqvr and Lambda calculation for output
+    volScalarField Eqvr
+    (
+        IOobject
+        (
+            "Eqvr",
+            runTime.timeName(),
+            mesh,
+            IOobject::READ_IF_PRESENT,
             IOobject::NO_WRITE
         ),
         mesh,
@@ -200,15 +215,12 @@ int main(int argc, char *argv[])
     // - - - - - -
 
     {
-        scalar egr = 0.0;
-        scalar eqvr = 0.0;
-
         if(args.options().found("egr"))
         {
-            egr = readScalar(IStringStream(args.options()["egr"])());
+            scalar egr = readScalar(IStringStream(args.options()["egr"])());
             Info << "Setting egr to " << egr << endl;
 
-            EGR = dimensionedScalar("egr", dimless, egr);
+            EGR = egr;
             forAll(EGR.boundaryField(), patchi)
             {
                 EGR.boundaryFieldRef()[patchi] = egr;
@@ -217,23 +229,35 @@ int main(int argc, char *argv[])
 
         if(args.options().found("phi"))
         {
-            eqvr = readScalar(IStringStream(args.options()["phi"])());
-
-            scalar stoichAFRatio = flamelets->alphaSt();
-            // Actual AFR
-            scalar alpha{stoichAFRatio/::max(eqvr, SMALL)};
-
-            Info << "Setting phi to " << eqvr << endl;
-            Info << "Stoichiometric AF ratio = " << stoichAFRatio << endl;
-            Info << "AF ratio = " << alpha << endl;
-
-            scalar z = (1. - egr)/(alpha + 1.);
-            Info << "z = " << z << endl;
-
-            Z.ref() = z;
-            Z.correctBoundaryConditions();
-            Z.write();
+            scalar phi = readScalar(IStringStream(args.options()["phi"])());
+            Info << "Setting phi to " << phi << endl;
+            Eqvr = phi;
+            forAll(Eqvr.boundaryField(), patchi)
+            {
+                Eqvr.boundaryFieldRef()[patchi] = phi;
+            }
         }
+
+        // Compute Z
+        Info << "Updating Z" << endl;
+        dimensionedScalar stoichAFRatio("alphaSt", dimless, flamelets->alphaSt());
+        Info << "Stoichiometric AF ratio = " << stoichAFRatio.value() << endl;
+        volScalarField actualAFRatio
+        (
+            "actualAFRatio",
+            max(stoichAFRatio/max(Eqvr, SMALL), SMALL)
+        );
+        Info << "AF ratio min = " << min(actualAFRatio).value() << ", max = " << max(actualAFRatio).value() << endl;
+
+        Z = max(min((dimensionedScalar("one", dimless, 1.0) - EGR)/(actualAFRatio + dimensionedScalar("one", dimless, 1.0)), 1.0), 0.0);
+        Info << "Z min = " << min(Z).value() << ", max = " << max(Z).value() << endl;
+
+        EGR.correctBoundaryConditions();
+        Eqvr.correctBoundaryConditions();
+        Z.correctBoundaryConditions();
+        EGR.write();
+        Eqvr.write();
+        Z.write();
     }
 
     if(args.options().found("scaleZ"))
