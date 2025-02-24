@@ -1,0 +1,61 @@
+dictionary simulControls(engineSetup.subDict("simulationControls"));
+label nCoresFullRotor(readLabel(simulControls.lookup("nCoresFullRotor")));
+label nCoresSingleChamber(readLabel(simulControls.lookup("nCoresSingleChamber")));
+
+Switch decomposeDomains(simulControls.lookup("decomposeDomains"));
+
+if(decomposeDomains)
+{
+
+    scalar endTime = startTime + 1080. * nCycles;
+
+    string setCoresFullChamber =
+                                "foamDictionary -entry numberOfSubdomains -set "
+                                +
+                                Foam::name(nCoresFullRotor)
+                                + " " + fullGeometryCaseName + "/system/decomposeParDict";
+
+    runCommand(setCoresFullChamber, test);
+
+    string decomposeFullChamber =
+                                    "decomposePar -case "
+                                    +
+                                    fullGeometryCaseName
+                                    +
+                                    " -time "
+                                    + Foam::name(startTime)
+                                    + ":"
+                                    + Foam::name(endTime) + " > " + fullGeometryCaseName + ".decompose.log";
+
+    runCommand(decomposeFullChamber, test);
+
+    for(label nc = 0; nc < 3; nc++)
+    {
+
+        string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(startTime);
+
+        runCommand(copyMeshAtStartTime, test);
+
+        string setCoresSingleChamber =
+                                    "foamDictionary -entry numberOfSubdomains -set "
+                                    +
+                                    Foam::name(nCoresSingleChamber)
+                                    + " " + singleChamberCaseNames[nc] + "/system/decomposeParDict";
+
+        runCommand(setCoresSingleChamber, test);
+
+        string decomposeSingleChamber =
+                                        "decomposePar -case "
+                                        +
+                                        singleChamberCaseNames[nc]
+                                        +
+                                        " -time "
+                                        + Foam::name(startTime)
+                                        + ":"
+                                        + Foam::name(endTime) + " > " + singleChamberCaseNames[nc] + ".decompose.log";
+
+        runCommand(decomposeSingleChamber, test);
+
+    }
+
+}
