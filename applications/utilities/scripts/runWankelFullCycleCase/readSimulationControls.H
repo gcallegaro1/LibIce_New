@@ -13,7 +13,6 @@ dictionary simulControls(engineSetup.subDict("simulationControls"));
 scalar startTime = readScalar(simulControls.lookup("startTime"));
 scalar endTime = readScalar(simulControls.lookup("endTime"));
 
-
 scalarField IPCTimes(0);
 scalarField EPOTimes(0);
 
@@ -40,15 +39,15 @@ for(label nc = 0; nc < nCycles+1; nc++)
 
         curIPC -= 360;
 
-        if(curRotorIndex == 0)
+        if(curRotorIndex == 2)
         {
             whichRotor.append(curRotorIndex);
-            curRotorIndex = 2;
+            curRotorIndex = 0;
         }
         else
         {
             whichRotor.append(curRotorIndex);
-            curRotorIndex -= 1;
+            curRotorIndex += 1;
         }
     }
 }
@@ -70,15 +69,15 @@ for(label nc = 0; nc < nCycles+1; nc++)
 
         curEPO -= 360;
 
-        if(curRotorIndex == 0)
+        if(curRotorIndex == 2)
         {
             whichRotorEPO.append(curRotorIndex);
-            curRotorIndex = 2;
+            curRotorIndex = 0;
         }
         else
         {
             whichRotorEPO.append(curRotorIndex);
-            curRotorIndex -= 1;
+            curRotorIndex += 1;
         }
 
     }
