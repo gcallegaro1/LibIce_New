@@ -37,7 +37,7 @@ if(decomposeDomains)
     for(label nc = 0; nc < 3; nc++)
     {
 
-        string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(startTime);
+        string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(chamberStartTimes[nc]);
 
         runCommand(copyMeshAtStartTime, test);
 
