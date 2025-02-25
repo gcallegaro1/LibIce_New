@@ -103,60 +103,12 @@ int main(int argc, char *argv[])
     wordList logFileNames(0);
 
     #include "readCaseSetupControls.H"
-
     #include "cloneTemplateCases.H"
-
     #include "setGeometry.H"
     #include "setCaseSetupAndMeshGeneration.H"
-
     #include "generateMeshes.H"
-
     #include "setInitialConditions.H"
-
     #include "setSimulationControls.H"
-
-
-/*
-    #include "createNewCase.H"
-    #include "setEngineGeometry.H"
-    #include "moveMesh.H"
-
-    #include "setSimulationControls.H"
-    #include "setSprayModels.H"
-
-    #include "setComposition.H"
-
-
-    #include "setFlow.H"
-
-    // Set other dictionaries in directories constant and system
-    #include "updateMiscDicts.H"
-
-    if((nCores > 1) && meshMotionDict.lookupOrDefault("decomposeCylinderMeshAtIVC", false))
-    {
-        Info << "Decomposing cylinder mesh at IVC" << endl;
-        string decomposeCylinderMeshCmd = "decomposeCylinderMesh -case " + caseNamePath + " > " + caseNamePath+".decomposeCylinderMesh.log";
-        logFileNames.append(caseNamePath+".decomposeCylinderMesh.log");
-        runCommand(decomposeCylinderMeshCmd, test);
-
-        string moveDecompositionCmd = "mv " + caseNamePath + "/constant/engineCylinderDecomposition " + caseNamePath + "/" + Foam::name(IVC);
-        runCommand(moveDecompositionCmd, test);
-    }
-
-
-    // added option to remove log files
-
-    if(purgeLogFiles)
-    {
-        forAll(logFileNames, i)
-        {
-            Info << "removing file " << logFileNames[i] << endl;
-            string rmLog = "rm " + logFileNames[i];
-            system(rmLog);
-        }
-    }
-
-*/
 
     Info<< "End\n" << endl;
 

@@ -11,44 +11,48 @@ const fileName caseNamePath = fullGeometryCaseName;
 
 if(!test)
 {
-
-    Time caseRunTime
-    (
-        Time::controlDictName,
-        args.path(),
-        caseNamePath
-    );
-
-    IOdictionary engineGeometry
-    (
-        IOobject
+    
+    if(!setOnlySingleChambers)
+    {
+        Time caseRunTime
         (
-            "engineGeometry",
-            caseRunTime.constant(),
-            caseRunTime,
-            IOobject::MUST_READ,
-            IOobject::NO_WRITE,
-            false
-        )
-    );
+            Time::controlDictName,
+            args.path(),
+            caseNamePath
+        );
 
-    engineGeometry.remove("thickness");
-    engineGeometry.add("thickness", dimensionedScalar("thickness", dimLength, thickness));                    
-            
-    engineGeometry.remove("rotorRadius");
-    engineGeometry.add("rotorRadius", dimensionedScalar("rotorRadius", dimLength, rotorRadius));                    
+        IOdictionary engineGeometry
+        (
+            IOobject
+            (
+                "engineGeometry",
+                caseRunTime.constant(),
+                caseRunTime,
+                IOobject::MUST_READ,
+                IOobject::NO_WRITE,
+                false
+            )
+        );
 
-    engineGeometry.remove("eccentricity");
-    engineGeometry.add("eccentricity", dimensionedScalar("eccentricity", dimLength, eccentricity));                    
+        engineGeometry.remove("thickness");
+        engineGeometry.add("thickness", dimensionedScalar("thickness", dimLength, thickness));                    
+                
+        engineGeometry.remove("rotorRadius");
+        engineGeometry.add("rotorRadius", dimensionedScalar("rotorRadius", dimLength, rotorRadius));                    
 
-    engineGeometry.remove("clearance");
-    engineGeometry.add("clearance", dimensionedScalar("clearance", dimLength, clearance));                    
+        engineGeometry.remove("eccentricity");
+        engineGeometry.add("eccentricity", dimensionedScalar("eccentricity", dimLength, eccentricity));                    
 
-    engineGeometry.remove("rpm");
-    engineGeometry.add("rpm", dimensionedScalar("speed", dimless/dimTime, rpm));                    
+        engineGeometry.remove("clearance");
+        engineGeometry.add("clearance", dimensionedScalar("clearance", dimLength, clearance));                    
 
-    engineGeometry.regIOobject::write();   
+        engineGeometry.remove("rpm");
+        engineGeometry.add("rpm", dimensionedScalar("speed", dimless/dimTime, rpm));                    
 
+        engineGeometry.regIOobject::write();   
+
+    }
+    
 }
 
 if(!test)

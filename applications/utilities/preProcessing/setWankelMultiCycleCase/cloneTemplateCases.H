@@ -16,10 +16,13 @@ if(createNewCases)
 
     if(removeCases)
     {
-
-        string removeFullCase = "rm -rf  " + fullGeometryCaseName;
-        runCommand(removeFullCase, test);
-
+        
+        if(!setOnlySingleChambers)
+        {
+            string removeFullCase = "rm -rf  " + fullGeometryCaseName;
+            runCommand(removeFullCase, test);
+        }
+        
         for(label i = 0; i < 3; i++)
         {
             string removeChamberCase = "rm -rf  " + singleChamberCaseNames[i];
@@ -28,15 +31,18 @@ if(createNewCases)
         }
     }
 
-    bool caseDirExits = dirExist(fullGeometryCaseName);
-    if(!test &&  caseDirExits)
+
+    if(!setOnlySingleChambers)
     {
-        FatalError << "Case directory " << fullGeometryCaseName << " already exists, remove it before creating a new case" << abort(FatalError) << endl;
+        bool caseDirExits = dirExist(fullGeometryCaseName);
+        if(!test &&  caseDirExits)
+        {
+            FatalError << "Case directory " << fullGeometryCaseName << " already exists, remove it before creating a new case" << abort(FatalError) << endl;
+        }
+        string cloneFullCase = "foamCloneCase " + fullGeometryTemplateCaseName + " " + fullGeometryCaseName;
+        runCommand(cloneFullCase, test);
     }
 
-
-    string cloneFullCase = "foamCloneCase " + fullGeometryTemplateCaseName + " " + fullGeometryCaseName;
-    runCommand(cloneFullCase, test);
 
     for(label i = 0; i < 3; i++)
     {
