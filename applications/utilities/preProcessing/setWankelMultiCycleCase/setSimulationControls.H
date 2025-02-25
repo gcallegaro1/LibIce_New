@@ -9,25 +9,30 @@ if(decomposeDomains)
 
     scalar endTime = startTime + 1080. * nCycles;
 
-    string setCoresFullChamber =
-                                "foamDictionary -entry numberOfSubdomains -set "
-                                +
-                                Foam::name(nCoresFullRotor)
-                                + " " + fullGeometryCaseName + "/system/decomposeParDict";
+    if(!setOnlySingleChambers)
+    {
 
-    runCommand(setCoresFullChamber, test);
-
-    string decomposeFullChamber =
-                                    "decomposePar -case "
+        string setCoresFullChamber =
+                                    "foamDictionary -entry numberOfSubdomains -set "
                                     +
-                                    fullGeometryCaseName
-                                    +
-                                    " -time "
-                                    + Foam::name(startTime)
-                                    + ":"
-                                    + Foam::name(endTime) + " > " + fullGeometryCaseName + ".decompose.log";
+                                    Foam::name(nCoresFullRotor)
+                                    + " " + fullGeometryCaseName + "/system/decomposeParDict";
 
-    runCommand(decomposeFullChamber, test);
+        runCommand(setCoresFullChamber, test);
+
+        string decomposeFullChamber =
+                                        "decomposePar -case "
+                                        +
+                                        fullGeometryCaseName
+                                        +
+                                        " -time "
+                                        + Foam::name(startTime)
+                                        + ":"
+                                        + Foam::name(endTime) + " > " + fullGeometryCaseName + ".decompose.log";
+
+        runCommand(decomposeFullChamber, test);
+
+    }
 
     for(label nc = 0; nc < 3; nc++)
     {
