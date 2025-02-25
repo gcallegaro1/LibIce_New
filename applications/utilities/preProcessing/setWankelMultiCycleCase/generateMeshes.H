@@ -56,7 +56,8 @@ if(createNewCases)
         
         for(label i = 0; i < 3; i++)
         {
-            string setStartTimeRot = "foamDictionary -entry startTime -set " + Foam::name(startTime) + " " + singleChamberCaseNames[i] + "/system/controlDict";
+            //string setStartTimeRot = "foamDictionary -entry startTime -set " + Foam::name(startTime) + " " + singleChamberCaseNames[i] + "/system/controlDict";
+            string setStartTimeRot = "foamDictionary -entry startTime -set " + Foam::name(chamberStartTimes[i]) + " " + singleChamberCaseNames[i] + "/system/controlDict";
             runCommand(setStartTimeRot, test);
         }
 
