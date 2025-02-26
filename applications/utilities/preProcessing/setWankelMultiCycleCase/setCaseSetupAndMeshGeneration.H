@@ -297,7 +297,7 @@ if(!test)
         engineGeometry.subDict("meshParameters").add("startTime",chamberStartTimes[i]);
 
         engineGeometry.subDict("meshParameters").remove("endTime");
-        engineGeometry.subDict("meshParameters").add("endTime",startTime+nCycles*1080);
+        engineGeometry.subDict("meshParameters").add("endTime",chamberStartTimes[i]+nCycles*1080);
 
         engineGeometry.subDict("meshParameters").remove("y0Stator");
         engineGeometry.subDict("meshParameters").add("y0Stator",y0Stator);
