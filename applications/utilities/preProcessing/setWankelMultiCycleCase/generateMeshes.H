@@ -15,7 +15,7 @@ if(createNewCases)
         for(label i = 0; i < 3; i++)
         {
 
-            scalar curOffset = i*360.0;
+            scalar curOffset = -i*360.0;
 
             string cmdFullMeshGen = "createWankelEngineMesh -case " + singleChamberCaseNames[i] 
                                     + " -offset " + Foam::name(curOffset) 
