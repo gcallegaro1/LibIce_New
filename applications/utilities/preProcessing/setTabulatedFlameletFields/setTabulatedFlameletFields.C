@@ -313,7 +313,7 @@ int main(int argc, char *argv[])
 
         c0 = flamelets->c0
         (
-            runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+            runTime.deltaTValue(),Z,Z2,0.0*c,c2,0.0*Chi,Tu,p,ShSource
         );
 
         c0.correctBoundaryConditions();
@@ -339,7 +339,7 @@ int main(int argc, char *argv[])
             //- Initialize cMax
             cMax = flamelets->cMax
             (
-                runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+                runTime.deltaTValue(),Z,Z2,0.0*c,c2,0.0*Chi,Tu,p,ShSource
             );
             
             cMax.correctBoundaryConditions();
@@ -437,7 +437,7 @@ int main(int argc, char *argv[])
 
     c0 = flamelets->c0
     (
-        runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+        runTime.deltaTValue(),Z,Z2,0.0*c,c2,0.0*Chi,Tu,p,ShSource
     );
 
     c0.correctBoundaryConditions();
@@ -463,7 +463,7 @@ int main(int argc, char *argv[])
         //- Initialize cMax
         cMax = flamelets->cMax
         (
-            runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+            runTime.deltaTValue(),Z,Z2,0.0*c,c2,0.0*Chi,Tu,p,ShSource
         );
         
         cMax.correctBoundaryConditions();

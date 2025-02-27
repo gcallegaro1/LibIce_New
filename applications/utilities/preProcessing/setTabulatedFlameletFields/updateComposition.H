@@ -109,18 +109,7 @@
         Info << Y[i].name() << ", max = " << max(Y[i]).value() << ", min = " << min(Y[i]).value() << endl;
     }
 
-    volScalarField noC =
-    (
-        IOobject
-        (
-            "zeroPv",
-            runTime.timeName(),
-            mesh,
-            IOobject::NO_READ,
-            IOobject::AUTO_WRITE
-        ),
-        0.0 * c
-    );
+    volScalarField noC("zeroPv", 0.0*c);
 
 
     PtrList<volScalarField> Yout(0);

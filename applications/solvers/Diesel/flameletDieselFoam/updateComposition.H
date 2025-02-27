@@ -29,7 +29,7 @@
         runTime.deltaTValue(),
         Z,
         segZ2,
-        normalizedC,
+        normalizedC*0.0,
         cZ2ForC*segC2,
         Chi,
         tuCut,
@@ -43,7 +43,7 @@
         runTime.deltaTValue(),
         Z,
         cZ2ForC*segZ2,
-        normalizedC,
+        normalizedC*0.0,
         segC2,
         Chi,
         tuCut,
@@ -307,26 +307,6 @@
         Info << Y[i].name() << ", max = " << max(Y[i]).value() << ", min = " << min(Y[i]).value() << endl;
     }
 
-
-    tmp<volScalarField> tnoC
-    (
-        new volScalarField
-        (
-            IOobject
-            (
-                "zeroPv",
-                runTime.timeName(),
-                mesh,
-                IOobject::NO_READ,
-                IOobject::AUTO_WRITE
-            ),
-            0.0 * c
-        )
-    );
-
-    volScalarField& noC = tnoC.ref();
-
-
     PtrList<volScalarField> Yout(0);
 
     if(!flamelets->assumeMixingLine())
@@ -337,7 +317,7 @@
             Yout,
             Z,
             segZ2,
-            noC,
+            0.0*c,
             segC2,
             Chi,
             tuCut,
@@ -352,7 +332,7 @@
             Yout,
             0.0*Z,
             0.0*segZ2,
-            noC,
+            0.0*c,
             0.0*segC2,
             Chi,
             tuCut,
