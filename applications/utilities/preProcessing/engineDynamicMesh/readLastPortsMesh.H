@@ -66,6 +66,9 @@ if ((dir = opendir(pathForPortMeshChar)) != nullptr)
                                                 
                     lastPortsMeshName = portMeshName+"_"+stringUserCA;                    
                     lastPortsMeshTime = userCA;
+                    
+                    //- Provide full path to updated portsMeshName
+                    lastPortsMeshName = pathForPortMesh+lastPortsMeshName;
                 }
                 
             } 
