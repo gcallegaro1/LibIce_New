@@ -101,12 +101,14 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 runCommand(setStartTimeFull, test);
 
                 // reset chamber fields at EPO if required
-
+                
+                Switch resetTime(false);
+                
                 forAll(resetEPCTimes, timei)
                 {
                     if(simulationTimes[nt] == resetEPCTimes[timei])
                     {
-
+                        resetTime = true;
                         string resetFullChamber = "setFields -case " + fullGeometryCaseName + " -dict system/" + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
                         runCommand(resetFullChamber, test);
 
@@ -123,10 +125,13 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 }
 
                 // fields remapping to the full chamber case
+                
+                if(!resetTime)
+                {
+                    string mapChamberToFull = fieldMapper + " -targetCellSet " + rotorCellZoneNames[whichRotorEPO[timei]] + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt+1]) + " > " + fullGeometryCaseName + ".remap.log";
 
-                string mapChamberToFull = fieldMapper + " -targetCellSet " + rotorCellZoneNames[whichRotorEPO[timei]] + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt+1]) + " > " + fullGeometryCaseName + ".remap.log";
-
-                runCommand(mapChamberToFull, test);
+                    runCommand(mapChamberToFull, test);
+                }
 
                 string decomposeFullChamber =
                                                 "decomposePar -case "
