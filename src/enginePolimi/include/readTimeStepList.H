@@ -59,4 +59,10 @@
     bool adjustedTimeStepForWriteTime = false;
     
     scalar oldDeltaTimeVal = 0.0;
+    
+    //- Define a boolList to keep memory of
+    //  times to write for which the time-step
+    //  has already been modified, hence results
+    //  already written.
+    List<bool> timesAlreadyWritten(timeStepValues.size(), false);
 
