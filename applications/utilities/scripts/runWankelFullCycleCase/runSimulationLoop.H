@@ -107,9 +107,11 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                     if(simulationTimes[nt] == resetEPCTimes[timei])
                     {
 
-                        string resetChamber = "setFields -case " + chamberName + " -dict system/" + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
+                        string resetFullChamber = "setFields -case " + fullGeometryCaseName + " -dict system/" + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
+                        runCommand(resetFullChamber, test);
 
-                        runCommand(resetChamber, test);
+                        //string resetChamber = "setFields -case " + chamberName + " -dict system/" + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
+                        //runCommand(resetChamber, test);
                     }
                 }
 
