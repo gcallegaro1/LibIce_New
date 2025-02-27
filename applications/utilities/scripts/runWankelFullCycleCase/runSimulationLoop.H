@@ -69,6 +69,78 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
     if(!restartOnCombustion)
     {
 
+        // check if EPO and map
+
+        forAll(EPOTimes, timei)
+        {
+            if(simulationTimes[nt+1] == EPOTimes[timei])
+            {
+
+                Info << "**************************************************" << endl;
+
+                Info << "EPO time " << simulationTimes[nt+1] << endl;
+
+                word chamberName = singleChamberCaseNames[whichRotorEPO[timei]];
+
+                string setStartTime =
+                                        "foamDictionary -entry startTime -set "
+                                        +
+                                        Foam::name(simulationTimes[nt+1])
+                                        + " " + chamberName + "/system/controlDict";
+
+                runCommand(setStartTime, test);
+
+                string setStartTimeFull =
+                                        "foamDictionary -entry startTime -set "
+                                        +
+                                        Foam::name(simulationTimes[nt+1])
+                                        + " " + fullGeometryCaseName + "/system/controlDict";
+
+                runCommand(setStartTimeFull, test);
+
+                // reset chamber fields at EPO if required
+
+                forAll(resetEPCTimes, timei)
+                {
+                    if(simulationTimes[nt+1] == resetEPCTimes[timei])
+                    {
+
+                        string resetChamber = "setFields -case " + chamberName + " -dict " + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
+
+                        runCommand(resetChamber, test);
+                    }
+                }
+
+                // reset mixture fraction in the single chamber
+
+                {
+                    string resetZFull = "setFields -case " + chamberName + " -dict " + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
+                    runCommand(resetZFull, test);
+                }
+
+                // fields remapping to the full chamber case
+
+                string mapChamberToFull = fieldMapper + " -targetCellSet " + rotorCellZoneNames[whichRotorEPO[timei]] + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt+1]) + " > " + fullGeometryCaseName + ".remap.log";
+
+                runCommand(mapChamberToFull, test);
+
+                string decomposeFullChamber =
+                                                "decomposePar -case "
+                                                +
+                                                fullGeometryCaseName
+                                                +
+
+                                                " -time "
+                                                + Foam::name(simulationTimes[nt+1])
+                                                +
+                                                " -fields";
+
+                runCommand(decomposeFullChamber, test);
+
+            }
+        }
+
+
         Info << "**************************************************" << endl;
 
         Info << "Running cold flow from: " << simulationTimes[nt] << " to : " << simulationTimes[nt+1] << endl;
@@ -260,6 +332,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
         - map from single chamber to full geometry
     */
 
+/*
     forAll(EPOTimes, timei)
     {
         if(simulationTimes[nt+1] == EPOTimes[timei])
@@ -325,6 +398,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
         }
     }
+*/
 
     firstCase = false;
 
