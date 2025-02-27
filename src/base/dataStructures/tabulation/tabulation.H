@@ -142,9 +142,9 @@ protected:
             const labelList& index
         ) const
         {
-            // Backwards looping over variables
-            label fullI = 0;    // THIS MUST START FROM 0: first looping variable sees not shift, all the others impose the shift
-            forAll(shape(), ii)
+            // Looping over variables
+            label fullI = index[0];
+            for (label ii = 1; ii < nDimensions_; ii++) // last looping variable sees no shift, all the others impose the shift
             {
                 fullI = fullI*shape()[ii] + index[ii];
             }
