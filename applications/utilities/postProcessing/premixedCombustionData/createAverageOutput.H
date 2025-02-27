@@ -12,6 +12,8 @@ globalMixAvValsPC   << "Theta [cad]"
                     << "\t" << "totEngineMass [kg]"         // 5 - Total engine mass
                     << "\t" << "VBal [%]"                   // 6 - Volume balance 
                     << "\t" << "massBal [%]"                // 7 - Mass balance
+                    << "\t" << "uprime [m/s]"             	// 8 - Turbulence intensity
+                    << "\t" << "Eqvr [-]"             		// 9 - Equivalence ratio
                     << endl;
                     
 unnburnedMixAvValsPC    << "Theta [cad]"
@@ -21,6 +23,8 @@ unnburnedMixAvValsPC    << "Theta [cad]"
                         << "\t" << "Tu [K]"                     // 5 - Unburned mixture temperature
                         << "\t" << "fracVu [-]"                 // 6 - Unburned volume fraction 
                         << "\t" << "fracMassU [-]"              // 7 - Unburned mass fraction 
+                        << "\t" << "uprimeU [m/s]"             	// 8 - Unburned mixture turbulence intensity
+                        << "\t" << "EqvrU [-]"             		// 9 - Unburned mixture equivalence ratio
                         << endl;
                     
 burnedMixAvValsPC       << "Theta [cad]"
@@ -29,7 +33,9 @@ burnedMixAvValsPC       << "Theta [cad]"
                         << "\t" << "massB [kg]"                 // 4 - Burned mass 
                         << "\t" << "Tb [K]"                     // 5 - Burned mixture temperature
                         << "\t" << "fracVb [-]"                 // 6 - Burned volume fraction 
-                        << "\t" << "fracMassB [-]"              // 7 - Burned mass fraction 
+                        << "\t" << "fracMassB [-]"              // 7 - Burned mass fraction
+                        << "\t" << "uprimeB [m/s]"             	// 8 - Burned mixture turbulence intensity
+                        << "\t" << "EqvrB [-]"             		// 9 - Burned mixture equivalence ratio
                         << endl;
                         
                         
@@ -45,6 +51,8 @@ globalMixAvValsMC   << "Theta [cad]"
                     << "\t" << "totEngineMass [kg]"         // 5 - Total engine mass
                     << "\t" << "VBal [%]"                   // 6 - Volume balance 
                     << "\t" << "massBal [%]"                // 7 - Mass balance
+                    << "\t" << "uprime [m/s]"             	// 8 - Turbulence intensity
+                    << "\t" << "Eqvr [-]"             		// 9 - Equivalence ratio
                     << endl;
                     
 unnburnedMixAvValsMC    << "Theta [cad]"
@@ -54,6 +62,8 @@ unnburnedMixAvValsMC    << "Theta [cad]"
                         << "\t" << "Tu [K]"                     // 5 - Unburned mixture temperature
                         << "\t" << "fracVu [-]"                 // 6 - Unburned volume fraction 
                         << "\t" << "fracMassU [-]"              // 7 - Unburned mass fraction 
+                        << "\t" << "uprimeU [m/s]"             	// 8 - Unburned mixture turbulence intensity
+                        << "\t" << "EqvrU [-]"             		// 9 - Unburned mixture equivalence ratio
                         << endl;
                     
 burnedMixAvValsMC       << "Theta [cad]"
@@ -63,6 +73,8 @@ burnedMixAvValsMC       << "Theta [cad]"
                         << "\t" << "Tb [K]"                     // 5 - Burned mixture temperature
                         << "\t" << "fracVb [-]"                 // 6 - Burned volume fraction 
                         << "\t" << "fracMassB [-]"              // 7 - Burned mass fraction 
+                        << "\t" << "uprimeB [m/s]"             	// 8 - Burned mixture turbulence intensity
+                        << "\t" << "EqvrB [-]"             		// 9 - Burned mixture equivalence ratio
                         << endl;
                         
                         
@@ -78,6 +90,8 @@ globalMixAvValsCyl   << "Theta [cad]"
                     << "\t" << "totEngineMass [kg]"         // 5 - Total engine mass
                     << "\t" << "VBal [%]"                   // 6 - Volume balance 
                     << "\t" << "massBal [%]"                // 7 - Mass balance
+                    << "\t" << "uprime [m/s]"             	// 8 - Turbulence intensity
+                    << "\t" << "Eqvr [-]"             		// 9 - Equivalence ratio
                     << endl;
                     
 unnburnedMixAvValsCyl    << "Theta [cad]"
@@ -87,6 +101,8 @@ unnburnedMixAvValsCyl    << "Theta [cad]"
                         << "\t" << "Tu [K]"                     // 5 - Unburned mixture temperature
                         << "\t" << "fracVu [-]"                 // 6 - Unburned volume fraction 
                         << "\t" << "fracMassU [-]"              // 7 - Unburned mass fraction 
+                        << "\t" << "uprimeU [m/s]"             	// 8 - Unburned mixture turbulence intensity
+                        << "\t" << "EqvrU [-]"             		// 9 - Unburned mixture equivalence ratio
                         << endl;
                     
 burnedMixAvValsCyl       << "Theta [cad]"
@@ -96,4 +112,6 @@ burnedMixAvValsCyl       << "Theta [cad]"
                         << "\t" << "Tb [K]"                     // 5 - Burned mixture temperature
                         << "\t" << "fracVb [-]"                 // 6 - Burned volume fraction 
                         << "\t" << "fracMassB [-]"              // 7 - Burned mass fraction 
+                        << "\t" << "uprimeB [m/s]"             	// 8 - Burned mixture turbulence intensity
+                        << "\t" << "EqvrB [-]"             		// 9 - Burned mixture equivalence ratio 
                         << endl;

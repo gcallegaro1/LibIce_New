@@ -64,10 +64,45 @@ volScalarField SuLimit
 
 SuLimit = Su;
 
-//- Limit Su to VSMALL values
+Switch limitSuWithEqvr(false);
+scalar EqvrForSuLimiting = 0;
+if(combustionProperties.found("EqvrForSuLimiting"))
+{
+    limitSuWithEqvr = Switch(true);
+    EqvrForSuLimiting = readScalar(combustionProperties.lookup("EqvrForSuLimiting"));
+    Info<< "Laminar flame speed SuLim further limited for Eqvr lower than " << EqvrForSuLimiting << "\n" << endl;
+}
+
+//- Limit Su to VSMALL values + limit Su for low Eqvr
 forAll(SuLimit, celli)
 {
-    SuLimit[celli] = max(Su[celli], VSMALL);
+     
+    SuLimit[celli] = max(Su[celli], 1e-5);
+    
+    if(limitSuWithEqvr)
+    {
+        if(Eqvr[celli] < EqvrForSuLimiting)
+        {
+            SuLimit[celli] = 1e-5;
+        }
+    }
+  
+}
+
+forAll(SuLimit.mesh().boundary(), patchi)
+{
+    forAll(SuLimit.mesh().boundary()[patchi], facei)
+    {
+        SuLimit.boundaryFieldRef()[patchi][facei] =  max(Su.boundaryFieldRef()[patchi][facei], 1e-5);
+  
+        if(limitSuWithEqvr)
+    	{
+        	if(Eqvr.boundaryFieldRef()[patchi][facei] < EqvrForSuLimiting)
+        	{
+            	SuLimit.boundaryFieldRef()[patchi][facei] =  1e-5;
+        	}
+    	}
+    }
 }
 
 SuLimit.correctBoundaryConditions();
