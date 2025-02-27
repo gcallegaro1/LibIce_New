@@ -73,19 +73,21 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
         forAll(EPOTimes, timei)
         {
-            if(simulationTimes[nt+1] == EPOTimes[timei])
+            
+           
+            if(simulationTimes[nt] == EPOTimes[timei])
             {
 
                 Info << "**************************************************" << endl;
 
-                Info << "EPO time " << simulationTimes[nt+1] << endl;
+                Info << "EPO time " << simulationTimes[nt] << endl;
 
                 word chamberName = singleChamberCaseNames[whichRotorEPO[timei]];
 
                 string setStartTime =
                                         "foamDictionary -entry startTime -set "
                                         +
-                                        Foam::name(simulationTimes[nt+1])
+                                        Foam::name(simulationTimes[nt])
                                         + " " + chamberName + "/system/controlDict";
 
                 runCommand(setStartTime, test);
@@ -93,7 +95,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 string setStartTimeFull =
                                         "foamDictionary -entry startTime -set "
                                         +
-                                        Foam::name(simulationTimes[nt+1])
+                                        Foam::name(simulationTimes[nt])
                                         + " " + fullGeometryCaseName + "/system/controlDict";
 
                 runCommand(setStartTimeFull, test);
@@ -102,7 +104,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
                 forAll(resetEPCTimes, timei)
                 {
-                    if(simulationTimes[nt+1] == resetEPCTimes[timei])
+                    if(simulationTimes[nt] == resetEPCTimes[timei])
                     {
 
                         string resetChamber = "setFields -case " + chamberName + " -dict " + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
@@ -131,7 +133,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                                                 +
 
                                                 " -time "
-                                                + Foam::name(simulationTimes[nt+1])
+                                                + Foam::name(simulationTimes[nt])
                                                 +
                                                 " -fields";
 
