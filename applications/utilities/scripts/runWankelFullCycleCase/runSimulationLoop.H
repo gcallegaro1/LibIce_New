@@ -107,7 +107,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                     if(simulationTimes[nt] == resetEPCTimes[timei])
                     {
 
-                        string resetChamber = "setFields -case " + chamberName + " -dict " + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
+                        string resetChamber = "setFields -case " + chamberName + " -dict system/" + resetEPCDicts[timei] + " > " + chamberName  + ".resetFields.log";
 
                         runCommand(resetChamber, test);
                     }
@@ -116,7 +116,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 // reset mixture fraction in the single chamber
 
                 {
-                    string resetZFull = "setFields -case " + chamberName + " -dict " + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
+                    string resetZFull = "setFields -case " + chamberName + " -dict system/" + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
                     runCommand(resetZFull, test);
                 }
 
