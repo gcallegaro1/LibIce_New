@@ -273,61 +273,77 @@ void Foam::tabulation::write() const
 
 std::tuple<Foam::label, Foam::label> Foam::tabulation::getInterval(const scalar& x, const word& variable) const
 {
+    //Get the interval in which x is located for the variable:
+    // [x_{0}, x_{1}, ..., x_{n-1}]
+    //   ^      ^           ^
+    //   0      1          n-1
+    //
+    // If x is out of bounds, the interval is either the first or last one
+    // If x is the last value, the interval is the last one
+    //
+    // x -> [ x_{i}, x_{i+1})
+    // x_{i} <= x < x_{i+1}
+
     // The range of the variable
-    const scalarField& range = ranges_[variable];
+    const scalarField& variableRange = ranges_[variable];
 
     // Check if 1-length dimension
-    if (range.size() == 1)
+    if (variableRange.size() == 1)
     {
         return std::make_tuple(0, 0);
     }
 
     // If out of bounds, return either the first or last index
-    if (x < range[0])
+    if (x < variableRange[0])
     {
         if (outOfBoundsVerbosity_ == ERROR)
         {
             FatalErrorInFunction
-                << "Value " << x << " is out of bounds for variable " << variable << " (" << range[0] << " - " << range[range.size() - 1] << ")" << endl
+                << "Value " << x << " is out of bounds for variable " << variable << " (" << variableRange[0] << " - " << variableRange[variableRange.size() - 1] << ")" << endl
                 << exit(FatalError);
         }
         else if (outOfBoundsVerbosity_ == WARNING)
         {
             WarningInFunction
-                << "Value " << x << " is out of bounds for variable " << variable << " (" << range[0] << " - " << range[range.size() - 1] << ")" << endl;
+                << "Value " << x << " is out of bounds for variable " << variable << " (" << variableRange[0] << " - " << variableRange[variableRange.size() - 1] << ")" << endl;
         }
 
-        if ((boundsHandling_ == EXTRAPOLATE) && (range.size() > 1))
+        if ((boundsHandling_ == EXTRAPOLATE) && (variableRange.size() > 1))
         {
             return std::make_tuple(0, 1);
         }
         return std::make_tuple(0, 0);
     }
-    if (x > range[range.size() - 1])
+    if (x >= variableRange[variableRange.size() - 1])
     {
+        // If x is the last value, just return the last index
+        if (x == variableRange[variableRange.size() - 1])
+        {
+            return std::make_tuple(variableRange.size() - 1, variableRange.size() - 1);
+        }
+
         if (outOfBoundsVerbosity_ == ERROR)
         {
             FatalErrorInFunction
-                << "Value " << x << " is out of bounds for variable " << variable << " (" << range[0] << " - " << range[range.size() - 1] << ")" << endl
+                << "Value " << x << " is out of bounds for variable " << variable << " (" << variableRange[0] << " - " << variableRange[variableRange.size() - 1] << ")" << endl
                 << exit(FatalError);
         }
         else if (outOfBoundsVerbosity_ == WARNING)
         {
             WarningInFunction
-                << "Value " << x << " is out of bounds for variable " << variable << " (" << range[0] << " - " << range[range.size() - 1] << ")" << endl;
+                << "Value " << x << " is out of bounds for variable " << variable << " (" << variableRange[0] << " - " << variableRange[variableRange.size() - 1] << ")" << endl;
         }
 
-        if ((boundsHandling_ == EXTRAPOLATE) && (range.size() > 1))
+        if ((boundsHandling_ == EXTRAPOLATE) && (variableRange.size() > 1))
         {
-            return std::make_tuple(range.size() - 2, range.size() - 1);
+            return std::make_tuple(variableRange.size() - 2, variableRange.size() - 1);
         }
-        return std::make_tuple(range.size() - 1, range.size() - 1);
+        return std::make_tuple(variableRange.size() - 1, variableRange.size() - 1);
     }
     
     // Find the upper and lower bounds
-    const scalarField& variableData = ranges_[variable];
-    auto upper = std::upper_bound(variableData.begin(), variableData.end(), x);
-    label upperIndex = std::distance(variableData.begin(), upper);
+    const auto upper = std::upper_bound(variableRange.begin(), variableRange.end(), x);
+    label upperIndex = std::distance(variableRange.begin(), upper);
     label lowerIndex = upperIndex - 1;
 
     return std::make_tuple(lowerIndex, upperIndex);
@@ -339,6 +355,8 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
     const scalarList& queryPoint
 ) const
 {
+    #ifdef FULLDEBUG
+    // Check input dimensions
     if (queryPoint.size() != nDimensions_)
     {
         FatalErrorInFunction
@@ -351,6 +369,7 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
             << "Number of intervals (" << intervals.size() << ") does not match the number of dimensions (" << nDimensions_ << ")" << endl
             << exit(FatalError);
     }
+    #endif
 
     // The computation is performed as follows:
     // 1) splitting the space in 2^n sub-volumens, where n is the number of input coordinates
@@ -378,16 +397,16 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
         const std::tuple<label, label>& interval = intervals[jj];
         const label& lowerLim = std::get<0>(interval);
         const label& higherLim = std::get<1>(interval);
+        const scalarField& variableRange = ranges_[variables_[jj]];
 
         // Skip dipension if it has 1-length
         if (lowerLim != higherLim)
         {
-            // Normalize
             normQueryPoint[jj] = 
-            (queryPoint[jj] - range(jj)[lowerLim])
-            /
-            (range(jj)[higherLim] - range(jj)[lowerLim]);
-            conjNormQueryPoint[jj] = 1. - normQueryPoint[jj];
+                (queryPoint[jj] - variableRange[lowerLim])
+                /
+                (variableRange[higherLim] - variableRange[lowerLim]);
+                conjNormQueryPoint[jj] = 1. - normQueryPoint[jj];
             
             // Check if the query-point collapses on one boundary
             if (normQueryPoint[jj] < SMALL)
@@ -517,6 +536,7 @@ const std::tuple<Foam::scalarList,Foam::List<Foam::labelList>> Foam::tabulation:
 
 Foam::scalar Foam::tabulation::interpolate(const List<scalar>& x, const word& field) const
 {
+    #ifdef FULLDEBUG
     // Check if the field is found
     if (!data_.found(field))
     {
@@ -532,6 +552,7 @@ Foam::scalar Foam::tabulation::interpolate(const List<scalar>& x, const word& fi
             << "Number of input coordinates (" << x.size() << ") does not match the number of dimensions (" << nDimensions_ << ")" << endl
             << exit(FatalError);
     }
+    #endif
 
     // Get the intervals
     List<std::tuple<label, label>> intervals;
@@ -574,6 +595,7 @@ Foam::scalarList Foam::tabulation::interpolate(const List<scalar>& x, const word
     // efficient than calling the single field interpolation multiple 
     // times (the weights and nodes are computed only once)
 
+    #ifdef FULLDEBUG
     // Check if the fields are found
     for (const auto& field : fields)
     {
@@ -592,6 +614,7 @@ Foam::scalarList Foam::tabulation::interpolate(const List<scalar>& x, const word
             << "Number of input coordinates (" << x.size() << ") does not match the number of dimensions (" << nDimensions_ << ")" << endl
             << exit(FatalError);
     }
+    #endif
 
     // Get the intervals
     List<std::tuple<label, label>> intervals;
@@ -638,6 +661,7 @@ Foam::scalarList Foam::tabulation::interpolate(const List<scalar>& x, const word
 
 Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const List<const volScalarField*>& x, const word& field) const
 {
+    #ifdef FULLDEBUG
     // Check if the field is found
     if (!data_.found(field))
     {
@@ -653,6 +677,7 @@ Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const List<const v
             << "Number of input coordinates (" << x.size() << ") does not match the number of dimensions (" << nDimensions_ << ")" << endl
             << exit(FatalError);
     }
+    #endif
 
     // Create the output field
     tmp<volScalarField> data
@@ -708,6 +733,7 @@ Foam::tmp<Foam::volScalarField> Foam::tabulation::interpolate(const List<const v
 
 Foam::List<Foam::tmp<Foam::volScalarField>> Foam::tabulation::interpolate(const List<const volScalarField*>& x, const wordList& fields) const
 {
+    #ifdef FULLDEBUG
     // Check if the fields are found
     for (const auto& field : fields)
     {
@@ -726,6 +752,7 @@ Foam::List<Foam::tmp<Foam::volScalarField>> Foam::tabulation::interpolate(const 
             << "Number of input coordinates (" << x.size() << ") does not match the number of dimensions (" << nDimensions_ << ")" << endl
             << exit(FatalError);
     }
+    #endif
 
     // Create the output fields
     List<tmp<volScalarField>> output{};
