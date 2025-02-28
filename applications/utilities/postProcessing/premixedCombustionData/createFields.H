@@ -234,6 +234,20 @@ volVectorField U
     mesh
 );
 
+Info<< "Reading field Eqvr\n" << endl;
+volScalarField Eqvr
+(
+    IOobject
+    (
+        "Eqvr",
+        runTime.timeName(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh
+);
+
 
 volScalarField& p = thermo.p();
 const volScalarField& psi = thermo.psi();
