@@ -133,6 +133,14 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                     runCommand(mapChamberToFull, test);
                 }
 
+                // clean strange files
+                string removeUnmappedFields = "rm " + fullGeometryCaseName + "/" + Foam::name(simulationTimes[nt])  + "/*.unmapped.*";
+                system(removeUnmappedFields);
+                string removePhi = "rm " + fullGeometryCaseName + "/" + Foam::name(simulationTimes[nt])  + "/phi";
+                system(removePhi);
+                string removeMeshPhi = "rm " + fullGeometryCaseName + "/" + Foam::name(simulationTimes[nt])  + "/meshPhi";
+                system(removeMeshPhi);
+
                 string decomposeFullChamber =
                                                 "decomposePar -case "
                                                 +
@@ -192,6 +200,8 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
 
         // run case:
+        
+
 
         string runFullChamber = "mpirun -np " + Foam::name(nCoresFullRotor) + " " + coldFlowSolver + " -parallel -case " + fullGeometryCaseName + " > " + fullGeometryCaseName + ".log." + Foam::name(nt+1) + "-" + Foam::name(simulationTimes.size());
 
