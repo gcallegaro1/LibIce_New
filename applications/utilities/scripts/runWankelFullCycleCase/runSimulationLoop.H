@@ -202,7 +202,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
         // run case:
                 
         string rmRho = "rm " +  fullGeometryCaseName + "/processor*/*/rho" ;       
-        runCommand(rmRho, test);
+        system(rmRho);
 
         string rmRhoSerial = "rm " +  fullGeometryCaseName + "/*/rho" ;       
         system(rmRhoSerial);
