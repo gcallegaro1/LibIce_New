@@ -200,7 +200,12 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
 
         // run case:
-        
+                
+        string rmRho = "rm " +  fullGeometryCaseName + "/processor*/*/rho" ;       
+        runCommand(rmRho, test);
+
+        string rmRhoSerial = "rm " +  fullGeometryCaseName + "/*/rho" ;       
+        system(rmRhoSerial);
 
 
         string runFullChamber = "mpirun -np " + Foam::name(nCoresFullRotor) + " " + coldFlowSolver + " -parallel -case " + fullGeometryCaseName + " > " + fullGeometryCaseName + ".log." + Foam::name(nt+1) + "-" + Foam::name(simulationTimes.size());
