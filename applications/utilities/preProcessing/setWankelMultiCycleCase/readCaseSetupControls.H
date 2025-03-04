@@ -4,4 +4,4 @@ Switch setSimulationControls(engineSetup.lookup("setSimulationControls"));
 
 Switch setOnlySingleChambers(engineSetup.lookup("setOnlySingleChambers"));
 
-Switch setCombustionData(engineSetup.lookup("setCombustionData"));
+//Switch setCombustionData(engineSetup.lookup("setCombustionData"));
