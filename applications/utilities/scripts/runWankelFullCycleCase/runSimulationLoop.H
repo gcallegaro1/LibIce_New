@@ -298,6 +298,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 runCommand(setTabulatedFields, test);
 
             }
+       
 
             string decomposeSingleChamber =
                                             "decomposePar -case "
@@ -309,7 +310,21 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                                             + " -fields";
 
             runCommand(decomposeSingleChamber, test);
-
+            
+            
+            // set combustion parameters
+            if(setCombustionControls)
+            {
+                
+                scalar curSA = SATimes[whichRotor[timei]]; 
+                
+                for(label nsp = 0; nsp < nSparks; nsp++)
+                {                    
+                    string setSpark = "foamDictionary -entry " + chamberName + "/constant/combustionProperties/ -entry ignitionStart" + Foam::name(nsp) + " -set " + Foam::name(curSA);
+                    runCommand(setSpark, test);                
+                }
+                
+            }
 
             string runSingleChamber = "mpirun -np " + Foam::name(nCoresSingleChamber) + " " + combustionSolver + " -parallel -case " + chamberName + " > " + chamberName + ".log." + Foam::name(nt+1) + "-" + Foam::name(simulationTimes.size());
 

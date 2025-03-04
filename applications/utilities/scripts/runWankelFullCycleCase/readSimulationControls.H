@@ -15,6 +15,7 @@ scalar endTime = readScalar(simulControls.lookup("endTime"));
 
 scalarField IPCTimes(0);
 scalarField EPOTimes(0);
+scalarField SATimes(0);
 
 scalar curIPC = IPC;
 
@@ -24,6 +25,7 @@ label curRotorIndex = 0;
 
 labelList whichRotor(0);
 labelList whichRotorEPO(0);
+labelList whichRotorSA(0);
 
 label globalIPC = 0;
 
@@ -186,3 +188,49 @@ scalarField resetEPCTimes(simulControls.lookup("resetEPCTimes"));
 wordList resetEPCDicts(simulControls.lookup("resetEPCDicts"));
 
 Switch restartOnCombustion(simulControls.lookup("restartOnCombustion"));
+
+Switch setCombustionControls(simulControls.lookup("setCombustionControls"));
+
+label nSparks = 0;
+label sparkAdvance = 0;
+
+if(setCombustionControls)
+{
+
+    dictionary combustionControls(simulControls.subDict("combustionControls"));
+    nSparks = readLabel(combustionControls.lookup("nSparks"));
+    sparkAdvance = readScalar(combustionControls.lookup("sparkAdvance"));
+
+    curRotorIndex = 0;
+    label globalSA = 0;
+
+    for(label nc = 0; nc < nCycles+1; nc++)
+    {
+        scalar curSA = sparkAdvance;
+
+        for(label nr = 0; nr < 3; nr++)
+        {
+            SATimes.append(curSA + 1080*nc);
+
+            globalSA++;
+
+            curSA -= 360;
+
+            if(curRotorIndex == 2)
+            {
+                whichRotorSA.append(curRotorIndex);
+                curRotorIndex = 0;
+            }
+            else
+            {
+                whichRotorSA.append(curRotorIndex);
+                curRotorIndex += 1;
+            }
+
+        }
+    }
+
+    Info << "SATimes  = " << SATimes << endl;
+
+    
+}

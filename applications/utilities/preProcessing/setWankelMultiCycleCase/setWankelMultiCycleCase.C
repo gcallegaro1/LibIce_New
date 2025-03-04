@@ -109,6 +109,7 @@ int main(int argc, char *argv[])
     #include "generateMeshes.H"
     #include "setInitialConditions.H"
     #include "setSimulationControls.H"
+    #include "topoSets.H"
 
     Info<< "End\n" << endl;
 
