@@ -249,66 +249,8 @@
 
     c.correctBoundaryConditions();
 
-    Info << "Updating composition" << endl;
-
-    flamelets->updateComposition
-    (
-        Y,
-        Youtput,
-        Z,
-        segZ2,
-        normalizedC,
-        segC2,
-        Chi,
-        tuCut,
-        p
-    );
-    
-    //Info << "Updating composition end" << endl;
-    
-    {
-
-        label inertIndex = -1;
-        volScalarField Yt("Yt", 0.0*Y[0]);
-
-        for (label i = 0; i < Y.size(); i++)
-        {
-            volScalarField& Yi = Y[i];
-
-            /*
-            forAll(Yi, celli)
-            {
-                if(Yi[celli] < minYForComposition)
-                {
-                    Yi[celli] = 0.0;
-                }
-            }
-            */
-
-            Yi.correctBoundaryConditions();
-
-            if (Y[i].name() != inertSpecie)
-            {
-                Yi.max(0.0);
-                Yt += Yi;
-            }
-            else
-            {
-                inertIndex = i;
-            }
-        }
-
-        Y[inertIndex] = scalar(1) - Yt;
-        Y[inertIndex].max(0.0);
-    }
-
-    forAll(Y, i)
-    {
-        Info << Y[i].name() << ", max = " << max(Y[i]).value() << ", min = " << min(Y[i]).value() << endl;
-    }
-
+    // Update tracers
     PtrList<volScalarField> Yout(0);
-
     if(!flamelets->assumeMixingLine())
     {
         flamelets->updateComposition
@@ -349,16 +291,6 @@
         {
             volScalarField& Yi = Ytracers[i];
 
-            /*
-            forAll(Yi, celli)
-            {
-                if(Yi[celli] < minYForComposition)
-                {
-                    Yi[celli] = 0.0;
-                }
-            }
-            */
-
             Yi.correctBoundaryConditions();
             if (Y[i].name() != inertSpecie)
             {
@@ -375,3 +307,48 @@
         Ytracers[inertIndex].max(0.0);
     }
 
+    // Update the composition
+    Info << "Updating composition" << endl;
+    flamelets->updateComposition
+    (
+        Y,
+        Youtput,
+        Z,
+        segZ2,
+        normalizedC,
+        segC2,
+        Chi,
+        tuCut,
+        p
+    );
+    
+    {
+
+        label inertIndex = -1;
+        volScalarField Yt("Yt", 0.0*Y[0]);
+
+        for (label i = 0; i < Y.size(); i++)
+        {
+            volScalarField& Yi = Y[i];
+
+            Yi.correctBoundaryConditions();
+
+            if (Y[i].name() != inertSpecie)
+            {
+                Yi.max(0.0);
+                Yt += Yi;
+            }
+            else
+            {
+                inertIndex = i;
+            }
+        }
+
+        Y[inertIndex] = scalar(1) - Yt;
+        Y[inertIndex].max(0.0);
+    }
+
+    forAll(Y, i)
+    {
+        Info << Y[i].name() << ", max = " << max(Y[i]).value() << ", min = " << min(Y[i]).value() << endl;
+    }
