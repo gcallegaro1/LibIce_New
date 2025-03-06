@@ -83,6 +83,20 @@
         Ydefault
     );
 
+    volScalarField pvS
+    (
+        IOobject
+        (
+            "pvSource",
+            runTime.timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimDensity/dimTime, 0.0)
+    );
+
     fields.add(c);
     //fields.add(c2);
 

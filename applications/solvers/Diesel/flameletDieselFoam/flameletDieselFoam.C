@@ -220,7 +220,6 @@ int main(int argc, char *argv[])
     
 
         scalar totFuel = fvc::domainIntegrate(rho*Z).value();
-        #include "pvSource.H"
 
         #include "rhoEqn.H"
 
@@ -248,8 +247,6 @@ int main(int argc, char *argv[])
             #include "EGREqn.H"
 
             #include "ZTracersEqn.H"
-
-            //#include "pvSource.H"
 
             #include "pvSource.H"
 
