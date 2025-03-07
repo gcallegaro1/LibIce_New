@@ -180,8 +180,6 @@ void Foam::newDefinedPSRflameletLibrary::updateComposition
     const volScalarField& p
 ) const
 {
-
-
     // Update alpha, phi, egrStar, and Zst from Z and Egr
     updateZst(Z);
 
@@ -240,12 +238,12 @@ void Foam::newDefinedPSRflameletLibrary::updateComposition
 
             // Virtual species
             Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::fuel];
-            Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::O2];
-            Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::N2];
-            Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO2];
-            Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2O];
-            Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::H2];
-            Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[2+virtualIndexing::CO];
+            Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::O2];
+            Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::N2];
+            Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::CO2];
+            Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::H2O];
+            Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::H2];
+            Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::CO];
     
             // Output species
             forAll(Youtput, i)
@@ -326,7 +324,8 @@ Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::pvSource
         )
     );
     volScalarField& pvDot = tpvDot.ref();
-
+    
+    Info << typeName << ": Computing pv source" << endl;
     // Update alpha, phi, egrStar, and Zst from Z and Egr
     updateZst(Z);
 
@@ -334,17 +333,16 @@ Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::pvSource
     {
         bool canIgnite
         (
-            phi()[celli] >= equivMinForLibrary_
+            (phi()[celli] >= equivMinForLibrary_)
             &&
-            phi()[celli] <= equivMaxForLibrary_
+            (phi()[celli] <= equivMaxForLibrary_)
             &&
-            (1. - C[celli]) <= SMALL // Complete combustion
+            ((1. - C[celli]) >= SMALL) // Complete combustion
             &&
-            Tu[celli] >= tMinForLibrary_
+            (Tu[celli] >= tMinForLibrary_)
             &&
-            Tu[celli] <= tMaxForLibrary_
+            (Tu[celli] <= tMaxForLibrary_)
         );
-
         // Skip cells that are not in the ignition range
         if (!canIgnite) {continue;}
 
@@ -367,51 +365,71 @@ Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::pvSource
             }
         );
 
-        scalar cMin = minMax[0];
-        scalar cMax = minMax[1];
+        const scalar cMin = minMax[0];
+        const scalar cMax = minMax[1];
+
+        // Skip cells where cMax - cMin is too small
+        if (mag(cMax - cMin) < SMALL)
+        {
+            continue;
+        }
         
         // Progress variable at beginning and end of time integration
-        scalar pv0 = C[celli]*(cMax - cMin) + cMin;
-        scalar pv1 = C[celli]*(cMax - cMin) + cMin;
+        const scalar pv0 = C[celli];
+        scalar pv1 = C[celli];
 
         // Perform time integration to compute the effective source term
         scalar timeLeft = deltaT;
         scalar curDt = min(timeLeft, (ATOL_*deltaT));
-        std::tuple<int,int> oldInterval{-1,-1}; // Interval of the progress variable
-                                        // (used to check if shifting to next
-                                        // interval during time integration)
+        bool jumped = true; // true for first iteration
+        scalar cDot = 0; // progress variable derivative within time step
+        std::tuple<int,int> interval = getInterval(pv1, variables_[progressVariable]); // The interval of the progress variable
+        
+        // NOTE: We call getInterval() only at the beginning of the time integration, 
+        // then we update the interval only when we jump to the next interval. There is some issue in 
+        // computing the correct interval when we are close to the upper bound (floating point precision)
+        // which leads to get stuck in the same interval. This is a temporary fix to avoid this issue.
+        
+        interval = std::make_tuple // Shift back first interval since we update at first iteration
+        (
+            max(std::get<0>(interval) - 1, 0),
+            std::get<0>(interval)
+        );
         while(timeLeft > SMALL)
         {
             // If pv1 has reached maximum value, stop time integration
-            if((pv1 - cMax) > SMALL)
+            if(pv1 >= 1.0)
             {
+                pv1 = 1.0;
                 break;
             }
-
-            // The interval of the progress variable
-            const std::tuple<int,int> interval = 
-                getInterval(C[celli], variables_[progressVariable]);
             
-            // Check if the interval has changed
-            bool jumped = (std::get<0>(interval) != std::get<0>(oldInterval));
-            
-            scalar cDot = 0; // progress variable derivative within time step
-            if(pvSourceFromTime_)
+            if (!jumped)
+            { 
+                // Do nothing, keep cDot and interval from previous iteration since we are still in the same interval
+            }
+            else
             {
-                // Compute cDot as 
-                // cDot = (c1-c0)/(t1-t0)
-                // where c0 and c1 are the left and right values in the progress variable interval
-                // and t0 and t1 are the times at which the progress variable values are reached
-                scalar c0 = 0, c1 = 0 , t0 = 0, t1 = 0;
+                interval = std::make_tuple // Update interval
+                (
+                    std::get<1>(interval),
+                    min(std::get<1>(interval) + 1, cInterval().size() - 1)
+                );
+                jumped = false; // reset jumped flag
                 
-                if (jumped)
+                // Compute cDot
+                if(pvSourceFromTime_)
                 {
-                    // Update c0, c1, t0, t1
-                    c0 = cInterval()[std::get<0>(interval)];
-                    c1 = cInterval()[std::get<1>(interval)];
+                    // Compute cDot as 
+                    // cDot = (c1-c0)/(t1-t0)
+                    // where c0 and c1 are the left and right values in the progress variable interval
+                    // and t0 and t1 are the times at which the progress variable values are reached
+                    
+                    scalar c0 = cInterval()[std::get<0>(interval)];
+                    scalar c1 = cInterval()[std::get<1>(interval)];
 
                     // Interpolate t0 and t1
-                    t0 = interpolate
+                    scalar t0 = interpolate
                     (
                         scalarList
                         {
@@ -424,7 +442,7 @@ Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::pvSource
                         pvTimeName_
                     );
 
-                    t1 = interpolate
+                    scalar t1 = interpolate
                     (
                         scalarList
                         {
@@ -436,48 +454,44 @@ Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::pvSource
                         },
                         pvTimeName_
                     );
-                    
-                    // De-normalize c0 and c1
-                    c1 *= (cMax - cMin);
-                    c1 += cMin;
-                    c0 *= (cMax - cMin);
-                    c0 += cMin;
-                }
 
-                // Compute cDot
-                if( mag(t1 - t0) > VSMALL)
+                    // Compute cDot
+                    cDot = (mag(t1 - t0) < VSMALL) ? 0.0 : (c1-c0)/(t1-t0);
+                }
+                else
                 {
-                    cDot = (c1-c0)/(t1-t0);
+                    // Interpolate cDot
+                    scalar c0 = cInterval()[std::get<0>(interval)];
+                    cDot = interpolate
+                    (
+                        scalarList
+                        {
+                            p[celli],
+                            Tu[celli],
+                            phi()[celli],
+                            egrStar()[celli],
+                            c0  // backwards integration
+                        },
+                        cDotName_
+                    );
                 }
             }
-            else
-            {
-                scalar c0 = cInterval()[std::get<0>(interval)];
-                cDot = interpolate
-                (
-                    scalarList
-                    {
-                        p[celli],
-                        Tu[celli],
-                        phi()[celli],
-                        egrStar()[celli],
-                        c0  // backwards integration
-                    },
-                    cDotName_
-                );
 
-                // De-normalize
-                cDot *= (cMax - cMin);
+            // If cDot is too small, skip
+            if (cDot < SMALL)
+            {
+                break;
             }
 
             // Try computing next pv
-            scalar pv1Star = pv1 + cDot * curDt;
+            scalar pv1Star = (pv1 + cDot * curDt);
             
-            // Check if we would skip to c interval, clamp the time-step
+            // Check if we would skip to next c interval, clamp the time-step
             scalar c1 = cInterval()[std::get<1>(interval)];
-            if(pv1Star > c1)
+            if(pv1Star >= c1)
             {
-                curDt = min(curDt, (c1 - pv1)/max(cDot, VSMALL));
+                curDt = (c1 + SMALL - pv1)/cDot;
+                jumped = true;
             }
 
             // Update pv1
@@ -488,7 +502,10 @@ Foam::tmp<volScalarField> Foam::newDefinedPSRflameletLibrary::pvSource
             curDt = min(timeLeft, (ATOL_*deltaT));
         }
 
-        pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv0)/deltaT;
+        // Avoid overshooting
+        pv1 = min(pv1, 1.0);
+
+        pvDot[celli] = rho.oldTime()[celli]*(pv1 - pv0)*(cMax - cMin)/deltaT;
 
         if(pvDot[celli] < 0.0)
         {
