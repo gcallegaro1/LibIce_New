@@ -17,6 +17,6 @@ EXE_LIBS = \
     -lspecie \
     -lthermophysicalProperties \
     -L$(POLIMI_LIBBIN) \        
-    -lprogressVariable
+    -lprogressVariable \
     -lflameletCombustionLibrary \
 

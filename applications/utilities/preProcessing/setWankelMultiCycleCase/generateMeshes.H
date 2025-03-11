@@ -33,13 +33,13 @@ if(createNewCases)
 
         if(!setOnlySingleChambers)
         {
-            string checkMeshFull = "checkMesh -case " + fullGeometryCaseName + " > " + fullGeometryCaseName + ".checkMesh.log" ;
+            string checkMeshFull = "checkMesh -case " + fullGeometryCaseName + " -time " + Foam::name(startTime) + " > " + fullGeometryCaseName + ".checkMesh.log" ;
             runCommand(checkMeshFull, test);
         }
         
         for(label i = 0; i < 3; i++)
         {
-            string checkMeshRot= "checkMesh -case " + singleChamberCaseNames[i] + " > " + singleChamberCaseNames[i] + ".checkMesh.log" ;
+            string checkMeshRot= "checkMesh -case " + singleChamberCaseNames[i] + " -time " + Foam::name(chamberStartTimes[i]) + " > " + singleChamberCaseNames[i] + ".checkMesh.log" ;
             runCommand(checkMeshRot, test);
         }
 
