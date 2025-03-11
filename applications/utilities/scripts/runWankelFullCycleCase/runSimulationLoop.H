@@ -127,7 +127,12 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
                 // fields remapping to the full chamber case
                 
-                if(!resetTime)
+                if
+                (
+                    !resetTime
+                    ||
+                    simulationTimes[nt] != startTime0
+                )
                 {
                     string mapChamberToFull = fieldMapper + " -targetCellSet " + rotorCellZoneNames[whichRotorEPO[timei]] + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt]) + " > " + fullGeometryCaseName + ".remap.log";
 
