@@ -71,10 +71,11 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
         // check if EPO and map
 
+        Info << "simulation time = " << simulationTimes[nt] << ", EPO = " << min(EPOTimes) << endl;     
+        
         forAll(EPOTimes, timei)
         {
-            
-           
+                       
             if(simulationTimes[nt] == EPOTimes[timei])
             {
 
