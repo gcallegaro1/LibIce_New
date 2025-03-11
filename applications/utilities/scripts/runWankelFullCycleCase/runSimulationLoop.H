@@ -120,8 +120,8 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 // reset mixture fraction in the single chamber
 
                 {
-                    string resetZFull = "setFields -case " + chamberName + " -dict system/" + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
-                    runCommand(resetZFull, test);
+                    //string resetZFull = "setFields -case " + chamberName + " -dict system/" + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
+                    //runCommand(resetZFull, test);
                 }
 
                 // fields remapping to the full chamber case

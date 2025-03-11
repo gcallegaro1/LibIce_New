@@ -118,13 +118,15 @@ if(createNewCases)
                 string moveFull = "moveEngineTopoMesh -case " + fullGeometryCaseName + " > " +  fullGeometryCaseName + ".move.log" ;
                 runCommand(moveFull, test);
             }
-        }
-        
-        for(label i = 0; i < 3; i++)
-        {
 
-            string moveRot = "moveEngineTopoMesh -case " + singleChamberCaseNames[i] + " > " +  singleChamberCaseNames[i] + ".move.log" ;
-            runCommand(moveRot, test);
+        
+            for(label i = 0; i < 3; i++)
+            {
+
+                string moveRot = "moveEngineTopoMesh -case " + singleChamberCaseNames[i] + " > " +  singleChamberCaseNames[i] + ".move.log" ;
+                runCommand(moveRot, test);
+            }
+
         }
 
     }
