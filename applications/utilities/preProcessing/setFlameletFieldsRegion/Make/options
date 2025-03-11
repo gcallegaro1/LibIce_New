@@ -62,16 +62,17 @@ EXE_LIBS = \
     -lfvOptions \
     -lmeshTools \
     -lsampling \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
-    $(POLIMI_LIBBIN)/libsootModelPolimi.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libprogressVariable.so \
-    $(POLIMI_LIBBIN)/libscalarDissipationRate.so \
-    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianIntermediatePolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianSprayPolimi.so \
-    $(POLIMI_LIBBIN)/liblagrangianTurbulencePolimi.so \
-    $(POLIMI_LIBBIN)/libflameletCombustionModels.so \
+    -L$(POLIMI_LIBBIN) \
+    -lboundaryConditionsEnginePolimi \
+    -lliquidPropertiesPolimi \
+    -lsootModelPolimi \
+    -lboundaryConditionsEnginePolimi \
+    -lprogressVariable \
+    -lscalarDissipationRate \
+    -lflameletCombustionLibrary \
+    -lenginePolimi \
+    -llagrangianIntermediatePolimi \
+    -llagrangianSprayPolimi \
+    -llagrangianTurbulencePolimi \
+    -lflameletCombustionModels \
 

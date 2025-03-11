@@ -18,6 +18,7 @@ EXE_LIBS = \
     -ldynamicMesh \
     -lsampling \
     -lthermophysicalTransportModels \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
+    -L$(POLIMI_LIBBIN) \        
+    -lboundaryConditionsEnginePolimi \
+    -lenginePolimi \
     

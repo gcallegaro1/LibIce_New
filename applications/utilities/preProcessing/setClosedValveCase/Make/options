@@ -5,6 +5,7 @@ EXE_INC = \
 EXE_LIBS = \
     -lfiniteVolume \
     -lmeshTools \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    -lgenericPatchFields
+    -lgenericPatchFields \
+    -L$(POLIMI_LIBBIN) \        
+    -lboundaryConditionsEnginePolimi
 
