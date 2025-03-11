@@ -130,13 +130,14 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 if
                 (
                     !resetTime
-                    ||
-                    simulationTimes[nt] != startTime0
                 )
                 {
-                    string mapChamberToFull = fieldMapper + " -targetCellSet " + rotorCellZoneNames[whichRotorEPO[timei]] + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt]) + " > " + fullGeometryCaseName + ".remap.log";
+                    if(simulationTimes[nt] != startTime0)
+                    {
+                        string mapChamberToFull = fieldMapper + " -targetCellSet " + rotorCellZoneNames[whichRotorEPO[timei]] + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt]) + " > " + fullGeometryCaseName + ".remap.log";
 
-                    runCommand(mapChamberToFull, test);
+                        runCommand(mapChamberToFull, test);
+                    }
                 }
 
                 // clean strange files
