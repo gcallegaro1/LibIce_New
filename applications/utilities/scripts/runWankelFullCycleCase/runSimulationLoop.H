@@ -165,65 +165,70 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
         }
 
 
-        Info << "**************************************************" << endl;
+        if(!restartOnCombustion)
+        {
 
-        Info << "Running cold flow from: " << simulationTimes[nt] << " to : " << simulationTimes[nt+1] << endl;
+            Info << "**************************************************" << endl;
 
-
-        // set start, endTime and deltaT, full geometry
-
-        string setStartTime =
-                                    "foamDictionary -entry startTime -set "
-                                    +
-                                    Foam::name(simulationTimes[nt])
-                                    + " " + fullGeometryCaseName + "/system/controlDict";
-
-        runCommand(setStartTime, test);
+            Info << "Running cold flow from: " << simulationTimes[nt] << " to : " << simulationTimes[nt+1] << endl;
 
 
-        string setEndTime =
-                                    "foamDictionary -entry endTime -set "
-                                    +
-                                    Foam::name(simulationTimes[nt+1])
-                                    + " " + fullGeometryCaseName + "/system/controlDict";
+            // set start, endTime and deltaT, full geometry
 
-        runCommand(setEndTime, test);
+            string setStartTime =
+                                        "foamDictionary -entry startTime -set "
+                                        +
+                                        Foam::name(simulationTimes[nt])
+                                        + " " + fullGeometryCaseName + "/system/controlDict";
 
-        string setDeltaT =
-                                    "foamDictionary -entry deltaT -set "
-                                    +
-                                    Foam::name(deltaTFullRotor)
-                                    + " " + fullGeometryCaseName + "/system/controlDict";
-
-        runCommand(setDeltaT, test);
-
-        string setWriteInterval =
-                                    "foamDictionary -entry writeInterval -set "
-                                    +
-                                    Foam::name(writeIntervalFullRotor)
-                                    + " " + fullGeometryCaseName + "/system/controlDict";
-
-        runCommand(setWriteInterval, test);
+            runCommand(setStartTime, test);
 
 
-        // run case:
-                
-        string rmRho = "rm " +  fullGeometryCaseName + "/processor*/*/rho" ;       
-        system(rmRho);
+            string setEndTime =
+                                        "foamDictionary -entry endTime -set "
+                                        +
+                                        Foam::name(simulationTimes[nt+1])
+                                        + " " + fullGeometryCaseName + "/system/controlDict";
 
-        string rmRhoSerial = "rm " +  fullGeometryCaseName + "/*/rho" ;       
-        system(rmRhoSerial);
+            runCommand(setEndTime, test);
+
+            string setDeltaT =
+                                        "foamDictionary -entry deltaT -set "
+                                        +
+                                        Foam::name(deltaTFullRotor)
+                                        + " " + fullGeometryCaseName + "/system/controlDict";
+
+            runCommand(setDeltaT, test);
+
+            string setWriteInterval =
+                                        "foamDictionary -entry writeInterval -set "
+                                        +
+                                        Foam::name(writeIntervalFullRotor)
+                                        + " " + fullGeometryCaseName + "/system/controlDict";
+
+            runCommand(setWriteInterval, test);
 
 
-        string runFullChamber = "mpirun -np " + Foam::name(nCoresFullRotor) + " " + coldFlowSolver + " -parallel -case " + fullGeometryCaseName + " > " + fullGeometryCaseName + ".log." + Foam::name(nt+1) + "-" + Foam::name(simulationTimes.size());
+            // run case:
+                    
+            string rmRho = "rm " +  fullGeometryCaseName + "/processor*/*/rho" ;       
+            system(rmRho);
 
-        runCommand(runFullChamber, test);
+            string rmRhoSerial = "rm " +  fullGeometryCaseName + "/*/rho" ;       
+            system(rmRhoSerial);
 
-        // reconstruct last time step
 
-        string reconstructFullGeometryEndTime = "reconstructPar -case " + fullGeometryCaseName + " -time " + Foam::name(simulationTimes[nt+1])
-                                            + " > " + fullGeometryCaseName + ".reconstruct." + Foam::name(simulationTimes[nt+1]) + ".log" ;
-        runCommand(reconstructFullGeometryEndTime, test);
+            string runFullChamber = "mpirun -np " + Foam::name(nCoresFullRotor) + " " + coldFlowSolver + " -parallel -case " + fullGeometryCaseName + " > " + fullGeometryCaseName + ".log." + Foam::name(nt+1) + "-" + Foam::name(simulationTimes.size());
+
+            runCommand(runFullChamber, test);
+
+            // reconstruct last time step
+
+            string reconstructFullGeometryEndTime = "reconstructPar -case " + fullGeometryCaseName + " -time " + Foam::name(simulationTimes[nt+1])
+                                                + " > " + fullGeometryCaseName + ".reconstruct." + Foam::name(simulationTimes[nt+1]) + ".log" ;
+            runCommand(reconstructFullGeometryEndTime, test);
+    
+        }
 
     }
 
@@ -327,7 +332,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 
                 for(label nsp = 0; nsp < nSparks; nsp++)
                 {                    
-                    string setSpark = "foamDictionary -entry " + chamberName + "/constant/combustionProperties/ -entry ignitionStart" + Foam::name(nsp) + " -set " + Foam::name(curSA);
+                    string setSpark = "foamDictionary -entry " + chamberName + "/constant/combustionProperties/gnitionStart" + Foam::name(nsp) + " -set " + Foam::name(curSA);
                     runCommand(setSpark, test);                
                 }
                 
