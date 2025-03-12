@@ -68,11 +68,11 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
     
     if(restartOnCombustion)
     {
-        Info << "restart on combustion is: TRUE" << endl;
+        Info << "nt = " << nt << ", restart on combustion is: TRUE" << endl;
     }
     else
     {
-        Info << "restart on combustion is: FALSE" << endl;    
+        Info << "nt = " << nt << ", restart on combustion is: FALSE" << endl;    
     }
 
     if(!restartOnCombustion)
