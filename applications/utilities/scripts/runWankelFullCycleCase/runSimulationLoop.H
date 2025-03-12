@@ -356,7 +356,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 
                 for(label nsp = 0; nsp < nSparks; nsp++)
                 {                    
-                    string setSpark = "foamDictionary " + chamberName + "/constant/combustionProperties/ -entry ignitionStart" + Foam::name(nsp) + " -set " + Foam::name(curSA);
+                    string setSpark = "foamDictionary " + chamberName + "/constant/combustionProperties -entry ignitionStart" + Foam::name(nsp) + " -set " + Foam::name(curSA);
                     runCommand(setSpark, test);                
                 }
                 
