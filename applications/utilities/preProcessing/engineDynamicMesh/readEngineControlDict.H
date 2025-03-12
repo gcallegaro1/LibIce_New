@@ -65,6 +65,10 @@ word ofVersionForSnappyHexMesh(engineControlDict.lookup("OFVersionForSnappyHexMe
 string ofPrefixForSnappyHexMesh(engineControlDict.lookupOrDefault<string>("OFPrefixForSnappyHexMesh", "none"));
 
 
+//- Other generic additional prefixes needed by the user for running snappyHexMesh
+string userPrefixForSnappyHexMesh(engineControlDict.lookupOrDefault<string>("userPrefixForSnappyHexMesh", "none"));
+
+
 //- Do you need to use an hostFile?
 Switch hostFile(engineControlDict.lookupOrDefault("useHostFile",false));
 
