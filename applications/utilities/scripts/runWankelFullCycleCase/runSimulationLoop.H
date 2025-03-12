@@ -254,6 +254,8 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
 
     }
 
+    Info << "IPC check" << endl;
+
     /*
         IPC check:
 
