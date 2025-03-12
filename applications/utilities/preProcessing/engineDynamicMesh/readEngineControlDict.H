@@ -65,8 +65,8 @@ word ofVersionForSnappyHexMesh(engineControlDict.lookup("OFVersionForSnappyHexMe
 string ofPrefixForSnappyHexMesh(engineControlDict.lookupOrDefault<string>("OFPrefixForSnappyHexMesh", "none"));
 
 
-//- Other generic additional prefixes needed by the user for running snappyHexMesh
-string userPrefixForSnappyHexMesh(engineControlDict.lookupOrDefault<string>("userPrefixForSnappyHexMesh", "none"));
+//- Additional options needed by the user for running mpirun
+string userOptionForMpirun(engineControlDict.lookupOrDefault<string>("userOptionForMpirun", "none"));
 
 
 //- Do you need to use an hostFile?

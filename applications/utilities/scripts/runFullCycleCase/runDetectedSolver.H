@@ -16,6 +16,11 @@
     {
         cmd += "mpirun";
         
+        if(!(userOptionForMpirun == "none"))
+        {
+            cmd += " "+userOptionForMpirun;
+        }
+        
         if(hostFile)
         {
             cmd += " -machinefile "+hostName;
