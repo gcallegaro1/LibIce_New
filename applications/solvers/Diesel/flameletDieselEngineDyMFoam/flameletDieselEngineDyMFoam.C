@@ -95,6 +95,9 @@ Description
 #include "absoluteEnthalpy.H"
 #include "regIOobject.H"
 
+#include "freePistonLinearGenerator.H"
+
+
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -152,8 +155,11 @@ int main(int argc, char *argv[])
     #include "createHeatTransferOutput.H"
     #include "createLibICECombustionOutput.H"
     #include "createLibICEMixingOutput.H"
+    #include "createFreePistonGeneratorOutput.H"
+
     //#include "createNOxOutput.H"
     #include "createJetJetInteractionData.H"
+
 
     turbulence->validate();       
     
@@ -162,6 +168,8 @@ int main(int argc, char *argv[])
     
     bool firstTimeStep = true;
 
+    #include "initializeFreePistonData.H"    
+
     #include "writeBasicLibICEOutput.H"
     #include "writeBasicSprayOutput.H"
     #include "writeHeatTransferOutput.H"
@@ -169,6 +177,7 @@ int main(int argc, char *argv[])
     #include "writeLibICEMixingOutput.H"
     //#include "writeNOxOutput.H"
     #include "writeJetJetInteractionData.H"
+    #include "writeFreePistonGeneratorOutput.H"
 
 
     #include "readTimeStepOptions.H"
@@ -178,6 +187,7 @@ int main(int argc, char *argv[])
     {
         #include "setVariableTimeStep.H"
     }
+    
     
     
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -369,6 +379,8 @@ int main(int argc, char *argv[])
         #include "writeLibICECombustionOutput.H"        
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"
+        #include "writeFreePistonGeneratorOutput.H"
+
         //#include "writeNOxOutput.H"
         #include "writeJetJetInteractionData.H"
 
