@@ -210,7 +210,12 @@ if(setCombustionControls)
 
         for(label nr = 0; nr < 3; nr++)
         {
-            SATimes.append(curSA + 1080*nc);
+            scalar thetaOffset = 0;
+            if(nr == 2)
+            {
+                thetaOffset = 1080;
+            }
+            SATimes.append(curSA + 1080*nc + thetaOffset);
 
             globalSA++;
 
