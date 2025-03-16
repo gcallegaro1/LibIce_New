@@ -219,13 +219,14 @@ if(setCombustionControls)
             
             scalar thetaSA = curSA + 1080*nc + thetaOffset;
             
+            curSA -= 360;
+
             if(thetaSA > startTime)
             {
                 SATimes.append(thetaSA);
                 
                 globalSA++;
 
-                curSA -= 360;
 
                 if(curRotorIndex == 2)
                 {
