@@ -222,21 +222,21 @@ if(setCombustionControls)
             if(thetaSA > startTime)
             {
                 SATimes.append(thetaSA);
-            }
                 
-            globalSA++;
+                globalSA++;
 
-            curSA -= 360;
+                curSA -= 360;
 
-            if(curRotorIndex == 2)
-            {
-                whichRotorSA.append(curRotorIndex);
-                curRotorIndex = 0;
-            }
-            else
-            {
-                whichRotorSA.append(curRotorIndex);
-                curRotorIndex += 1;
+                if(curRotorIndex == 2)
+                {
+                    whichRotorSA.append(curRotorIndex);
+                    curRotorIndex = 0;
+                }
+                else
+                {
+                    whichRotorSA.append(curRotorIndex);
+                    curRotorIndex += 1;
+                }
             }
 
         }
