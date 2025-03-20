@@ -1,9 +1,9 @@
 if(isFreePiston)
 {
     freePistonLinearGenerator& fplg = static_cast<freePistonLinearGenerator&>(runTimePtr());
-    GasSpringOut    << runTime.timeName()
-                << fplg.pGasSpring()
-                << fplg.VGasSpring()
+    GasSpringOut    << runTime.timeName() << "\t"
+                << fplg.pGasSpring() << "\t"
+                << fplg.VGasSpring() << "\t"
                 << endl;
 } 
 
