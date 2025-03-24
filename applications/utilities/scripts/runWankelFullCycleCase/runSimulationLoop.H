@@ -352,7 +352,8 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
             if(setCombustionControls)
             {
                 
-                scalar curSA = SATimes[whichRotor[timei]]; 
+                //scalar curSA = SATimes[whichRotor[timei]]; 
+                scalar curSA = simulationTimes[nt] + sparkAdvance - IPC;
                 
                 for(label nsp = 0; nsp < nSparks; nsp++)
                 {                    
