@@ -145,6 +145,7 @@ int main(int argc, char *argv[])
     #include "createNOxFields.H"
 
     #include "createScalarDissipationRate.H"
+    #include "createTransportedEGR.H"
     #include "initializeProgressVariable.H"
 
     #include "createBasicLibICEOutput.H"
@@ -306,6 +307,7 @@ int main(int argc, char *argv[])
             }
 
             #include "ZEqn.H"
+            #include "EGREqn.H"
 
             #include "ZTracersEqn.H"
         
