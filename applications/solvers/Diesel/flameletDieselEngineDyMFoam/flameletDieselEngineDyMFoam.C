@@ -188,8 +188,8 @@ int main(int argc, char *argv[])
     {
         #include "setVariableTimeStep.H"
     }
-    
-    
+
+    #include "setOutputControls.H"
     
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
