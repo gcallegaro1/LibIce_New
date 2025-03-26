@@ -36,6 +36,7 @@ EXE_LIBS = \
     -lfvOptions \
     -lmeshTools \
     -lsampling \
-    $(POLIMI_LIBBIN)/libenginePolimi.so \
-    $(POLIMI_LIBBIN)/libboundaryConditionsEnginePolimi.so \
-    $(POLIMI_LIBBIN)/libliquidPropertiesPolimi.so \
+    -L$(POLIMI_LIBBIN) \
+    -lenginePolimi \
+    -lboundaryConditionsEnginePolimi \
+    -lliquidPropertiesPolimi \

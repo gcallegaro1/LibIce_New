@@ -22,7 +22,14 @@ if(!(ofPrefixForSnappyHexMesh == "none"))
 
 if(np > 1)
 {
-    cmd += " mpirun -x LD_LIBRARY_PATH -x PATH -x MPI_BUFFER_SIZE -x WM_PROJECT_INST_DIR -x WM_PROJECT_DIR -x WM_PROJECT_VERSION -x FOAM_ETC";
+    cmd += " mpirun";
+
+    if(!(userOptionForMpirun == "none"))
+    {
+        cmd += " "+userOptionForMpirun;
+    }
+    
+    cmd += " -x LD_LIBRARY_PATH -x PATH -x MPI_BUFFER_SIZE -x WM_PROJECT_INST_DIR -x WM_PROJECT_DIR -x WM_PROJECT_VERSION -x FOAM_ETC";
     
     if(hostFile)
     {
@@ -54,6 +61,12 @@ Info<< tab << "---> Reconstructing the mesh" << endl;
     
 //- Reconstruct the mesh
 cmd = "foamExec -version "+ofVersionForSnappyHexMesh;
+
+if(!(ofPrefixForSnappyHexMesh == "none"))
+{
+    cmd += " -prefix "+ofPrefixForSnappyHexMesh;
+}
+
 cmd += " reconstructParMesh";
 if(!meshTest)
 {

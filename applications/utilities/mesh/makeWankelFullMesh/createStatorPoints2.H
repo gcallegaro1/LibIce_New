@@ -2,6 +2,9 @@ scalarField thetaStator2(pLineResolution+1);
 scalar ts02 = 5.0*constant::mathematical::pi - curTheta;
 scalar ts12 = 7.0*constant::mathematical::pi - curTheta;
 
+ts02 += 6.0*apexAngle*constant::mathematical::pi/180.0;
+ts12 -= 6.0*apexAngle*constant::mathematical::pi/180.0;
+
 thetaStator2 *= constant::mathematical::pi/180.0;
 
 scalar deltaThetaStator2 = (ts12-ts02)/pLineResolution;
@@ -48,6 +51,7 @@ forAll(statorPolyLines2, spli)
     }
 }
 
+/*
 Info << "statorPolyLines" << endl;
 
 forAll(statorPolyLines2, spli)
@@ -61,7 +65,7 @@ forAll(statorPolyLines2, spli)
                 << statorPolyLines2[spli][thetai].z() << endl;
     }
 }
-
+*/
 
 PtrList<pointField> statorPolyLinesInv2(2);
 

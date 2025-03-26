@@ -134,8 +134,7 @@ int main(int argc, char *argv[])
         {
             string cmd1 = "foamExec -v " + ofSnappyVersion + " snappyHexMesh -case " + caseToMerge + " -overwrite";
             Info << "cmd1 = " << cmd1 << endl;
-            runCommand(cmd1, test);
-        
+            runCommand(cmd1, test);        
         }
 
 
@@ -301,8 +300,25 @@ int main(int argc, char *argv[])
                 string cmd4 = "topoSet -case " + args.caseName();
                 runCommand(cmd4, test);
                 
-                string cmd5 = "createBaffles -case " + args.caseName() + " -overwrite" ; 
-                runCommand(cmd5, test);
+                if(useAlternativeCreateBaffles)
+                {
+                    string cmd5 = "foamExec -v " + ofSnappyVersion + " createBaffles -case " + args.caseName() + " -overwrite" ; 
+                    runCommand(cmd5, test);
+                }
+                else
+                {
+                    string cmd5 = "createBaffles -case " + args.caseName() + " -overwrite" ; 
+                    runCommand(cmd5, test);
+                }
+                
+                //string cmd6 = " changeDictionary -case " + args.caseName() ; 
+                //runCommand(cmd6, test);
+
+                string cmd6 = "foamDictionary " + args.caseName() + "/constant/polyMesh/boundary  -entry entry0.ACMI1_couple.transform -set none";
+                runCommand(cmd6, test);
+
+                string cmd7 = "foamDictionary " + args.caseName() + "/constant/polyMesh/boundary  -entry entry0.ACMI2_couple.transform -set none";
+                runCommand(cmd7, test);
 
             }
         }

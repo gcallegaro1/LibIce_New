@@ -61,8 +61,16 @@
             scalar timeToWrite = timeStepValues[timeI];
             
             //- Check only for first time that still needs to be written
-            //  or are not going to be written at curTimeVal
-            if(timeToWrite > curTimeVal)
+            //  or are not going to be written at curTimeVal.
+            //  Also check if the time has already been written, to
+            //  avoid problems in case curTimeVal == timeToWrite, because
+            //  just written.
+            if
+            (
+                (timeToWrite > curTimeVal)
+                &&
+                (!timesAlreadyWritten[timeI])
+            )
             {
                 scalar nextTime = curTimeVal + curDeltaTimeVal;
 
@@ -71,6 +79,7 @@
                     //Need to modify current time-step
                     
                     adjustedTimeStepForWriteTime = true;
+                    timesAlreadyWritten[timeI] = true;
                     
                     oldDeltaTimeVal = curDeltaTimeVal;
                     

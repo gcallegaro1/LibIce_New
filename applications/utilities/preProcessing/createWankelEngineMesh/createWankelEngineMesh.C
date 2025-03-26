@@ -102,6 +102,14 @@ int main(int argc, char *argv[])
     );
 
 
+    argList::addOption
+    (
+        "offset",
+        "scalar",
+        "angular offset with respect to the reference rotor. Usual values are 0, 360, 720"
+    );
+
+
     #include "addTimeOptions.H"
 
     #include "setRootCase.H"
@@ -112,6 +120,8 @@ int main(int argc, char *argv[])
 
     const bool startTimeOnly = args.optionFound("startTimeOnly");
 
+    scalar thetaOffset = args.optionLookupOrDefault("offset", 0.0);
+    
     #include "createTime.H"
 
     #include "readGeometryAndMeshData.H"
@@ -284,14 +294,14 @@ int main(int argc, char *argv[])
         {
             string cmdRot0 = "rotateWankelRotor " + rotorGeometryPath + "/" + rotorGeometryFile + " " + rotorGeometryPath + "/rotorRot.stl" 
                                 + " -angle " +  Foam::name(thetaAngles[thetai])
-                                + " -eccentricity " +  Foam::name(ecc);
+                                + " -eccentricity " +  Foam::name(ecc) + " -offset " + Foam::name(thetaOffset);
             runCommand(cmdRot0, test);        
         }
 
 
         Info << "Rotation angle is : " << thetaAngles[thetai] << endl;
 
-        string cmd0 = "makeWankelMesh -case " + args.caseName() + " -theta " + Foam::name(thetaAngles[thetai]) ;
+        string cmd0 = "makeWankelMesh -case " + args.caseName() + " -theta " + Foam::name(thetaAngles[thetai]) + " -offset " + Foam::name(thetaOffset) ;
         Info << "cmd0 = " << cmd0 << endl;
         runCommand(cmd0, test);
 
@@ -390,9 +400,7 @@ int main(int argc, char *argv[])
         }
 
         wantedDispl.write();
-        
-
-                
+                        
     }
 
     // remove auxiliary pointsTheta files

@@ -339,6 +339,8 @@ label outputSpeciesSize = 0;
     //Info << "Tabulated,outputSpeciesW = " << flamelets->outputSpeciesW().size() << endl;
     
     
+    #ifndef _sparkIgnitionModel
+    
     forAll(speciesMass, kk)
     {
         
@@ -352,6 +354,8 @@ label outputSpeciesSize = 0;
             *speciesMolDry[kk] << runTime.timeName() << "\t" << fvc::domainIntegrate(rho*Youtput[kk]).value()/(flamelets->outputSpeciesW()[kk])/totCylMolesDry << endl;
         #endif
     }
+    
+    #endif
     
     Info << "Tabulated, write" << endl;
 

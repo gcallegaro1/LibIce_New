@@ -1,4 +1,10 @@
-int systemc(const std::string& command, bool funcDebug=false, bool writeOnly = false)
+int systemc
+(
+    const std::string& command, 
+    bool funcDebug = false, 
+    bool writeOnly = false, 
+    bool skipProcError = false
+)
 {
     if(funcDebug)
     {
@@ -14,14 +20,17 @@ int systemc(const std::string& command, bool funcDebug=false, bool writeOnly = f
 
     res = system(command);
     
-    //- Check if error in command. If yes, stop the process.
-    label foundCommandError = res;
-    if(foundCommandError != 0)
+    if(!skipProcError)
     {
-        FatalErrorIn("engineDynamicMesh/usefulFunctions.H") << endl
-                << "Error, process aborted at "
-                << command << " command." << endl
-                << exit(FatalError);
+        //- Check if error in command. If yes, stop the process.
+        label foundCommandError = res;
+        if(foundCommandError != 0)
+        {
+            FatalErrorIn("engineDynamicMesh/usefulFunctions.H") << endl
+                    << "Error, process aborted at "
+                    << command << " command." << endl
+                    << exit(FatalError);
+        }
     }
 
     return res;
@@ -48,7 +57,10 @@ bool identicalFiles(word filePathA, word filePathB, word basicFolderPath, bool f
     {
         Info << "cmd = " << cmd << endl;
     }
-    systemc(cmd);
+    //- Skip process error when running the command
+    //  as when there are differences among files
+    //  the command raises an error!
+    systemc(cmd, funcDebug, false, true);
       
     //- Open the file and check if no differences are detected
     std::ifstream fileOut(basicFolderPath+"/filesDiff");

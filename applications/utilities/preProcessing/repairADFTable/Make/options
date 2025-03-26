@@ -13,9 +13,10 @@ EXE_LIBS = \
     -lOpenFOAM \
     -lfiniteVolume \
     -lmeshTools \
-    $(POLIMI_LIBBIN)/libflameletCombustionLibrary.so \
     -lreactionThermophysicalModels \
     -lspecie \
     -lthermophysicalProperties \
-    $(POLIMI_LIBBIN)/libprogressVariable.so
+    -L$(POLIMI_LIBBIN) \        
+    -lprogressVariable \
+    -lflameletCombustionLibrary \
 

@@ -9,4 +9,5 @@ EXE_LIBS = \
     -llagrangian \
     -lfiniteVolume \
     -lgenericPatchFields \
-    $(POLIMI_LIBBIN)/libsamplingPolimi.so 
+    -L$(POLIMI_LIBBIN) \        
+    -lsamplingPolimi 

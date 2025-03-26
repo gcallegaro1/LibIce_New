@@ -15,6 +15,7 @@ combutionRegimesPC  << "cellIndex [-]"
                     << "\t" << "deltaL0 [mm]"               // 9 -  Flame thickness according to Gulder definition
                     << "\t" << "T [K]"                      // 10 -  Temperature
                     << "\t" << "b [-]"                      // 11 -  Regress variable
+                    << "\t" << "Eqvr [-]"                   // 12 -  Equivalence ratio
                     << endl;
                     
 combutionRegimesMC  << "cellIndex [-]" 
@@ -28,6 +29,7 @@ combutionRegimesMC  << "cellIndex [-]"
                     << "\t" << "deltaL0 [mm]"               // 9 -  Flame thickness according to Gulder definition
                     << "\t" << "T [K]"                      // 10 -  Temperature
                     << "\t" << "b [-]"                      // 11 -  Regress variable
+                    << "\t" << "Eqvr [-]"                   // 12 -  Equivalence ratio
                     << endl;
                     
 combutionRegimesCyl << "cellIndex [-]" 
@@ -41,4 +43,5 @@ combutionRegimesCyl << "cellIndex [-]"
                     << "\t" << "deltaL0 [mm]"               // 9 -  Flame thickness according to Gulder definition
                     << "\t" << "T [K]"                      // 10 -  Temperature
                     << "\t" << "b [-]"                      // 11 -  Regress variable
+                    << "\t" << "Eqvr [-]"                   // 12 -  Equivalence ratio
                     << endl;
