@@ -44,21 +44,6 @@ forAll(RROi, ns)
     );
 }
 
-volScalarField pvS
-(
-    IOobject
-    (
-        "pvS",
-        mesh.time().timeName(),
-        mesh,
-        IOobject::NO_READ,
-        IOobject::AUTO_WRITE
-    ),
-    mesh,
-    dimensionedScalar("zero", dimDensity/dimTime, 0.0)
-);
-
-
 volScalarField tabSh
 (
     IOobject
