@@ -40,7 +40,16 @@ if(decomposeDomains)
         string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(chamberStartTimes[nc]);
 
         runCommand(copyMeshAtStartTime, test);
-
+        
+        forAll(IPCTimes, nipci)
+        {
+            if((whichRotor[nipci] == nc) && (IPCTimes[nipci] != chamberStartTimes[nc]))
+            {
+                string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(IPCTimes[nipci]);
+                runCommand(copyMeshAtStartTime, test);                
+            }
+        }    
+        
         string setCoresSingleChamber =
                                     "foamDictionary -entry numberOfSubdomains -set "
                                     +
