@@ -1,0 +1,3 @@
+coldFoam.C
+
+EXE = $(POLIMI_APPBIN)/coldFoam
