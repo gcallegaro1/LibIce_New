@@ -47,6 +47,16 @@ if(decomposeDomains)
             {
                 string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(IPCTimes[nipci]);
                 runCommand(copyMeshAtStartTime, test);                
+                
+                // copy processor meshes
+                
+                for(label np = 0; np < nCoresSingleChamber; np++)
+                {
+                    string copyProcMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(IPCTimes[nipci]);
+                    runCommand(copyProcMeshAtStartTime, test);                
+                    
+                }
+                
             }
         }    
         
