@@ -80,6 +80,23 @@ if(decomposeDomains)
 
         runCommand(decomposeSingleChamber, test);
 
+        forAll(IPCTimes, nipci)
+        {
+            if((whichRotor[nipci] == nc) && (IPCTimes[nipci] != chamberStartTimes[nc]))
+            {
+                // copy processor meshes
+                
+                for(label np = 0; np < nCoresSingleChamber; np++)
+                {
+                    string copyProcMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(IPCTimes[nipci]);
+                    runCommand(copyProcMeshAtStartTime, test);                
+                    
+                }
+                
+            }
+        }    
+
+
     }
 
 }
