@@ -40,7 +40,26 @@ if(decomposeDomains)
         string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(chamberStartTimes[nc]);
 
         runCommand(copyMeshAtStartTime, test);
-
+        
+        forAll(IPCTimes, nipci)
+        {
+            if((whichRotor[nipci] == nc) && (IPCTimes[nipci] != chamberStartTimes[nc]))
+            {
+                string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(IPCTimes[nipci]);
+                runCommand(copyMeshAtStartTime, test);                
+                
+                // copy processor meshes
+                
+                for(label np = 0; np < nCoresSingleChamber; np++)
+                {
+                    string copyProcMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(IPCTimes[nipci]);
+                    runCommand(copyProcMeshAtStartTime, test);                
+                    
+                }
+                
+            }
+        }    
+        
         string setCoresSingleChamber =
                                     "foamDictionary -entry numberOfSubdomains -set "
                                     +
@@ -60,6 +79,23 @@ if(decomposeDomains)
                                         + Foam::name(endTime) + " > " + singleChamberCaseNames[nc] + ".decompose.log";
 
         runCommand(decomposeSingleChamber, test);
+
+        forAll(IPCTimes, nipci)
+        {
+            if((whichRotor[nipci] == nc) && (IPCTimes[nipci] != chamberStartTimes[nc]))
+            {
+                // copy processor meshes
+                
+                for(label np = 0; np < nCoresSingleChamber; np++)
+                {
+                    string copyProcMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(IPCTimes[nipci]);
+                    runCommand(copyProcMeshAtStartTime, test);                
+                    
+                }
+                
+            }
+        }    
+
 
     }
 

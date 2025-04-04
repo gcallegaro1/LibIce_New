@@ -97,7 +97,7 @@ else
 //p.relax();
 
 // Recalculate density from the relaxed pressure
-//rho = thermo.rho();
+rho = thermo.rho();
 //rho = max(rho, rhoMin);
 //rho = min(rho, rhoMax);
 //rho.relax();
@@ -120,7 +120,7 @@ if (thermo.dpdt())
     {
         dpdt -= fvc::div(fvc::meshPhi(rho, U), p);
     }
+    
+    DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
 }
-rho = thermo.rho();
 
-DpDt = fvc::DDt(surfaceScalarField("phiU", phi/fvc::interpolate(rho)), p);
