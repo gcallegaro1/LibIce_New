@@ -85,5 +85,4 @@ wmake libso freePiston
 
 wmake libso splitCycle
 wmake libso PDFCombustionModels
-
-
+wmake libo couplingTo1D

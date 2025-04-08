@@ -1,0 +1,17 @@
+coupledSolver  =  coupledSolver
+
+coupledSolverRhoMRFPimpleSolver  =  coupledSolver/rhoMRFPimpleSolver
+coupledSolverRhoPimpleSolver  =  coupledSolver/rhoPimpleSolver
+solverWrapper  =  solverWrapper
+
+$(coupledSolver)/coupledSolver/coupledSolver.C
+$(coupledSolver)/coupledSolver/newCoupledSolver.C
+
+$(coupledSolverRhoPimpleSolver)/rhoPimpleSolver.C
+
+$(solverWrapper)/objectsManage.C
+$(solverWrapper)/runCase.C
+$(solverWrapper)/timeCoupling.C
+$(solverWrapper)/fieldCoupling.C
+
+LIB = $(POLIMI_LIBBIN)/libgasdynCouplingNew
