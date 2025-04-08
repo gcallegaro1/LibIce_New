@@ -38,7 +38,8 @@ SourceFiles
 #ifndef premixedChemicalEquilibriumflameletLibrary_H
 #define premixedChemicalEquilibriumflameletLibrary_H
 
-#include "phiEgrBasedFlameletsFlameletLibrary.H"
+#include "flameletCombustionLibrary.H"
+#include "phiEgrBasedFlamelet.H"
 #include "tabulation.H"
 #include "volFieldsFwd.H"
 
@@ -52,7 +53,7 @@ namespace Foam
 
 class premixedChemicalEquilibriumflameletLibrary
 :
-    public phiEgrBasedFlameletsFlameletLibrary, tabulation
+    public flameletCombustionLibrary, phiEgrBasedFlamelet, tabulation
 {
 
 public:
@@ -200,6 +201,11 @@ public:
         bool includeFuelEvaporation() const
         {
             return false;
+        }
+
+        virtual scalar stoichiometricMixtureFraction() const
+        {
+            phiEgrBasedFlamelet::stoichiometricMixtureFraction();
         }
 
     // Interpolation

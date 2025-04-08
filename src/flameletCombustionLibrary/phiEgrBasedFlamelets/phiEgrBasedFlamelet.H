@@ -22,19 +22,19 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::flameletCombustionLibrary::phiEgrBasedFlameletsFlameletLibrary
+    Foam::flameletCombustionLibrary::phiEgrBasedFlamelet
 
 Description
     Viratual base for phi-egr based flamelet libraries. This defines methods to 
     compute phi and EGR based on composition
 
 SourceFiles
-    phiEgrBasedFlameletsFlameletLibrary.C
+    phiEgrBasedFlamelet.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef phiEgrBasedFlameletsFlameletLibrary_H
-#define phiEgrBasedFlameletsFlameletLibrary_H
+#ifndef phiEgrBasedFlamelet_H
+#define phiEgrBasedFlamelet_H
 
 #include "flameletCombustionLibrary.H"
 
@@ -44,9 +44,7 @@ namespace Foam
 {
 
 
-class phiEgrBasedFlameletsFlameletLibrary
-:
-    public flameletCombustionLibrary
+class phiEgrBasedFlamelet
 {
 
 private:
@@ -57,9 +55,9 @@ private:
         mutable volScalarField egrStar_;
 
         //- Construct as copy (not implemented)
-        phiEgrBasedFlameletsFlameletLibrary(const phiEgrBasedFlameletsFlameletLibrary&);
+        phiEgrBasedFlamelet(const phiEgrBasedFlamelet&);
 
-        void operator=(const phiEgrBasedFlameletsFlameletLibrary&);
+        void operator=(const phiEgrBasedFlamelet&);
         
 protected:
         word egrFieldName_;         //- Name of the EGR field
@@ -68,20 +66,19 @@ protected:
         virtual void updateZst(const volScalarField&) const;
 
 public:
-
     //- Runtime type information
-    TypeName("phiEgrBasedFlameletsFlameletLibrary");
-
+    TypeName("phiEgrBasedFlamelet");
+    
     // Constructors
 
         //- Construct from dictionary and time
-        phiEgrBasedFlameletsFlameletLibrary
+        phiEgrBasedFlamelet
         (
             dictionary dict, const Time& T
         );
 
     //- Destructor
-    ~phiEgrBasedFlameletsFlameletLibrary();
+    ~phiEgrBasedFlamelet();
 
     inline scalar alphaSt() const
     {

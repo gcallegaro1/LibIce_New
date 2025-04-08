@@ -19,7 +19,7 @@ definedADFPDF/ADFPDFflameletLibrary.C
 FGMLibrary/FGMflameletLibrary.C
 FGMLibrary5D/FGMflameletLibrary5D.C
 
-phiEgrBasedFlamelets/phiEgrBasedFlameletsFlameletLibrary.C
+phiEgrBasedFlamelets/phiEgrBasedFlamelet.C
 premixedChemicalEquilibrium/premixedChemicalEquilibriumflameletLibrary.C
 newDefinedPSR/newDefinedPSRflameletLibrary.C
 newDefinedPSR/newDefinedPSRflameletLibraryRRi.C

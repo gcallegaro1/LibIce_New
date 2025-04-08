@@ -72,13 +72,14 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
     dictionary dict, const Time& T
 )
 :
-    phiEgrBasedFlameletsFlameletLibrary(dict, T),
+    flameletCombustionLibrary(dict, T),
+    phiEgrBasedFlamelet(dict, T),
     tabulation(dict, false), // Do not read the table yet (backward compatibility)
     
     assumeMixingLine_(tableProperties().lookup("assumeMixingLine")),
     includeFuelEvaporation_(false),
     TFuelMixingLine_(300.),
-
+    
     outputSpecies_(tableProperties().lookup<wordList>("outputSpecies")),
     outputSpeciesW_(tableProperties().lookup<scalarList>("outputSpeciesW")),
 
@@ -119,7 +120,7 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
 
     // Alpha st
     alphaSt_ = tableProperties().lookup<scalar>("alphaSt");
-
+    
     // Mixing line
     if (assumeMixingLine_)
     {

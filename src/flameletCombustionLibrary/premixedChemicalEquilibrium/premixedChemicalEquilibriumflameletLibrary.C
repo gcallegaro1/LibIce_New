@@ -58,7 +58,8 @@ Foam::premixedChemicalEquilibriumflameletLibrary::premixedChemicalEquilibriumfla
     dictionary dict, const Time& T
 )
 :
-    phiEgrBasedFlameletsFlameletLibrary(dict, T),
+    flameletCombustionLibrary(dict, T),
+    phiEgrBasedFlamelet(dict, T),
     tabulation(dict, false), // Do not read the table yet (backward compatibility)
     updatedSpeciesAddressing_(false)
 {

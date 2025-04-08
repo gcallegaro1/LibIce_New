@@ -23,27 +23,20 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "phiEgrBasedFlameletsFlameletLibrary.H"
+#include "phiEgrBasedFlamelet.H"
 #include "addToRunTimeSelectionTable.H"
 
 #include "volFields.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
-namespace Foam
-{
-
-    defineTypeNameAndDebug(phiEgrBasedFlameletsFlameletLibrary, 0);
-}
-
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::phiEgrBasedFlameletsFlameletLibrary::phiEgrBasedFlameletsFlameletLibrary
+Foam::phiEgrBasedFlamelet::phiEgrBasedFlamelet
 (
     dictionary dict, const Time& T
 )
 :
-    flameletCombustionLibrary(dict, T),
     alpha_
     (
         IOobject
@@ -103,13 +96,13 @@ Foam::phiEgrBasedFlameletsFlameletLibrary::phiEgrBasedFlameletsFlameletLibrary
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::phiEgrBasedFlameletsFlameletLibrary::~phiEgrBasedFlameletsFlameletLibrary()
+Foam::phiEgrBasedFlamelet::~phiEgrBasedFlamelet()
 {
 }
 
 // * * * * * * * * * * * * * * Member functions * * * * * * * * * * * * * * //
 
-void Foam::phiEgrBasedFlameletsFlameletLibrary::updateZst
+void Foam::phiEgrBasedFlamelet::updateZst
 (
     const volScalarField& Z
 ) const
@@ -141,5 +134,3 @@ void Foam::phiEgrBasedFlameletsFlameletLibrary::updateZst
     Zst_.correctBoundaryConditions();
     Info << "Zst min = " << min(Zst_).value() << ", max = " << max(Zst_).value() << endl;
 }
-
-

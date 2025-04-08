@@ -35,7 +35,8 @@ SourceFiles
 #ifndef newDefinedPSRflameletLibrary_H
 #define newDefinedPSRflameletLibrary_H
 
-#include "phiEgrBasedFlameletsFlameletLibrary.H"
+#include "flameletCombustionLibrary.H"
+#include "phiEgrBasedFlamelet.H"
 #include "tabulation.H"
 #include "IFstream.H"
 #include "getVirtualSpeciesComposition.H"
@@ -47,7 +48,7 @@ namespace Foam
 
 class newDefinedPSRflameletLibrary
 :
-    public phiEgrBasedFlameletsFlameletLibrary, tabulation
+    public flameletCombustionLibrary, phiEgrBasedFlamelet, tabulation
 {
 public:
     enum tableVariables {pressure, temperature, equivalenceRatio, egr, progressVariable};
@@ -182,6 +183,11 @@ public:
             return 0;
         }
 
+        virtual scalar stoichiometricMixtureFraction() const
+        {
+            phiEgrBasedFlamelet::stoichiometricMixtureFraction();
+        }
+        
     // Interpolation
         virtual tmp<volScalarField> pvSource
         (
