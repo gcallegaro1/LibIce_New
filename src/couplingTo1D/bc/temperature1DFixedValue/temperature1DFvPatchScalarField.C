@@ -125,7 +125,8 @@ void temperature1DFvPatchScalarField::updateCoeffs()
 void temperature1DFvPatchScalarField::write(Ostream& os) const
 {
     fvPatchScalarField::write(os);
-    writeEntry("value", os);
+//    writeEntry("value", os);
+    writeEntry(os, "value", *this);
     os.writeKeyword("Tname") << name1DField_ << token::END_STATEMENT << nl;
 }
 

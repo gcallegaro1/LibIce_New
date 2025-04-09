@@ -38,7 +38,7 @@ extern "C" int set_hlcmode_
 )
 {
     wrapper* objects = (wrapper*) objuse;
-/*
+
     Info << "*pname :" << *pname << "------"<< endl;
     Info << "pname :----" << pname<< "------"<< endl;
     Info << "*tin : " << *tin << endl;
@@ -46,7 +46,7 @@ extern "C" int set_hlcmode_
     Info << "*rhoin : " <<*rhoin << endl;
     Info << " *pin : " <<  *pin<< endl;
     Info << " *rhoein : " <<*rhoein << endl;
-*/
+
     objects->solver->setBoundaryValues
     (
         static_cast<Foam::word>(pname),
