@@ -24,11 +24,15 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "phiEgrBasedFlamelet.H"
-#include "addToRunTimeSelectionTable.H"
 
 #include "volFields.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
+
+namespace Foam
+{
+    defineTypeNameAndDebug(phiEgrBasedFlamelet, 0);
+}
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 

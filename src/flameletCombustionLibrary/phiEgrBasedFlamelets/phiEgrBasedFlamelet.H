@@ -36,7 +36,7 @@ SourceFiles
 #ifndef phiEgrBasedFlamelet_H
 #define phiEgrBasedFlamelet_H
 
-#include "flameletCombustionLibrary.H"
+#include "volFields.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -63,7 +63,7 @@ protected:
         word egrFieldName_;         //- Name of the EGR field
         scalar alphaSt_;                   //- Stoich AFR
     
-        virtual void updateZst(const volScalarField&) const;
+        void updateZst(const volScalarField&) const;
 
 public:
     //- Runtime type information
@@ -105,7 +105,7 @@ public:
         return egrStar_;
     }
 
-    virtual scalar stoichiometricMixtureFraction() const
+    scalar stoichiometricMixtureFraction() const
     {
         // NOTE: keeping for compatibility, but this is correct only without EGR. 
         // Here I return the Zst of the tabulation is computed at 0% EGR

@@ -185,7 +185,7 @@ public:
 
         virtual scalar stoichiometricMixtureFraction() const
         {
-            phiEgrBasedFlamelet::stoichiometricMixtureFraction();
+            return phiEgrBasedFlamelet::stoichiometricMixtureFraction();
         }
         
     // Interpolation
