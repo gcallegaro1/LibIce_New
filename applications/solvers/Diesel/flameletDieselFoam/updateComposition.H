@@ -282,30 +282,29 @@
         );
     }
 
-    {
+    // {
+    //     label inertIndex = -1;
+    //     volScalarField Yt("Yt", 0.0*Y[0]);
 
-        label inertIndex = -1;
-        volScalarField Yt("Yt", 0.0*Y[0]);
+    //     for (label i = 0; i < Y.size(); i++)
+    //     {
+    //         volScalarField& Yi = Ytracers[i];
 
-        for (label i = 0; i < Y.size(); i++)
-        {
-            volScalarField& Yi = Ytracers[i];
+    //         Yi.correctBoundaryConditions();
+    //         if (Y[i].name() != inertSpecie)
+    //         {
+    //             Yi.max(0.0);
+    //             Yt += Yi;
+    //         }
+    //         else
+    //         {
+    //             inertIndex = i;
+    //         }
+    //     }
 
-            Yi.correctBoundaryConditions();
-            if (Y[i].name() != inertSpecie)
-            {
-                Yi.max(0.0);
-                Yt += Yi;
-            }
-            else
-            {
-                inertIndex = i;
-            }
-        }
-
-        Ytracers[inertIndex] = scalar(1) - Yt;
-        Ytracers[inertIndex].max(0.0);
-    }
+    //     Ytracers[inertIndex] = scalar(1) - Yt;
+    //     Ytracers[inertIndex].max(0.0);
+    // }
 
     // Update the composition
     Info << "Updating composition" << endl;
@@ -322,31 +321,30 @@
         p
     );
     
-    {
+    // {
+    //     label inertIndex = -1;
+    //     volScalarField Yt("Yt", 0.0*Y[0]);
 
-        label inertIndex = -1;
-        volScalarField Yt("Yt", 0.0*Y[0]);
+    //     for (label i = 0; i < Y.size(); i++)
+    //     {
+    //         volScalarField& Yi = Y[i];
 
-        for (label i = 0; i < Y.size(); i++)
-        {
-            volScalarField& Yi = Y[i];
+    //         Yi.correctBoundaryConditions();
 
-            Yi.correctBoundaryConditions();
+    //         if (Y[i].name() != inertSpecie)
+    //         {
+    //             Yi.max(0.0);
+    //             Yt += Yi;
+    //         }
+    //         else
+    //         {
+    //             inertIndex = i;
+    //         }
+    //     }
 
-            if (Y[i].name() != inertSpecie)
-            {
-                Yi.max(0.0);
-                Yt += Yi;
-            }
-            else
-            {
-                inertIndex = i;
-            }
-        }
-
-        Y[inertIndex] = scalar(1) - Yt;
-        Y[inertIndex].max(0.0);
-    }
+    //     Y[inertIndex] = scalar(1) - Yt;
+    //     Y[inertIndex].max(0.0);
+    // }
 
     forAll(Y, i)
     {
