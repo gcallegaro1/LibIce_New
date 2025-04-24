@@ -748,7 +748,7 @@ else
 
         #endif
         
-        #ifdef _sparkIgnitionModel
+        #if defined(_sparkIgnitionModel) || defined(_tabulatedKinetics)
             
             //Dry NOLib PPM
             scalar totNOLib = fvc::domainIntegrate(rho*NOx).value();
@@ -866,9 +866,12 @@ if(procToWrite)
 #endif
 
 
-#ifdef _tabulatedKinetics
+#if defined(_tabulatedKinetics) && !defined(_sparkIgnitionModel) 
 
     #ifdef _isEngineSolver
+    
+    totCylMolesDry = 0.0;
+    totCylMoles = 0.0;
     
     forAll(Y, ns)
     {
@@ -879,33 +882,33 @@ if(procToWrite)
         }
     }
     
-    #ifndef _spdfSolver
-    scalar ppmNO = fvc::domainIntegrate(rho*YNOPollutant/NOPoll.W()).value()*1e6;
-    scalar ppmNOLib = fvc::domainIntegrate(rho*NOx/NOPoll.W()).value()*1e6;
-    scalar ppmNOMix = fvc::domainIntegrate(rho*NOxMix/NOPoll.W()).value()*1e6;
+        #ifndef _spdfSolver
+        scalar ppmNO = fvc::domainIntegrate(rho*YNOPollutant/NOPoll.W()).value()*1e6;
+        scalar ppmNOLib = fvc::domainIntegrate(rho*NOx/NOPoll.W()).value()*1e6;
+        scalar ppmNOMix = fvc::domainIntegrate(rho*NOxMix/NOPoll.W()).value()*1e6;
 
-    scalar NOxLibMass = fvc::domainIntegrate(rho*NOx).value();
-    scalar NOxLibMassFrac = NOxLibMass/(cylMass+SMALL);
-    scalar NOxLibMassFracWork = (max(NOxLibMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
-    scalar NOxLibMassFracFuel = (max(NOxLibMass, VSMALL))/(totFuelMass+SMALL);
+        scalar NOxLibMass = fvc::domainIntegrate(rho*NOx).value();
+        scalar NOxLibMassFrac = NOxLibMass/(cylMass+SMALL);
+        scalar NOxLibMassFracWork = (max(NOxLibMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
+        scalar NOxLibMassFracFuel = (max(NOxLibMass, VSMALL))/(totFuelMass+SMALL);
 
-    scalar NOxMixMass = fvc::domainIntegrate(rho*NOxMix).value();
-    scalar NOxMixMassFrac = NOxMixMass/(cylMass+SMALL);
-    scalar NOxMixMassFracWork = (max(NOxMixMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
-    scalar NOxMixMassFracFuel = (max(NOxMixMass, VSMALL))/(totFuelMass+SMALL);
+        scalar NOxMixMass = fvc::domainIntegrate(rho*NOxMix).value();
+        scalar NOxMixMassFrac = NOxMixMass/(cylMass+SMALL);
+        scalar NOxMixMassFracWork = (max(NOxMixMass, VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
+        scalar NOxMixMassFracFuel = (max(NOxMixMass, VSMALL))/(totFuelMass+SMALL);
 
 
-    if(Pstream::master() || !Pstream::parRun())
-    {
+        if(procToWrite)
+        {
 
-        pollNO << runTime.timeName() << "\t" << ppmNO/totCylMolesDry << endl;
-        pollNOLib << runTime.timeName() << "\t" << ppmNOLib/totCylMolesDry << "\t" << NOxLibMassFrac << "\t" << NOxLibMassFracWork << "\t" << NOxLibMassFracFuel << endl;
-        pollNOWet << runTime.timeName() << "\t" << ppmNO/totCylMoles << endl;
-        pollNOWetLib << runTime.timeName() << "\t" << ppmNOLib/totCylMoles << endl;
-        pollNOMix << runTime.timeName() << "\t" << ppmNOMix/totCylMolesDry << "\t" << NOxMixMassFrac << "\t" << NOxMixMassFracWork << "\t" << NOxMixMassFracFuel << endl;
-        pollNOWetMix << runTime.timeName() << "\t" << ppmNOMix/totCylMoles << endl;
-    }
-    #endif    
+            pollNO << runTime.timeName() << "\t" << ppmNO/totCylMolesDry << endl;
+            pollNOLib << runTime.timeName() << "\t" << ppmNOLib/totCylMolesDry << "\t" << NOxLibMassFrac << "\t" << NOxLibMassFracWork << "\t" << NOxLibMassFracFuel << endl;
+            pollNOWet << runTime.timeName() << "\t" << ppmNO/totCylMoles << endl;
+            pollNOWetLib << runTime.timeName() << "\t" << ppmNOLib/totCylMoles << endl;
+            pollNOMix << runTime.timeName() << "\t" << ppmNOMix/totCylMolesDry << "\t" << NOxMixMassFrac << "\t" << NOxMixMassFracWork << "\t" << NOxMixMassFracFuel << endl;
+            pollNOWetMix << runTime.timeName() << "\t" << ppmNOMix/totCylMoles << endl;
+        }
+        #endif    
 
     #endif
     

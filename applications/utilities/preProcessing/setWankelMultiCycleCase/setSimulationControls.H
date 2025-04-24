@@ -46,17 +46,7 @@ if(decomposeDomains)
             if((whichRotor[nipci] == nc) && (IPCTimes[nipci] != chamberStartTimes[nc]))
             {
                 string copyMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/" + Foam::name(IPCTimes[nipci]);
-                runCommand(copyMeshAtStartTime, test);                
-                
-                // copy processor meshes
-                
-                for(label np = 0; np < nCoresSingleChamber; np++)
-                {
-                    string copyProcMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(IPCTimes[nipci]);
-                    runCommand(copyProcMeshAtStartTime, test);                
-                    
-                }
-                
+                runCommand(copyMeshAtStartTime, test);                               
             }
         }    
         
@@ -88,11 +78,9 @@ if(decomposeDomains)
                 
                 for(label np = 0; np < nCoresSingleChamber; np++)
                 {
-                    string copyProcMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/constant/polyMesh " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(IPCTimes[nipci]);
+                    string copyProcMeshAtStartTime = "cp -r " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(chamberStartTimes[nc]) + "/polyMesh " + singleChamberCaseNames[nc] + "/processor" + Foam::name(np) + "/" + Foam::name(IPCTimes[nipci]);
                     runCommand(copyProcMeshAtStartTime, test);                
-                    
-                }
-                
+                }                
             }
         }    
 
