@@ -217,9 +217,9 @@ void Foam::premixedChemicalEquilibriumflameletLibrary::updateComposition
             }*/
         }
         
-        if(outputSpecies_.size() == Youtput.size())
+        if(outputSpecies().size() == Youtput.size())
         {
-            forAll(outputSpecies_, i)
+            forAll(outputSpecies(), i)
             {
                 Youtput[i][celli] = interpData[i];
             }
@@ -257,9 +257,9 @@ void Foam::premixedChemicalEquilibriumflameletLibrary::updateComposition
                 }*/
             }
             
-            if(outputSpecies_.size() == Youtput.size())
+            if(outputSpecies().size() == Youtput.size())
             {
-                forAll(outputSpecies_, i)
+                forAll(outputSpecies(), i)
                 {
                     Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[i];
                 }
