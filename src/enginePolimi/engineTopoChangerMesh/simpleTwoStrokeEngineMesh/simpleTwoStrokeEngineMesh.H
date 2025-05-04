@@ -118,7 +118,7 @@ public:
 
         // Edit
         //- Add valve and piston zones and modifiers
-        void addMeshZones();
+        void addMeshZones(){};
 
         //- Move and morph
         virtual bool update();
