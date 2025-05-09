@@ -319,6 +319,8 @@ int main(int argc, char *argv[])
             #include "ZEqn.H"
             #include "EGREqn.H"
 
+            #include "pvSource.H"
+
             #include "ZTracersEqn.H"
         
             if(!useNormalizedC)
