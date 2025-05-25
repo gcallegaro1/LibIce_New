@@ -44,7 +44,7 @@ if(writeSpeciesData)
         forAll(speciesMass, si)
         {
             scalar specMassFracWork = (max(speciesMasses[si], VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
-            speciesMass[si] << runTime.timeName() << "\t" << speciesMasses[si]/totVolMass << "\t" << speciesMasses[si] << "\t" << speciesMasses[si]/(totFuelMass+VSMALL) << specMassFracWork <<  endl;
+            speciesMass[si] << runTime.timeName() << "\t" << speciesMasses[si]/totVolMass << "\t" << speciesMasses[si] << "\t" << speciesMasses[si]/(totFuelMass+VSMALL) << "\t" << specMassFracWork <<  endl;
         }            
 
         forAll(speciesMoles, si)
