@@ -67,6 +67,8 @@ Description
 #include "absoluteEnthalpy.H"
 #include "regIOobject.H"
 
+#include "sootModel.H"
+
 
 typedef gasHThermoPhysics gasMixtureProperties;
 
@@ -107,6 +109,8 @@ int main(int argc, char *argv[])
     #include "check2DSprayCase.H"
     #include "createBasicLibICEOutput.H"
     #include "setInitialFlameletDomainAverageData.H"
+
+    #include "createSoot.H"
 
     bool firstTimeStep = true;
     
@@ -226,7 +230,9 @@ int main(int argc, char *argv[])
             }
 
         }
-        
+
+        dieselSoot->calculate();
+                
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
