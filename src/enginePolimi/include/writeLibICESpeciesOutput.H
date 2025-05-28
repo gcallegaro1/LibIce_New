@@ -73,7 +73,7 @@ if(mesh.foundObject<volScalarField>("soot"))
     scalar totSootMassCFDFracWork = totSootMassCFD*3.6e9/((curWork/nSectors)+SMALL);
     scalar totSootMassCFDFracFuel = totSootMassCFD/(totFuelMass+SMALL);
     
-    if(procToWrite)
+    if(Pstream::master() || !Pstream::parRun())
     {
         sootMassCFD << runTime.timeName() << "\t" << totSootMassCFD * nSectors << endl;
 
