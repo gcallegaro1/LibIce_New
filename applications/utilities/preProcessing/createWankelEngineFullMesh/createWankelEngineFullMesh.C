@@ -255,7 +255,20 @@ int main(int argc, char *argv[])
             runCommand(cmd2, test);
             
         }
+
+        word backgroundMeshType = "separatedIntakeExhaust";
+
+        if(meshParametersDict.found("backgroundMeshType"))
+        {
+            backgroundMeshType = word(meshParametersDict.lookup("backgroundMeshType"));
+        }
         
+        if(backgroundMeshType == "singleBlock")
+        {
+
+            string cmd4 = "createPatch -case " + caseToMerge + " -dict system/createPatchDict.boundary";
+            runCommand(cmd4, test);
+        }                                
     }
 
 

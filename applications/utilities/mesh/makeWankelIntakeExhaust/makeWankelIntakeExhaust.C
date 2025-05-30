@@ -47,7 +47,6 @@ int main(int argc, char *argv[])
 
     #include "createTime.H"
 
-    #include "readGeometryAndMeshData.H"
 
 
     //scalar curTheta =
@@ -55,17 +54,69 @@ int main(int argc, char *argv[])
 
     //curTheta = curTheta*constant::mathematical::pi/180.0;
 
-    #include "createAddressing.H"
+    IOdictionary engineGeometry
+    (
+        IOobject
+        (
+            "engineGeometry",
+            runTime.constant(),
+            runTime,
+            IOobject::MUST_READ,
+            IOobject::NO_WRITE,
+            false
+        )
+    );
 
-    #include "createIntake.H"            
-    #include "createExhaust.H"
-    #include "createSparks.H"
+    dictionary meshParametersDict(engineGeometry.subDict("meshParameters"));
 
+    word backgroundMeshType = "separatedIntakeExhaust";
 
-    //#include "createStatorPoints.H"
-    //#include "createRotorPoints.H"
+    if(meshParametersDict.found("backgroundMeshType"))
+    {
+        backgroundMeshType = word(meshParametersDict.lookup("backgroundMeshType"));
+    }
 
-    #include "writeMeshFiles.H"
+    if(! (backgroundMeshType == "separatedIntakeExhaust" || backgroundMeshType == "singleBlock" ) )
+    {
+        FatalErrorIn("Unknown backgroundMeshType") << backgroundMeshType << abort(FatalError);
+    }
+
+    scalar rRotor = dimensionedScalar(engineGeometry.lookup("rotorRadius")).value();
+    scalar ecc = dimensionedScalar(engineGeometry.lookup("eccentricity")).value();
+    scalar clearance = dimensionedScalar(engineGeometry.lookup("clearance")).value();
+    scalar thickness = dimensionedScalar(engineGeometry.lookup("thickness")).value();
+    scalar y0Stator = readScalar(meshParametersDict.lookup("y0Stator"));
+
+    scalar thetaIntakeDeg = readScalar(meshParametersDict.lookup("thetaIntakeDeg"));
+    scalar thetaExhaustDeg = readScalar(meshParametersDict.lookup("thetaExhaustDeg"));
+
+    scalar thetaIntake = constant::mathematical::pi*thetaIntakeDeg/180.0;
+    scalar thetaExhaust = constant::mathematical::pi*thetaExhaustDeg/180.0;
+
+    if(backgroundMeshType == "separatedIntakeExhaust")
+    {
+
+        Info << "generating blockMeshDict for separated intake and exhaust pipes" << endl;
+
+        #include "readGeometryAndMeshData.H"
+        #include "createAddressing.H"
+        #include "createIntake.H"
+        #include "createExhaust.H"
+        #include "createSparks.H"
+        #include "writeMeshFiles.H"
+
+    }
+    else if(backgroundMeshType == "singleBlock")
+    {
+
+        Info << "generating blockMeshDict for single block" << endl;
+
+        #include "readGeometryAndMeshDataSingleBlock.H"
+        #include "createAddressingSingleBlock.H"
+        #include "createSingleBlock.H"
+        #include "writeMeshFilesSingleBlock.H"
+
+    }
 
     Info<< "End\n" << endl;
 

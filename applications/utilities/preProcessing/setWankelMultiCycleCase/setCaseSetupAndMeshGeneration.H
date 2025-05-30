@@ -98,6 +98,25 @@ word ofSnappyVersion(caseSMG.lookup("ofSnappyVersion"));
 
 fileName rotorGeometryPath(caseSMG.lookup("rotorGeometryPath"));
 
+word backgroundMeshType("separatedIntakeExhaust");
+
+if(caseSMG.found("backgroundMeshType"))
+{
+    backgroundMeshType = word(caseSMG.lookup("backgroundMeshType"));
+}
+
+
+scalar yMin(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("yMin")));
+scalar yMax(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("yMax")));
+scalar zMax(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("zMax")));
+label nxSingleBlock(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nxSingleBlock")));
+label nySingleBlock(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nySingleBlock")));
+label nzSingleBlock(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nzSingleBlock")));
+label nxExtrudedExhaust(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nxExtrudedExhaust")));
+label nxExtrudedIntake(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nxExtrudedIntake")));
+scalar deltaXExtrudedIntake(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("deltaXExtrudedIntake")));
+scalar deltaXExtrudedExhaust(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("deltaXExtrudedExhaust")));
+
 
 if(!setOnlySingleChambers)
 {
@@ -224,6 +243,35 @@ if(!setOnlySingleChambers)
         engineGeometry.subDict("meshParameters").remove("useAlternativeCreateBaffles");
         engineGeometry.subDict("meshParameters").add("useAlternativeCreateBaffles",useAlternativeCreateBaffles);
 
+        engineGeometry.subDict("meshParameters").remove("backgroundMeshType");
+        engineGeometry.subDict("meshParameters").add("backgroundMeshType",backgroundMeshType);
+        
+        if(backgroundMeshType != "separatedIntakeExhaust")
+        {
+        
+            engineGeometry.subDict("meshParameters").remove("yMin");
+            engineGeometry.subDict("meshParameters").add("yMin",yMin);
+            engineGeometry.subDict("meshParameters").remove("yMax");
+            engineGeometry.subDict("meshParameters").add("yMax",yMax);
+            engineGeometry.subDict("meshParameters").remove("zMax");
+            engineGeometry.subDict("meshParameters").add("zMax",zMax);
+            engineGeometry.subDict("meshParameters").remove("nxSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nxSingleBlock",nxSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nySingleBlock");
+            engineGeometry.subDict("meshParameters").add("nySingleBlock",nySingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nzSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nzSingleBlock",nzSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedExhaust",nxExtrudedExhaust);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedIntake",nxExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedIntake",deltaXExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedExhaust",deltaXExtrudedExhaust);
+
+        }
+                    
         //engineGeometry.add(meshParametersDict);
 	    engineGeometry.remove("checkMesh");
 	    engineGeometry.add("checkMesh", checkMeshDuringMotion);
@@ -384,6 +432,32 @@ if(!test)
         engineGeometry.subDict("meshParameters").remove("lExtrudeExhaust");
         engineGeometry.subDict("meshParameters").add("lExtrudeExhaust",lExtrudeExhaust);
 
+        if(backgroundMeshType != "separatedIntakeExhaust")
+        {
+        
+            engineGeometry.subDict("meshParameters").remove("yMin");
+            engineGeometry.subDict("meshParameters").add("yMin",yMin);
+            engineGeometry.subDict("meshParameters").remove("yMax");
+            engineGeometry.subDict("meshParameters").add("yMax",yMax);
+            engineGeometry.subDict("meshParameters").remove("zMax");
+            engineGeometry.subDict("meshParameters").add("zMax",zMax);
+            engineGeometry.subDict("meshParameters").remove("nxSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nxSingleBlock",nxSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nySingleBlock");
+            engineGeometry.subDict("meshParameters").add("nySingleBlock",nySingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nzSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nzSingleBlock",nzSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedExhaust",nxExtrudedExhaust);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedIntake",nxExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedIntake",deltaXExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedExhaust",deltaXExtrudedExhaust);
+
+        }
+        
         //engineGeometry.add(meshParametersDict);
 
 		engineGeometry.remove("checkMesh");
