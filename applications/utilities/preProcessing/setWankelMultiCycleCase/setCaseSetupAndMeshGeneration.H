@@ -117,6 +117,7 @@ label nxExtrudedIntake(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabe
 scalar deltaXExtrudedIntake(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("deltaXExtrudedIntake")));
 scalar deltaXExtrudedExhaust(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("deltaXExtrudedExhaust")));
 
+wordList topoSetDicts(caseSMG.lookup("topoSetDicts"));
 
 if(!setOnlySingleChambers)
 {
@@ -271,6 +272,10 @@ if(!setOnlySingleChambers)
             engineGeometry.subDict("meshParameters").add("deltaXExtrudedExhaust",deltaXExtrudedExhaust);
 
         }
+
+        engineGeometry.subDict("meshParameters").remove("topoSetDicts");
+        engineGeometry.subDict("meshParameters").add("topoSetDicts",topoSetDicts);
+
                     
         //engineGeometry.add(meshParametersDict);
 	    engineGeometry.remove("checkMesh");
@@ -457,6 +462,9 @@ if(!test)
             engineGeometry.subDict("meshParameters").add("deltaXExtrudedExhaust",deltaXExtrudedExhaust);
 
         }
+
+        engineGeometry.subDict("meshParameters").remove("topoSetDicts");
+        engineGeometry.subDict("meshParameters").add("topoSetDicts",topoSetDicts);
         
         //engineGeometry.add(meshParametersDict);
 

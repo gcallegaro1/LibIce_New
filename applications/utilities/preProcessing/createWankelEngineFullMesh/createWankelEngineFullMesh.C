@@ -265,8 +265,7 @@ int main(int argc, char *argv[])
         
         if(backgroundMeshType == "singleBlock")
         {
-
-            string cmd4 = "createPatch -case " + caseToMerge + " -dict system/createPatchDict.boundary";
+            string cmd4 = "createPatch -case " + caseToMerge + " -dict system/createPatchDict.boundary -overwrite";
             runCommand(cmd4, test);
         }                                
     }
