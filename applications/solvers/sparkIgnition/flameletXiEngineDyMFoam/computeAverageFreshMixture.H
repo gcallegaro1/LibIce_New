@@ -92,8 +92,6 @@
 
     const volScalarField& mut = turbulence->mut()();
 
-   
-
     Info << "Pre average, XiEqStar max = " << max(XiEqStar).value() << ", XiEqStar min = " << min(XiEqStar).value() << endl;
 
     forAll(volumesForLt, i)
@@ -137,7 +135,7 @@
             epsInVolume += bCell*rho[curCell]*mesh.V()[curCell]*epsilon[curCell];
             SuInVolume += bCell*rho[curCell]*mesh.V()[curCell]*SuLimit[curCell];
             uprimeInVolume += bCell*rho[curCell]*mesh.V()[curCell]*::sqrt(2.0/3.0*k[curCell]);
-            tTurbInVolume += bCell*rho[curCell]*mesh.V()[curCell]*k[curCell]/(epsilon[curCell]+SMALL);
+            tTurbInVolume += bCell*rho[curCell]*mesh.V()[curCell]*k[curCell]/(max(epsilon[curCell],SMALL));
 
             rhouInVolume += bCell*rho[curCell]*mesh.V()[curCell]*rhou[curCell];
             rhobInVolume += bCell*rho[curCell]*mesh.V()[curCell]*rhob[curCell];
@@ -265,7 +263,7 @@
                 epsInVolume += bCell*rho[curCell]*mesh.V()[curCell]*epsilon[curCell];
                 SuInVolume += bCell*rho[curCell]*mesh.V()[curCell]*SuLimit[curCell];
                 uprimeInVolume += bCell*rho[curCell]*mesh.V()[curCell]*::sqrt(2.0/3.0*k[curCell]);
-                tTurbInVolume += bCell*rho[curCell]*mesh.V()[curCell]*k[curCell]/(epsilon[curCell]+SMALL);
+                tTurbInVolume += bCell*rho[curCell]*mesh.V()[curCell]*k[curCell]/(max(epsilon[curCell],SMALL));
 
                 rhouInVolume += bCell*rho[curCell]*mesh.V()[curCell]*rhou[curCell];
                 rhobInVolume += bCell*rho[curCell]*mesh.V()[curCell]*rhob[curCell];
