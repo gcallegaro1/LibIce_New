@@ -1,0 +1,3 @@
+flameletRadXiEngineDyMFoam.C
+
+EXE = $(POLIMI_APPBIN)/flameletRadXiEngineDyMFoam

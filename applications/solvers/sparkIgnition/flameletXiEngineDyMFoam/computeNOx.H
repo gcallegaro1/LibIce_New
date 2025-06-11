@@ -64,6 +64,49 @@ volScalarField RRNOPollutantLibDestr
 
 if(foundAllNOxSpecies)
 {
+    if(NOInitFromLSFTab)
+    {
+        //- Update YNOFlameFront
+        bool udpatedYNOFlameFront = false;
+        volScalarField YNOFromLSFTab(unstrainedLaminarFlameSpeed->getFromTable("Y_NO_b"));
+
+        if (YNOFromLSFTab.dimensions() == YNOFlameFront.dimensions())
+        {
+            YNOFlameFront = YNOFromLSFTab*(1.0 - b);
+            udpatedYNOFlameFront = true;
+        }
+        else
+        {
+            WarningInFunction
+                << "Trying to update '" << YNOFlameFront.name() 
+                <<"' field with '" << YNOFromLSFTab.name() 
+                << "' field, which has different dimensions!"<< nl
+                << "Field '" << YNOFlameFront.name()  << "' not updated!" << endl;
+        }
+        
+        //- Update YNOPollutant, imposing their concentration equal to YNOFlameFront
+        //  across the flame brush
+        if(udpatedYNOFlameFront)
+        {
+            forAll(rho, celli)
+            {
+                if 
+                (
+                    b[celli] > bMinForNOInit
+                    &&
+                    b[celli] < bMaxForNOInit
+                )
+                {
+                    //-) 1st test -> direct initialization. 
+                    //Limit: strongly dependendt on bMinForNOInit and bMaxForNOInit values.
+                    //YNOPollutant[celli] = YNOFlameFront[celli];   
+                                                                    
+                    //-) 2nd test -> ensure min value of YNOPollutant not lower than YNOFlameFront
+                    YNOPollutant[celli] = max(YNOFlameFront[celli], YNOPollutant[celli]);
+                } 
+            }
+        }
+    }
 
 
     scalar maxRRNO = -GREAT;

@@ -34,5 +34,9 @@ extendedDAdamoLFS/extendedDAdamoLFSBetaPDF.C
 
 flameFrontInstabilityCorrection/correctedCorrelationLFS.C
 
+tabulatedLFSMultiData/tabulatedLFSMultiData.C
+tabulatedLFSMultiData/tabulatedLFSMultiDataBetaPDF.C
+tabulatedLFSMultiData/tabulatedLFSMultiDataInterpolate.C
+
 
 LIB = $(POLIMI_LIBBIN)/liblaminarFlameSpeedPolimi

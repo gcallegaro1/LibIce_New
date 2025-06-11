@@ -115,6 +115,9 @@ class tabulatedLFS
 
         Switch uniformEqvr_;
         scalar uniformEqvrValue_;
+        
+        scalar alphaSt_;        //- Stoich. AFR
+        word egrFieldName_;     //- Name of the EGR field
 
 
     // Private member functions

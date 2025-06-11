@@ -73,7 +73,7 @@ tmp<volScalarField> tabulatedLFS::SuFromBetaPDF
 
     const volScalarField& egr =
         const_cast<volScalarField&>
-        (p_.mesh().lookupObject<volScalarField>("actualEGR"));
+        (p_.mesh().lookupObject<volScalarField>(egrFieldName_));
 
 
     scalar maxPhi = max(phi).value();

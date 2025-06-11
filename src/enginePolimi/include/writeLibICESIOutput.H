@@ -7,6 +7,12 @@ scalar minTOut = min(T).value();
 scalar maxTOut = max(T).value();
 scalar minPOut = min(p).value();
 scalar maxPOut = max(p).value();
+scalar minbOut = min(b).value();
+scalar maxbOut = max(b).value();
+scalar minXiOut = min(Xi).value();
+scalar maxXiOut = max(Xi).value();
+scalar minXiEqStarOut = min(XiEqStar).value();
+scalar maxXiEqStarOut = max(XiEqStar).value();
 
 scalarList speciesCFDMassOut(Y.size(), 0.0);
 
@@ -105,9 +111,17 @@ if(Pstream::master() || !Pstream::parRun())
     
     
     //- Write debug
-    debug << runTime.timeName() << "\t" 
-    << minTOut << "\t" << maxTOut << "\t"
-    << minPOut/1.0e5 << "\t" << maxPOut/1.0e5 << endl;
+    debug << runTime.timeName() << "\t"     //1 - current time
+        << minTOut << "\t"                  //2 - min T [K]
+        << maxTOut << "\t"                  //3 - max T [K]
+        << minPOut/1.0e5 << "\t"            //4 - min P [bar]
+        << maxPOut/1.0e5 << "\t"            //5 - max P [bar]
+        << minbOut << "\t"                  //6 - min b [-]
+        << maxbOut << "\t"                  //7 - max b [-]
+        << minXiOut << "\t"                 //8 - min Xi [-]
+        << maxXiOut << "\t"                 //9 - max Xi [-]
+        << minXiEqStarOut << "\t"           //10 - min XiEq [-]
+        << maxXiEqStarOut << endl;          //11 - max XiEq [-]
 }
 
 
@@ -198,6 +212,10 @@ if(ign.ignited())
         //- Write total flame surface
         flameSurfOut << runTime.timeName() << "\t" << flameSurfCFD * nSectors << endl; 
     }
+
+    //- Find the cell with minimum/maximum Su
+    //  and extract the corresponding P, Tu, Eqvr and actualEGR
+    #include "writeSuInfo.H"
 }
 
 

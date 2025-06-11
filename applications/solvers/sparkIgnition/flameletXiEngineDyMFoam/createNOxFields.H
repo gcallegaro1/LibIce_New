@@ -144,3 +144,27 @@ Switch foundAllNOxSpecies = true;
 
 }
 
+//- NO field including NO produced by the flame front
+//  (retrived from laminar flame speed tabulation, hence
+//  extracted immeidately after the flame)
+volScalarField YNOFlameFront
+(
+    IOobject
+    (
+        "YNOFlameFront",
+        runTime.timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimless, 0.0),
+    zeroGradientFvPatchScalarField::typeName
+);
+
+//- Set variables for YNOPollutant initialization from YNOFlameFront
+bool NOInitFromLSFTab(NOdata.lookupOrDefault<bool>("NOInitFromLSFTab", false));
+scalar bMinForNOInit(NOdata.lookupOrDefault<scalar>("bMinForNOInit", 0.01));
+scalar bMaxForNOInit(NOdata.lookupOrDefault<scalar>("bMaxForNOInit", 0.99));
+
+
