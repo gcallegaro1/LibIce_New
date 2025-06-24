@@ -38,5 +38,9 @@ tabulatedLFSMultiData/tabulatedLFSMultiData.C
 tabulatedLFSMultiData/tabulatedLFSMultiDataBetaPDF.C
 tabulatedLFSMultiData/tabulatedLFSMultiDataInterpolate.C
 
+tabulatedEGRLFSMultiData/tabulatedEGRLFSMultiData.C
+tabulatedEGRLFSMultiData/tabulatedEGRLFSMultiDataBetaPDF.C
+tabulatedEGRLFSMultiData/tabulatedEGRLFSMultiDataInterpolate.C
+
 
 LIB = $(POLIMI_LIBBIN)/liblaminarFlameSpeedPolimi

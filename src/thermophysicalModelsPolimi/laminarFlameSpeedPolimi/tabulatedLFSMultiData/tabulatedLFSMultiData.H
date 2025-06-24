@@ -28,6 +28,8 @@ Class
 Description
     Class for retriveing multiple tabulated data from laminar flame
     speed tabulation.
+    EGR included only with Gulder-like correlation (f_ parameter),
+    not tabulated.
 
 SourceFiles
     tabulatedLFSMultiData.C
