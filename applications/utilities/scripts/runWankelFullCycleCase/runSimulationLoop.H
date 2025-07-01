@@ -146,6 +146,16 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                         string mapChamberToFull = fieldMapper + " -targetCellSet " + rotorCellZoneNames[whichRotorEPO[timei]] + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt]) + " > " + fullGeometryCaseName + ".remap.log";
 
                         runCommand(mapChamberToFull, test);
+                        
+                        forAll(additionalTargetSets, tsi)
+                        {
+                            word curSet = additionalTargetSets[tsi];
+
+                            string mapChamberToFull = fieldMapper + " -targetCellSet " + curSet + " "  + chamberName+ " " + " -case " + fullGeometryCaseName  + " -sourceTime " + Foam::name(simulationTimes[nt]) + " > " + fullGeometryCaseName + "." + curSet + ".remap.log";
+
+
+                        }
+                        
                     }
                 }
 

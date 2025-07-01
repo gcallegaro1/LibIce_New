@@ -7,6 +7,12 @@ if(createNewCases)
         {
             string copyFiles = "cp " + fullGeometryCaseName + "/constant/engineGeometry " + caseToMerge + "/constant" ;
             runCommand(copyFiles, test);
+            
+            if(includeProtrusions)
+            {
+                string copyFiles = "cp " + fullGeometryCaseName + "/constant/engineGeometry " + caseProtrusion + "/constant" ;
+                runCommand(copyFiles, test);
+            }
 
             string cmdFullMeshGen = "createWankelEngineFullMesh -case " + fullGeometryCaseName + " > log.createWankelEngineFullMesh." + fullGeometryCaseName;
             runCommand(cmdFullMeshGen, test);

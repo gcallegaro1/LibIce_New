@@ -62,22 +62,61 @@ blocks[2][5] = blocks[2][1]+8;
 blocks[2][6] = blocks[2][2]+8;
 blocks[2][7] = blocks[2][3]+8;
 
+if(includeSparks)
+{
+
+    blocks.setSize(4);
+
+    for(label blocki = 3; blocki < 4; blocki++)
+    {
+        blocks.set
+        (
+            blocki,
+            new labelList(8,-1)
+        );
+    }
+            
+    blocks[3][0] = 16;
+    blocks[3][1] = 17;
+    blocks[3][2] = 18;
+    blocks[3][3] = 19;
+    blocks[3][4] = blocks[3][0]+4;
+    blocks[3][5] = blocks[3][1]+4;
+    blocks[3][6] = blocks[3][2]+4;
+    blocks[3][7] = blocks[3][3]+4;    
+    
+}
+
 forAll(blocks, blocki)
 {
     
     label nx = 0; 
+    label ny = 0; 
+    label nz = 0; 
     
     if(blocki == 0)
     {
         nx = nxSingleBlock;
+        ny = nySingleBlock;
+        nz = nzSingleBlock;
     }
     else if(blocki == 1)
     {
         nx = nxExtrudedExhaust;
+        ny = nySingleBlock;
+        nz = nzSingleBlock;
     }
     else if(blocki == 2)
     {
         nx = nxExtrudedIntake;
+        ny = nySingleBlock;
+        nz = nzSingleBlock;
+    }
+    else if(blocki == 3)
+    {
+        nx = nxSparkBlock;
+        ny = nySparkBlock;
+        nz = nzSparkBlock;
     }
     
     wankelBlocksFile << "hex (";
@@ -91,12 +130,11 @@ forAll(blocks, blocki)
     << token::SPACE 
 
     << "(" << Foam::name(nx) << token::SPACE
-    << Foam::name(nySingleBlock) << token::SPACE
-    << Foam::name(nzSingleBlock) << token::SPACE
+    << Foam::name(ny) << token::SPACE
+    << Foam::name(nz) << token::SPACE
     << ") simpleGrading (1 1 1)" << endl;
 
 }
-
 
 OFstream wankelPLineFile(path/"constant"/"wankelPolyLinesSingleBlock");
 

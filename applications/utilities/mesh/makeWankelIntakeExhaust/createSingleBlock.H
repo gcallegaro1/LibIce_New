@@ -77,3 +77,49 @@ forAll(singleBlockPoints, idpi)
     }
 }
 
+
+if(includeSparks)
+{
+
+    singleBlockPoints.setSize(4);
+    
+    for(label ipi = 2; ipi < 4; ipi++)
+    {
+        singleBlockPoints.set
+        (
+            ipi,
+            new vectorField(4, vector::zero)
+        );
+    }
+    
+    singleBlockPoints[2][0].x() = xInitSpark;
+    singleBlockPoints[2][1].x() = xEndSpark;
+    singleBlockPoints[2][2].x() = xEndSpark;
+    singleBlockPoints[2][3].x() = xInitSpark;
+
+    singleBlockPoints[2][0].z() = zMinSpark;
+    singleBlockPoints[2][1].z() = zMinSpark;
+    singleBlockPoints[2][2].z() = zMinSpark;
+    singleBlockPoints[2][3].z() = zMinSpark;
+
+    singleBlockPoints[2][0].y() = yMinSpark;
+    singleBlockPoints[2][1].y() = yMinSpark;
+    singleBlockPoints[2][2].y() = yMaxSpark;
+    singleBlockPoints[2][3].y() = yMaxSpark;
+
+    singleBlockPoints[3][0].x() = xInitSpark;
+    singleBlockPoints[3][1].x() = xEndSpark;
+    singleBlockPoints[3][2].x() = xEndSpark;
+    singleBlockPoints[3][3].x() = xInitSpark;
+
+    singleBlockPoints[3][0].z() = -interpolateXY(singleBlockPoints[2][0].x(), xStator, zStator);
+    singleBlockPoints[3][1].z() = -interpolateXY(singleBlockPoints[2][1].x(), xStator, zStator);
+    singleBlockPoints[3][2].z() = -interpolateXY(singleBlockPoints[2][2].x(), xStator, zStator);
+    singleBlockPoints[3][3].z() = -interpolateXY(singleBlockPoints[2][3].x(), xStator, zStator);
+
+    singleBlockPoints[3][0].y() = yMinSpark;
+    singleBlockPoints[3][1].y() = yMinSpark;
+    singleBlockPoints[3][2].y() = yMaxSpark;
+    singleBlockPoints[3][3].y() = yMaxSpark;
+    
+}

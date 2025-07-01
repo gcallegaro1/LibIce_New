@@ -244,6 +244,14 @@ if(setCombustionControls)
     }
 
     Info << "SATimes  = " << SATimes << endl;
-
     
 }
+
+
+wordList additionalTargetSets(0);
+
+if(simulControls.found("additionalTargetSets"))
+{
+    additionalTargetSets = wordList(simulControls.lookup("additionalTargetSets"));
+}
+

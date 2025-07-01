@@ -95,7 +95,6 @@ int main(int argc, char *argv[])
         "clean existing directories before running mesh generation"
     );
 
-
     #include "addTimeOptions.H"
 
     #include "setRootCase.H"
@@ -103,7 +102,6 @@ int main(int argc, char *argv[])
     const bool test = args.optionFound("test");
     const bool parRun = args.optionFound("parallel");
     const bool cleanGrids = args.optionFound("clean");
-
 
     #include "createTime.H"
 
@@ -118,7 +116,6 @@ int main(int argc, char *argv[])
         string cmd0 = "rm -rf [0-9]*; rm -rf ./-[0-9]*";
         system(cmd0);
     }
-
 
     if(mergeMesh)
     {
@@ -136,9 +133,6 @@ int main(int argc, char *argv[])
             Info << "cmd1 = " << cmd1 << endl;
             runCommand(cmd1, test);        
         }
-
-
-
 
         Switch extrudeIntake(meshParametersDict.lookupOrDefault("extrudeIntake", false));
         Switch extrudeExhaust(meshParametersDict.lookupOrDefault("extrudeExhaust", false));
@@ -270,9 +264,38 @@ int main(int argc, char *argv[])
         }                                
     }
 
+    // protrusions
+    
 
+    if(mergeProtrusion)
+    {
+        
+        Info << "Creating stator protrusions" << endl;
+    
+        string cmd0 = "makeWankelStatorProtrusions -case " + caseProtrusion;
+        Info << "cmd0 = " << cmd0 << endl;
+        runCommand(cmd0, test);
 
+        string cmd1 = "blockMesh -case " + caseProtrusion;
+        Info << "cmd1 = " << cmd1 << endl;
+        runCommand(cmd1, test);
+        
+        if(snapProtrusion)
+        {
+            string cmd2 = "foamExec -v " + ofSnappyVersion + " snappyHexMesh -case " + caseProtrusion + " -overwrite";
+            Info << "cmd2 = " << cmd2 << endl;
+            runCommand(cmd2, test);        
+        }
+        
+        string cmd4 = "createPatch -case " + caseProtrusion + " -dict system/createPatchDict.boundary -overwrite";
+        runCommand(cmd4, test);
 
+    }
+    else
+    {
+        Info << "not merging protrusions" << endl;
+    }
+    
     forAll(thetaAngles, thetai)
     {
 
@@ -302,7 +325,7 @@ int main(int argc, char *argv[])
 
         // eventually merge to include the ducts
 
-        if(mergeMesh)
+        if(mergeMesh && !mergeProtrusion)
         {
             Info << "merging meshes" << endl;
             string cmd3 = "mergeMeshes " + args.caseName() + " " + caseToMerge + " -overwrite";
@@ -334,6 +357,82 @@ int main(int argc, char *argv[])
 
             }
         }
+        else if(mergeMesh && mergeProtrusion)
+        {
+            Info << "merging meshes" << endl;
+            string cmd3 = "mergeMeshes " + args.caseName() + " " + caseToMerge + " -overwrite";
+            runCommand(cmd3, test);
+
+            string cmd3b = "mergeMeshes " + args.caseName() + " " + caseProtrusion + " -overwrite";
+            runCommand(cmd3b, test);
+
+            if(setACMI)
+            {
+                string cmd4 = "topoSet -case " + args.caseName();
+                runCommand(cmd4, test);
+                
+                if(useAlternativeCreateBaffles)
+                {
+                    string cmd5 = "foamExec -v " + ofSnappyVersion + " createBaffles -case " + args.caseName() + " -overwrite" ; 
+                    runCommand(cmd5, test);
+                }
+                else
+                {
+                    string cmd5 = "createBaffles -case " + args.caseName() + " -overwrite" ; 
+                    runCommand(cmd5, test);
+                }
+                
+                //string cmd6 = " changeDictionary -case " + args.caseName() ; 
+                //runCommand(cmd6, test);
+
+                string cmd6 = "foamDictionary " + args.caseName() + "/constant/polyMesh/boundary  -entry entry0.ACMI1_couple.transform -set none";
+                runCommand(cmd6, test);
+
+                string cmd7 = "foamDictionary " + args.caseName() + "/constant/polyMesh/boundary  -entry entry0.ACMI2_couple.transform -set none";
+                runCommand(cmd7, test);
+
+            }
+        }        
+        else if(mergeProtrusion && !mergeMesh)
+        {
+            Info << "merging meshes" << endl;
+            string cmd3b = "mergeMeshes " + args.caseName() + " " + caseProtrusion + " -overwrite";
+            runCommand(cmd3b, test);
+
+            if(setACMI)
+            {
+                string cmd4 = "topoSet -case " + args.caseName();
+                runCommand(cmd4, test);
+                
+                if(useAlternativeCreateBaffles)
+                {
+                    string cmd5 = "foamExec -v " + ofSnappyVersion + " createBaffles -case " + args.caseName() + " -overwrite" ; 
+                    runCommand(cmd5, test);
+                }
+                else
+                {
+                    string cmd5 = "createBaffles -case " + args.caseName() + " -overwrite" ; 
+                    runCommand(cmd5, test);
+                }
+                
+                //string cmd6 = " changeDictionary -case " + args.caseName() ; 
+                //runCommand(cmd6, test);
+
+                string cmd6 = "foamDictionary " + args.caseName() + "/constant/polyMesh/boundary  -entry entry0.ACMI1_couple.transform -set none";
+                runCommand(cmd6, test);
+
+                string cmd7 = "foamDictionary " + args.caseName() + "/constant/polyMesh/boundary  -entry entry0.ACMI2_couple.transform -set none";
+                runCommand(cmd7, test);
+
+            }
+        
+        }
+        else
+        {
+            Info << "Not merging meshes" << endl;
+        }
+        
+
 
         {
             string cmd2 = "cp " + args.caseName() + "/constant/polyMesh/points " + args.caseName() + "/constant/pointsTheta" + Foam::name(thetaAngles[thetai]);

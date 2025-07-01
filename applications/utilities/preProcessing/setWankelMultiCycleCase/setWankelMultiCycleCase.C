@@ -106,6 +106,7 @@ int main(int argc, char *argv[])
     #include "cloneTemplateCases.H"
     #include "setGeometry.H"
     #include "setCaseSetupAndMeshGeneration.H"
+    Info << "pre GENERATE MESHES" << endl;
     #include "generateMeshes.H"
     #include "setInitialConditions.H"
     #include "setSimulationControls.H"
