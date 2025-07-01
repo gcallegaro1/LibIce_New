@@ -68,7 +68,7 @@ if(foundAllNOxSpecies)
     {
         //- Update YNOFlameFront
         bool udpatedYNOFlameFront = false;
-        volScalarField YNOFromLSFTab(unstrainedLaminarFlameSpeed->getFromTable("Y_NO_b"));
+        volScalarField YNOFromLSFTab(unstrainedLaminarFlameSpeed->getFromTable(YNONameFromLSFTab));
 
         if (YNOFromLSFTab.dimensions() == YNOFlameFront.dimensions())
         {

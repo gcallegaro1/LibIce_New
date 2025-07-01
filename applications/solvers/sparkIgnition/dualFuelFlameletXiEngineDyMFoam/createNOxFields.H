@@ -164,6 +164,23 @@ volScalarField YNOFlameFront
 
 //- Set variables for YNOPollutant initialization from YNOFlameFront
 bool NOInitFromLSFTab(NOdata.lookupOrDefault<bool>("NOInitFromLSFTab", false));
+word YNONameFromLSFTab(NOdata.lookupOrDefault<word>("YNONameFromLSFTab", "Y_NO_b"));
+if (NOInitFromLSFTab)
+{
+    if (!NOdata.found("YNONameFromLSFTab"))
+    {
+        WarningInFunction
+            << "The dictionary entry 'YNONameFromLSFTab' "
+            << "is not found in the NOxData dictionary, "
+            << "assuming 'YNONameFromLSFTab = " << YNONameFromLSFTab << endl;
+    }
+    else
+    {
+        Info << "The variable selected for YNOPollutant initialization from "
+             << "the LFS table is YNONameFromLSFTab = " << YNONameFromLSFTab << endl;
+    }
+}
+
 scalar bMinForNOInit(NOdata.lookupOrDefault<scalar>("bMinForNOInit", 0.01));
 scalar bMaxForNOInit(NOdata.lookupOrDefault<scalar>("bMaxForNOInit", 0.99));
 
