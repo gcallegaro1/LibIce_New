@@ -130,7 +130,7 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                 // reset mixture fraction in the single chamber
 
                 {
-                    //string resetZFull = "setFields -case " + chamberName + " -dict system/" + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
+                    //string resetZFull = "setFields -case " + fullGeometryCaseName + " -dict system/" + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
                     //runCommand(resetZFull, test);
                 }
 
@@ -158,6 +158,13 @@ for(label nt = 0; nt < simulationTimes.size() - 1; nt++)
                         
                     }
                 }
+		
+		// reset mixture fraction in the full geometry case
+                {
+                    string resetZFull = "setFields -case " + fullGeometryCaseName + " -dict system/" + resetZDicts[whichRotor[timei]] + " > " + fullGeometryCaseName  + ".setFields.log";
+                    runCommand(resetZFull, test);
+                }
+
 
                 // clean strange files
                 string removeUnmappedFields = "rm " + fullGeometryCaseName + "/" + Foam::name(simulationTimes[nt])  + "/*.unmapped.*";
