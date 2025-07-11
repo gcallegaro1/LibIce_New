@@ -51,16 +51,17 @@ Foam::coupledSolver::coupledSolver
     verbosity_(solverProperties_.lookup("verbosity")),
     parallel_(solverProperties_.lookup("parallel"))
 {
-    Info << "Inside constructor of coupledSolver" << endl;
-    Info << " args : " << args_.args() << endl;
-    Info << " arg[0] : " << args_.arg(0) << endl;
-/*    Info << " arg[1] : " << args_.arg(1) << endl;
-    Info << " arg[2] : " << args_.arg(2) << endl;
-    Info << " arg[3] : " << args_.arg(3) << endl;
-    
-    Info << " args_.additionalArgs() : " << args_.additionalArgs() << endl;
-    Info << " args_.options() : " << args_.options() << endl;
-*/
+    Pout << "Inside constructor of coupledSolver" << endl;
+    Pout << " args : " << args_.args() << endl;
+/*    for(int i=0; i < args_.args().size(); i++ )
+    {
+        Pout << " arg["<< i << "] : " << args_.arg(i) << endl;
+    }
+ */   
+    Info << " args_.parRunControl().parRun() : " << args_.parRunControl().parRun()  << endl;
+    Info << " args_.commandLine() : " << args_.commandLine()  << endl;
+    Pout << " args_.options() : " << args_.options() << endl;
+
 }
 
 

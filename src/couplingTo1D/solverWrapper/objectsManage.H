@@ -29,8 +29,8 @@ extern "C" int* init_solver_parallel_
     char *arg1,
     char *arg2,
     char *arg3,
-    char *arg4,
-    char *arg5,
+//    char *arg4,
+ //   char *arg5,
     int *pointer
 );
 
