@@ -131,7 +131,10 @@ tabulatedLFS::tabulatedLFS
     dataIntervals_(3),
 
     uniformEqvr_(false),
-    uniformEqvrValue_(1.0)
+    uniformEqvrValue_(1.0),
+    
+    alphaSt_(settingsDict_.lookupOrDefault<scalar>("alphaSt", 0.0)),
+    egrFieldName_(dict.lookupOrDefault<word>("egrFieldNameForLFS", "actualEGR"))
 
 {
 
@@ -221,7 +224,7 @@ tmp<volScalarField> tabulatedLFS::operator()() const
 
     const volScalarField& egr =
         const_cast<volScalarField&>
-        (p_.mesh().lookupObject<volScalarField>("actualEGR"));
+        (p_.mesh().lookupObject<volScalarField>(egrFieldName_));
 
     scalar maxPhi = max(phi).value();
     scalar minPhi = min(phi).value();
@@ -257,7 +260,7 @@ tmp<volScalarField> tabulatedLFS::deltaL() const
 
     const volScalarField& egr =
         const_cast<volScalarField&>
-        (p_.mesh().lookupObject<volScalarField>("actualEGR"));
+        (p_.mesh().lookupObject<volScalarField>(egrFieldName_));
 
 /*
     scalar maxPhi = max(phi).value();
@@ -302,7 +305,7 @@ tmp<volScalarField> tabulatedLFS::alphaStoich() const
                 IOobject::NO_WRITE
             ),
             p_.mesh(),
-            dimensionedScalar("alphaStoich", dimless, 0.0)
+            dimensionedScalar("alphaStoich", dimless, alphaSt_)
         )
     );
 

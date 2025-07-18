@@ -355,7 +355,7 @@ void Foam::rhoPimpleSolver::evolve()
         else
         {
         #include "compressibleCourantNoRhoPimple.H"
-        #include "setDeltaTRhoPimple.H"
+//        #include "setDeltaTRhoPimple.H"
         }
 
         const volScalarField& psi = thermo_.psi();
@@ -364,6 +364,7 @@ void Foam::rhoPimpleSolver::evolve()
         if(isVerbose())
         {
             Info<< "Time = " << runTime_.timeName() << nl << endl;
+            Info<< "Running with timeStep = " << runTime_.deltaT() << nl << endl;
         }
 
         // --- Pressure-velocity PIMPLE corrector loop
@@ -446,15 +447,6 @@ void Foam::rhoPimpleSolver::evolve()
 
         runTime_.write();
 
-}
-
-void Foam::rhoPimpleSolver::setTimeStep(Foam::scalar timeStep)
-{
-    runTime_.setDeltaT(timeStep);
-
-    Foam::scalar endTime = runTime_.value() + timeStep;
-
-    runTime_.setEndTime(endTime);
 }
 
 void Foam::rhoPimpleSolver::setBoundaryValues
@@ -692,6 +684,16 @@ Foam::scalar Foam::rhoPimpleSolver::getVectorBCValues
     
 }
 
+
+void Foam::rhoPimpleSolver::setTimeStep(Foam::scalar timeStep)
+{
+    runTime_.setDeltaT(timeStep);
+
+    Foam::scalar endTime = runTime_.value() + timeStep;
+
+    runTime_.setEndTime(endTime);
+}
+
 Foam::scalar Foam::rhoPimpleSolver::dtMin
 (
     const scalar cfl1D
@@ -706,8 +708,13 @@ Foam::scalar Foam::rhoPimpleSolver::dtMin
     }
     else
     {
+/*
         dtMin = cfl1D*(1.0/max(mesh_.surfaceInterpolation::deltaCoeffs()).value())
             /(max(fvc::interpolate(mag(U_))).value() + SMALL);
+*/
+        dtMin = maxCo_*(1.0/max(mesh_.surfaceInterpolation::deltaCoeffs()).value())
+            /(max(fvc::interpolate(mag(U_))).value() + SMALL);
+       
     }
     return(dtMin);
 }

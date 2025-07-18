@@ -35,7 +35,8 @@ EXE_INC = \
     -I$(POLIMI_SRC)/lagrangianPolimi/spray/lnInclude \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude  \
     -I$(POLIMI_SRC)/thermoPhysicsTypesPolimi/include \
-    
+    -I$(POLIMI_SRC)/thermophysicalModelsPolimi/sootModelPolimi/lnInclude  \    
+
 
 EXE_LIBS = \
     -lmomentumTransportModels \
@@ -68,4 +69,4 @@ EXE_LIBS = \
     -llagrangianIntermediatePolimi \
     -llagrangianSprayPolimi \
     -llagrangianTurbulencePolimi \
-    
+    -lsootModelPolimi \

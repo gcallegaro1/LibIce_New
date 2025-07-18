@@ -167,6 +167,14 @@ public:
         //- Return the global stoichiometric air-fuel ratio [-]
         virtual tmp<volScalarField> alphaStoich() const = 0;
 
+        //- Return the tabulated data whose name is "tabDataName".
+        //  If not overloaded in derived classes, it returns a
+        //  dimensionless volScalarField initialized at 0.
+        virtual tmp<volScalarField> getFromTable
+        (
+            const word& tabDataName
+        )  const;
+
 };
 
 

@@ -57,5 +57,38 @@ Foam::laminarFlameSpeed::laminarFlameSpeed
 Foam::laminarFlameSpeed::~laminarFlameSpeed()
 {}
 
+// * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
+
+Foam::tmp<Foam::volScalarField> Foam::laminarFlameSpeed::getFromTable
+(
+    const word& tabDataName
+) const
+{
+
+    WarningInFunction
+            << "Trying to retrive '" << tabDataName 
+            << "' field with a laminarFlameSpeed class which does not support "
+            << "'getFromTable(...)' function!" << nl
+            << "Returning a dimless field initialized at 0!" << endl;
+
+    tmp<volScalarField> tabData
+    (
+        new volScalarField
+        (
+            IOobject
+            (
+                tabDataName,
+                p_.time().timeName(),
+                p_.db(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            p_.mesh(),
+            dimensionedScalar(tabDataName, dimless, 0.0)
+        )
+    );
+
+    return tabData;
+}
 
 // ************************************************************************* //

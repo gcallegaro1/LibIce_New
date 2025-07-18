@@ -98,6 +98,45 @@ word ofSnappyVersion(caseSMG.lookup("ofSnappyVersion"));
 
 fileName rotorGeometryPath(caseSMG.lookup("rotorGeometryPath"));
 
+word backgroundMeshType("separatedIntakeExhaust");
+
+if(caseSMG.found("backgroundMeshType"))
+{
+    backgroundMeshType = word(caseSMG.lookup("backgroundMeshType"));
+}
+
+
+scalar yMin(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("yMin")));
+scalar yMax(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("yMax")));
+scalar zMax(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("zMax")));
+label nxSingleBlock(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nxSingleBlock")));
+label nySingleBlock(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nySingleBlock")));
+label nzSingleBlock(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nzSingleBlock")));
+label nxExtrudedExhaust(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nxExtrudedExhaust")));
+label nxExtrudedIntake(backgroundMeshType=="separatedIntakeExhaust"?0.0:readLabel(caseSMG.lookup("nxExtrudedIntake")));
+scalar deltaXExtrudedIntake(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("deltaXExtrudedIntake")));
+scalar deltaXExtrudedExhaust(backgroundMeshType=="separatedIntakeExhaust"?0.0:readScalar(caseSMG.lookup("deltaXExtrudedExhaust")));
+
+wordList topoSetDicts(caseSMG.lookup("topoSetDicts"));
+
+Switch mergeProtrusion(caseSMG.lookup("mergeProtrusion"));
+Switch includeProtrusions(caseSMG.lookup("includeProtrusions"));
+
+
+word caseProtrusion(caseSMG.lookup("caseProtrusion"));
+Switch snapProtrusion(caseSMG.lookup("snapProtrusion"));
+
+scalar yMinSpark = (readScalar(caseSMG.lookup("yMinSpark")));
+scalar yMaxSpark = (readScalar(caseSMG.lookup("yMaxSpark")));
+scalar zMinSpark = (readScalar(caseSMG.lookup("zMinSpark")));
+
+scalar nxSparkBlock = (readLabel(caseSMG.lookup("nxSparkSingleBlock")));
+scalar nySparkBlock = (readLabel(caseSMG.lookup("nySparkSingleBlock")));
+scalar nzSparkBlock = (readLabel(caseSMG.lookup("nzSparkSingleBlock")));
+
+scalar thetaInitSparkDeg = readScalar(caseSMG.lookup("thetaInitSparkDeg"));
+scalar thetaEndSparkDeg = readScalar(caseSMG.lookup("thetaEndSparkDeg"));
+ 
 
 if(!setOnlySingleChambers)
 {
@@ -224,11 +263,87 @@ if(!setOnlySingleChambers)
         engineGeometry.subDict("meshParameters").remove("useAlternativeCreateBaffles");
         engineGeometry.subDict("meshParameters").add("useAlternativeCreateBaffles",useAlternativeCreateBaffles);
 
+        engineGeometry.subDict("meshParameters").remove("backgroundMeshType");
+        engineGeometry.subDict("meshParameters").add("backgroundMeshType",backgroundMeshType);
+        
+        if(backgroundMeshType != "separatedIntakeExhaust")
+        {
+        
+            engineGeometry.subDict("meshParameters").remove("yMin");
+            engineGeometry.subDict("meshParameters").add("yMin",yMin);
+            engineGeometry.subDict("meshParameters").remove("yMax");
+            engineGeometry.subDict("meshParameters").add("yMax",yMax);
+            engineGeometry.subDict("meshParameters").remove("zMax");
+            engineGeometry.subDict("meshParameters").add("zMax",zMax);
+            engineGeometry.subDict("meshParameters").remove("nxSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nxSingleBlock",nxSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nySingleBlock");
+            engineGeometry.subDict("meshParameters").add("nySingleBlock",nySingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nzSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nzSingleBlock",nzSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedExhaust",nxExtrudedExhaust);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedIntake",nxExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedIntake",deltaXExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedExhaust",deltaXExtrudedExhaust);
+
+        }
+
+        engineGeometry.subDict("meshParameters").remove("topoSetDicts");
+        engineGeometry.subDict("meshParameters").add("topoSetDicts",topoSetDicts);
+
+                    
         //engineGeometry.add(meshParametersDict);
 	    engineGeometry.remove("checkMesh");
 	    engineGeometry.add("checkMesh", checkMeshDuringMotion);
 
+        if(includeProtrusions)
+        {
+                       
+            engineGeometry.subDict("meshParameters").remove("mergeProtrusion");
+            engineGeometry.subDict("meshParameters").add("mergeProtrusion",mergeProtrusion);
+
+            engineGeometry.subDict("meshParameters").remove("includeProtrusions");
+            engineGeometry.subDict("meshParameters").add("includeProtrusions",includeProtrusions);
+            
+            engineGeometry.subDict("meshParameters").remove("caseProtrusion");
+            engineGeometry.subDict("meshParameters").add("caseProtrusion",caseProtrusion);
+
+            engineGeometry.subDict("meshParameters").remove("snapProtrusion");
+            engineGeometry.subDict("meshParameters").add("snapProtrusion",snapProtrusion);
+
+            engineGeometry.subDict("meshParameters").remove("yMinSpark");
+            engineGeometry.subDict("meshParameters").add("yMinSpark",yMinSpark);
+
+            engineGeometry.subDict("meshParameters").remove("yMaxSpark");
+            engineGeometry.subDict("meshParameters").add("yMaxSpark",yMaxSpark);
+
+            engineGeometry.subDict("meshParameters").remove("zMinSpark");
+            engineGeometry.subDict("meshParameters").add("zMinSpark",zMinSpark);
+
+            engineGeometry.subDict("meshParameters").remove("nxSparkSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nxSparkSingleBlock",nxSparkBlock);
+
+            engineGeometry.subDict("meshParameters").remove("nySparkSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nySparkSingleBlock",nySparkBlock);
+
+            engineGeometry.subDict("meshParameters").remove("nzSparkSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nzSparkSingleBlock",nzSparkBlock);
+
+            engineGeometry.subDict("meshParameters").remove("thetaInitSparkDeg");
+            engineGeometry.subDict("meshParameters").add("thetaInitSparkDeg",thetaInitSparkDeg);
+
+            engineGeometry.subDict("meshParameters").remove("thetaEndSparkDeg");
+            engineGeometry.subDict("meshParameters").add("thetaEndSparkDeg",thetaEndSparkDeg);
+
+        }
+
+
         engineGeometry.regIOobject::write();
+        
 
     }
 
@@ -384,6 +499,77 @@ if(!test)
         engineGeometry.subDict("meshParameters").remove("lExtrudeExhaust");
         engineGeometry.subDict("meshParameters").add("lExtrudeExhaust",lExtrudeExhaust);
 
+        if(backgroundMeshType != "separatedIntakeExhaust")
+        {
+        
+            engineGeometry.subDict("meshParameters").remove("yMin");
+            engineGeometry.subDict("meshParameters").add("yMin",yMin);
+            engineGeometry.subDict("meshParameters").remove("yMax");
+            engineGeometry.subDict("meshParameters").add("yMax",yMax);
+            engineGeometry.subDict("meshParameters").remove("zMax");
+            engineGeometry.subDict("meshParameters").add("zMax",zMax);
+            engineGeometry.subDict("meshParameters").remove("nxSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nxSingleBlock",nxSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nySingleBlock");
+            engineGeometry.subDict("meshParameters").add("nySingleBlock",nySingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nzSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nzSingleBlock",nzSingleBlock);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedExhaust",nxExtrudedExhaust);
+            engineGeometry.subDict("meshParameters").remove("nxExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("nxExtrudedIntake",nxExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedIntake");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedIntake",deltaXExtrudedIntake);
+            engineGeometry.subDict("meshParameters").remove("deltaXExtrudedExhaust");
+            engineGeometry.subDict("meshParameters").add("deltaXExtrudedExhaust",deltaXExtrudedExhaust);
+
+        }
+
+        if(includeProtrusions)
+        {
+ 
+            engineGeometry.subDict("meshParameters").remove("mergeProtrusion");
+            engineGeometry.subDict("meshParameters").add("mergeProtrusion",mergeProtrusion);
+
+            engineGeometry.subDict("meshParameters").remove("includeProtrusions");
+            engineGeometry.subDict("meshParameters").add("includeProtrusions",includeProtrusions);
+            
+            engineGeometry.subDict("meshParameters").remove("caseProtrusion");
+            engineGeometry.subDict("meshParameters").add("caseProtrusion",caseProtrusion);
+
+            engineGeometry.subDict("meshParameters").remove("snapProtrusion");
+            engineGeometry.subDict("meshParameters").add("snapProtrusion",snapProtrusion);
+
+            engineGeometry.subDict("meshParameters").remove("yMinSpark");
+            engineGeometry.subDict("meshParameters").add("yMinSpark",yMinSpark);
+
+            engineGeometry.subDict("meshParameters").remove("yMaxSpark");
+            engineGeometry.subDict("meshParameters").add("yMaxSpark",yMaxSpark);
+
+            engineGeometry.subDict("meshParameters").remove("zMinSpark");
+            engineGeometry.subDict("meshParameters").add("zMinSpark",zMinSpark);
+
+            engineGeometry.subDict("meshParameters").remove("nxSparkSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nxSparkSingleBlock",nxSparkBlock);
+
+            engineGeometry.subDict("meshParameters").remove("nySparkSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nySparkSingleBlock",nySparkBlock);
+
+            engineGeometry.subDict("meshParameters").remove("nzSparkSingleBlock");
+            engineGeometry.subDict("meshParameters").add("nzSparkSingleBlock",nzSparkBlock);
+
+            engineGeometry.subDict("meshParameters").remove("thetaInitSparkDeg");
+            engineGeometry.subDict("meshParameters").add("thetaInitSparkDeg",thetaInitSparkDeg);
+
+            engineGeometry.subDict("meshParameters").remove("thetaEndSparkDeg");
+            engineGeometry.subDict("meshParameters").add("thetaEndSparkDeg",thetaEndSparkDeg);
+
+        }
+
+
+        engineGeometry.subDict("meshParameters").remove("topoSetDicts");
+        engineGeometry.subDict("meshParameters").add("topoSetDicts",topoSetDicts);
+        
         //engineGeometry.add(meshParametersDict);
 
 		engineGeometry.remove("checkMesh");

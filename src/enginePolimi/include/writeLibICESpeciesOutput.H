@@ -43,7 +43,8 @@ if(writeSpeciesData)
     {   
         forAll(speciesMass, si)
         {
-            speciesMass[si] << runTime.timeName() << "\t" << speciesMasses[si]/totVolMass << "\t" << speciesMasses[si] << "\t" << speciesMasses[si]/(totFuelMass+VSMALL) <<  endl;
+            scalar specMassFracWork = (max(speciesMasses[si], VSMALL))*3.6e9/((curWork/nSectors)+SMALL);
+            speciesMass[si] << runTime.timeName() << "\t" << speciesMasses[si]/totVolMass << "\t" << speciesMasses[si] << "\t" << speciesMasses[si]/(totFuelMass+VSMALL) << "\t" << specMassFracWork <<  endl;
         }            
 
         forAll(speciesMoles, si)
@@ -57,3 +58,29 @@ if(writeSpeciesData)
     }
 
 }
+
+#ifdef _directChemistryIntegration
+if(mesh.foundObject<volScalarField>("soot"))
+{
+    const volScalarField& soot =
+    const_cast<volScalarField&>
+    (
+        mesh.lookupObject<volScalarField>("soot")
+    );
+
+    scalar totSootMassCFD = fvc::domainIntegrate(rho*soot).value();
+    scalar avSootDensity = totSootMassCFD/gSum(mesh.V());
+    scalar totSootMassCFDFracWork = totSootMassCFD*3.6e9/((curWork/nSectors)+SMALL);
+    scalar totSootMassCFDFracFuel = totSootMassCFD/(totFuelMass+SMALL);
+    
+    if(Pstream::master() || !Pstream::parRun())
+    {
+        sootMassCFD << runTime.timeName() << "\t" << totSootMassCFD * nSectors << endl;
+
+        sootCFDAv << runTime.timeName() << "\t" << avSootDensity
+                                        << "\t" <<  totSootMassCFDFracWork
+                                        << "\t" <<  totSootMassCFDFracFuel
+                                        << endl;
+    }
+}
+#endif

@@ -60,12 +60,6 @@ if(mergeMesh)
     ofSnappyVersion = word(meshParametersDict.lookup("ofSnappyVersion"));
 }
 
-Switch setACMI(false);
-if(mergeMesh)
-{
-    setACMI = true;
-}
-
 Switch includeRotorGeometry(meshParametersDict.lookupOrDefault("includeRotorGeometry", false));
 word rotorGeometryFile("noRotor");
 fileName rotorGeometryPath("noPath");
@@ -77,4 +71,33 @@ if(includeRotorGeometry)
 }
 
 
+Switch mergeProtrusion(meshParametersDict.lookupOrDefault("mergeProtrusion", false));
+
+Switch includeProtrusions(meshParametersDict.lookupOrDefault("includeProtrusions", false));
+
+Info << "includeProtrusions is : " << includeProtrusions << endl;
+
+word caseProtrusion("noCase");
+Switch snapProtrusion(false);
+
+if(includeProtrusions)
+{
+    mergeProtrusion = true;
+    caseProtrusion = word(meshParametersDict.lookup("caseProtrusion"));
+    snapProtrusion = Switch(meshParametersDict.lookup("snapProtrusion"));
+    
+    Info << "protrusions included in the mesh" << endl;
+
+}
+else
+{
+   Info << "protrusions NOT included in the mesh" << endl;
+}
+
+
+Switch setACMI(false);
+if(mergeMesh || mergeProtrusion)
+{
+    setACMI = true;
+}
 

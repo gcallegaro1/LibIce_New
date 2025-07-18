@@ -71,22 +71,15 @@ tmp<volScalarField> tabulatedEGRLFS::SuFromBetaPDF
         const_cast<volScalarField&>
         (p_.mesh().lookupObject<volScalarField>("Eqvr"));
 
-    const volScalarField& egr =
-        const_cast<volScalarField&>
-        (p_.mesh().lookupObject<volScalarField>("actualEGR"));
-
-
     scalar maxPhi = max(phi).value();
     scalar minPhi = min(phi).value();
     reduce(maxPhi, maxOp<scalar>());
     reduce(minPhi, minOp<scalar>());
     Info << "max Phi = " << maxPhi << ", min Phi = " << minPhi << endl;
-
-    scalar maxEgr = max(egr).value();
-    scalar minEgr = min(egr).value();
-    reduce(maxEgr, maxOp<scalar>());
-    reduce(minEgr, minOp<scalar>());
-    Info << "max EGR = " << maxEgr*100 << " %" << ", min EGR = " << minEgr*100 << " %" << endl;
+    
+    //- Calculate the EGR field value according to table definition (*egrStarPtr_)    
+    calcEGRForTable(phi, true);    
+    const volScalarField& egr = *egrStarPtr_;
 
     // initialization of vectors for integration
 

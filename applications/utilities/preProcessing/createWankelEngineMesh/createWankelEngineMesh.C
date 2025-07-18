@@ -277,6 +277,39 @@ int main(int argc, char *argv[])
     }
 
 
+    // protrusions
+    
+    /*
+    if(mergeProtrusion)
+    {
+        
+        Info << "Creating stator protrusions" << endl;
+    
+        string cmd0 = "makeWankelStatorProtrusions -case " + caseProtrusion;
+        Info << "cmd0 = " << cmd0 << endl;
+        runCommand(cmd0, test);
+
+        string cmd1 = "blockMesh -case " + caseProtrusion;
+        Info << "cmd1 = " << cmd1 << endl;
+        runCommand(cmd1, test);
+        
+        if(snapProtrusion)
+        {
+            string cmd1 = "foamExec -v " + ofSnappyVersion + " snappyHexMesh -case " + caseProtrusion + " -overwrite";
+            Info << "cmd1 = " << cmd1 << endl;
+            runCommand(cmd1, test);        
+        }
+
+        string cmd4 = "createPatch -case " + caseProtrusion + " -dict system/createPatchDict.boundary -overwrite";
+        runCommand(cmd4, test);
+
+    }
+    else
+    {
+        Info << "not merging protrusions" << endl;
+    }
+    */
+
     if(startTimeOnly)
     {
         thetaAngles.setSize(1);
@@ -311,7 +344,7 @@ int main(int argc, char *argv[])
 
         // eventually merge to include the ducts
 
-        if(mergeMesh)
+        if(mergeMesh && !mergeProtrusion)
         {
             Info << "merging meshes" << endl;
             string cmd3 = "mergeMeshes " + args.caseName() + " " + caseToMerge + " -overwrite";
@@ -326,6 +359,24 @@ int main(int argc, char *argv[])
 
             }
         }
+        else if(!mergeMesh && mergeProtrusion)
+        {
+            Info << "merging meshes" << endl;
+            string cmd3 = "mergeMeshes " + args.caseName() + " " + caseProtrusion + " -overwrite";
+            runCommand(cmd3, test);
+            if(setACMI)
+            {
+                string cmd4 = "topoSet -case " + args.caseName();
+                runCommand(cmd4, test);
+                
+                string cmd5 = "createBaffles -case " + args.caseName() + " -overwrite" ; 
+                runCommand(cmd5, test);
+
+            }
+        }
+        
+
+
 
         {
             string cmd2 = "cp " + args.caseName() + "/constant/polyMesh/points " + args.caseName() + "/constant/pointsTheta" + Foam::name(thetaAngles[thetai]);

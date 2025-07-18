@@ -67,6 +67,8 @@ Description
 #include "absoluteEnthalpy.H"
 #include "regIOobject.H"
 
+#include "sootModel.H"
+
 
 typedef gasHThermoPhysics gasMixtureProperties;
 
@@ -108,6 +110,8 @@ int main(int argc, char *argv[])
     #include "createBasicLibICEOutput.H"
     #include "setInitialFlameletDomainAverageData.H"
 
+    #include "createSoot.H"
+
     bool firstTimeStep = true;
     
     #include "createBasicSprayOutput.H"
@@ -116,20 +120,12 @@ int main(int argc, char *argv[])
     #include "createLibICEMixingOutput.H"
     #include "createLibICESpeciesOutput.H"
 
-
-    Info << "writeBasicLibICEOutput" << endl;    
     #include "writeBasicLibICEOutput.H"
-    Info << "writeBasicSprayOutput" << endl;    
     #include "writeBasicSprayOutput.H"
-    Info << "writeHeatTransferOutput" << endl;    
     #include "writeHeatTransferOutput.H"
-    Info << "writeLibICEFlameletCombustionOutput" << endl;    
     #include "writeLibICEFlameletCombustionOutput.H"
-    Info << "writeLibICEMixingOutput" << endl;    
     #include "writeLibICEMixingOutput.H"
-    Info << "writeLibICESpeciesOutput" << endl;    
     #include "writeLibICESpeciesOutput.H"
-
     
     turbulence->validate();
 
@@ -234,26 +230,15 @@ int main(int argc, char *argv[])
             }
 
         }
-        
-        Info << "writeBasicLibICEOutput" << endl;
+
+        dieselSoot->calculate();
+                
         #include "writeBasicLibICEOutput.H"
-
-        Info << "writeBasicSprayOutput" << endl;
         #include "writeBasicSprayOutput.H"
-
-        Info << "writeHeatTransferOutput" << endl;
         #include "writeHeatTransferOutput.H"
-
-        Info << "writeLibICECombustionOutput" << endl;
         #include "writeLibICECombustionOutput.H"
-
-        Info << "writeLibICEFlameletCombustionOutput" << endl;
         #include "writeLibICEFlameletCombustionOutput.H"
-
-        Info << "writeLibICEMixingOutput" << endl;
         #include "writeLibICEMixingOutput.H"
-
-        Info << "writeLibICESpeciesOutput" << endl;
         #include "writeLibICESpeciesOutput.H"
 
         rho = thermo.rho();

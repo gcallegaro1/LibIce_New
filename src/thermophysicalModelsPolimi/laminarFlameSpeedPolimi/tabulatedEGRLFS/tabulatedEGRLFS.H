@@ -124,6 +124,11 @@ class tabulatedEGRLFS
         Switch uniformEqvr_;
         scalar uniformEqvrValue_;
         
+        scalar alphaSt_;            //- Stoich. AFR
+        word egrFieldName_;         //- Name of the EGR field
+        
+        volScalarField* const egrStarPtr_;    //- Pointer to EGR value corrected to enter in LFS table
+        
 
     // Private member functions
 
@@ -212,7 +217,12 @@ class tabulatedEGRLFS
 
         void operator=(const tabulatedEGRLFS&);
 
-
+        //- Function to update the corrected EGR value to enter in LFS table
+        void calcEGRForTable
+        (
+            const volScalarField& phi,
+            bool verbose
+        ) const;
 
 public:
 

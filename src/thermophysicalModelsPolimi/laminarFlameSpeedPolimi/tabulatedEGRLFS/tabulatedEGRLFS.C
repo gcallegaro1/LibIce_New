@@ -136,7 +136,27 @@ tabulatedEGRLFS::tabulatedEGRLFS
     dataIntervals_(4),
 
     uniformEqvr_(false),
-    uniformEqvrValue_(1.0)
+    uniformEqvrValue_(1.0),
+    
+    alphaSt_(readScalar(settingsDict_.lookup("alphaSt"))),
+    egrFieldName_(dict.lookupOrDefault<word>("egrFieldNameForLFS", "actualEGR")),
+    
+    egrStarPtr_
+    (
+        new volScalarField
+        (
+            IOobject
+            (
+                typeName + "::egrStar",
+                p_.time().timeName(),
+                p_.db(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            p_.mesh(),
+            dimensionedScalar("zero", dimless, 0.0)
+        )
+    )
 
 {
 
@@ -159,9 +179,86 @@ tabulatedEGRLFS::~tabulatedEGRLFS()
 {}
 
 
+// * * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * * * //
+
+void tabulatedEGRLFS::calcEGRForTable
+(
+    const volScalarField& phi,
+    bool verbose
+) const
+{
+    //- Lookup EGR field
+    const volScalarField& egr =
+        const_cast<volScalarField&>
+        (p_.mesh().lookupObject<volScalarField>(egrFieldName_));
+    
+    if(verbose)
+    {
+        scalar maxEgr = max(egr).value();
+        scalar minEgr = min(egr).value();
+        reduce(maxEgr, maxOp<scalar>());
+        reduce(minEgr, minOp<scalar>());
+        Info << "max EGR = " << maxEgr*100 << " %" << ", min EGR = " << minEgr*100 << " %" << endl;
+    }     
+
+    //- Compute alpha
+    tmp<volScalarField> alpha_
+    (
+        new volScalarField
+        (
+            IOobject
+            (
+                "alpha_",
+                p_.time().timeName(),
+                p_.db(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            p_.mesh(),
+            dimensionedScalar("alpha_", dimless, 0.0)
+        )
+    );
+    
+    alpha_ = alphaSt_/phi;
+    
+    
+    // Compute Z from alpha
+    tmp<volScalarField> Z_
+    (
+        new volScalarField
+        (
+            IOobject
+            (
+                "Z_",
+                p_.time().timeName(),
+                p_.db(),
+                IOobject::NO_READ,
+                IOobject::NO_WRITE
+            ),
+            p_.mesh(),
+            dimensionedScalar("Z_", dimless, 0.0)
+        )
+    );
+    
+    Z_ = (dimensionedScalar("one", dimless, 1.0) - egr)/::max((alpha_ + dimensionedScalar("one", dimless, 1.0)), SMALL);    
+    
+    
+    //- Update egrStar with the definition: (m_egr/(m_air + m_egr))
+    volScalarField& egrStar_ = *egrStarPtr_;
+    egrStar_ = ::min(::max(egr/::max((dimensionedScalar("one", dimless, 1.0) - Z_), SMALL), 0.0), 1.0);
+    
+    if(verbose)
+    {
+        scalar maxEgrStar = max(egrStar_).value();
+        scalar minEgrStar = min(egrStar_).value();
+        reduce(maxEgrStar, maxOp<scalar>());
+        reduce(minEgrStar, minOp<scalar>());
+        Info << "max EGR for table = " << maxEgrStar*100 << " %" << ", min EGR for table = " << minEgrStar*100 << " %" << endl;
+    }
+}
+
+
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
-
-
 
 tmp<volScalarField> tabulatedEGRLFS::Su0pTphi
 (
@@ -225,21 +322,15 @@ tmp<volScalarField> tabulatedEGRLFS::operator()() const
         const_cast<volScalarField&>
         (p_.mesh().lookupObject<volScalarField>("Eqvr"));
 
-    const volScalarField& egr =
-        const_cast<volScalarField&>
-        (p_.mesh().lookupObject<volScalarField>("actualEGR"));
-
     scalar maxPhi = max(phi).value();
     scalar minPhi = min(phi).value();
     reduce(maxPhi, maxOp<scalar>());
     reduce(minPhi, minOp<scalar>());
     Info << "max Phi = " << maxPhi << ", min Phi = " << minPhi << endl;
-
-    scalar maxEgr = max(egr).value();
-    scalar minEgr = min(egr).value();
-    reduce(maxEgr, maxOp<scalar>());
-    reduce(minEgr, minOp<scalar>());
-    Info << "max EGR = " << maxEgr*100 << " %" << ", min EGR = " << minEgr*100 << " %" << endl;
+    
+    //- Calculate the EGR field value according to table definition (*egrStarPtr_)    
+    calcEGRForTable(phi, true);    
+    const volScalarField& egr = *egrStarPtr_;
 
     {
         return Su0pTphi
@@ -261,23 +352,17 @@ tmp<volScalarField> tabulatedEGRLFS::deltaL() const
         const_cast<volScalarField&>
         (p_.mesh().lookupObject<volScalarField>("Eqvr"));
 
-    const volScalarField& egr =
-        const_cast<volScalarField&>
-        (p_.mesh().lookupObject<volScalarField>("actualEGR"));
-
 /*
     scalar maxPhi = max(phi).value();
     scalar minPhi = min(phi).value();
     reduce(maxPhi, maxOp<scalar>());
     reduce(minPhi, minOp<scalar>());
     Info << "max Phi = " << maxPhi << ", min Phi = " << minPhi << endl;
-
-    scalar maxEgr = max(egr).value();
-    scalar minEgr = min(egr).value();
-    reduce(maxEgr, maxOp<scalar>());
-    reduce(minEgr, minOp<scalar>());
-    Info << "max EGR = " << maxEgr*100 << " %" << ", min EGR = " << minEgr*100 << " %" << endl;
 */
+
+    //- Calculate the EGR field value according to table definition (*egrStarPtr_)    
+    calcEGRForTable(phi, false);    
+    const volScalarField& egr = *egrStarPtr_;
 
     {
         return deltaLpTphi
@@ -307,14 +392,13 @@ tmp<volScalarField> tabulatedEGRLFS::alphaStoich() const
                 IOobject::NO_WRITE
             ),
             p_.mesh(),
-            dimensionedScalar("alphaStoich", dimless, 0.0)
+            dimensionedScalar("alphaStoich", dimless, alphaSt_)
         )
     );
 
 
     return tAlphaStoich;
 }
-
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

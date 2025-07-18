@@ -1,29 +1,3 @@
-IOdictionary engineGeometry
-(
-    IOobject
-    (
-        "engineGeometry",
-        runTime.constant(),
-        runTime,
-        IOobject::MUST_READ,
-        IOobject::NO_WRITE,
-        false
-    )
-);
-
-dictionary meshParametersDict(engineGeometry.subDict("meshParameters"));
-
-scalar rRotor = dimensionedScalar(engineGeometry.lookup("rotorRadius")).value();
-scalar ecc = dimensionedScalar(engineGeometry.lookup("eccentricity")).value();
-scalar clearance = dimensionedScalar(engineGeometry.lookup("clearance")).value();
-scalar thickness = dimensionedScalar(engineGeometry.lookup("thickness")).value();
-scalar y0Stator = readScalar(meshParametersDict.lookup("y0Stator"));
-
-scalar thetaIntakeDeg = readScalar(meshParametersDict.lookup("thetaIntakeDeg"));
-scalar thetaExhaustDeg = readScalar(meshParametersDict.lookup("thetaExhaustDeg"));
-
-scalar thetaIntake = constant::mathematical::pi*thetaIntakeDeg/180.0;
-scalar thetaExhaust = constant::mathematical::pi*thetaExhaustDeg/180.0;
 
 scalar dIntake = readScalar(meshParametersDict.lookup("dIntake"));
 scalar dExhaust = readScalar(meshParametersDict.lookup("dExhaust"));
@@ -42,7 +16,6 @@ scalar exhaustOffset = readScalar(meshParametersDict.lookup("exhaustOffset"));
 
 scalar sqRatioIntake = readScalar(meshParametersDict.lookup("sqRatioIntake"));
 scalar sqRatioExhaust = readScalar(meshParametersDict.lookup("sqRatioExhaust"));
-
 
 label nSparks = (meshParametersDict.lookupOrDefault("nSparks", 0));
 scalarField dSparks(0);
@@ -101,5 +74,3 @@ if(extrudeExhaust)
    nLayersExtrudeExhaust =  readLabel(meshParametersDict.lookup("nLayersExtrudeExhaust"));
    lExtrudeExhaust =  readScalar(meshParametersDict.lookup("lExtrudeExhaust"));
 }
-
-
