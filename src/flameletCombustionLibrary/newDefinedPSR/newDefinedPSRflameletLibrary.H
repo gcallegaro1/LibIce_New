@@ -60,7 +60,6 @@ public:
     static const word cDotName_;    // progress variable rate
     static const word ignDelayName_;    // ignition delay
     static const word CFIgnDelayName_;  // cold flame ignition delay
-    static const wordList VirtualSpecies_; // Virtual species (now hardcoded)
     static const word pvTimeName_;    // times at iso-pv
 
 private:
@@ -72,11 +71,25 @@ private:
     wordList outputSpeciesNames_; // Output species
     scalarList outputSpeciesW_; // Output species weights
 
+    mutable wordList virtualSpecies_; // Virtual species (VirtualSpecies0, VirtualSpecies1, ...)
+    const wordList virtualSpeciesNames_; // Names of the virtual species
+    const scalarList virtualSpeciesW_; // Weights of the virtual species
+    
+    const wordList fuelSpecies_; // Fuel species
+    const scalarList fuelComposition_; // Composition of the fuel species [mass]
+
+    mutable labelList fuelIndexes_; // Indexes of the fuel species
+    mutable labelList speciesToY_; // Mapping from species to Y field index
+    mutable label fuelVirtualIndex_; // Index of the fuel in virtual species
+    mutable bool updatedSpeciesAddressing_; // Flag to check if species addressing has been updated
+    
     scalar equivMaxForLibrary_; // Maximum equivalence ratio for accessing the library
     scalar equivMinForLibrary_; // Minimum equivalence ratio for accessing the library
     
     Switch pvSourceFromTime_; // Use the time interpolation for the progress variable source computation
     scalar ATOL_; // Relative size of time step for time integration of the progress variable source
+    
+    void createSpeciesToYAddressing(const PtrList<volScalarField>& Y) const;
     
     //- Construct as copy (not implemented)
     newDefinedPSRflameletLibrary(const newDefinedPSRflameletLibrary&);

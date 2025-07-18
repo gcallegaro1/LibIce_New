@@ -85,10 +85,6 @@
 
     Info << "PRE, max T = " << max(thermo.T()).value() << ", min T = " << min(thermo.T()).value() << endl;
 
-
-
-
-
     volScalarField tuCut
     (
         IOobject
@@ -102,6 +98,21 @@
         Tu
     );
     
+    // Once the progress variable is defined, initialize the mixture composition according to the flamelet library
+    Info << "Updating composition" << endl;
+    flamelets->updateComposition
+    (
+        Y,
+        Youtput,
+        Z,
+        segZ2,
+        normalizedC,
+        segC2,
+        Chi,
+        tuCut,
+        p
+    );
+
 #   include "updateComposition.H"
     thermo.correct();
 
@@ -350,4 +361,3 @@
     reduce(maxrhou, maxOp<scalar>());
     reduce(minhu, minOp<scalar>());
     reduce(minrhou, minOp<scalar>());
-

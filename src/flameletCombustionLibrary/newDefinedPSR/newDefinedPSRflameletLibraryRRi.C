@@ -83,7 +83,7 @@ void Foam::newDefinedPSRflameletLibrary::RRi
                 egrStar()[celli], 
                 C[celli]
             },
-            VirtualSpecies_
+            virtualSpecies_
         );
 
         // Virtual species reaction rates

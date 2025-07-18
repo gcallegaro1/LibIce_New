@@ -48,17 +48,6 @@ namespace Foam
     const word newDefinedPSRflameletLibrary::CFIgnDelayName_ = "ITau";
     const word newDefinedPSRflameletLibrary::pvTimeName_ = "pvTime";
 
-    const wordList newDefinedPSRflameletLibrary::VirtualSpecies_ = wordList
-    {
-        "virtualSpecies" + Foam::name(virtualIndexing::fuel),  // fuel
-        "virtualSpecies" + Foam::name(virtualIndexing::CO2),   // CO2
-        "virtualSpecies" + Foam::name(virtualIndexing::H2O),   // H2O
-        "virtualSpecies" + Foam::name(virtualIndexing::O2),    // O2
-        "virtualSpecies" + Foam::name(virtualIndexing::N2),    // N2
-        "virtualSpecies" + Foam::name(virtualIndexing::CO),    // CO
-        "virtualSpecies" + Foam::name(virtualIndexing::H2)     // H2
-    };
-
     const wordList newDefinedPSRflameletLibrary::variables_ = wordList
     {
         "p", "t", "eqvr", "egr", "c"
@@ -83,6 +72,17 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
     outputSpecies_(tableProperties().lookup<wordList>("outputSpecies")),
     outputSpeciesW_(tableProperties().lookup<scalarList>("outputSpeciesW")),
 
+    virtualSpeciesNames_(tableProperties().lookup<wordList>("virtualSpecies")),
+    virtualSpeciesW_(tableProperties().lookup<scalarList>("virtualSpeciesW")),
+
+    fuelSpecies_(tableProperties().lookup<wordList>("fuel")),
+    fuelComposition_(tableProperties().lookup<scalarList>("fuelY")),
+
+    fuelIndexes_(fuelSpecies_.size(), -1),
+    speciesToY_(virtualSpeciesNames_.size(), -1), // Initialize with -1, will be updated later
+    fuelVirtualIndex_(-1),
+    updatedSpeciesAddressing_(false),
+
     equivMaxForLibrary_(dict_.lookup<scalar>("equivMaxForLibrary")),
     equivMinForLibrary_(dict_.lookup<scalar>("equivMinForLibrary")),
     
@@ -96,6 +96,12 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
         outputSpeciesNames_.append("outputSpecies" + outputSpecies_[i]);
     }
 
+    // Virtual species (VirtualSpecies0, VirtualSpecies1, ...)
+    forAll(virtualSpeciesNames_, i)
+    {
+        virtualSpecies_.append("virtualSpecies" + Foam::name(i));
+    }
+
     // Backward compatibility: If inputVariables is not found, overwrite it with the variables_ static member
     if (!tableProperties().found("inputVariables"))
     {
@@ -104,7 +110,7 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
     // Backward compatibility: If output fields is not found, overwrite it with what is expected
     if (!tableProperties().found("fields"))
     {
-        wordList fields = VirtualSpecies_;
+        wordList fields = virtualSpecies_;
         fields.append(outputSpeciesNames_);
         fields.append(c0Name_);
         fields.append(cMaxName_);
@@ -145,7 +151,7 @@ Foam::newDefinedPSRflameletLibrary::newDefinedPSRflameletLibrary
     }
 
     // Check consistency of output fields
-    wordList fields = VirtualSpecies_;
+    wordList fields = virtualSpecies_;
     fields.append(outputSpeciesNames_);
     fields.append(c0Name_);
     fields.append(cMaxName_);
@@ -182,9 +188,10 @@ void Foam::newDefinedPSRflameletLibrary::updateComposition
 ) const
 {
     // Update alpha, phi, egrStar, and Zst from Z and Egr
+    createSpeciesToYAddressing(Y);
     updateZst(Z);
 
-    wordList fields = VirtualSpecies_;
+    wordList fields = virtualSpecies_;
     fields.append(outputSpeciesNames_);
 
     // Update cell values
@@ -204,18 +211,22 @@ void Foam::newDefinedPSRflameletLibrary::updateComposition
         );
 
         // Virtual species
-        Y[fuelIndexes_[0]][celli] = interpData[virtualIndexing::fuel];
-        Y[o2Index_][celli] = interpData[virtualIndexing::O2];
-        Y[n2Index_][celli] = interpData[virtualIndexing::N2];
-        Y[co2Index_][celli] = interpData[virtualIndexing::CO2];
-        Y[h2oIndex_][celli] = interpData[virtualIndexing::H2O];
-        Y[h2Index_][celli] = interpData[virtualIndexing::H2];
-        Y[coIndex_][celli] = interpData[virtualIndexing::CO];
+        forAll(speciesToY_, i)
+        {
+            if (virtualSpeciesNames_[i] == "fuel") continue; // Skip fuel species, they are handled separately
+            Y[speciesToY_[i]][celli] = interpData[i];
+        }
+
+        // Fuel species
+        forAll(fuelIndexes_, i)
+        {
+            Y[fuelIndexes_[i]][celli] = interpData[fuelVirtualIndex_] * fuelComposition_[i];
+        }
 
         // Output species
         forAll(Youtput, i)
         {
-            Youtput[i][celli] = interpData[VirtualSpecies_.size() + i];
+            Youtput[i][celli] = interpData[virtualSpecies_.size() + i];
         }
     }
 
@@ -238,18 +249,22 @@ void Foam::newDefinedPSRflameletLibrary::updateComposition
             );
 
             // Virtual species
-            Y[fuelIndexes_[0]].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::fuel];
-            Y[o2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::O2];
-            Y[n2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::N2];
-            Y[co2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::CO2];
-            Y[h2oIndex_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::H2O];
-            Y[h2Index_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::H2];
-            Y[coIndex_].boundaryFieldRef()[patchi][facei] = interpData[virtualIndexing::CO];
+            forAll(speciesToY_, i)
+            {
+                if (virtualSpeciesNames_[i] == "fuel") continue; // Skip fuel species, they are handled separately
+                Y[speciesToY_[i]].boundaryFieldRef()[patchi][facei] = interpData[i];
+            }
+
+            // Fuel species
+            forAll(fuelIndexes_, i)
+            {
+                Y[fuelIndexes_[i]].boundaryFieldRef()[patchi][facei] = interpData[fuelVirtualIndex_] * fuelComposition_[i];
+            }
     
             // Output species
             forAll(Youtput, i)
             {
-                Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[VirtualSpecies_.size() + i];
+                Youtput[i].boundaryFieldRef()[patchi][facei] = interpData[virtualSpecies_.size() + i];
             }
         }
     }
@@ -708,4 +723,74 @@ volScalarField Foam::newDefinedPSRflameletLibrary::dlyFunc
 
     delayI.ref().correctBoundaryConditions();
     return delayI.ref();
+}
+
+void Foam::newDefinedPSRflameletLibrary::createSpeciesToYAddressing
+(
+    const PtrList<volScalarField>& Y
+) const
+{
+    if(updatedSpeciesAddressing_)
+    {
+        return; // Already done
+    }
+
+    Info << "Creating species to Y addressing" << endl;
+    // Create the species to Y addressing
+    forAll(virtualSpeciesNames_, ns)
+    {
+        forAll(Y, i)
+        {
+            // Info << "Checking species " << virtualSpeciesNames_[ns] << " against field " << Y[i].name() << endl;
+            if(virtualSpeciesNames_[ns] == Y[i].name())
+            {
+                Info << "Found species " << virtualSpeciesNames_[ns] << " at index " << i << endl;
+                speciesToY_[ns] = i;
+                break; // Found the species, no need to continue
+            }
+        }
+
+        if (virtualSpeciesNames_[ns] == "fuel")
+        {
+            // Special case for fuel, handled separately
+            fuelVirtualIndex_ = ns; // Store the index of the fuel virtual species
+            continue;
+        }
+
+        if(speciesToY_[ns] < 0)
+        {
+            FatalErrorIn(typeName + "::createSpeciesToYAddressing")
+                << "Species " << virtualSpeciesNames_[ns] << " not found in the species list." << abort(FatalError);
+        }
+    }
+
+    // Set the fuel indexes
+    forAll(fuelSpecies_, j)
+    {
+        fuelIndexes_[j] = -1; // Initialize to -1
+        forAll(Y, i)
+        {
+            if(fuelSpecies_[j] == Y[i].name())
+            {
+                Info << "Found fuel species " << fuelSpecies_[j] << " at index " << i << endl;
+                fuelIndexes_[j] = i; // Set the index of the fuel species
+                break; // Found the species, no need to continue
+            }
+        }
+
+        if(fuelIndexes_[j] < 0)
+        {
+            FatalErrorIn(typeName + "::createSpeciesToYAddressing")
+                << "Fuel species " << fuelSpecies_[j] << " not found in the species list." << abort(FatalError);
+        }
+    }
+
+    Info << "Virtual species: " << virtualSpeciesNames_ << endl
+         << "Species to Y addressing: " << speciesToY_ << endl
+         << "Fuel species: " << fuelSpecies_ << endl
+         << "Fuel virtual index: " << fuelVirtualIndex_ << endl
+         << "Fuel indexes: " << fuelIndexes_ << endl;
+    
+    // Done
+    updatedSpeciesAddressing_ = true;
 }
