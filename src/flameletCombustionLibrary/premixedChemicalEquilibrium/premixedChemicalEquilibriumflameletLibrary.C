@@ -172,7 +172,7 @@ void Foam::premixedChemicalEquilibriumflameletLibrary::updateComposition
 
     // Lookup Tu
     bool foundTb_ = false;
-    autoPtr<const volScalarField> Tb_{nullptr};
+    const volScalarField* Tb_{nullptr};
     if (Z.mesh().foundObject<volScalarField>("Tb"))
     {
         foundTb_ = true;
@@ -199,7 +199,7 @@ void Foam::premixedChemicalEquilibriumflameletLibrary::updateComposition
             scalarList
             {
                 p[celli], 
-                !accessEq?Tu[celli]:Tb_()[celli],  // In this order because Tb_ might refer to nullptr if foundTb_ is false
+                !accessEq?Tu[celli]:(*Tb_)[celli],  // In this order because Tb_ might refer to nullptr if foundTb_ is false
                 phi()[celli], 
                 egrStar()[celli], 
                 C[celli]
@@ -239,7 +239,7 @@ void Foam::premixedChemicalEquilibriumflameletLibrary::updateComposition
                 scalarList
                 {
                     p.boundaryField()[patchi][facei], 
-                    !accessEq?Tu.boundaryField()[patchi][facei]:Tb_().boundaryField()[patchi][facei],  // In this order because Tb_ might refer to nullptr if foundTb_ is false
+                    !accessEq?Tu.boundaryField()[patchi][facei]:(*Tb_).boundaryField()[patchi][facei],  // In this order because Tb_ might refer to nullptr if foundTb_ is false
                     phi().boundaryField()[patchi][facei], 
                     egrStar().boundaryField()[patchi][facei], 
                     C.boundaryField()[patchi][facei]
