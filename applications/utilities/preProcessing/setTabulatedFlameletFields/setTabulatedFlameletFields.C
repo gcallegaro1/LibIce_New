@@ -214,7 +214,18 @@ int main(int argc, char *argv[])
     #include "createRegrVarField.H"
     // - - - - - -
 
+    // If fullCycleInit is used, prevent re-initialization of EGR and Eqvr
+    if (fullCycleInit && (args.options().found("egr") || args.options().found("phi")))
     {
+        FatalErrorIn("main")
+            << "Cannot use fullCycleInit with egr or phi options. "
+            << "Please remove these options or do not use fullCycleInit."
+            << abort(FatalError);
+    }
+
+    if (args.options().found("egr") || args.options().found("phi"))
+    {
+        Info << "Setting EGR and Eqvr from command line options" << endl;
         if(args.options().found("egr"))
         {
             scalar egr = readScalar(IStringStream(args.options()["egr"])());
@@ -226,6 +237,10 @@ int main(int argc, char *argv[])
                 EGR.boundaryFieldRef()[patchi] = egr;
             }
         }
+        else
+        {
+            Info << "Using EGR field - Min: " << min(EGR).value() << ", Max: " << max(EGR).value() << endl;
+        }
 
         if(args.options().found("phi"))
         {
@@ -236,6 +251,10 @@ int main(int argc, char *argv[])
             {
                 Eqvr.boundaryFieldRef()[patchi] = phi;
             }
+        }
+        else
+        {
+            Info << "Using Eqvr field - Min: " << min(Eqvr).value() << ", Max: " << max(Eqvr).value() << endl;
         }
 
         // Compute Z
