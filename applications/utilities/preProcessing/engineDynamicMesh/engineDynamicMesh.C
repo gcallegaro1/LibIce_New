@@ -1,3 +1,4 @@
+
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
@@ -84,18 +85,20 @@ const char* Foam::NamedEnum<
 enum dynamicMeshApproach
 {
     FvMOTION,
-    LAYERING
+    LAYERING,
+    SIMPLEPISTON
 };
 
-static const NamedEnum<dynamicMeshApproach, 2> dynamicMeshApproachName;
+static const NamedEnum<dynamicMeshApproach, 3> dynamicMeshApproachName;
 
 template<>
 const char* Foam::NamedEnum<
-    dynamicMeshApproach, 2
+    dynamicMeshApproach, 3
     >::names[] =
 {
     "fvMotionEngineMesh",
-    "pistonLayer"
+    "pistonLayer",
+    "simplePiston"
 };
 
 
@@ -110,15 +113,15 @@ int main(int argc, char *argv[])
         "to simulate full cycles of reciprocating engines with "
         "crank-connectingRod mechanisms (4-stroke and 2-stroke)."
     );
-    
+
     #include "commandLineOptions.H"
-    
+
     #include "setRootCase.H"
-    #include "readEngineControlDict.H" 
+    #include "readEngineControlDict.H"
     #include "defineCommandLineOptions.H"
-    
+
     // * * Define main variables  * * //
-    
+
     word meshDurationFileName = "meshDurationEndTime.txt";
     word meshSubRegionsFileName = "meshSubRegions.txt";
 
@@ -129,28 +132,28 @@ int main(int argc, char *argv[])
     bool        noOverPhase(false);
 
     enginePhase currentPhase;
-    
+
     scalar  EVO = 0;
     scalar  EVC = 0;
     scalar  IVO = 0;
     scalar  IVC = 0;
-    
+
     scalar minCALimitCurrPhase = -1.0;
     scalar maxCALimitCurrPhase = -1.0;
-    
+
     //-- Injection process
-    
+
     bool    injPhase(false);
-    
+
     scalar  SOI = 0;
     scalar  EOI = 0;
-    
+
     string currPhaseNameWithInjection;
-    
+
     dynamicMeshApproach currDynamicMesh;
-    
+
     // * * * * //
-    
+
     if(calcValvesOpenClose)
     {
         //- Calculate EVO,EVC,IVO,IVC from valvesLifts profiles
@@ -163,54 +166,54 @@ int main(int argc, char *argv[])
         IVO = readScalar(engineControlDict.lookup("IVO"));
         IVC = readScalar(engineControlDict.lookup("IVC"));
     }
-    
+
     //- Write EVO,EVC,IVO,IVC on fullCycleInfo file
     #include "updateDictsWithCalcValvesOpenClose.H"
-    
-    
+
+
     //- Rescale engine phases whithin "engineCycles.cycleDuration()" interval
     #include "rescaleEnginePhases.H"
-    
-    
+
+
     //-- Injection process
-    
+
     if(gasInjection)
     {
         if(calcInjectionStartEnd)
         {
             //- Calculate SOI and EOI from injection profile
-            #include "calcInjectionStartEnd.H"                
+            #include "calcInjectionStartEnd.H"
         }
         else
         {
             SOI = readScalar(engineControlDict.lookup("SOI"));
             EOI = readScalar(engineControlDict.lookup("EOI"));
         }
-        
+
         //- Write SOI and EOI on fullCycleInfo file
         #include "updateDictsWithCalcInjectionStartEnd.H"
-        
+
         //- Rescale SOI and EOI whithin "engineCycles.cycleDuration()" interval
         #include "rescaleInjectionStartEnd.H"
     }
-    
+
     // * * * * * Create the engine dynamic mesh * * * * * * //
-    
+
     string cmd;
-    
+
     word globalMeshPrefix = engineCycles.meshPrefixPath();
-    #include "checkIfGlobalMeshFolderExists.H"  
-    
+    #include "checkIfGlobalMeshFolderExists.H"
+
     scalar iTime = engineCycles.startTime();
     scalar iCase = 0;
     scalar endTimeForMeshGen = engineCycles.endTime();
     word caseName;
     string caseConstantFolder;
     string caseSystemFolder;
-    
+
     scalarList iTimeList;
     label iTimeListLabel = 0;
-    
+
     if(meshTest)
     {
         if (args.optionReadIfPresent("crankAngleList", iTimeList))
@@ -221,22 +224,22 @@ int main(int argc, char *argv[])
                 << "Empty crankAngleList values! --> Please specify at least 1 value inside the list." << nl << nl
                 << exit(FatalError);
             }
-            
+
             forAll(iTimeList, valI)
             {
                 //- Read each crank angle the user desires to test, and round to 1st decimal place
                 iTimeList[valI] = roundScalar(iTimeList[valI],1,debug);
             }
-            
+
             //- Set iTime with 1st value inside the iTimeList
             iTime = iTimeList[iTimeListLabel];
-            
+
             //- Set endTimeForMeshGen with last value inside the iTimeList
             //  with a slight increase to get it
             scalar tol = 0.001;
             label lastITimeListItem = iTimeList.size() - 1;
             endTimeForMeshGen = iTimeList[lastITimeListItem] + tol;
-        }   
+        }
         else
         {
             FatalErrorIn(args.executable())
@@ -249,16 +252,16 @@ int main(int argc, char *argv[])
     while (iTime < endTimeForMeshGen)
     {
         word angle = Foam::name(iTime);
-        
+
         //- Read all parameters that can change from different times
-        #include "readEngineControlDictTimeI.H" 
-        
+        #include "readEngineControlDictTimeI.H"
+
         //- Define variables varying over different times
         #include "defineVarForTimeI.H"
-        
-        //- Identify engine phase for the current crank angle            
+
+        //- Identify engine phase for the current crank angle
         #include "identifyEnginePhase.H"
-        
+
         //- Store angle time and update angle according to case name definition
         //  (zeros in front of the value)
         word angleTime = angle;
@@ -266,24 +269,24 @@ int main(int argc, char *argv[])
 
 
         //----------------------------------------------------------------------------
-        // * * Check if the mesh of the ports needs to be created                
+        // * * Check if the mesh of the ports needs to be created
         word lastPortsMeshName = "portsMesh";
         if(meshTest)
         {
             lastPortsMeshName = "meshTest"+lastPortsMeshName;
-        } 
+        }
         lastPortsMeshName = globalMeshPrefix+"/"+lastPortsMeshName;
-        
+
         if(ports)
         {
             #include "checkCreatePortsMesh.H"
         }
-        
-        
+
+
         //----------------------------------------------------------------------------
         // * * Create dymanic mesh case and engine STL at current crank-angle
-                       
-        //- Define case name             
+
+        //- Define case name
         caseName = "case"+angle;
         if(meshTest)
         {
@@ -291,22 +294,22 @@ int main(int argc, char *argv[])
         }
         caseName = globalMeshPrefix+"/"+caseName;
         caseConstantFolder = caseName+"/constant";
-        caseSystemFolder = caseName+"/system";                
-        
+        caseSystemFolder = caseName+"/system";
+
         //- Do operations if "caseName" folder already exists
         #include "handleAlreadyExistingCase.H"
 
         Info<< "--------------------------------" << endl;
         Info<< tab << "Creating case " << caseName << endl;
-        
+
         //- Define phase and STL names
         //#include "definePhaseSTLNames.H" //<------- DEPRECATED entry - TO BE REMOVED!!
-        
+
         //- Define phase name
         string currPhaseName = word(enginePhaseName[currentPhase]);
         Info<< "--------------------------------" << endl;
         Info<< tab << "Current phase name: " << currPhaseName << endl;
-        
+
         //- Copy files and dicts necessary for the desired mesh generation
         switch(currDynamicMesh)
         {
@@ -320,6 +323,11 @@ int main(int argc, char *argv[])
                     //TO BE IMPLEMENTED
                     break;
                 }
+            case SIMPLEPISTON:
+                {
+                    #include "copyFilesAndDictsSimplePistonEngineMesh.H"
+                    break;
+                }
             default:
                 FatalErrorIn("engineDynamicMesh.C") << endl
                     << "Not available dynamicMesh approach!" << endl
@@ -328,22 +336,22 @@ int main(int argc, char *argv[])
                     << "    'pistonLayer' --> layer addition/removal" << endl
                     << exit(FatalError);
         }
-        
+
         //- Create the engine STL
         #include "createSTL.H"
 
 
         //----------------------------------------------------------------------------
-        // * * Check if the mesh of the closed manifolds (static meshes) need to be created                                
-        #include "checkCreateClosedManifoldsMesh.H"                                
+        // * * Check if the mesh of the closed manifolds (static meshes) need to be created
+        #include "checkCreateClosedManifoldsMesh.H"
 
         //----------------------------------------------------------------------------
-        // * * Create engine dynamic mesh               
+        // * * Create engine dynamic mesh
         #include "createMesh.H"
 
         //----------------------------------------------------------------------------
         // * * Test engine dynamic mesh motion (if needed)
-                
+
         if(testMeshMotion)
         {
             switch(currDynamicMesh)
@@ -358,6 +366,11 @@ int main(int argc, char *argv[])
                         //TO BE IMPLEMENTED
                         break;
                     }
+                case SIMPLEPISTON:
+                    {
+                        #include "testSimplePistonEngineMesh.H"
+                        break;
+                    }
                 default:
                     FatalErrorIn("engineDynamicMesh.C") << endl
                         << "Not available dynamicMesh approach!" << endl
@@ -369,7 +382,7 @@ int main(int argc, char *argv[])
         }
 
         if(validMeshDuration)
-        {                
+        {
             //- Create the baffles for ports coupling after mesh deformation
             if(!createBafflesBeforeMeshMotion && createBafflesTest)
             {
@@ -385,23 +398,23 @@ int main(int argc, char *argv[])
             else
             {
                 FatalErrorIn("engineDynamicMesh.C")
-                            << "Invalid mesh duration with disabled possibility to try to generate a mesh back-in-time (flag 'goBackInTimeIfInvalidMesh')." << nl 
+                            << "Invalid mesh duration with disabled possibility to try to generate a mesh back-in-time (flag 'goBackInTimeIfInvalidMesh')." << nl
                             << "    --> Suggested to IMPROVE MESH DICTIONARIES and RE-CREATE the MESH at Crank Angle = " << iTime << " [CAD]" << nl << nl
-                            << exit(FatalError);  
+                            << exit(FatalError);
             }
         }
-        
-        
+
+
         // OLD CODE ----> Choose what to keep!!!
 
         iCase = iCase+1;
         Info << "iTime = " << iTime << endl;
         Info << "iCase = " << iCase << endl;
-        
+
         if(meshTest)
         {
             iTimeListLabel++;
-            
+
             if(iTimeListLabel < iTimeList.size())
             {
                 //- Set iTime with next value inside the iTimeList
@@ -424,7 +437,7 @@ int main(int argc, char *argv[])
     {
         Info << "Mesh generation successfully executed in ";
     }
-    
+
     Info << engineCycles.elapsedCpuTime() << " s"
          << ", clock time = " << engineCycles.elapsedClockTime()
          << " s" << nl << endl;

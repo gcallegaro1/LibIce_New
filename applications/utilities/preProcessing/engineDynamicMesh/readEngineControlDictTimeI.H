@@ -22,6 +22,10 @@ else if(userDefDynamicMeshApproach == "pistonLayer")
 {
     currDynamicMesh = LAYERING;
 }
+else if(userDefDynamicMeshApproach == "simplePiston")
+{
+    currDynamicMesh = SIMPLEPISTON;
+}
 else
 {
     FatalErrorIn("engineDynamicMesh.C/readEngineControlDictTimeI.H") << endl
@@ -45,7 +49,7 @@ bool userImposedCurTimeForDynamicMeshGen = false;
 
 {
     scalar tol = 0.001;
-    
+
     if
     (
         (iTime < (OLDUserEndTimeForDynamicMesh+tol))
@@ -66,13 +70,13 @@ scalar userEndTimeForDynamicMesh = engineCycles.readUserImposedNextTimeForMeshGe
                                         "case",
                                         debug
                                     );
-                                    
+
 if(userEndTimeForDynamicMesh > 0)
 {
     Info<< tab << "---> Read next user-imposed time for 'case' mesh generation = " << userEndTimeForDynamicMesh << " [CAD]" << endl;
-    
+
     scalar tol = 0.001;
-    
+
     if((userEndTimeForDynamicMesh-tol) > OLDUserEndTimeForDynamicMesh)
     {
         OLDUserEndTimeForDynamicMesh = userEndTimeForDynamicMesh;
@@ -89,14 +93,14 @@ scalar userEndTimeForClosedExhaustMesh = engineCycles.readUserImposedNextTimeFor
                                         "closedExhaust",
                                         debug
                                     );
-                                    
+
 if(userEndTimeForClosedExhaustMesh > 0)
 {
     Info<< tab << "---> Read next user-imposed time for 'closedExhaust' mesh generation = " << userEndTimeForClosedExhaustMesh << " [CAD]" << endl;
 }
 
 
-//---> Intake closed manifold                              
+//---> Intake closed manifold
 scalar userEndTimeForClosedIntakeMesh = engineCycles.readUserImposedNextTimeForMeshGen
                                     (
                                         timeForMeshGenSubDictFileName,
@@ -105,7 +109,7 @@ scalar userEndTimeForClosedIntakeMesh = engineCycles.readUserImposedNextTimeForM
                                         "closedIntake",
                                         debug
                                     );
-                                    
+
 if(userEndTimeForClosedIntakeMesh > 0)
 {
     Info<< tab << "---> Read next user-imposed time for 'closedIntake' mesh generation = " << userEndTimeForClosedIntakeMesh << " [CAD]" << endl;
@@ -136,24 +140,24 @@ if
 
 
     //- Read the user-defined "default" diffusion type
-    readUserMeshDiff = engineControlDict.lookup<word>("meshDiffApproach"); 
-    
+    readUserMeshDiff = engineControlDict.lookup<word>("meshDiffApproach");
+
     Info<< tab << "---> Read the following methodology for testing mesh diffusion: '" << readUserMeshDiff << "'" << endl;
-    
+
     //--- Handle not defined dictionaries for each engine phase
     DynamicList<word> missingMeshDiffDicts(0);
-    
+
     for(label phaseI = INTAKE; phaseI <= COMPRESSION; phaseI++)
     {
-        //- Define the dictionary name for the engine phaseI 
+        //- Define the dictionary name for the engine phaseI
         enginePhase enginePhaseI = static_cast<enginePhase>(phaseI);
         word enginePhaseNameI = word(enginePhaseName[enginePhaseI]);
-                
+
         string dynamicMeshDictNameI = "dynamicMeshDict_" + readUserMeshDiff + "_" + enginePhaseNameI;
         string dynamicMeshDictFileI = dynamicMeshDictsPath+"/"+dynamicMeshDictNameI;
-        
+
         //- Check if the file dictionary exists
-        bool dynamicMeshDictExists(false);         
+        bool dynamicMeshDictExists(false);
         dynamicMeshDictExists = fileExist(dynamicMeshDictFileI, verbose);
 
         if(!dynamicMeshDictExists)
@@ -161,51 +165,51 @@ if
             missingMeshDiffDicts.append(dynamicMeshDictNameI);
         }
     }
-    
+
     if(missingMeshDiffDicts.size() > 0)
     {
         FatalErrorIn("engineDynamicMesh/readEngineControlDictTimeI.H") << endl
-            << "For the user-specified 'meshDiffApproach' called '" 
+            << "For the user-specified 'meshDiffApproach' called '"
             << readUserMeshDiff << "' the following dictionaries '"
             << missingMeshDiffDicts << "' are not available inside folder '"
             << dynamicMeshDictsPath << "'." << endl
             << "Please provide each missing dictionary!" << endl
             << exit(FatalError);
     }
-    
-    
-    //- Read the additional user-defined diffusion types and when they need to be tested 
+
+
+    //- Read the additional user-defined diffusion types and when they need to be tested
     List< Tuple2< word,scalar > > userDefMeshDiffs(engineControlDict.lookup< List< Tuple2< word,scalar > > >("additionalMeshDiffApproaches"));
-    
+
     forAll(userDefMeshDiffs, valI)
     {
-        word meshDiffNameI = userDefMeshDiffs[valI].first();        
-        scalar limitI = userDefMeshDiffs[valI].second(); 
-        
+        word meshDiffNameI = userDefMeshDiffs[valI].first();
+        scalar limitI = userDefMeshDiffs[valI].second();
+
         limitI = engineCycles.roundScalar(limitI,1,debug);
-        
-        
+
+
         //--- Store dictionary names and mesh duration limits
         //    for each additional user-defined diffusion type
         readUserAddMeshDiffNames.append(meshDiffNameI);
         readUserAddMeshDiffLimits.append(limitI);
-        
-        
-        
+
+
+
         //--- Handle not defined dictionaries for each engine phase
         DynamicList<word> missingMeshDiffDicts(0);
-        
+
         for(label phaseI = INTAKE; phaseI <= COMPRESSION; phaseI++)
         {
-            //- Define the dictionary name for the engine phaseI 
+            //- Define the dictionary name for the engine phaseI
             enginePhase enginePhaseI = static_cast<enginePhase>(phaseI);
             word enginePhaseNameI = word(enginePhaseName[enginePhaseI]);
-            
+
             string dynamicMeshDictNameI = "dynamicMeshDict_" + meshDiffNameI + "_" + enginePhaseNameI;
             string dynamicMeshDictFileI = dynamicMeshDictsPath+"/"+dynamicMeshDictNameI;
-            
+
             //- Check if the file dictionary exists
-            bool dynamicMeshDictExists(false);         
+            bool dynamicMeshDictExists(false);
             dynamicMeshDictExists = fileExist(dynamicMeshDictFileI, verbose);
 
             if(!dynamicMeshDictExists)
@@ -213,11 +217,11 @@ if
                 missingMeshDiffDicts.append(dynamicMeshDictNameI);
             }
         }
-        
+
         if(missingMeshDiffDicts.size() > 0)
         {
             FatalErrorIn("engineDynamicMesh/readEngineControlDictTimeI.H") << endl
-                << "For the user-specified 'additionalMeshDiffApproaches' called '" 
+                << "For the user-specified 'additionalMeshDiffApproaches' called '"
                 << meshDiffNameI << "' the following dictionaries '"
                 << missingMeshDiffDicts << "' are not available inside folder '"
                 << dynamicMeshDictsPath << "'." << endl
@@ -225,15 +229,15 @@ if
                 << exit(FatalError);
         }
     }
-    
-    
+
+
     if(readUserAddMeshDiffNames.size() > 0)
     {
         Info<< tab << "---> Read the following additional methodologies for testing mesh diffusion:" << endl;
-        
+
         forAll(readUserAddMeshDiffNames, diffI)
         {
-            Info << tab << tab << " '" << readUserAddMeshDiffNames[diffI] 
+            Info << tab << tab << " '" << readUserAddMeshDiffNames[diffI]
                  << "', which will be tested if mesh duration is < "
                  << readUserAddMeshDiffLimits[diffI] << " [CAD]" << endl;
         }
@@ -253,20 +257,20 @@ DynamicList<word> additionalMeshSubRegions(0);
 if(engineCycles.engineDict().found("userOutputCellSetsNamesTopMap"))
 {
     List<word> readAddMeshSubRegList(engineCycles.engineDict().lookup< List<word> >("userOutputCellSetsNamesTopMap"));
-    
+
     if(readAddMeshSubRegList.size() > 0)
     {
         forAll(readAddMeshSubRegList, wordI)
         {
             additionalMeshSubRegions.append(readAddMeshSubRegList[wordI]);
         }
-        
+
         Info<< tab << "---> Read the following additional cellSets that need to be mapped in dynamic meshes: '";
-        
+
         forAll(additionalMeshSubRegions, subRegI)
         {
             Info << additionalMeshSubRegions[subRegI];
-            
+
             if(subRegI < (additionalMeshSubRegions.size()-1))
             {
                 Info << " ";

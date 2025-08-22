@@ -11,6 +11,9 @@ switch(currDynamicMesh)
     case LAYERING:
         //TO BE IMPLEMENTED
         break;
+    case SIMPLEPISTON:
+        #include "createMeshSimplePistonEngineMesh.H"
+        break;
     default:
         FatalErrorIn("engineDynamicMesh.C") << endl
             << "Not available dynamicMesh approach!" << endl
@@ -29,7 +32,7 @@ if(ports)
 //- Create the test mesh of wedge type
 if(wedgeMesh)
 {
-    #include "createWedgeMesh.H"              
+    #include "createWedgeMesh.H"
 }
 
 Info<< nl << tab << "Completed engine dynamic mesh generation for '" << dynamicMeshApproachName[currDynamicMesh] << "'" << endl;
@@ -51,7 +54,7 @@ if(changeDictCreatePatchTest)
 //- Run topoSet
 if(topoSetTest)
 {
-    #include "runTopoSet.H"              
+    #include "runTopoSet.H"
 }
 
 //- Create the baffles for ports coupling
