@@ -1,11 +1,3 @@
-
-
-
-
-
-
-
-
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
@@ -310,7 +302,8 @@ Foam::InjectionModel<CloudType>::InjectionModel(CloudType& owner)
     parcelBasis_(pbNumber),
     nParticleFixed_(0.0),
     time0_(0.0),
-    timeStep0_(this->template getModelProperty<scalar>("timeStep0"))
+    timeStep0_(this->template getModelProperty<scalar>("timeStep0")),
+    forceTimeStep0_(false)
 {}
 
 
@@ -338,7 +331,8 @@ Foam::InjectionModel<CloudType>::InjectionModel
     parcelBasis_(pbNumber),
     nParticleFixed_(0.0),
     time0_(owner.db().time().value()),
-    timeStep0_(this->template getModelProperty<scalar>("timeStep0"))
+    timeStep0_(this->template getModelProperty<scalar>("timeStep0")),
+    forceTimeStep0_(dict.lookupOrDefault("forceTimeStep0",false))
 {
     // Provide some info
     // - also serves to initialise mesh dimensions - needed for parallel runs
@@ -385,6 +379,13 @@ Foam::InjectionModel<CloudType>::InjectionModel
             << "parcelBasisType must be either 'number', 'mass' or 'fixed'"
             << nl << exit(FatalError);
     }
+    
+    
+    if(forceTimeStep0_)
+    {
+        Info << "setting timeStep0 parameter to " << time0_ << endl;
+        timeStep0_ = time0_;    
+    }
 }
 
 
@@ -406,7 +407,8 @@ Foam::InjectionModel<CloudType>::InjectionModel
     parcelBasis_(im.parcelBasis_),
     nParticleFixed_(im.nParticleFixed_),
     time0_(im.time0_),
-    timeStep0_(im.timeStep0_)
+    timeStep0_(im.timeStep0_),
+    forceTimeStep0_(im.forceTimeStep0_)
 {}
 
 

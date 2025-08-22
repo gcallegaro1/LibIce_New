@@ -135,6 +135,10 @@ protected:
 
             //- Time at start of injection time step [s]
             scalar timeStep0_;
+            
+            //- Force time at start of injection time step
+            Switch forceTimeStep0_;
+            
 
 
     // Protected Member Functions
