@@ -35,8 +35,8 @@ namespace Foam
 //static const scalar perturbFactor = 1e-6;
 //static const scalar perturbFactor = 1e-3;
 //static const scalar perturbFactor = 1e-3;
-static const scalar perturbFactor = 1e-1;
-
+//static const scalar perturbFactor = 1e-1;
+static const scalar perturbFactor = 1;
 
 // Special version of findCell that generates a cell guaranteed to be
 // compatible with tracking.
