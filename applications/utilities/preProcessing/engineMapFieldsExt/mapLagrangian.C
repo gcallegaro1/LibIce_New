@@ -251,7 +251,64 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
             if (unmappedSource.size())
             {
                 sourceParticleI = 0;
+            
 
+                forAllIter(Cloud<passiveParticle>, sourceParcels, iter)
+                {
+                    if (unmappedSource.found(sourceParticleI))
+                    {
+
+                        label targetCell =
+                            findCell(targetParcels, iter().position(), meshSearcher);
+
+                        if (targetCell >= 0)
+                        {
+                            unmappedSource.erase(sourceParticleI);
+                            addParticles.append(sourceParticleI);
+                            targetParcels.addParticle
+                            (
+                                new passiveParticle
+                                (
+                                    meshTarget,
+                                    iter().position(),
+                                    targetCell
+                                )
+                            );
+                            sourceParcels.remove(&iter());
+                        }
+                        else
+                        {
+                            //Info << "checking position " << iter().position() << endl;
+                            label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
+
+                            if (targetCell >= 0)
+                            {
+                                unmappedSource.erase(sourceParticleI);
+                                addParticles.append(sourceParticleI);
+                                targetParcels.addParticle
+                                (
+                                    new passiveParticle
+                                    (
+                                        meshTarget,
+                                        iter().position(),
+                                        targetCell
+                                    )
+                                );
+                                sourceParcels.remove(&iter());
+                                //Info << "FOUND position " << iter().position() << endl;
+
+                            }
+                            //Info << "NOT FOUND position " << iter().position() << endl;
+
+                        }
+                    }
+                    sourceParticleI++;
+                }
+            
+                /*
+
+                // tommaso to be done
+                
                 forAllIter(Cloud<passiveParticle>, sourceParcels, iter)
                 {
 
@@ -330,8 +387,15 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                             
                         }
                     }
+                    
                     sourceParticleI++;
                 }
+
+                // tommaso to be done
+                
+                */
+                    
+
             }
             addParticles.shrink();
 
