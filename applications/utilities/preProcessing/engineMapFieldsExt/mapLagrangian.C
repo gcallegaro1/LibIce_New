@@ -290,8 +290,8 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                         else
                         {
                             //Info << "checking position " << iter().position() << ", targetCell = " << targetCell << endl;
-                            //label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
-                            label targetCell = meshSearcher.findCell(iter().position());
+                            label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
+                            //label targetCell = meshSearcher.findCell(iter().position());
                             
                             bool inCell = meshTarget.pointInCell(posOrg, targetCell);
                             
