@@ -36,7 +36,8 @@ namespace Foam
 //static const scalar perturbFactor = 1e-3;
 //static const scalar perturbFactor = 1e-3;
 //static const scalar perturbFactor = 1e-1;
-static const scalar perturbFactor = 5e-1;
+static const scalar perturbFactor = 1;
+//static const scalar perturbFactor = 5e-1;
 
 // Special version of findCell that generates a cell guaranteed to be
 // compatible with tracking.
@@ -245,38 +246,64 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
             // Do closer inspection for unmapped particles
             // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+            Info << "unmapped size = " << unmappedSource.size() << endl;
+
             if (unmappedSource.size())
             {
                 sourceParticleI = 0;
 
                 forAllIter(Cloud<passiveParticle>, sourceParcels, iter)
                 {
+
+                    //Info << "SourceParticleI = " << sourceParticleI << endl;
                     if (unmappedSource.found(sourceParticleI))
                     {
-
+                        
+                        const point posOrg = iter().position();
+                        
                         label targetCell =
                             findCell(targetParcels, iter().position(), meshSearcher);
 
                         if (targetCell >= 0)
                         {
-                            unmappedSource.erase(sourceParticleI);
-                            addParticles.append(sourceParticleI);
-                            targetParcels.addParticle
-                            (
-                                new passiveParticle
+                            
+                            if(meshTarget.pointInCell(iter().position(), targetCell))
+                            {
+                                unmappedSource.erase(sourceParticleI);
+                                addParticles.append(sourceParticleI);
+                                targetParcels.addParticle
                                 (
-                                    meshTarget,
-                                    iter().position(),
-                                    targetCell
-                                )
-                            );
-                            sourceParcels.remove(&iter());
+                                    new passiveParticle
+                                    (
+                                        meshTarget,
+                                        iter().position(),
+                                        targetCell
+                                    )
+                                );
+                                sourceParcels.remove(&iter());
+                            }
+                            else
+                            {
+                                //Info << "not found point in cell" << endl;
+                            }
                         }
                         else
                         {
-                            //Info << "checking position " << iter().position() << endl;
-                            label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
-
+                            //Info << "checking position " << iter().position() << ", targetCell = " << targetCell << endl;
+                            //label targetCell = meshTarget.primitiveMesh::findCell(iter().position());                    
+                            label targetCell = meshSearcher.findCell(iter().position());
+                            
+                            bool inCell = meshTarget.pointInCell(posOrg, targetCell);
+                            
+                            if(inCell)
+                            {
+                                //Info << "particle in cell" << endl;
+                            }
+                            else
+                            {
+                                //Info << "particle not in cell" << endl;
+                            }
+                            
                             if (targetCell >= 0)
                             {
                                 unmappedSource.erase(sourceParticleI);
@@ -294,8 +321,13 @@ void mapLagrangian(const meshToMesh0Ext& meshToMesh0Interp)
                                 //Info << "FOUND position " << iter().position() << endl;
 
                             }
-                            //Info << "NOT FOUND position " << iter().position() << endl;
+                            else
+                            {
+                                //Info << "NOT FOUND position " << iter().position() << endl;
+                            }
 
+                            //Info << "NOT FOUND position " << iter().position() << endl;
+                            
                         }
                     }
                     sourceParticleI++;
