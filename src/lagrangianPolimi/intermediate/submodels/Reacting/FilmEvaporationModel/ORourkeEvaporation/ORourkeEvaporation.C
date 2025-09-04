@@ -243,7 +243,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 		// Equation coefficients 	
     	const scalar A = rhol*hFilmFace*Cpl/dt;
     	
-    	const scalar B = 2.0*kappal/hFilmFace;
+    	const scalar B = 2.0*kappal/(hFilmFace+SMALL);;
     	
     	const scalar C = 1.0 + Ht/B;
     	
