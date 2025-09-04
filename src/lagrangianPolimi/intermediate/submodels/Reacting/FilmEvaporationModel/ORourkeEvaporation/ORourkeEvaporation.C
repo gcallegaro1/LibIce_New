@@ -343,7 +343,9 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 		T = TNew;
 		
         // mass transfer [kg]
-        const scalar dV = V*mDotVapP*dt/(rhol*hFilmFace); //1.0 - mDotVapP*dt/rhol*hFilmFace;
+        //const scalar dV = V*mDotVapP*dt/(rhol*hFilmFace); //1.0 - mDotVapP*dt/rhol*hFilmFace;
+        const scalar dV = V*mDotVapP*dt/(rhol*(hFilmFace+SMALL)); //1.0 - mDotVapP*dt/rhol*hFilmFace;
+        
 
         dMassFilm[lid] += rhol*dV; //rhol*dV;
         
