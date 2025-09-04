@@ -262,7 +262,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 			
 			const scalar B = qDotFace - hs*mDotFace;
 			
-			const scalar C = 2.0*kappal/hFilmFace;
+			const scalar C = 2.0*kappal/(hFilmFace+SMALL);
 			
 			// surface temperature at the film/gas  interface (film energy equation)
 			const scalar Tsp = (A*(TNew - T) - B)/C + 2.0*TNew - Tw;
