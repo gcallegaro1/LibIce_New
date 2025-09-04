@@ -51,7 +51,7 @@ class ORourkeEvaporation
 {
 protected:
 
-       
+
     // Protected data
 
         //- Global liquid properties data
@@ -65,7 +65,9 @@ protected:
 
         //- Mapping between local and global liquid species
         List<label> liqToLiqMap_;
-        
+
+        scalar minEvaporationThickness_;
+
     // Protected Member Functions
 
         //- Calculate the carrier phase component volume fractions at celli
@@ -118,17 +120,17 @@ public:
             const scalarField& X,
             scalarField& dMassFilm,
             const bool active,
-			const label pI,
-			const label fI,
-		    const scalar nuT,
-        	const scalar nParticle,
-    	    const scalar rhoc,
-	        const scalar hs,
+            const label pI,
+            const label fI,
+            const scalar nuT,
+            const scalar nParticle,
+            const scalar rhoc,
+            const scalar hs,
             scalar& dhsTrans,
             const scalar V,
             bool film
         );
-        
+
         //- Return the enthalpy per unit mass
         virtual scalar dh
         (
