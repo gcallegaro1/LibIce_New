@@ -145,6 +145,15 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
     bool film
 )
 {
+
+    //Face film height
+    scalar hFilmFace = this->owner().patchInteraction().hFilm(pI,fI);
+    
+    if(hFilmFace < minEvaporationThickness_)
+    {
+        return;
+    }
+
     // immediately evaporate mass that has reached critical condition
     if ((liquids_.Tc(X) - T) < small)
     {
@@ -192,7 +201,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
         const label lid = liqToLiqMap_[i];
 
         //Face film height
-        scalar hFilmFace = this->owner().patchInteraction().hFilm(pI,fI);
+        //scalar hFilmFace = this->owner().patchInteraction().hFilm(pI,fI);
 
         //hFilmFace = max(hFilmFace,1e-6);
 
@@ -200,13 +209,15 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 
         // To bypass mapping error for full-cycle simulations
         //if (hFilmFace == 0)
-        if(hFilmFace < minEvaporationThickness_)
+        //if(hFilmFace < minEvaporationThickness_)
+        /*
         {
             //WarningIn("Film Height = 0, pass to stick " + this->owner().mesh().boundaryMesh()[pI].name())  <<  endl;
             film = false;
             TNew = T;
             break;
         }
+        */
 
         // liquid density
         const scalar rhol = liquids_.properties()[lid].rho(pc, T);
