@@ -38,24 +38,24 @@ extern "C" int* init_solver_parallel_
 )
 {
 
-    int argcp=*a;
-    Info << " argcp " << argcp << endl;
+    int argcp = *a;
+    Info << "init_solver_parallel_ argcp " << argcp << endl;
 
     char *argvp[] =
     {
         arg0,
         arg1,
         arg2,
-        arg3,
+        arg3//,
 //        arg4,
 //        arg5
     };
 
-/*    for(int i=0; i <= argcp ; i++ )
+    for(int i=0; i < argcp ; i++ )
     {
-        Pout << " argv["<< i << "] : " << argvp[i] << endl;
+        Pout << "init_solver_parallel_ argv["<< i << "] : " << argvp[i] << endl;
     }
-*/
+
     return init_solver_obj (argcp, argvp, pointer);
 }
 
@@ -78,24 +78,24 @@ extern "C" int* init_solver_
         arg2
     };
 
-/*    for(int i=0; i <= argcp ; i++ )
+    for(int i=0; i < argcp ; i++ )
     {
         Pout << " argvp["<< i << "] : " << argvp[i] << endl;
     }
-*/
+
     return init_solver_obj (argcp, argvp, pointer);
 }
 
 
 extern "C" int* init_solver_obj(int argc, char *argv[], int *error)
 {// Allocation and initialization function
-    Pout << "\n argc    --" << argc     <<  endl;
-/*
-    for(int i=0; i <= argc ; i++ )
+    Pout << "\n init_solver_obj argc    --" << argc     <<  endl;
+
+    for(int i=0; i < argc ; i++ )
     {
-        Pout << " argv["<< i << "] : " << argv[i] << endl;
+        Pout << " init_solver_obj argv["<< i << "] : " << argv[i] << endl;
     }
-*/
+
    
 
 /*    if(argc < 5)

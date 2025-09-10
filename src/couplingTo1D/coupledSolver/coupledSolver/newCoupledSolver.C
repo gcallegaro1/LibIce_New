@@ -56,6 +56,14 @@ Foam::autoPtr<Foam::coupledSolver> Foam::coupledSolver::New
             << exit(FatalError);
     }
     Info << "Selected coupledSolver : " << coupledSolverTypeName << endl;
+Info << "coupledSolver argc : " << argc << endl;
+Info << "coupledSolver argc : " << argc << endl;
+Info << "coupledSolver argv[0] : " << argv[0] << endl;
+Info << "coupledSolver argv[1] : " << argv[1] << endl;
+Info << "coupledSolver argv[2] : " << argv[2] << endl;
+Info << "coupledSolver argv[3] : " << argv[3] << endl;
+//Info << "coupledSolver argv[4] : " << argv[4] << endl;
+
     return autoPtr<coupledSolver>(cstrIter()(argc,argv,testDict));
 }
 

@@ -53,11 +53,11 @@ Foam::coupledSolver::coupledSolver
 {
     Pout << "Inside constructor of coupledSolver" << endl;
     Pout << " args : " << args_.args() << endl;
-/*    for(int i=0; i < args_.args().size(); i++ )
+    for(int i=0; i < args_.args().size(); i++ )
     {
         Pout << " arg["<< i << "] : " << args_.arg(i) << endl;
     }
- */   
+    
     Info << " args_.parRunControl().parRun() : " << args_.parRunControl().parRun()  << endl;
     Info << " args_.commandLine() : " << args_.commandLine()  << endl;
     Pout << " args_.options() : " << args_.options() << endl;
