@@ -56,14 +56,16 @@ bool Foam::InjectionModel<CloudType>::prepareForNextTimeStep
     scalar t0 = timeStep0_ - SOI_;
     scalar t1 = time - SOI_;
 
-    //Info << "t0 = " << t0 << ", theta0 = " << this->owner().mesh().time().timeToUserTime(t0) << endl;
-    //Info << "t1 = " << t1 << ", theta1 = " << this->owner().mesh().time().timeToUserTime(t1) << endl;
+    Info << "t0 = " << t0 << ", theta0 = " << this->owner().mesh().time().timeToUserTime(t0) << endl;
+    Info << "t1 = " << t1 << ", theta1 = " << this->owner().mesh().time().timeToUserTime(t1) << endl;
 
-    //Info << "timeStep0_ = " << timeStep0_ << endl;
-    //Info << "SOI_ = " << SOI_ << endl;
+    Info << "timeStep0_ = " << timeStep0_ << endl;
+    Info << "SOI_ = " << SOI_ << endl;
 
     // Number of parcels to inject
     newParcels = this->parcelsToInject(t0, t1);
+
+    Info << "new parcels = " << newParcels << endl;
 
     // Volume of parcels to inject
     newVolumeFraction =
@@ -300,7 +302,8 @@ Foam::InjectionModel<CloudType>::InjectionModel(CloudType& owner)
     parcelBasis_(pbNumber),
     nParticleFixed_(0.0),
     time0_(0.0),
-    timeStep0_(this->template getModelProperty<scalar>("timeStep0"))
+    timeStep0_(this->template getModelProperty<scalar>("timeStep0")),
+    forceTimeStep0_(false)
 {}
 
 
@@ -328,7 +331,8 @@ Foam::InjectionModel<CloudType>::InjectionModel
     parcelBasis_(pbNumber),
     nParticleFixed_(0.0),
     time0_(owner.db().time().value()),
-    timeStep0_(this->template getModelProperty<scalar>("timeStep0"))
+    timeStep0_(this->template getModelProperty<scalar>("timeStep0")),
+    forceTimeStep0_(dict.lookupOrDefault("forceTimeStep0",false))
 {
     // Provide some info
     // - also serves to initialise mesh dimensions - needed for parallel runs
@@ -375,6 +379,13 @@ Foam::InjectionModel<CloudType>::InjectionModel
             << "parcelBasisType must be either 'number', 'mass' or 'fixed'"
             << nl << exit(FatalError);
     }
+    
+    
+    if(forceTimeStep0_)
+    {
+        Info << "setting timeStep0 parameter to " << time0_ << endl;
+        timeStep0_ = time0_;    
+    }
 }
 
 
@@ -396,7 +407,8 @@ Foam::InjectionModel<CloudType>::InjectionModel
     parcelBasis_(im.parcelBasis_),
     nParticleFixed_(im.nParticleFixed_),
     time0_(im.time0_),
-    timeStep0_(im.timeStep0_)
+    timeStep0_(im.timeStep0_),
+    forceTimeStep0_(im.forceTimeStep0_)
 {}
 
 

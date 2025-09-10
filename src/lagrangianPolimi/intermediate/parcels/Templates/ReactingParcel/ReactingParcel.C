@@ -543,7 +543,8 @@ void Foam::ReactingParcel<ParcelType>::calc
         {
             //WarningIn("Parcel mapped in a cell without wall patch, reactivate it")  <<  endl;
             this->film_ = false;
-            this->active_ = true;
+            //this->active_ = true; // impose to false to make them stick
+            this->active_ = false; // impose to false to make them stick
         }
 		// update film cell cell index;
 		this->cellFilm_ = this->cell()	;	    		

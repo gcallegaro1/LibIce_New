@@ -63,7 +63,8 @@ Foam::ORourkeEvaporation<CloudType>::ORourkeEvaporation
     liquids_(owner.thermo().liquids()),
     activeLiquids_(this->coeffDict().lookup("activeLiquids")),
     liqToCarrierMap_(activeLiquids_.size(), -1),
-    liqToLiqMap_(activeLiquids_.size(), -1)
+    liqToLiqMap_(activeLiquids_.size(), -1),
+    minEvaporationThickness_(dict.lookupOrDefault("minEvaporationThickness", 1e-7))
 {
     if (activeLiquids_.size() == 0)
     {
@@ -134,7 +135,7 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
     scalarField& dMassFilm,
     const bool active,
     const label pI,
-	const label fI,
+    const label fI,
     const scalar nuT,
     const scalar nParticle,
     const scalar rhoc,
@@ -142,8 +143,17 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
     scalar& dhsTrans,
     const scalar V,
     bool film
-) 
+)
 {
+
+    //Face film height
+    scalar hFilmFace = this->owner().patchInteraction().hFilm(pI,fI);
+    
+    if(hFilmFace < minEvaporationThickness_)
+    {
+        return;
+    }
+
     // immediately evaporate mass that has reached critical condition
     if ((liquids_.Tc(X) - T) < small)
     {
@@ -162,65 +172,70 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
 
         return;
     }
-	const fvMesh& mesh = this->owner().mesh();
-        
-	// Read impingement source terms
-    	 
-    const volScalarField& TGas = 
-    	mesh.lookupObject<volScalarField>("T");
-    	
+    const fvMesh& mesh = this->owner().mesh();
+
+    // Read impingement source terms
+
+    const volScalarField& TGas =
+        mesh.lookupObject<volScalarField>("T");
+
     // construct carrier phase species volume fractions for cell, celli
     const scalarField XcMix(calcXc(celli));
-    
+
     scalar kappac = 0;
     scalar Cpc = 0;
-    
-	forAll(this->owner().thermo().carrier().Y(), i)
-	{
-		scalar Yc = this->owner().thermo().carrier().Y()[i][celli];
-		kappac += Yc*this->owner().thermo().carrier().kappa(i, pc, Tc);
-		Cpc += Yc*this->owner().thermo().carrier().Cp(i, pc, Tc);
-	}
+
+    forAll(this->owner().thermo().carrier().Y(), i)
+    {
+        scalar Yc = this->owner().thermo().carrier().Y()[i][celli];
+        kappac += Yc*this->owner().thermo().carrier().kappa(i, pc, Tc);
+        Cpc += Yc*this->owner().thermo().carrier().Cp(i, pc, Tc);
+    }
 
     // calculate mass transfer of each specie in liquid
     forAll(activeLiquids_, i)
     {
-    	scalar mDotVapP = 0.0;
+        scalar mDotVapP = 0.0;
 
-	    const label gid = liqToCarrierMap_[i];
-	    const label lid = liqToLiqMap_[i];
+        const label gid = liqToCarrierMap_[i];
+        const label lid = liqToLiqMap_[i];
 
         //Face film height
-		const scalar hFilmFace = this->owner().patchInteraction().hFilm(pI,fI);
+        //scalar hFilmFace = this->owner().patchInteraction().hFilm(pI,fI);
+
+        //hFilmFace = max(hFilmFace,1e-6);
 
         scalar TNew = 0;
 
         // To bypass mapping error for full-cycle simulations
-        if (hFilmFace == 0)
+        //if (hFilmFace == 0)
+        //if(hFilmFace < minEvaporationThickness_)
+        /*
         {
             //WarningIn("Film Height = 0, pass to stick " + this->owner().mesh().boundaryMesh()[pI].name())  <<  endl;
             film = false;
             TNew = T;
             break;
         }
+        */
 
-	    // liquid density
-	    const scalar rhol = liquids_.properties()[lid].rho(pc, T);
+        // liquid density
+        const scalar rhol = liquids_.properties()[lid].rho(pc, T);
 
-	    // liquid heat capacity
-	    const scalar Cpl = liquids_.properties()[lid].Cp(pc, T);
-	    
-	    // liquid conductivity
-	    const scalar kappal = liquids_.properties()[lid].kappa(pc, T);
+        // liquid heat capacity
+        const scalar Cpl = liquids_.properties()[lid].Cp(pc, T);
 
-		//Face heat impingement heat source
-		const scalar qDotFace = this->owner().patchInteraction().qDotImp(pI,fI);
+        // liquid conductivity
+        const scalar kappal = liquids_.properties()[lid].kappa(pc, T);
 
-		//Face mass impingement heat source	
+        //Face heat impingement heat source
+        const scalar qDotFace = this->owner().patchInteraction().qDotImp(pI,fI);
+
+        //Face mass impingement heat source
         const scalar mDotFace = this->owner().patchInteraction().mDotImp(pI,fI);
 
-		//Wall  temperature
-		const scalar Tw = TGas.boundaryField()[pI][fI];
+        //Wall  temperature
+        const scalar Tw = TGas.boundaryField()[pI][fI];
 
         scalar Hy = 0;
         scalar Ht = 0;
@@ -239,41 +254,41 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
             Ht,
             Hy
         );
-            
-		// Equation coefficients 	
-    	const scalar A = rhol*hFilmFace*Cpl/dt;
-    	
-    	const scalar B = 2.0*kappal/hFilmFace;
-    	
-    	const scalar C = 1.0 + Ht/B;
-    	
-    	const scalar D = 2.0 + A/B;
-    	
-    	const scalar F = qDotFace - hs*mDotFace;
 
-    	//Initial film parcel temperature without mass transfer
-    	TNew = (Ht/B*Tc + C*(A/B*T + Tw + F/B))/(C*D - 1);
+        // Equation coefficients
+        const scalar A = rhol*hFilmFace*Cpl/dt;
+
+        const scalar B = 2.0*kappal/hFilmFace;
+
+        const scalar C = 1.0 + Ht/B;
+
+        const scalar D = 2.0 + A/B;
+
+        const scalar F = qDotFace - hs*mDotFace;
+
+        //Initial film parcel temperature without mass transfer
+        TNew = (Ht/B*Tc + C*(A/B*T + Tw + F/B))/(C*D - 1);
 
         for (label i=0; i<50; i++)
         {
-			scalar TOld = TNew;
-			        	
-			const scalar A = rhol*hFilmFace*Cpl/dt;
-			
-			const scalar B = qDotFace - hs*mDotFace;
-			
-			const scalar C = 2.0*kappal/hFilmFace;
-			
-			// surface temperature at the film/gas  interface (film energy equation)
-			const scalar Tsp = (A*(TNew - T) - B)/C + 2.0*TNew - Tw;
-			
-			// Bounded T to access liquid properties
-		   	const scalar TSat = liquids_.properties()[lid].pvInvert(pc);
-		   	const scalar TLim = min(Tsp,0.99*TSat);
+            scalar TOld = TNew;
 
-			// vapour diffusivity [m^2/s] VALUTARE CHE TEMPERATURA USARE
-			const scalar Dab = liquids_.properties()[lid].D(pc, TLim);
-		    
+            const scalar A = rhol*hFilmFace*Cpl/dt;
+
+            const scalar B = qDotFace - hs*mDotFace;
+
+            const scalar C = 2.0*kappal/hFilmFace;
+
+            // surface temperature at the film/gas  interface (film energy equation)
+            const scalar Tsp = (A*(TNew - T) - B)/C + 2.0*TNew - Tw;
+
+            // Bounded T to access liquid properties
+            const scalar TSat = liquids_.properties()[lid].pvInvert(pc);
+            const scalar TLim = min(Tsp,0.99*TSat);
+
+            // vapour diffusivity [m^2/s] VALUTARE CHE TEMPERATURA USARE
+            const scalar Dab = liquids_.properties()[lid].D(pc, TLim);
+
             dummy = this->owner().nearWallInteraction().update
             (
                 Dab,
@@ -287,22 +302,22 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
                 Ht,
                 Hy
             );
-		   	
-		    const scalar pSat = liquids_.properties()[lid].pv(pc, TLim);
-		    
-		    const scalar hlv = liquids_.properties()[lid].hl(pc, TLim);
-		    // surface molar fraction - Raoult's Law SIAMO SICURI CHE SIA GIUSTA?
-		    const scalar Xs = min(1.0,X[lid]*pSat/pc);
 
-		    // carrier phase concentration
-		    const scalar Xc = XcMix[gid];
-		    //const scalar Yc = this->owner().thermo().carrier().Y()[gid][celli];
+            const scalar pSat = liquids_.properties()[lid].pv(pc, TLim);
 
-		    // molar ratio
-		    const scalar Xr = (Xs - Xc)/max(small, 1.0 - Xs);
-		    		    
-		    // mass vaporization rate
-		    mDotVapP = Hy*log(1.0 + Xr);
+            const scalar hlv = liquids_.properties()[lid].hl(pc, TLim);
+            // surface molar fraction - Raoult's Law SIAMO SICURI CHE SIA GIUSTA?
+            const scalar Xs = min(1.0,X[lid]*pSat/pc);
+
+            // carrier phase concentration
+            const scalar Xc = XcMix[gid];
+            //const scalar Yc = this->owner().thermo().carrier().Y()[gid][celli];
+
+            // molar ratio
+            const scalar Xr = (Xs - Xc)/max(small, 1.0 - Xs);
+
+            // mass vaporization rate
+            mDotVapP = Hy*log(1.0 + Xr);
 
             bool dummy = this->owner().nearWallInteraction().update
             (
@@ -318,39 +333,39 @@ void Foam::ORourkeEvaporation<CloudType>::calculate
                 Hy
             );
 
-			// heat transfer film-gas
-			scalar qDotGas = Ht*(Tc - Tsp);
-			
-			// heat conduced film
-			scalar QCondFilm = C*(Tsp - TNew);
-			
-			// heat evaporation
-			scalar QEvaporation = hlv*mDotVapP;
-			
-			scalar QRes = qDotGas - QCondFilm - QEvaporation;
-			
-			// New Temperature
-			TNew = TNew + 0.7*QRes/(A + 2.0*C);
-	    	
+            // heat transfer film-gas
+            scalar qDotGas = Ht*(Tc - Tsp);
+
+            // heat conduced film
+            scalar QCondFilm = C*(Tsp - TNew);
+
+            // heat evaporation
+            scalar QEvaporation = hlv*mDotVapP;
+
+            scalar QRes = qDotGas - QCondFilm - QEvaporation;
+
+            // New Temperature
+            TNew = TNew + 0.7*QRes/(A + 2.0*C);
+
             if (mag(TNew - TOld)/TOld < 1e-3 && mag(QRes) < 100e3)
             {
                 break;
             }
-            
+
         }
-        
+
         // Update parcel temperature
-		T = TNew;
-		
+        T = TNew;
+
         // mass transfer [kg]
         const scalar dV = V*mDotVapP*dt/(rhol*hFilmFace); //1.0 - mDotVapP*dt/rhol*hFilmFace;
 
         dMassFilm[lid] += rhol*dV; //rhol*dV;
-        
+
         const scalar dVA = nParticle*dV;
-        
+
         bool hFilmAdj = this->owner().patchInteraction().correctFilmHeight(pI,fI,dVA);
-       
+
     }
 }
 

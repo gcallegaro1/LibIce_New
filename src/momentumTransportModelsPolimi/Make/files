@@ -1,4 +1,7 @@
 epsilonWallFunctions/epsilonScalableWallFunction/epsilonScalableWallFunctionFvPatchScalarField.C
 nutWallFunctions/nutkScalableWallFunction/nutkScalableWallFunctionFvPatchScalarField.C
 
+fluidThermoMomentumTransportModelsPolimi/fluidThermoMomentumTransportModelsPolimi.C
+
+
 LIB = $(POLIMI_LIBBIN)/libmomentumTransportModelsPolimi
