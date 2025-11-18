@@ -35,8 +35,7 @@
                 )
                 {
 
-                    Info<< "Writing heat transfer data " << timeStepValuesForHeatTransfer[i]
-                            << runTime.unit() << endl;
+                    //Info<< "Writing heat transfer data " << timeStepValuesForHeatTransfer[i] << runTime.unit() << endl;
 
                     writeHeatTransferNow = true;
                     break;

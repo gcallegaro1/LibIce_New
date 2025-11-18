@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "psiReactionThermo.C": "cpp",
+        "psiReactionThermos.C": "cpp",
+        "psiReactionThermosPolimi.C": "cpp",
+        "inCylFlowData.C": "cpp",
+        "BaiStick.C": "cpp",
+        "ThermoSurfaceFilm.C": "cpp"
+    }
+}

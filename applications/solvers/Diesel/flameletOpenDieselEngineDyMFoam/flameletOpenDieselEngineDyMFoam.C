@@ -111,6 +111,9 @@ int main(int argc, char *argv[])
     #define _tracers
     //#define _debugMemory
 
+	#define _splitHeatTransfer
+	#define _localheatTransfer
+
     #include "addArgsOptions.H"
 
     #include "postProcess.H"
@@ -215,6 +218,8 @@ int main(int argc, char *argv[])
         v0Work = gSum(mesh.V())*nSectors;
 
         deltaP = -p.weightedAverage(mesh.V()).value();
+
+        #include "computeht0.H"
 
         if(!multipleTimeSteps)
         {

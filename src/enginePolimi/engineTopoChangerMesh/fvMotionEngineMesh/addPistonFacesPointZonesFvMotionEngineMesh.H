@@ -107,6 +107,7 @@
             );
 
             nCellZones++;
+            Info << "Fixed headCells named: " << headCellSetName_ << endl;
 
         }
 

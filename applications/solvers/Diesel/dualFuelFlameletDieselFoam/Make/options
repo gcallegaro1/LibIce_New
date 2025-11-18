@@ -34,7 +34,8 @@ EXE_INC = \
     -I$(POLIMI_SRC)/boundaryConditionsEnginePolimi/lnInclude  \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/progressVariable/lnInclude \
     -I$(POLIMI_SRC)/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude \
-    -I$(POLIMI_SRC)/flameletCombustionLibrary/lnInclude
+    -I$(POLIMI_SRC)/flameletCombustionLibrary/lnInclude \
+    -I$(POLIMI_SRC)/combustionPolimi/lnInclude 
 
 EXE_LIBS = \
     -lmomentumTransportModels \
@@ -59,6 +60,7 @@ EXE_LIBS = \
     -lfvOptions \
     -lmeshTools \
     -lsampling \
+    -lcombustionPolimi \
     -L$(POLIMI_LIBBIN) \
     -lboundaryConditionsEnginePolimi \
     -lliquidPropertiesPolimi \

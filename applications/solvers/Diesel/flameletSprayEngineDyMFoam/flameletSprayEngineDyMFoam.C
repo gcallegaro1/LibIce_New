@@ -108,6 +108,9 @@ int main(int argc, char *argv[])
     #define _haNative
     //#define _debugMemory
 
+    #define _splitHeatTransfer
+	#define _localheatTransfer
+
     #include "postProcess.H"
 
     #include "setRootCaseLists.H"
@@ -197,6 +200,8 @@ int main(int argc, char *argv[])
         v0Work = gSum(mesh.V())*nSectors;
 
         deltaP = -p.weightedAverage(mesh.V()).value();
+
+        #include "computeht0.H"
 
         if(!multipleTimeSteps)
         {
@@ -371,6 +376,7 @@ int main(int argc, char *argv[])
         #include "writeBasicLibICEOutput.H"
         #include "writeBasicSprayOutput.H"
         #include "writeHeatTransferOutput.H"
+        #include "writePatchHeatTransfer.H"
         #include "writeLibICECombustionOutput.H"        
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICEMixingOutput.H"

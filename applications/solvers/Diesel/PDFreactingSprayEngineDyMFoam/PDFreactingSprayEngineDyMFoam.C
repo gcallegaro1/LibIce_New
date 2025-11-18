@@ -82,6 +82,9 @@ int main(int argc, char *argv[])
     #define _withSpray
     #define _directChemistryIntegration
 
+    #define _splitHeatTransfer
+	#define _localheatTransfer
+
     #include "setRootCaseLists.H"
     #include "createEngineTime.H"
 
@@ -161,6 +164,8 @@ int main(int argc, char *argv[])
         v0Work = gSum(mesh.V())*nSectors;
 
         deltaP = -p.weightedAverage(mesh.V()).value();
+
+        #include "computeht0.H"
 
         if(!multipleTimeSteps)
         {
@@ -250,6 +255,7 @@ int main(int argc, char *argv[])
 
         Info << "writeHeatTransferOutput" << endl;
         #include "writeHeatTransferOutput.H"
+        #include "writePatchHeatTransfer.H"
 
         Info << "writeLibICECombustionOutput" << endl;
         #include "writeLibICECombustionOutput.H"

@@ -1,0 +1,3 @@
+setTabulatedFlameletFieldsDualFuel.C
+
+EXE = $(POLIMI_APPBIN)/setTabulatedFlameletFieldsDualFuel

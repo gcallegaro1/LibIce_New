@@ -145,6 +145,8 @@ void Foam::BaiStick<CloudType>::absorbInteraction
        Info<< "Parcel " << p.origId() << " absorbInteraction" << endl;
    }
 
+    Info<< "Parcel " << p.origId() << " absorbInteraction" << endl; //GGG
+
     vector& U = p.U();
 
     bool& active = p.active();
@@ -480,6 +482,7 @@ Foam::BaiStick<CloudType>::BaiStick
     Info<< "    Applying " << interactionTypeStr(interactionType_)
         << " interaction model" << endl;
 
+
     if (interactionType_ == itSplashBai)
     {
         deltaWet_ = this->coeffDict().template lookupOrDefault("deltaWet",0.0005);
@@ -530,6 +533,7 @@ bool Foam::BaiStick<CloudType>::correct
     bool& keepParticle
 )
 {
+    Info << "Start correct BaiStick" << endl; //GGG
     if (isA<wallPolyPatch>(pp))
     {    
         const label patchi = pp.index();
@@ -560,10 +564,12 @@ bool Foam::BaiStick<CloudType>::correct
                     if (dry)
                     {
                         drySplashInteraction(p, pp, facei, keepParticle);
+                        Info << "DrySplash" << endl; //GGG
                     }
                     else
                     {
                         wetSplashInteraction(p, pp, facei, keepParticle);
+                        Info << "WetSplash" << endl; //GGG
                     }
 
                     break;
@@ -580,7 +586,10 @@ bool Foam::BaiStick<CloudType>::correct
         return true;
     }
     return false;
+    Info << "End correct BaiStick" << endl; //GGG
 }
+
+
 
 
 

@@ -89,8 +89,8 @@ autoPtr<scalarDissipationRate> sdr
     (
         I,
         rho,
-        ZFuel1+ZFuel2,
-        Z2Fuel1+Z2Fuel2,
+        Z,
+        Z2,
         Chi,
         alphaPDF,
         betaPDF,

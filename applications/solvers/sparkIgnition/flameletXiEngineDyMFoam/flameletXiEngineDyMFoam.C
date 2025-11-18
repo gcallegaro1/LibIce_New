@@ -218,6 +218,9 @@ int main(int argc, char *argv[])
     
     #include "createJetFields.H"
 
+    ////////////////////////ModificaUNIMORE//////////////
+    #include "createGamma.H" 
+    ////////////////////////
     
     #include "readTimeStepList.H"
     #include "readTimeStepOptions.H"

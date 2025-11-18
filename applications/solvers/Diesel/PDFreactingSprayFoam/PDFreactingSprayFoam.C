@@ -57,6 +57,8 @@ Description
 
 #include "sootModel.H"
 
+#include "combustionTime.H" 
+
 typedef gasHThermoPhysics gasMixtureProperties;
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -65,10 +67,14 @@ int main(int argc, char *argv[])
     #define _withSpray
     #define _directChemistryIntegration
 
+    #define _splitHeatTransfer
+	#define _localheatTransfer
+
     #include "postProcess.H"
 
     #include "setRootCaseLists.H"
-    #include "createTime.H"
+    //#include "createTime.H"
+	#include "createCombustionTime.H" 
     #include "createDynamicFvMesh.H"
     #include "createDyMControls.H"
     #include "createFields.H"
@@ -131,6 +137,7 @@ int main(int argc, char *argv[])
 
         deltaP = -p.weightedAverage(mesh.V()).value();
         #include "readDyMControls.H"
+        #include "computeht0.H"
 
         // Store divrhoU from the previous mesh so that it can be mapped
         // and used in correctPhi to ensure the corrected phi has the
@@ -233,6 +240,7 @@ int main(int argc, char *argv[])
         #include "writeDropletDistributionOutput.H"
         #include "writeDropletCollisionOutput.H"
         #include "writeHeatTransferOutput.H"
+        #include "writePatchHeatTransfer.H"
         #include "writeLibICECombustionOutput.H"
         #include "writeLibICEFlameletCombustionOutput.H"
         #include "writeLibICESpeciesOutput.H"

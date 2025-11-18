@@ -80,6 +80,7 @@ class crankConRod
         dimensionedScalar pinOffset_;
 
         scalar thetaAtMinDisplacement_;
+        scalar crankOffset_;
 
 
 

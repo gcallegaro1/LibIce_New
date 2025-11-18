@@ -112,15 +112,13 @@ bool Foam::FbBreakup<CloudType>::update
     tcEb += dt;
 
     if ((tcEb >= 0) && (pSatu>pAmbient))
-    {
-
-	    scalar Vb = 0;
+    {	
+    	scalar Vb = 0;
 
 	    if (pSatu>pAmbient)
 	    {
 		    Vb = kvb_*sqrt(2*(pSatu-pAmbient)/3/rho);
-
-	    }
+		}
 
 	    scalar RiOld = Ri;
 
@@ -151,13 +149,13 @@ bool Foam::FbBreakup<CloudType>::update
 
 	    //  Liquid Weber
 	    scalar WeO = rhol * pow(Vo, 2) * Ri / sigma;
-
+	    
 	    // Bubble Weber
 	    scalar WeI = rhol * pow(Vb, 2) * Ri / sigma;
-
+	   
 	    // Mach Number
 	    scalar Ma = Vb / Usound;
-
+	    
 	    // ratio bubble liquid density
 	    scalar PsiI = rhoGo / rho;
 
@@ -181,7 +179,6 @@ bool Foam::FbBreakup<CloudType>::update
 
 	    scalar d_coeff = 2 * pow(delta, 2) * 3 * sqrt(WeI)
 	    + 2 * pow(delta, -2) * 3 * sqrt(WeI);
-
 
 	    scalar A_coeff = b_coeff/a_coeff;
 
@@ -240,6 +237,7 @@ bool Foam::FbBreakup<CloudType>::update
 
 	    if (kb_ < kbt)
 	    {
+
 		    if (Ro < Ri)
 		    {
 			    Ri = RiOld;

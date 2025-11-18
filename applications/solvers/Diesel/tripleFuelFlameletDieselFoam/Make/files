@@ -1,3 +1,0 @@
-tripleFuelFlameletDieselFoam.C
-
-EXE = $(POLIMI_APPBIN)/tripleFuelFlameletDieselFoam

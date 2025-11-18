@@ -240,7 +240,7 @@ Foam::scalar Foam::scalarDissipationRateModels::Peters::denominatorForChiMean
 void  Foam::scalarDissipationRateModels::Peters::computeChiSt()
 {
     
-    Info << "stoich z =  " << stoichiometricMixtureFraction_  << endl;        
+    Info << "stoich z =  " << stoichiometricMixtureFraction_  << endl;   
     
     forAll(XSt_, celli)
     {

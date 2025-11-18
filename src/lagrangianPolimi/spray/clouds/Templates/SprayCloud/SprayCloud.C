@@ -130,6 +130,9 @@ Foam::SprayCloud<CloudType>::SprayCloud
             
             Info << "this->injectors()[inji].massTotal() = " << this->injectors()[inji].massTotal() << endl;
             Info << "rhoFuel = " << rhoFuel << endl;
+            Info << "Tinj = " << Tinj << endl; //GGG
+            Info << "Y liquid = " << yLiquids << endl; //GGG
+            Info << "X liquid = " << xLiquids << endl; //GGG
             Info << "this->injectors()[inji].area() = " << this->injectors()[inji].area() << endl;
             Info << "this->injectors()[inji].duration() = " << this->injectors()[inji].duration() << endl;
             Info << "this->injectors()[inji].Cd() = " << this->injectors()[inji].Cd() << endl;

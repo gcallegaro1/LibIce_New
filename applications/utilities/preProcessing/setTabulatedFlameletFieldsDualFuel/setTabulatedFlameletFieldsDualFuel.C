@@ -1,0 +1,407 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | Copyright held by original author
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software; you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by the
+    Free Software Foundation; either version 2 of the License, or (at your
+    option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM; if not, write to the Free Software Foundation,
+    Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
+
+Application
+    dieselFoam
+
+Description
+    Solver for diesel spray and combustion.
+
+\*---------------------------------------------------------------------------*/
+
+#include "fvCFD.H"
+#include "basicSprayCloud.H"
+#include "psiReactionThermo.H"
+
+#include "dynamicFvMesh.H"
+#include "fluidThermophysicalTransportModel.H"
+#include "psiReactionThermophysicalTransportModel.H"
+
+#include "RASThermophysicalTransportModel.H"
+#include "eddyDiffusivity.H"
+#include "multivariateScheme.H"
+#include "IFstream.H"
+#include "OFstream.H"
+#include "Switch.H"
+#include "thermoPhysicsTypes.H"
+
+//#include "ODESystem.H"
+//#include "psiChemistryModel.H"
+//#include "TDACChemistryModel.H"
+
+#include "sootModel.H"
+
+#include "pimpleControl.H"
+
+#include "fixedTotalEnthalpyFvPatchScalarField.H"
+#include "gradientTotalEnthalpyFvPatchScalarField.H"
+#include "mixedTotalEnthalpyFvPatchScalarField.H"
+
+#include "fixedTotalUnburntEnthalpyFvPatchScalarField.H"
+#include "gradientTotalUnburntEnthalpyFvPatchScalarField.H"
+#include "mixedTotalUnburntEnthalpyFvPatchScalarField.H"
+
+#include "fvOptions.H"
+
+#include "progressVariable.H"
+
+#include "getVirtualSpeciesComposition.H"
+
+#include "interpolateXY.H"
+#include "flameletCombustionLibrary.H"
+
+#include "scalarDissipationRate.H"
+
+typedef gasHThermoPhysics gasMixtureProperties;
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+
+int main(int argc, char *argv[])
+{
+
+    argList::validOptions.insert("phi1", "EquivalenceRatio");
+    argList::validOptions.insert("phi2", "EquivalenceRatio");
+
+    argList::validOptions.insert("scaleZ", "Z scale factor");
+    argList::validOptions.insert("scaleT", "T scale factor");
+    argList::validOptions.insert("scaleP", "p scale factor");
+
+#   include "setRootCase.H"
+#   include "createTime.H"
+#   include "createMesh.H"
+
+{
+
+    volScalarField Ydefault
+    (
+        IOobject
+        (
+            "Ydefault",
+            runTime.timeName(),
+            mesh,
+            IOobject::READ_IF_PRESENT,
+            IOobject::AUTO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimless, 0.0) ,
+        zeroGradientFvPatchScalarField::typeName
+
+    );
+
+    Ydefault.write();
+
+    volScalarField soot
+    (
+        IOobject
+        (
+            "soot",
+            runTime.timeName(),
+            mesh,
+            IOobject::READ_IF_PRESENT,
+            IOobject::AUTO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimless, 0.0) ,
+        zeroGradientFvPatchScalarField::typeName
+    );
+
+    soot.write();
+
+}
+
+#   include "readBasicCombustionProperties.H"
+#   include "createFields.H"
+#   include "createFieldRefs.H"
+#   include "createZZ2.H"
+#   include "createFlameletLibrary.H"
+
+//#   include "createFvOptions.H"
+
+#   include "createSoot.H"
+
+//#   include "createRefinementField.H"
+
+
+
+
+
+#   include "createTracers.H"
+
+    volScalarField Tu
+    (
+        IOobject
+        (
+            "Tu",
+            mesh.time().timeName(),
+            mesh,
+            IOobject::READ_IF_PRESENT,
+            IOobject::AUTO_WRITE
+        ),
+        T
+    );
+
+
+    if(args.options().found("phi1"))
+    {
+        scalar eqvr1 = readScalar(IStringStream(args.options()["phi1"])());
+        scalar zFromPhi1 = 0.0;
+        if(eqvr1 > SMALL)
+        {
+            zFromPhi1 = 1.0 / ((1.0 / flamelets->stoichiometricMixtureFraction1() - 1) / eqvr1 + 1);
+            Info << "zFromPhi 1 = " << zFromPhi1 << endl;
+        }
+        ZFuel1.ref() = zFromPhi1;
+        ZFuel1.correctBoundaryConditions();
+        ZFuel1.write();
+    }
+
+    if(args.options().found("phi2"))
+    {
+        scalar eqvr2 = readScalar(IStringStream(args.options()["phi2"])());
+        scalar zFromPhi2 = 0.0;
+        if(eqvr2 > SMALL)
+        {
+            zFromPhi2 = 1.0 / ((1.0 / flamelets->stoichiometricMixtureFraction2() - 1) / eqvr2 + 1);
+            Info << "zFromPhi 2 = " << zFromPhi2 << endl;
+        }
+        ZFuel2.ref() = zFromPhi2;
+        ZFuel2.correctBoundaryConditions();
+        ZFuel2.write();
+    }
+
+    if(args.options().found("scaleZ"))
+    {
+        Info << "pre scale, Z max = " << max(Z).value() << ", Z min = " << min(Z).value() << endl;
+        scalar zScaleFactor = readScalar(IStringStream(args.options()["scaleZ"])());
+        forAll(Z, celli)
+        {
+            Z[celli] = Z[celli]*zScaleFactor;
+        }
+        Z.correctBoundaryConditions();
+        Info << "post scale, Z max = " << max(Z).value() << ", Z min = " << min(Z).value() << endl;
+        Z.write();
+    }
+
+    if(args.options().found("scaleP"))
+    {
+        Info << "pre scale, p max = " << max(p).value() << ", p min = " << min(p).value() << endl;
+        scalar pScaleFactor = readScalar(IStringStream(args.options()["scaleP"])());
+        forAll(p, celli)
+        {
+            p[celli] = p[celli]*pScaleFactor;
+        }
+        p.correctBoundaryConditions();
+        Info << "post scale, p max = " << max(p).value() << ", p min = " << min(p).value() << endl;
+        p.write();
+    }
+
+    // TO BE PORTED //
+    /*if(args.options().found("scaleT"))
+    {
+
+        scalar tScaleFactor = readScalar(IStringStream(args.options()["scaleT"])());
+
+        volScalarField c0
+        (
+            IOobject
+            (
+                "c0",
+                runTime.timeName(),
+                mesh,
+                IOobject::NO_READ,
+                IOobject::AUTO_WRITE
+            ),
+            mesh,
+            dimensionedScalar("zero", dimless, 0.0),
+            zeroGradientFvPatchScalarField::typeName
+        );
+
+        c0 = flamelets->c0
+        (
+            runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+        );
+
+        c0.correctBoundaryConditions();
+
+        c = 0.0;
+        c.correctBoundaryConditions();
+        Info << "INIT max c = " << max(c).value() << ", max c0 = " << max(c0).value() << ", max cMax = " << max(cMax).value()
+            << ", min c = " << min(c).value() << ", min c0 = " << min(c0).value() << ", min cMax = " << min(cMax).value() << endl;
+
+        c.write();
+        c0.write();
+        cMax.write();
+
+        volScalarField normalizedC
+        (
+            IOobject
+            (
+                "normalizedC",
+                runTime.timeName(),
+                mesh,
+                IOobject::NO_READ,
+                IOobject::AUTO_WRITE
+            ),
+            mesh,
+            dimensionedScalar("zero", dimless, 0.0),
+            zeroGradientFvPatchScalarField::typeName
+        );
+
+
+    #   include "updateComposition.H"
+
+        forAll(Y, ns)
+        {
+            Info << "initial " << Y[ns].name() << " mass = " << fvc::domainIntegrate(rho*Y[ns]).value() << " kg" << endl;
+            Y[ns].write();
+        }
+
+        volScalarField Tcorr = T;
+        forAll(Tcorr, celli)
+        {
+            Tcorr[celli] = T[celli]*tScaleFactor;
+        }
+
+
+        PtrList<gasMixtureProperties> gasProperties(Y.size());
+        forAll(gasProperties, i)
+        {
+            gasProperties.set
+            (
+                i,
+                new gasMixtureProperties
+                (
+                    thermo.subDict(composition.Y()[i].name())
+                )
+            );
+        }
+
+        forAll(hs, celli)
+        {
+            gasHThermoPhysics mixture = 0.0 * gasProperties[0];
+            forAll(Y, ns)
+            {
+                mixture += Y[ns][celli] / gasProperties[ns].W() * gasProperties[ns];
+            }
+
+            hs[celli] = mixture.Hs(p[celli], Tcorr[celli]);
+        }
+
+
+        Info << "pre scale, T max = " << max(T).value() << ", T min = " << min(T).value() << endl;
+
+        thermo.correct();
+        rho = thermo.rho();
+
+        Info << "post scale, T max = " << max(T).value() << ", T min = " << min(T).value() << endl;
+
+        T.write();
+
+    }*/
+
+    Z = ZFuel1 + ZFuel2;
+
+    Info << "Z max = " << max(Z).value() << ", Z min = " << min(Z).value() << endl;
+
+    Z.correctBoundaryConditions();
+    Z.write();
+
+
+    volScalarField c0
+    (
+        IOobject
+        (
+            "c0",
+            runTime.timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::AUTO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+
+    );
+
+    c0 = flamelets->c0
+    (
+        runTime.deltaTValue(),Z,Z2,c,c2,0.0*Chi,Tu,p,ShSource
+    );
+
+    c0.correctBoundaryConditions();
+
+    c = 0.0;
+    //c = c0;
+    c.correctBoundaryConditions();
+    Info << "INIT max c = " << max(c).value() << ", max c0 = " << max(c0).value() << ", max cMax = " << max(cMax).value()
+        << ", min c = " << min(c).value() << ", min c0 = " << min(c0).value() << ", min cMax = " << min(cMax).value() << endl;
+
+    c.write();
+    c0.write();
+    cMax.write();
+
+    volScalarField normalizedC
+    (
+        IOobject
+        (
+            "normalizedC",
+            runTime.timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::AUTO_WRITE
+        ),
+        mesh,
+        dimensionedScalar("zero", dimless, 0.0),
+        zeroGradientFvPatchScalarField::typeName
+    );
+
+
+#   include "updateComposition.H"
+
+    Z = ZFuel1 + ZFuel2;
+
+    forAll(Y, ns)
+    {
+        Info << "initial " << Y[ns].name() << " mass = " << fvc::domainIntegrate(rho*Y[ns]).value() << " kg" << endl;
+        Y[ns].write();
+    }
+    
+    
+    c.write();
+    c0.write();
+    cMax.write();
+
+    Info<< "ExecutionTime = " << runTime.elapsedCpuTime() << " s"
+            << "  ClockTime = " << runTime.elapsedClockTime() << " s"
+            << nl << endl;
+
+
+    Info<< "End\n" << endl;
+
+    return 0;
+}
+
+
+// ************************************************************************* //

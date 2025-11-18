@@ -1214,7 +1214,8 @@ void Foam::premixedChemicalEquilibriumflameletLibrary::createSpeciesToYAddressin
     {
         if(!foundSpecies[ns])
         {
-            FatalErrorIn("Cannot find species ") << species_[ns] << " in composition" << abort(FatalError);
+            //FatalErrorIn("Cannot find species ") << species_[ns] << " in composition" << abort(FatalError);
+            FatalErrorInFunction << "Cannot find species " << species_[ns] << " in composition" << abort(FatalError); //GGG
         }
     }
 
