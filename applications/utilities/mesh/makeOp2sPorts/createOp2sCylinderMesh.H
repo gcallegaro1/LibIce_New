@@ -15,7 +15,7 @@ if(meshCylinder)
     OFstream arcFile(path/"constant"/"portsArcs");
     OFstream meshBlocksFile(path/"constant"/"portsBlocks");
     OFstream pointsProjectFile(path/"constant"/"pointsProject");
-    OFstream facesProjectFile(path/"constant"/"facesProject");
+
     OFstream inletFacesFile(path/"constant"/"inletFaces");
     OFstream inletWallFacesFile(path/"constant"/"inletWalls");
     OFstream inletPortFacesFile(path/"constant"/"inletPorts");
@@ -28,10 +28,6 @@ if(meshCylinder)
     OFstream piston2FacesFile(path/"constant"/"piston2Faces");
     OFstream linerFacesFile(path/"constant"/"linerFaces");
 
-    OFstream injectorInletFacesFile(path/"constant"/"injectorInletFaces");
-    OFstream injectorWallFacesFile(path/"constant"/"injectorWallFaces");
-    OFstream injectorPortFacesFile(path/"constant"/"injectorPortFaces");
-
     scalar cylArea = constant::mathematical::pi*sqr(bore)/4; //GGG 
     scalar displ = cylArea*stroke*2; //GGG 
     scalar Vmin = displ/(compressionRatio-1);
@@ -43,6 +39,27 @@ if(meshCylinder)
     scalar hPistonLayer = linerAR*hLiner;
 
     Info << "hTot = " << hTot  << ", sum = " << hLiner+2.0*hPistonLayer << endl;
+
+    ///////////////////////////////// UNIMORE MODIFIED /////////////////////////////////
+    
+    scalar r_man = 0.045;
+    scalar l_biella = 0.16;
+    scalar x_Vmin = 0.00692307692307692;
+    scalar lambda_engine = r_man/l_biella;
+    Info<<"Lambda engine = "<<lambda_engine<<endl;
+
+    scalar angleDeg = 350.000000;
+    scalar angleRad = angleDeg/180.000000*constant::mathematical::pi;
+    Info<<"ANGOLO 350 IN RADIANTI = "<<angleRad<<endl;
+    scalar hPistMin_intake_Shifted = r_man*(1-Foam::cos(350.000000/180.000000*constant::mathematical::pi)+1/lambda_engine*(1-std::sqrt(1-std::pow((lambda_engine*Foam::sin(350.000000/180.000000*constant::mathematical::pi)),2)))) + x_Vmin;
+    Info<<"Valore piston intake at Vmin = "<<hPistMin_intake_Shifted<<"\n"<<endl;
+
+    Info<<"valore coseno di 350 = "<<Foam::cos(350.000000/180.000000*constant::mathematical::pi)<<endl;
+    Info<<"valore seno di 350 = "<<Foam::sin(350.000000/180.000000*constant::mathematical::pi)<<endl;
+
+
+
+    //////////////////////////////////////////////////////
 
     scalar hLF = hLiner/2.0;
     scalar hPistMin = hLF+hPistonLayer; //GGG
@@ -85,7 +102,9 @@ if(meshCylinder)
     hCylMesh[0] = -hPistMin;
     hCylMesh[1] = -hLF;
     hCylMesh[2] = hLF;
-    hCylMesh[3] = hPistMin;
+//    hCylMesh[3] = hPistMin;
+
+    hCylMesh[3] = hPistMin_intake_Shifted; // UNIMORE MODIFIED
 
 
     for(label i = 1; i < 4; i++)
@@ -472,7 +491,7 @@ if(meshCylinder)
 
     }
 
-    if(!meshPorts && !meshNozzles)
+    if(!meshPorts)
     {
         bool caseDirExists = dirExist(fullGeometryCaseName);
 

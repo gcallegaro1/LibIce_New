@@ -102,6 +102,8 @@ int main(int argc, char *argv[])
 
     wordList logFileNames(0);
 
+    Switch decomposeCylinderMeshAtIVC(false); 
+
     #include "createNewCase.H"
     #include "setEngineGeometry.H"
     #include "moveMesh.H"
@@ -117,14 +119,23 @@ int main(int argc, char *argv[])
     // Set other dictionaries in directories constant and system
     #include "updateMiscDicts.H"
 
-    if((nCores > 1) && meshMotionDict.lookupOrDefault("decomposeCylinderMeshAtIVC", false))
+    if((nCores > 1) && decomposeCylinderMeshAtIVC)
     {
         Info << "Decomposing cylinder mesh at IVC" << endl;
+        /*
         string decomposeCylinderMeshCmd = "decomposeCylinderMesh -case " + caseNamePath + " > " + caseNamePath+".decomposeCylinderMesh.log";
         logFileNames.append(caseNamePath+".decomposeCylinderMesh.log");
         runCommand(decomposeCylinderMeshCmd, test);
         
         string moveDecompositionCmd = "mv " + caseNamePath + "/constant/engineCylinderDecomposition " + caseNamePath + "/" + Foam::name(IVC);
+        runCommand(moveDecompositionCmd, test);
+        */
+        //- Decompose the cylinder mesh at IVC directly in the case directory
+        string decomposeCylinderMeshCmd = "decomposeCylinderMesh -case " + caseName + " > " + caseName+".decomposeCylinderMesh.log";
+        logFileNames.append(caseName+".decomposeCylinderMesh.log");
+        runCommand(decomposeCylinderMeshCmd, test);
+        
+        string moveDecompositionCmd = "mv " + caseName + "/constant/engineCylinderDecomposition " + caseName + "/" + Foam::name(IVC);
         runCommand(moveDecompositionCmd, test);
     }
 

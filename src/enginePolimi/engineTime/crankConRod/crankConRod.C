@@ -80,7 +80,8 @@ Foam::crankConRod::crankConRod
     stroke_(dimensionedScalar("stroke", dimLength, 0)),
     clearance_(dimensionedScalar("clearance", dimLength, 0)),
     pinOffset_(dimensionedScalar("pinOffset", dimLength, 0)),
-    thetaAtMinDisplacement_(0)
+    thetaAtMinDisplacement_(0),
+    crankOffset_(-10)
 {
     // geometric parameters are not strictly required for Time
     dict_.readIfPresent("conRodLength", conRodLength_);
@@ -88,6 +89,7 @@ Foam::crankConRod::crankConRod
     dict_.readIfPresent("stroke", stroke_);
     dict_.readIfPresent("clearance", clearance_);
     dict_.readIfPresent("pinOffset", pinOffset_);
+    dict_.readIfPresent("crankOffset", crankOffset_);
 
     timeAdjustment();
 
@@ -122,7 +124,6 @@ Foam::crankConRod::crankConRod
         Info << "Pin Offset is " << pinOffset_.value() << " m, estimated angle of minimum volume is " << thetaAtMinDisplacement_ << " ATDC" << endl;
 
     }
-    
 
 }
 
@@ -272,7 +273,7 @@ Foam::scalar Foam::crankConRod::piston1Position(const scalar theta) const
 
 Foam::scalar Foam::crankConRod::piston2Position(const scalar theta) const
 {
-    return -pistonPosition(theta);
+    return -pistonPosition(theta + crankOffset_ );
 }
 
 Foam::scalar Foam::crankConRod::userTimeToTime(const scalar theta) const

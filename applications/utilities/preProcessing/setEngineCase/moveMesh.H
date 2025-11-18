@@ -22,6 +22,22 @@
 
     label nCores(readLabel(meshMotionDict.lookup("nCores")));
 
+    //- New implementation GG - Handle nCoresForMoveMeshInParallel
+    // This is the number of cores used to move the mesh in parallel
+    label nCoresForMoveMeshInParallel = nCores;
+
+    if(meshMotionDict.found("nCoresForMoveMeshInParallel"))
+    {
+        nCoresForMoveMeshInParallel = readLabel(meshMotionDict.lookup("nCoresForMoveMeshInParallel"));
+    }
+
+    if(meshMotionDict.found("decomposeCylinderMeshAtIVC"))
+    {
+        decomposeCylinderMeshAtIVC = Switch(meshMotionDict.lookup("decomposeCylinderMeshAtIVC"));
+    }
+
+    ///   
+
     Switch parallelRun(meshMotionDict.lookupOrDefault("parallelRun", true));
 
     if(moveMesh)
@@ -90,6 +106,51 @@
 
         }
 
+        //- New implementation GG - Handle pistonLayerVariableThickness
+        if(engineTopoChangerMesh == "pistonLayerVariableThickness")
+        {
+            Info << "engineTopoChangerMesh: pistonLayerVariableThickness" << endl;
+
+            {
+                engineGeometry.remove("engineTopoChangerMesh");
+                engineGeometry.add("engineTopoChangerMesh", "pistonLayerVariableThickness");
+            }
+
+            scalar deformAngle(readScalar(meshMotionDict.lookup("deformAngle")));
+
+            {
+                engineGeometry.remove("deformAngle");
+                engineGeometry.add("deformAngle", deformAngle);
+            }
+
+
+            dictionary pistonLayerSubDict(engineGeometry.subDict("piston"));
+
+            scalar minLayerThickness(readScalar(meshMotionDict.lookup("minLayerThickness")));
+
+            {
+                engineGeometry.subDict("piston").remove("minLayer");
+                engineGeometry.subDict("piston").add("minLayer", minLayerThickness);
+                //engineGeometry.add("minLayer", minLayerThickness);
+            }
+
+            scalar maxLayerThickness(readScalar(meshMotionDict.lookup("maxLayerThickness")));
+
+            {
+                engineGeometry.subDict("piston").remove("maxLayer");
+                engineGeometry.subDict("piston").add("maxLayer", maxLayerThickness);
+            }
+
+            scalar addDeltaValue(readScalar(meshMotionDict.lookup("addDelta")));
+
+            {
+                engineGeometry.remove("addDelta");
+                engineGeometry.add("addDelta", addDeltaValue);
+            }
+
+        }
+        ///
+
         Switch checkMeshDuringMotion(meshMotionDict.lookup("checkMeshDuringMeshMotion"));
 
         engineGeometry.remove("checkMesh");
@@ -119,17 +180,17 @@
             );
 
             decomposeParDict.remove("numberOfSubdomains");
-            decomposeParDict.add("numberOfSubdomains", nCores);
+            decomposeParDict.add("numberOfSubdomains", nCoresForMoveMeshInParallel);
 
             if(sectorMesh && !oneTangentialCell)
             {
                 decomposeParDict.subDict("cylinderZones").remove("remainderCells");
-                decomposeParDict.subDict("cylinderZones").add("remainderCells", nCores-1);
+                decomposeParDict.subDict("cylinderZones").add("remainderCells", nCoresForMoveMeshInParallel-1);
             }
             else
             {
                 decomposeParDict.subDict("cylinderZones").remove("remainderCells");
-                decomposeParDict.subDict("cylinderZones").add("remainderCells", nCores);
+                decomposeParDict.subDict("cylinderZones").add("remainderCells", nCoresForMoveMeshInParallel);
             }
 
             decomposeParDict.remove("distanceTol");
@@ -405,7 +466,7 @@
 
             label iRun50 = runCommand(decomposeParMeshMotionCmd, test);
 
-            string moveEngineTopoMeshCmd =  "mpirun -np " + Foam::name(nCores) + " " +
+            string moveEngineTopoMeshCmd =  "mpirun -np " + Foam::name(nCoresForMoveMeshInParallel) + " " +
                                             meshMotionUtility +
                                             " -parallel -case " + meshMotionCase +
                                             " -startTime " + Foam::name(startTDC) +
@@ -447,6 +508,43 @@
             logFileNames.append(meshMotionCase + ".decomposeCylinderMeshAfterMove.log");
 
             label iRun53 = runCommand(decomposeCylinderMeshAfterCmd, test);
+
+            //- New Implementattion GG - Handle decomposeParDict for moveMeshInParallel
+            if(nCores != nCoresForMoveMeshInParallel)
+            {
+                IOdictionary decomposeParDict
+                (
+                    IOobject
+                    (
+                        "decomposeParDict",
+                        caseRunTime.system(),
+                        caseRunTime,
+                        IOobject::MUST_READ,
+                        IOobject::NO_WRITE,
+                        false
+                    )
+                );
+
+                decomposeParDict.remove("numberOfSubdomains");
+                decomposeParDict.add("numberOfSubdomains", nCores);
+
+                if(sectorMesh && !oneTangentialCell)
+                {
+                    decomposeParDict.subDict("cylinderZones").remove("remainderCells");
+                    decomposeParDict.subDict("cylinderZones").add("remainderCells", nCores-1);
+                }
+                else
+                {
+                    decomposeParDict.subDict("cylinderZones").remove("remainderCells");
+                    decomposeParDict.subDict("cylinderZones").add("remainderCells", nCores);
+                }
+
+                decomposeParDict.add("correctLayeringFaces","on");
+
+                decomposeParDict.regIOobject::write();
+                decomposeCylinderMeshAtIVC = true; 
+            }
+            ///
 
         }
 
@@ -531,7 +629,7 @@
 
             label iRun9 = runCommand(decomposeMeshInParallel, test);
 
-            string moveEngineTopoMeshParCmd =  "mpirun -np " + Foam::name(nCores) +
+            string moveEngineTopoMeshParCmd =  "mpirun -np " + Foam::name(nCoresForMoveMeshInParallel) +
                                             " " + meshMotionUtility + " -case " + meshMotionCase +
                                             " -startTime " + Foam::name(startTDC) +
                                             " -endTime " + Foam::name(endTimeForParallelMeshMotion) +
@@ -567,7 +665,7 @@
         string copyIVCMeshDir = "cp -r " + meshMotionCasePath + "/" + Foam::name(IVC) + "/polyMesh " + caseName + "/" + Foam::name(IVC);
         label iRun7 = runCommand(copyIVCMeshDir, test);
 
-        if(nCores > 1 && !meshMotionDict.lookupOrDefault("decomposeCylinderMeshAtIVC", false))
+        if(nCores > 1 && !decomposeCylinderMeshAtIVC)
         {
             string copyEngineCylinderDecomposition = "cp  " + meshMotionCasePath + "/" + Foam::name(IVC) + "/engineCylinderDecomposition " + caseName + "/" + Foam::name(IVC);
             string copyDecomposeParDict = "cp  " + meshMotionCasePath + "/system/decomposeParDict " + caseName + "/system";

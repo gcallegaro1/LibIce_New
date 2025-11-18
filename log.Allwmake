@@ -1,0 +1,801 @@
+wmake dataStructures
+wmake lnInclude
+wmake tabulation
+wmake libso finiteVolumePolimi
+wmake libso randomPolimi
+wmake libso reactionThermoPolimi
+wmake libso progressVariable
+Allwmake /unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi
+wmake distributionModels
+wmake intermediate
+wmake turbulence
+wmake spray
+wmake libso randomPolimi
+wmake libso flameletCombustionLibrary
+wmake libso sootModelPolimi
+wmake libso scalarDissipationRate
+wmake libso laminarFlameSpeedPolimi
+wmake libso enginePolimi
+wmake libso momentumTransportModelsPolimi
+wmake libso samplingPolimi
+wmake libso boundaryConditionsEnginePolimi
+wmake libso liquidsPolimi
+wmake libso fvOptionsPolimi
+wmake libso flameKernelModels
+wmake libso combustionPolimi
+wmake libso flameletCombustionModels
+wmake libso freePiston
+wmake libso splitCycle
+wmake libso PDFCombustionModels
+wmake libo couplingTo1D
+wmake bin
+wmake solvers
+wmake utilities
+wmake test
+wmake linux64GccDPInt32Opt
+wmake Diesel
+wmake mesh
+wmake coldFlow
+wmake include
+le
+wmake include
+on
+wmake sparkIgnition
+wmake parallelProcessing
+wmake preProcessing
+wmake scripts
+essing
+wmake thermophysical
+wmake test
+wmake checkSprayAngle
+wmake surface
+wmake coldEngineDyMFoam
+wmake RIFdualFuelDieselFoam
+wmake coldSplitCycleEngineDyMFoam
+wmake decomposeADFTabulation
+ble
+wmake adjustCompressionRatio
+wmake RIFdieselEnginwmake convertCanteraEquilibriumTable
+wmake PDFreactingSprayEngineDyMFoam
+wmake generateADFTable
+wmake PDFreactingSprayFoam
+wmake cellSetInfo
+wmake RIFsprayEngineDyMFoam
+wmake cloneFullCycleCase
+wmake adjustLinerPoints
+wmake generateRIFTable
+wmake fixLinerPoints
+wmake createFlameletFields
+wmake inCylChargeMotions
+tsData
+wmake evalPDAFoam
+wmake createFlameletCase
+wmake decomposeChemistryTable
+wmake dualFuelFlameletXiEngineDyMFoam
+wmake convertCanteraLaminarFlameSpeedTable
+wmake coldFoam
+make makeEngineMesh
+wmake RIFsprayFoam
+wmake SPDFdualFuelFlameletDieselFoam
+wmake createPostProcFullCycleCase
+wmake convertCanteraLaminarFlameSpeedTableEGR
+wmake testBetaPDF
+wmake inCylFlowData
+wmake makeOp2sPorts
+wmake createFuelSpeciesFromComponents
+wmake createFullCycleCase
+wmake decomposeCylinderMesh
+neDyMFoam
+wmake generateSegregatedTable
+oam
+wmake dualFuelFlameletDieselEngineDyMFoam
+wmake SPDFflameletDieselFoam
+wmake flameletDualFuelXiFoam
+wmake decomposeSets
+wmake createEngineSTL
+wmake fixCyclicPoints
+wmake coldSprayEngineDyMFoam
+wmake reconstructADFTable
+wmake reconstructChemistryTable
+wmake reconstructParallel
+wmake fixSTLLiner
+wmake makeOrientedMesh
+wmake liquidProperties
+wmake moveEngineSTL
+wmake dualFuelFlameletDieselFoam
+wmake fitDME
+wmake fitGasoline
+wmake postProcessing
+wmake moveEngineSurfRefSTL
+wmake flameletDieselEngineDyMFoam
+wmake rotateWankelRotor
+wmake flameletDieselFoam
+wmake flameletDualFuelDieselEngineDyMFoam
+wmake flameletDualFuelDieselFoam
+wmake flameletIgnitionDieselEngineDyMFoam
+wmake flameletIgnitionDualFuelDieselEngineDyMFoam
+wmake createFullCycleDicts
+wmake flameletOpenDieselEngineDyMFoam
+wmake flameletSpeciesDieselEngineDyMFoam
+wmake flameletSpeciesDieselFoam
+wmake surfaceSplitByPatch
+wmake flameletSprayEngineDyMFoam
+wmake makeTwoStrokeEngineMesh
+wmake flameletSprayFoam
+wmake flameletXiDieselEngineDyMFoamDualFuel
+wmake decomposeFlamelets
+wmake flameletCaseSetup
+wmake include
+wmake inCylFlowDataEvo
+wmake mapCHTToFlow
+wmake runCHTCase
+wmake runFullCycleCase
+wmake premixedCombustionData
+wmake sprayLiquidVolumeFraction
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/include -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/applications/solvers/compressible/rhoPimpleFoam -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/finiteVolume/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/sampling/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/momentumTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/compressible/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/psiReactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/distributionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/specie/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/thermophysicalProperties/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/reactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/SLGThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/chemistryModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/radiationModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ODE/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/regionModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/surfaceFilmModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/combustionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicFvMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/spray/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermoPhysicsTypesPolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/boundaryConditionsEnginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/progressVariable/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/flameletCombustionLibrary/lnInclude  -IlnInclude -I. -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OSspecific/POSIX/lnInclude   -fPIC -c getTabulatedFlameletsData.C -o Make/linux64GccDPInt32Opt/getTabulatedFlameletsData.o
+wmake OLD
+wmake runMultiCycleCase
+wmake makeWankelFullMesh
+wmake makeWankelIntakeExhaust
+wmake makeWankelMesh
+wmake reactingSprayEngineDyMFoam
+wmake makeWankelStatorProtrusions
+wmake meshNormals
+wmake reactingSprayFoam
+wmake moveEngineDynamicMesh
+wmake runWankelFullCycleCase
+wmake moveEngineTopoMesh
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletDualFuelXiEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/include -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/applications/solvers/compressible/rhoPimpleFoam -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/finiteVolume/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/sampling/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/momentumTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/compressible/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/psiReactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/distributionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/specie/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/thermophysicalProperties/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/reactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/SLGThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/chemistryModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/radiationModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ODE/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/regionModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/surfaceFilmModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/combustionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/fvOptions/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicFvMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/spray/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermoPhysicsTypesPolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/boundaryConditionsEnginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/progressVariable/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/flameletCombustionLibrary/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/laminarFlameSpeedPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/momentumTransportModelsPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LewisNumberNew/LewisNumberNew -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LeFunctions  -IlnInclude -I. -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OSspecific/POSIX/lnInclude   -fPIC -c dualFuelFlameletXiEngineDyMFoam.C -o Make/linux64GccDPInt32Opt/dualFuelFlameletXiEngineDyMFoam.o
+wmake setupEngineCHT
+wmake tripleFuelFlameletDieselEngineDyMFoam
+wmake tripleFuelFlameletDieselFoam
+wmake createHMap
+XiEngineDyMFoam
+wmake flameletSACIXiEngineDyMFoam
+wmake flameletXiEngineDyMFoam
+wmake flameletXiFoam
+wmake LewisNumberNew
+wmake createTFromH
+wmake LeFunctions
+wmake LewisNumberNew
+wmake backup
+wmake LewisNumberNew
+wmake deficientReactantToInertNew
+wmake createWankelEngineFullMesh
+wmake createWankelEngineMesh
+wmake dualFuelSetTabulatedFlameletFields
+wmake engineDynamicMesh
+wmake backupTwoStrokeOld
+wmake engineDynamicSetUpFoamExec
+wmake engineMapFields
+wmake repairADFTable
+wmake engineMapFieldsExt
+wmake setClosedValveCase
+wmake setCombustionFullCycleCase
+wmake setEngineCase
+wmake setEngineFlowAndSwirl
+wmake setFlameletFieldsRegion
+wmake setFullCycleCase
+wmake setFullCycleCaseOld
+wmake setIVCFlow
+wmake setPressureLaplacian
+wmake setTabulatedFlameletFields
+wmake setWankelMultiCycleCase
+Making dependency list for source file flameletXiEngineDyMFoam.C
+getTabulatedFlameletsData.C: In function 'int main(int, char**)':
+getTabulatedFlameletsData.C:179:15: warning: unused variable 'cNpIndex' [-Wunused-variable]
+         label cNpIndex = -1;
+               ^~~~~~~~
+getTabulatedFlameletsData.C:180:15: warning: unused variable 'rhosFvIndex' [-Wunused-variable]
+         label rhosFvIndex = -1;
+               ^~~~~~~~~~~
+In file included from getTabulatedFlameletsData.C:291:
+writeDataOutput.H:21:8: warning: unused variable 'cylMass' [-Wunused-variable]
+ scalar cylMass = fvc::domainIntegrate(rho).value();
+        ^~~~~~~
+In file included from getTabulatedFlameletsData.C:110:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam/createFieldRefs.H:2:23: warning: unused variable 'psi' [-Wunused-variable]
+ const volScalarField& psi = thermo.psi();
+                       ^~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam/createFieldRefs.H:3:13: warning: unused variable 'inertIndex' [-Wunused-variable]
+ const label inertIndex(composition.species()[inertSpecie]);
+             ^~~~~~~~~~
+In file included from getTabulatedFlameletsData.C:120:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:350:12: warning: unused variable 'tFuelMixingLine' [-Wunused-variable]
+     scalar tFuelMixingLine = 0;
+            ^~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:351:12: warning: unused variable 'tAirMixingLine' [-Wunused-variable]
+     scalar tAirMixingLine = T.weightedAverage(mesh.V()).value();
+            ^~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:356:12: warning: unused variable 'initN2' [-Wunused-variable]
+     scalar initN2 = 1.0 - initO2 - initCO2 - initH2O;
+            ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:390:12: warning: variable 'minYIForIgnition' set but not used [-Wunused-but-set-variable]
+     scalar minYIForIgnition = 0.0;
+            ^~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:396:12: warning: variable 'zMinForPv' set but not used [-Wunused-but-set-variable]
+     scalar zMinForPv = 1e-6;
+            ^~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:402:12: warning: variable 'zMinForComposition' set but not used [-Wunused-but-set-variable]
+     scalar zMinForComposition(0.0);
+            ^~~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:408:12: warning: variable 'zMaxForComposition' set but not used [-Wunused-but-set-variable]
+     scalar zMaxForComposition(1.0);
+            ^~~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:421:12: warning: variable 'minYForComposition' set but not used [-Wunused-but-set-variable]
+     scalar minYForComposition(VSMALL);
+            ^~~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:453:12: warning: variable 'cZ2ForC' set but not used [-Wunused-but-set-variable]
+     scalar cZ2ForC = 1;
+            ^~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:460:12: warning: unused variable 'dpdtAv' [-Wunused-variable]
+     scalar dpdtAv = dpdt.weightedAverage(mesh.V()).value();
+            ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:461:12: warning: unused variable 'pAv' [-Wunused-variable]
+     scalar pAv = p.weightedAverage(mesh.V()).value();
+            ^~~
+In file included from getTabulatedFlameletsData.C:128:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createScalarDissipationRate.H:9:8: warning: unused variable 'minFuelVap' [-Wunused-variable]
+ scalar minFuelVap(readScalar(combustionProperties.lookup("minFuelVap"))) ;
+        ^~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createScalarDissipationRate.H:126:8: warning: unused variable 'fuelHl' [-Wunused-variable]
+ scalar fuelHl = 0;
+        ^~~~~~
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/include -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/applications/solvers/compressible/rhoPimpleFoam -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/finiteVolume/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/sampling/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/momentumTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/compressible/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/psiReactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/distributionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/specie/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/thermophysicalProperties/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/reactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/SLGThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/chemistryModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/radiationModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ODE/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/regionModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/surfaceFilmModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/combustionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/fvOptions/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicFvMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/spray/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermoPhysicsTypesPolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/boundaryConditionsEnginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/progressVariable/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/flameletCombustionLibrary/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/laminarFlameSpeedPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/momentumTransportModelsPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LewisNumberNew/LewisNumberNew -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LeFunctions  -IlnInclude -I. -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OSspecific/POSIX/lnInclude   -fPIC -c flameletXiEngineDyMFoam.C -o Make/linux64GccDPInt32Opt/flameletXiEngineDyMFoam.o
+In file included from dualFuelFlameletXiEngineDyMFoam.C:107:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude/flameKernelModel.H:196:4: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+    const scalar flameRadius()
+    ^~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude/flameKernelModel.H:202:4: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+    const scalar drdt()
+    ^~~~~
+In file included from /unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/engineTimes.H:2,
+                 from dualFuelFlameletXiEngineDyMFoam.C:112:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude/freePiston.H: In member function 'virtual const dimensionedScalar& Foam::freePiston::rpm() const':
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude/freePiston.H:140:24: warning: returning reference to temporary [-Wreturn-local-addr]
+                 return GREAT;
+                        ^~~~~
+In file included from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/postProcess.H:89,
+                 from dualFuelFlameletXiEngineDyMFoam.C:129:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/createEngineDynamicMesh.H: In function 'int main(int, char**)':
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/createEngineDynamicMesh.H:37:12: warning: variable 'checkEngineMesh' set but not used [-Wunused-but-set-variable]
+     Switch checkEngineMesh =
+            ^~~~~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:211:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutput.H:110:20: warning: unused variable 'curField' [-Wunused-variable]
+             scalar curField = avgData[fieldi];
+                    ^~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:212:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutputSets.H:201:24: warning: variable 'tAverage' set but not used [-Wunused-but-set-variable]
+                 scalar tAverage = 0.0;
+                        ^~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:212:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutputSets.H:63:11: warning: variable 'linerPatchID' set but not used [-Wunused-but-set-variable]
+     label linerPatchID = -1;
+           ^~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:212:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutputSets.H:423:24: warning: variable 'tAverage' set but not used [-Wunused-but-set-variable]
+                 scalar tAverage = 0.0;
+                        ^~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:216:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:73:16: warning: unused variable 'gamma0' [-Wunused-variable]
+         scalar gamma0 = 0;
+                ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:74:16: warning: unused variable 'gamma1' [-Wunused-variable]
+         scalar gamma1 = 0;
+                ^~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:217:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:173:12: warning: unused variable 'gamma0' [-Wunused-variable]
+     scalar gamma0 = 0;
+            ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:174:12: warning: unused variable 'gamma1' [-Wunused-variable]
+     scalar gamma1 = 0;
+            ^~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:217:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:672:16: warning: unused variable 'ppmNOMass' [-Wunused-variable]
+         scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
+                ^~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:218:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEMixingOutput.H:268:12: warning: unused variable 'uPrimeFromKMassAveraged' [-Wunused-variable]
+     scalar uPrimeFromKMassAveraged = ::sqrt(2.0/3.0*kMassAveraged);
+            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from bEqn.H:292,
+                 from cEqn.H:91,
+                 from dualFuelFlameletXiEngineDyMFoam.C:355:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/igniteb.H:75:28: warning: unused variable 'curDist' [-Wunused-variable]
+                     scalar curDist = mag(ignSite.location() - mesh.C()[icelli]);
+                            ^~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/igniteb.H:77:27: warning: unused variable 'ignCell' [-Wunused-variable]
+                     label ignCell = ignSite.cells()[icelli];
+                           ^~~~~~~
+In file included from cEqn.H:91,
+                 from dualFuelFlameletXiEngineDyMFoam.C:355:
+bEqn.H:518:16: warning: unused variable 'averagePressure' [-Wunused-variable]
+         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
+                ^~~~~~~~~~~~~~~
+In file included from cEqn.H:91,
+                 from dualFuelFlameletXiEngineDyMFoam.C:355:
+bEqn.H:610:16: warning: unused variable 'averagePressure' [-Wunused-variable]
+         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
+                ^~~~~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:355:
+cEqn.H:1:12: warning: unused variable 'dt' [-Wunused-variable]
+     scalar dt = runTime.deltaTValue();
+            ^~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:357:
+updateComposition.H:19:21: warning: unused variable 'TuMax' [-Wunused-variable]
+     volScalarField& TuMax = tTuMax.ref();
+                     ^~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:381:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:157:24: warning: unused variable 'kiiir' [-Wunused-variable]
+                 scalar kiiir = 2e14 * ::exp(-23650/T[celli]);
+                        ^~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:112:12: warning: unused variable 'maxRRNO' [-Wunused-variable]
+     scalar maxRRNO = -GREAT;
+            ^~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:113:12: warning: unused variable 'TatMaxRRNO' [-Wunused-variable]
+     scalar TatMaxRRNO = 0;
+            ^~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:114:12: warning: unused variable 'O2atMaxRRNO' [-Wunused-variable]
+     scalar O2atMaxRRNO = 0;
+            ^~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:115:12: warning: unused variable 'N2atMaxRRNO' [-Wunused-variable]
+     scalar N2atMaxRRNO = 0;
+            ^~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:116:12: warning: unused variable 'numFormAtMaxRRNO' [-Wunused-variable]
+     scalar numFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:117:12: warning: unused variable 'denFormAtMaxRRNO' [-Wunused-variable]
+     scalar denFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:118:12: warning: unused variable 'prodFormAtMaxRRNO' [-Wunused-variable]
+     scalar prodFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:119:12: warning: unused variable 'ZAtMaxRRNO' [-Wunused-variable]
+     scalar ZAtMaxRRNO = 0;
+            ^~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/computeNOx.H:120:12: warning: unused variable 'NOAtMaxRRNO' [-Wunused-variable]
+     scalar NOAtMaxRRNO = 0;
+            ^~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:390:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutput.H:110:20: warning: unused variable 'curField' [-Wunused-variable]
+             scalar curField = avgData[fieldi];
+                    ^~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:391:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutputSets.H:201:24: warning: variable 'tAverage' set but not used [-Wunused-but-set-variable]
+                 scalar tAverage = 0.0;
+                        ^~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:391:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutputSets.H:63:11: warning: variable 'linerPatchID' set but not used [-Wunused-but-set-variable]
+     label linerPatchID = -1;
+           ^~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:391:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutputSets.H:423:24: warning: variable 'tAverage' set but not used [-Wunused-but-set-variable]
+                 scalar tAverage = 0.0;
+                        ^~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:394:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writePatchHeatTransfer.H:70:35: warning: unused variable 'epsilon' [-Wunused-variable]
+             const volScalarField& epsilon = turbulence->epsilon()();
+                                   ^~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:396:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:73:16: warning: unused variable 'gamma0' [-Wunused-variable]
+         scalar gamma0 = 0;
+                ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:74:16: warning: unused variable 'gamma1' [-Wunused-variable]
+         scalar gamma1 = 0;
+                ^~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:173:12: warning: unused variable 'gamma0' [-Wunused-variable]
+     scalar gamma0 = 0;
+            ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:174:12: warning: unused variable 'gamma1' [-Wunused-variable]
+     scalar gamma1 = 0;
+            ^~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:672:16: warning: unused variable 'ppmNOMass' [-Wunused-variable]
+         scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
+                ^~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:398:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEMixingOutput.H:268:12: warning: unused variable 'uPrimeFromKMassAveraged' [-Wunused-variable]
+     scalar uPrimeFromKMassAveraged = ::sqrt(2.0/3.0*kMassAveraged);
+            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:62:8: warning: unused variable 'totDomainMass' [-Wunused-variable]
+ scalar totDomainMass = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:63:8: warning: unused variable 'totDomainVolume' [-Wunused-variable]
+ scalar totDomainVolume = gSum(mesh.V());
+        ^~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:149:8: warning: unused variable 'massRho1' [-Wunused-variable]
+ scalar massRho1 = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:150:8: warning: unused variable 'massRhoZ1' [-Wunused-variable]
+ scalar massRhoZ1 = fvc::domainIntegrate(rho*Z).value();
+        ^~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:318:12: warning: unused variable 'cylMass' [-Wunused-variable]
+     scalar cylMass = fvc::domainIntegrate(rho).value();
+            ^~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:422:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/checkTimeStepList.H:3:12: warning: unused variable 'curDeltaTimeVal' [-Wunused-variable]
+     scalar curDeltaTimeVal = runTime.deltaTheta();
+            ^~~~~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:135:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/userOptionsCheck.H:3:12: warning: unused variable 'withSpray' [-Wunused-variable]
+ const bool withSpray  = args.optionFound("withSpray");
+            ^~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:139:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/createEngineDynamicMesh.H:37:12: warning: variable 'checkEngineMesh' set but not used [-Wunused-but-set-variable]
+     Switch checkEngineMesh =
+            ^~~~~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:144:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam/createFieldRefs.H:3:13: warning: unused variable 'inertIndex' [-Wunused-variable]
+ const label inertIndex(composition.species()[inertSpecie]);
+             ^~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:160:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:371:9: warning: unused variable 'tFuelMixingLine' [-Wunused-variable]
+  scalar tFuelMixingLine = 0;
+         ^~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:372:9: warning: unused variable 'tAirMixingLine' [-Wunused-variable]
+  scalar tAirMixingLine = T.weightedAverage(mesh.V()).value();
+         ^~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:377:9: warning: unused variable 'initN2' [-Wunused-variable]
+  scalar initN2 = 1.0 - initO2 - initCO2 - initH2O;
+         ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:407:9: warning: variable 'minYIForIgnition' set but not used [-Wunused-but-set-variable]
+  scalar minYIForIgnition = 0.0;
+         ^~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:419:9: warning: variable 'zMinForComposition' set but not used [-Wunused-but-set-variable]
+  scalar zMinForComposition(0.0);
+         ^~~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:424:9: warning: variable 'zMaxForComposition' set but not used [-Wunused-but-set-variable]
+  scalar zMaxForComposition(1.0);
+         ^~~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:436:9: warning: variable 'minYForComposition' set but not used [-Wunused-but-set-variable]
+  scalar minYForComposition(VSMALL);
+         ^~~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:468:9: warning: variable 'cZ2ForC' set but not used [-Wunused-but-set-variable]
+  scalar cZ2ForC = 1;
+         ^~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam/createDualFuelFlameletLibrary.H:476:9: warning: unused variable 'pAv' [-Wunused-variable]
+  scalar pAv = p.weightedAverage(mesh.V()).value();
+         ^~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:181:
+createScalarDissipationRate.H:126:8: warning: unused variable 'fuelHl' [-Wunused-variable]
+ scalar fuelHl = 0;
+        ^~~~~~
+In file included from initializeProgressVariable.H:101,
+                 from dualFuelFlameletXiEngineDyMFoam.C:183:
+updateComposition.H:19:21: warning: unused variable 'TuMax' [-Wunused-variable]
+     volScalarField& TuMax = tTuMax.ref();
+                     ^~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:185:
+createNOxFields.H:28:8: warning: variable 'preExpR1' set but not used [-Wunused-but-set-variable]
+ scalar preExpR1(0.3);
+        ^~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:187:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:112:7: warning: variable 'co2Index' set but not used [-Wunused-but-set-variable]
+ label co2Index = -1;
+       ^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:113:7: warning: variable 'n2Index' set but not used [-Wunused-but-set-variable]
+ label n2Index = -1;
+       ^~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:114:7: warning: variable 'h2oIndex' set but not used [-Wunused-but-set-variable]
+ label h2oIndex = -1;
+       ^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:115:7: warning: variable 'fuelIndex' set but not used [-Wunused-but-set-variable]
+ label fuelIndex = -1;
+       ^~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:790:8: warning: variable 'jetThreshold' set but not used [-Wunused-but-set-variable]
+ scalar jetThreshold(GREAT);
+        ^~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam/createFlameSurfaceDensityModel.H:791:8: warning: variable 'bMinJet' set but not used [-Wunused-but-set-variable]
+ scalar bMinJet(0);
+        ^~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:207:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/include/setInitialFlameletDomainAverageData.H:31:12: warning: variable 'massRho0' set but not used [-Wunused-but-set-variable]
+     scalar massRho0 = fvc::domainIntegrate(rho).value();
+            ^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/include/setInitialFlameletDomainAverageData.H:32:12: warning: variable 'massRhoZ0' set but not used [-Wunused-but-set-variable]
+     scalar massRhoZ0 = fvc::domainIntegrate(rho*Z).value();
+            ^~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:217:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:62:8: warning: unused variable 'totDomainMass' [-Wunused-variable]
+ scalar totDomainMass = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:63:8: warning: unused variable 'totDomainVolume' [-Wunused-variable]
+ scalar totDomainVolume = gSum(mesh.V());
+        ^~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:149:8: warning: unused variable 'massRho1' [-Wunused-variable]
+ scalar massRho1 = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:150:8: warning: unused variable 'massRhoZ1' [-Wunused-variable]
+ scalar massRhoZ1 = fvc::domainIntegrate(rho*Z).value();
+        ^~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:217:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:318:12: warning: unused variable 'cylMass' [-Wunused-variable]
+     scalar cylMass = fvc::domainIntegrate(rho).value();
+            ^~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:223:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/createPreMainChambersOutput.H:6:6: warning: variable 'foundCylZone' set but not used [-Wunused-but-set-variable]
+ bool foundCylZone(false);
+      ^~~~~~~~~~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:223:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/createPreMainChambersOutput.H:196:8: warning: variable 'mPC0' set but not used [-Wunused-but-set-variable]
+ scalar mPC0 = 0;
+        ^~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/createPreMainChambersOutput.H:197:8: warning: variable 'mMC0' set but not used [-Wunused-but-set-variable]
+ scalar mMC0 = 0;
+        ^~~~
+In file included from dualFuelFlameletXiEngineDyMFoam.C:228:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/readTimeStepList.H:59:10: warning: unused variable 'adjustedTimeStepForWriteTime' [-Wunused-variable]
+     bool adjustedTimeStepForWriteTime = false;
+          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/readTimeStepList.H:61:12: warning: unused variable 'oldDeltaTimeVal' [-Wunused-variable]
+     scalar oldDeltaTimeVal = 0.0;
+            ^~~~~~~~~~~~~~~
+dualFuelFlameletXiEngineDyMFoam.C:241:12: warning: variable 'deltaP' set but not used [-Wunused-but-set-variable]
+     scalar deltaP = 0;  //<--- IS IT USEFUL??
+            ^~~~~~
+In file included from flameletXiEngineDyMFoam.C:44:
+createGamma.H:4:9: error: 'Foam::volScalarField gamma' redeclared as different kind of symbol
+         (
+         ^
+In file included from /usr/include/features.h:438,
+                 from /usr/include/c++/8/x86_64-redhat-linux/bits/os_defines.h:39,
+                 from /usr/include/c++/8/x86_64-redhat-linux/bits/c++config.h:2470,
+                 from /usr/include/c++/8/cstdint:38,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/int32.H:39,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/int.H:38,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/label.H:39,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/labelList.H:47,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/UPstream.H:42,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/Pstream.H:42,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude/parRun.H:35,
+                 from /unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/finiteVolume/lnInclude/fvCFD.H:4,
+                 from flameletXiEngineDyMFoam.C:32:
+/usr/include/bits/mathcalls.h:241:1: note: previous declaration 'double gamma(double)'
+ __MATHCALL (gamma,, (_Mdouble_));
+ ^~~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:44:
+createGamma.H:6:13: error: 'runTime' was not declared in this scope
+             runTime.timeName(),
+             ^~~~~~~
+createGamma.H:6:13: note: suggested alternative: 'rename'
+             runTime.timeName(),
+             ^~~~~~~
+             rename
+createGamma.H:7:13: error: 'mesh' was not declared in this scope
+             mesh
+             ^~~~
+createGamma.H:7:13: note: suggested alternative: 'cosh'
+             mesh
+             ^~~~
+             cosh
+createGamma.H:9:9: error: 'thermo' was not declared in this scope
+         thermo.gamma()
+         ^~~~~~
+createGamma.H:9:9: note: suggested alternative: 'thermo_H'
+         thermo.gamma()
+         ^~~~~~
+         thermo_H
+createGamma.H:12:5: error: 'gamma' does not name a type
+     gamma.writeOpt() = IOobject::AUTO_WRITE;
+     ^~~~~
+createGamma.H:14:5: error: expected unqualified-id before 'if'
+     if (runTime.write())
+     ^~
+In file included from flameletXiEngineDyMFoam.C:111:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude/flameKernelModel.H:196:4: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+    const scalar flameRadius()
+    ^~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude/flameKernelModel.H:202:4: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+    const scalar drdt()
+    ^~~~~
+In file included from /unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/engineTimes.H:2,
+                 from flameletXiEngineDyMFoam.C:116:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude/freePiston.H: In member function 'virtual const dimensionedScalar& Foam::freePiston::rpm() const':
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude/freePiston.H:140:24: warning: returning reference to temporary [-Wreturn-local-addr]
+                 return GREAT;
+                        ^~~~~
+In file included from flameletXiEngineDyMFoam.C:210:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutput.H: In function 'int main(int, char**)':
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutput.H:110:20: warning: unused variable 'curField' [-Wunused-variable]
+             scalar curField = avgData[fieldi];
+                    ^~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:215:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:73:16: warning: unused variable 'gamma0' [-Wunused-variable]
+         scalar gamma0 = 0;
+                ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:74:16: warning: unused variable 'gamma1' [-Wunused-variable]
+         scalar gamma1 = 0;
+                ^~~~~~
+In file included from flameletXiEngineDyMFoam.C:216:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:173:12: warning: unused variable 'gamma0' [-Wunused-variable]
+     scalar gamma0 = 0;
+            ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:174:12: warning: unused variable 'gamma1' [-Wunused-variable]
+     scalar gamma1 = 0;
+            ^~~~~~
+In file included from flameletXiEngineDyMFoam.C:216:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:672:16: warning: unused variable 'ppmNOMass' [-Wunused-variable]
+         scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
+                ^~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:217:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEMixingOutput.H:268:12: warning: unused variable 'uPrimeFromKMassAveraged' [-Wunused-variable]
+     scalar uPrimeFromKMassAveraged = ::sqrt(2.0/3.0*kMassAveraged);
+            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from bEqn.H:206,
+                 from cEqn.H:89,
+                 from flameletXiEngineDyMFoam.C:355:
+igniteb.H:75:28: warning: unused variable 'curDist' [-Wunused-variable]
+                     scalar curDist = mag(ignSite.location() - mesh.C()[icelli]);
+                            ^~~~~~~
+igniteb.H:77:27: warning: unused variable 'ignCell' [-Wunused-variable]
+                     label ignCell = ignSite.cells()[icelli];
+                           ^~~~~~~
+In file included from cEqn.H:89,
+                 from flameletXiEngineDyMFoam.C:355:
+bEqn.H:436:16: warning: unused variable 'averagePressure' [-Wunused-variable]
+         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
+                ^~~~~~~~~~~~~~~
+In file included from cEqn.H:89,
+                 from flameletXiEngineDyMFoam.C:355:
+bEqn.H:538:16: warning: unused variable 'averagePressure' [-Wunused-variable]
+         scalar averagePressure = chamberVolumeAverage(p, mesh, cylCells);   //NEW implementation (general)
+                ^~~~~~~~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:355:
+cEqn.H:1:12: warning: unused variable 'dt' [-Wunused-variable]
+     scalar dt = runTime.deltaTValue();
+            ^~
+In file included from flameletXiEngineDyMFoam.C:357:
+updateComposition.H:20:21: warning: unused variable 'TuMax' [-Wunused-variable]
+     volScalarField& TuMax = tTuMax.ref();
+                     ^~~~~
+In file included from flameletXiEngineDyMFoam.C:381:
+computeNOx.H:157:24: warning: unused variable 'kiiir' [-Wunused-variable]
+                 scalar kiiir = 2e14 * ::exp(-23650/T[celli]);
+                        ^~~~~
+computeNOx.H:112:12: warning: unused variable 'maxRRNO' [-Wunused-variable]
+     scalar maxRRNO = -GREAT;
+            ^~~~~~~
+computeNOx.H:113:12: warning: unused variable 'TatMaxRRNO' [-Wunused-variable]
+     scalar TatMaxRRNO = 0;
+            ^~~~~~~~~~
+computeNOx.H:114:12: warning: unused variable 'O2atMaxRRNO' [-Wunused-variable]
+     scalar O2atMaxRRNO = 0;
+            ^~~~~~~~~~~
+computeNOx.H:115:12: warning: unused variable 'N2atMaxRRNO' [-Wunused-variable]
+     scalar N2atMaxRRNO = 0;
+            ^~~~~~~~~~~
+computeNOx.H:116:12: warning: unused variable 'numFormAtMaxRRNO' [-Wunused-variable]
+     scalar numFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~
+computeNOx.H:117:12: warning: unused variable 'denFormAtMaxRRNO' [-Wunused-variable]
+     scalar denFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~
+computeNOx.H:118:12: warning: unused variable 'prodFormAtMaxRRNO' [-Wunused-variable]
+     scalar prodFormAtMaxRRNO = 0;
+            ^~~~~~~~~~~~~~~~~
+computeNOx.H:119:12: warning: unused variable 'ZAtMaxRRNO' [-Wunused-variable]
+     scalar ZAtMaxRRNO = 0;
+            ^~~~~~~~~~
+computeNOx.H:120:12: warning: unused variable 'NOAtMaxRRNO' [-Wunused-variable]
+     scalar NOAtMaxRRNO = 0;
+            ^~~~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:390:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeBasicLibICEOutput.H:110:20: warning: unused variable 'curField' [-Wunused-variable]
+             scalar curField = avgData[fieldi];
+                    ^~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:394:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writePatchHeatTransfer.H:70:35: warning: unused variable 'epsilon' [-Wunused-variable]
+             const volScalarField& epsilon = turbulence->epsilon()();
+                                   ^~~~~~~
+In file included from flameletXiEngineDyMFoam.C:396:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:73:16: warning: unused variable 'gamma0' [-Wunused-variable]
+         scalar gamma0 = 0;
+                ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:74:16: warning: unused variable 'gamma1' [-Wunused-variable]
+         scalar gamma1 = 0;
+                ^~~~~~
+In file included from flameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:173:12: warning: unused variable 'gamma0' [-Wunused-variable]
+     scalar gamma0 = 0;
+            ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:174:12: warning: unused variable 'gamma1' [-Wunused-variable]
+     scalar gamma1 = 0;
+            ^~~~~~
+In file included from flameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:672:16: warning: unused variable 'ppmNOMass' [-Wunused-variable]
+         scalar ppmNOMass = totNO/fvc::domainIntegrate(rho).value()*1e6;
+                ^~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:398:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEMixingOutput.H:268:12: warning: unused variable 'uPrimeFromKMassAveraged' [-Wunused-variable]
+     scalar uPrimeFromKMassAveraged = ::sqrt(2.0/3.0*kMassAveraged);
+            ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:62:8: warning: unused variable 'totDomainMass' [-Wunused-variable]
+ scalar totDomainMass = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:63:8: warning: unused variable 'totDomainVolume' [-Wunused-variable]
+ scalar totDomainVolume = gSum(mesh.V());
+        ^~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:149:8: warning: unused variable 'massRho1' [-Wunused-variable]
+ scalar massRho1 = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:150:8: warning: unused variable 'massRhoZ1' [-Wunused-variable]
+ scalar massRhoZ1 = fvc::domainIntegrate(rho*Z).value();
+        ^~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:397:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:318:12: warning: unused variable 'cylMass' [-Wunused-variable]
+     scalar cylMass = fvc::domainIntegrate(rho).value();
+            ^~~~~~~
+In file included from flameletXiEngineDyMFoam.C:422:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/checkTimeStepList.H:3:12: warning: unused variable 'curDeltaTimeVal' [-Wunused-variable]
+     scalar curDeltaTimeVal = runTime.deltaTheta();
+            ^~~~~~~~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:138:
+userOptionsCheck.H:3:12: warning: unused variable 'withSpray' [-Wunused-variable]
+ const bool withSpray  = args.optionFound("withSpray");
+            ^~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:147:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam/createFieldRefs.H:3:13: warning: unused variable 'inertIndex' [-Wunused-variable]
+ const label inertIndex(composition.species()[inertSpecie]);
+             ^~~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:162:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:350:12: warning: unused variable 'tFuelMixingLine' [-Wunused-variable]
+     scalar tFuelMixingLine = 0;
+            ^~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:351:12: warning: unused variable 'tAirMixingLine' [-Wunused-variable]
+     scalar tAirMixingLine = T.weightedAverage(mesh.V()).value();
+            ^~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:356:12: warning: unused variable 'initN2' [-Wunused-variable]
+     scalar initN2 = 1.0 - initO2 - initCO2 - initH2O;
+            ^~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createFlameletLibrary.H:461:12: warning: unused variable 'pAv' [-Wunused-variable]
+     scalar pAv = p.weightedAverage(mesh.V()).value();
+            ^~~
+In file included from flameletXiEngineDyMFoam.C:181:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/createScalarDissipationRate.H:126:8: warning: unused variable 'fuelHl' [-Wunused-variable]
+ scalar fuelHl = 0;
+        ^~~~~~
+In file included from /unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/initializeProgressVariable.H:116,
+                 from flameletXiEngineDyMFoam.C:183:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam/updateComposition.H:22:21: warning: unused variable 'TuMax' [-Wunused-variable]
+     volScalarField& TuMax = tTuMax.ref();
+                     ^~~~~
+In file included from flameletXiEngineDyMFoam.C:216:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:62:8: warning: unused variable 'totDomainMass' [-Wunused-variable]
+ scalar totDomainMass = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:63:8: warning: unused variable 'totDomainVolume' [-Wunused-variable]
+ scalar totDomainVolume = gSum(mesh.V());
+        ^~~~~~~~~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:149:8: warning: unused variable 'massRho1' [-Wunused-variable]
+ scalar massRho1 = fvc::domainIntegrate(rho).value();
+        ^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:150:8: warning: unused variable 'massRhoZ1' [-Wunused-variable]
+ scalar massRhoZ1 = fvc::domainIntegrate(rho*Z).value();
+        ^~~~~~~~~
+In file included from flameletXiEngineDyMFoam.C:216:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICEFlameletCombustionOutput.H:318:12: warning: unused variable 'cylMass' [-Wunused-variable]
+     scalar cylMass = fvc::domainIntegrate(rho).value();
+            ^~~~~~~
+make[3]: *** [/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/wmake/rules/General/transform:26: Make/linux64GccDPInt32Opt/flameletXiEngineDyMFoam.o] Error 1
+make[2]: *** [/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/wmake/makefiles/apps:39: flameletXiEngineDyMFoam] Error 2
+make[2]: *** Waiting for unfinished jobs....
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/include -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/applications/solvers/compressible/rhoPimpleFoam -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/finiteVolume/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/sampling/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/momentumTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/compressible/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/psiReactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/distributionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/specie/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/thermophysicalProperties/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/reactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/SLGThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/chemistryModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/radiationModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ODE/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/regionModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/surfaceFilmModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/combustionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicFvMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/spray/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermoPhysicsTypesPolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/boundaryConditionsEnginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/progressVariable/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/flameletCombustionLibrary/lnInclude  -IlnInclude -I. -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OSspecific/POSIX/lnInclude   -fPIC -fuse-ld=bfd -Xlinker --add-needed -Xlinker --no-as-needed Make/linux64GccDPInt32Opt/getTabulatedFlameletsData.o -L/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/platforms/linux64GccDPInt32Opt/lib \
+    -lmomentumTransportModels -lfluidThermoMomentumTransportModels -lthermophysicalTransportModels -lpsiReactionThermophysicalTransportModels -llagrangian -lspecie -lfluidThermophysicalModels -lthermophysicalProperties -lreactionThermophysicalModels -lSLGThermo -lchemistryModel -lradiationModels -lODE -lregionModels -lsurfaceFilmModels -lcombustionModels -lfiniteVolume -ldynamicFvMesh -ltopoChangerFvMesh -lfvOptions -lmeshTools -lsampling -L/unimore_home/gcallegaro/OpenFOAM/LibICE-8/lib/linux64GccDPInt32Opt -lboundaryConditionsEnginePolimi -lliquidPropertiesPolimi -lsootModelPolimi -lboundaryConditionsEnginePolimi -lprogressVariable -lscalarDissipationRate -lflameletCombustionLibrary -lenginePolimi -llagrangianIntermediatePolimi -llagrangianSprayPolimi -llagrangianTurbulencePolimi  -lOpenFOAM -ldl  \
+     -lm -o /unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/bin/linux64GccDPInt32Opt/getTabulatedFlameletsData
+In file included from dualFuelFlameletXiEngineDyMFoam.C:396:
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:101:40: warning: 'pAverage' may be used uninitialized in this function [-Wmaybe-uninitialized]
+         scalar pAverage = 0.5*(pAverage+pAvOld);
+                               ~~~~~~~~~^~~~~~~~
+/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include/writeLibICECombustionOutput.H:101:16: note: 'pAverage' was declared here
+         scalar pAverage = 0.5*(pAverage+pAvOld);
+                ^~~~~~~~
+g++ -std=c++11 -m64 -Dlinux64 -DWM_ARCH_OPTION=64 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -O3  -DNoRepository -ftemplate-depth-100 -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletDualFuelXiEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/sparkIgnition/flameletXiEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletDieselFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/dualFuelFlameletDieselFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/coldFlow/coldSprayEngineDyMFoam -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/include -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/applications/solvers/compressible/rhoPimpleFoam -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/finiteVolume/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/meshTools/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/sampling/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/momentumTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/MomentumTransportModels/compressible/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ThermophysicalTransportModels/psiReactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/lagrangian/distributionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/specie/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/basic/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/thermophysicalProperties/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/reactionThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/SLGThermo/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/thermophysicalModels/chemistryModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/sootModelPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/radiationModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/ODE/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/regionModel/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/regionModels/surfaceFilmModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/combustionModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/fvOptions/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/dynamicFvMesh/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/intermediate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/lagrangianPolimi/spray/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermoPhysicsTypesPolimi/include -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/boundaryConditionsEnginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/progressVariable/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/scalarDissipationRate/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/flameletCombustionLibrary/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/enginePolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/thermophysicalModelsPolimi/laminarFlameSpeedPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/sparkIgnition/flameKernelModels/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/src/momentumTransportModelsPolimi/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LewisNumberNew/LewisNumberNew -I/unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/solvers/Diesel/flameletXiEngineDyMFoam/LewisNumberNew/LeFunctions  -IlnInclude -I. -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OpenFOAM/lnInclude -I/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/src/OSspecific/POSIX/lnInclude   -fPIC -fuse-ld=bfd -Xlinker --add-needed -Xlinker --no-as-needed Make/linux64GccDPInt32Opt/dualFuelFlameletXiEngineDyMFoam.o -L/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/platforms/linux64GccDPInt32Opt/lib \
+    -lfiniteVolume -lmeshTools -lmomentumTransportModels -lfluidThermoMomentumTransportModels -lthermophysicalTransportModels -lpsiReactionThermophysicalTransportModels -llagrangian -lsampling -lthermophysicalProperties -lreactionThermophysicalModels -lSLGThermo -lchemistryModel -lradiationModels -lODE -lregionModels -lsurfaceFilmModels -lcombustionModels -lfvOptions -ldynamicMesh -ldynamicFvMesh -lspecie -lfluidThermophysicalModels -ldistributionModels -L/unimore_home/gcallegaro/OpenFOAM/LibICE-8/lib/linux64GccDPInt32Opt -lenginePolimi -lliquidPropertiesPolimi -lsootModelPolimi -lboundaryConditionsEnginePolimi -lprogressVariable -lscalarDissipationRate -lflameletCombustionLibrary -llaminarFlameSpeedPolimi -lflameKernelModels -llagrangianIntermediatePolimi -llagrangianSprayPolimi -llagrangianTurbulencePolimi -lmomentumTransportModelsPolimi  -lOpenFOAM -ldl  \
+     -lm -o /unimore_home/gcallegaro/OpenFOAM/LibICE-8/applications/bin/linux64GccDPInt32Opt/dualFuelFlameletXiEngineDyMFoam
+make[1]: *** [/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/wmake/makefiles/apps:39: sparkIgnition] Error 2
+make: *** [/unimore_home/gcallegaro/OpenFOAM/OpenFOAM-8.x/wmake/makefiles/apps:39: solvers] Error 2

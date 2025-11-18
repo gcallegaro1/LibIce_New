@@ -1,3 +1,0 @@
-tripleFuelFlameletDieselEngineDyMFoam.C
-
-EXE = $(POLIMI_APPBIN)/tripleFuelFlameletDieselEngineDyMFoam

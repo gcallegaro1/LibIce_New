@@ -216,6 +216,10 @@ int main(int argc, char *argv[])
     #include "createPreMainChambersOutput.H"
     
     #include "createJetFields.H"
+    
+    ////////////////////////Modifica UNIMORE//////////////
+    #include "createGamma.H" 
+    //////////////////////////////////////////////////////////
 
     
     #include "readTimeStepList.H"
